@@ -55,12 +55,12 @@ export default function SentinelOversight() {
   const { toast } = useToast();
 
   // 1. Fetch Sentinel Detections
-  const { data: detections, isLoading: loadingDetections } = useQuery<SentinelDetection[]>({
+  const { data: detections, isLoading: loadingDetections, isError: isErrorDetections } = useQuery<SentinelDetection[]>({
     queryKey: ["/api/compliance/sentinel/detections"],
   });
 
   // 2. Fetch Remediation Inbox (Draft Plans)
-  const { data: inboxPlans, isLoading: loadingInbox } = useQuery<RemediationPlan[]>({
+  const { data: inboxPlans, isLoading: loadingInbox, isError: isErrorInbox } = useQuery<RemediationPlan[]>({
     queryKey: ["/api/compliance/remediation/inbox"],
   });
 

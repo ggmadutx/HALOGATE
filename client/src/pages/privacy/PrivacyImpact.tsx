@@ -162,7 +162,7 @@ export default function PrivacyImpact() {
  impact: "medium",
  mitigation: ""});
 
- const { data: pias, isLoading } = useQuery<PrivacyImpactAssessment[]>({
+ const { data: pias, isLoading, isError } = useQuery<PrivacyImpactAssessment[]>({
  queryKey: ["/api/privacy-impact-assessments"]});
 
  const createMutation = useMutation({
@@ -280,6 +280,15 @@ export default function PrivacyImpact() {
  <div className="space-y-6"> <Skeleton className="h-8 w-64" /> <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3"> {[1, 2, 3].map((i) => (
  <Skeleton key={i} className="h-48" /> ))}
  </div> </div> );
+ }
+
+ if (isError) {
+   return (
+     <div className="flex items-center justify-center gap-2 py-12 text-destructive" data-testid="error-state">
+       <AlertTriangle className="h-5 w-5" />
+       <span>Failed to load data. Please refresh the page.</span>
+     </div>
+   );
  }
 
  return (

@@ -72,13 +72,13 @@ function renderStars(rating: number) {
 export default function AttestationMarketplace() {
  const [activeTab, setActiveTab] = useState("services");
 
- const { data: servicesData, isLoading: isLoadingServices } = useQuery<{
+ const { data: servicesData, isLoading: isLoadingServices, isError: isErrorServices } = useQuery<{
  attestations: AttestationService[];
  stats: MarketplaceStats;
  }>({
  queryKey: ["/api/marketplace/attestations"]});
 
- const { data: providersData, isLoading: isLoadingProviders } = useQuery<{
+ const { data: providersData, isLoading: isLoadingProviders, isError: isErrorProviders } = useQuery<{
  providers: AttestationProvider[];
  }>({
  queryKey: ["/api/marketplace/providers"]});

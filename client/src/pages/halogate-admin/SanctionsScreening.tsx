@@ -63,7 +63,7 @@ export default function SanctionsScreening() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  const { data: screenings, isLoading, refetch } = useQuery<SanctionsEntry[]>({
+  const { data: screenings, isLoading, isError, refetch } = useQuery<SanctionsEntry[]>({
     queryKey: ["/api/admin/sanctions-screenings"],
   });
 
@@ -253,6 +253,14 @@ export default function SanctionsScreening() {
               {Array.from({ length: 5 }).map((_, i) => (
                 <Skeleton key={i} className="h-12 w-full" />
               ))}
+            </div>
+          ) : isError ? (
+            <div className="text-center py-12 text-muted-foreground" data-testid="text-screenings-error">
+              <AlertTriangle className="w-10 h-10 mx-auto mb-3 text-amber-500" />
+              <p className="text-sm font-medium">Failed to load screening results</p>
+              <Button variant="outline" size="sm" className="mt-3" onClick={() => refetch()}>
+                <RefreshCw className="w-3 h-3 mr-1" /> Retry
+              </Button>
             </div>
           ) : filteredScreenings.length === 0 ? (
             <div className="text-center py-12 text-muted-foreground" data-testid="text-no-screenings">

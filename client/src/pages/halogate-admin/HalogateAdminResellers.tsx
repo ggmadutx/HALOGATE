@@ -113,15 +113,22 @@ interface ResellersContentProps {
  showHeader?: boolean;
 }
 
-function OperationsDashboardTab() {
- const { data: operations, isLoading } = useQuery<ResellerOperationsData>({
- queryKey: ["/api/admin/reseller-operations"]});
+function OperationsDashboardTab({ operations, isLoading, isError }: {
+ operations: ResellerOperationsData | undefined;
+ isLoading: boolean;
+ isError: boolean;
+}) {
 
  if (isLoading) {
  return (
  <div className="space-y-6"> <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4"> {[1, 2, 3, 4].map((i) => (
  <Card key={i}> <CardHeader className="pb-2"> <Skeleton className="h-4 w-24" /> </CardHeader> <CardContent> <Skeleton className="h-8 w-16" /> </CardContent> </Card> ))}
  </div> <Card> <CardHeader> <Skeleton className="h-6 w-48" /> </CardHeader> <CardContent> <Skeleton className="h-32 w-full" /> </CardContent> </Card> </div> );
+ }
+
+ if (isError) {
+ return (
+ <div className="flex flex-col items-center justify-center py-20 text-muted-foreground" data-testid="operations-dashboard-error"> <AlertTriangle className="h-10 w-10 text-amber-500 mb-3" /> <p className="text-sm font-medium">Failed to load operations data</p> </div> );
  }
 
  const summary = operations?.summary;
@@ -155,16 +162,23 @@ function OperationsDashboardTab() {
  </span> </div> </div> </div> </CardContent> </Card> </div> </div> );
 }
 
-function ClientPipelineTab() {
+function ClientPipelineTab({ operations, isLoading, isError }: {
+ operations: ResellerOperationsData | undefined;
+ isLoading: boolean;
+ isError: boolean;
+}) {
  const { toast } = useToast();
- const { data: operations, isLoading } = useQuery<ResellerOperationsData>({
- queryKey: ["/api/admin/reseller-operations"]});
 
  if (isLoading) {
  return (
  <Card> <CardHeader> <Skeleton className="h-6 w-48" /> </CardHeader> <CardContent> <div className="space-y-3"> {[1, 2, 3, 4, 5].map((i) => (
  <Skeleton key={i} className="h-16 w-full" /> ))}
  </div> </CardContent> </Card> );
+ }
+
+ if (isError) {
+ return (
+ <Card> <CardContent className="py-12 text-center"> <AlertTriangle className="h-8 w-8 text-amber-500 mx-auto mb-3" /> <p className="text-sm font-medium">Failed to load client pipeline</p> </CardContent> </Card> );
  }
 
  const clients = operations?.clients || [];
@@ -192,7 +206,7 @@ function ClientPipelineTab() {
  variant="ghost" 
  size="sm"
  data-testid={`button-view-client-${client.id}`}
- onClick={() => toast({ title: "Client Details", description: `Viewing details for${client.clientName || "client"}` })}
+ onClick={() => toast({ title: "Client Details", description: `Viewing details for ${client.clientName || "client"}` })}
  > <ExternalLink className="h-4 w-4" /> </Button> </TableCell> </TableRow> ))}
  </TableBody> </Table> )}
  </CardContent> </Card> );
@@ -218,7 +232,7 @@ function PartnersTab() {
  };
  }
 
- const { data: response, isLoading } = useQuery<PaginatedResponse>({
+ const { data: response, isLoading, isError } = useQuery<PaginatedResponse>({
  queryKey: ["/api/reseller-partners"]});
 
  const partners = response?.data || [];
@@ -283,12 +297,13 @@ function PartnersTab() {
  </div> <p className="text-xs text-muted-foreground"> {activePartners.length} active
  </p> </CardContent> </Card> <Card> <CardHeader className="flex flex-row items-center justify-between gap-2 pb-2"> <CardTitle className="text-sm font-medium">Active Seats</CardTitle> <Building2 className="h-4 w-4 text-muted-foreground" /> </CardHeader> <CardContent> <div className="text-2xl font-bold" data-testid="text-total-seats"> {isLoading ? <Skeleton className="h-8 w-16" /> : totalSeats}
  </div> <p className="text-xs text-muted-foreground"> Across all partners
- </p> </CardContent> </Card> <Card> <CardHeader className="flex flex-row items-center justify-between gap-2 pb-2"> <CardTitle className="text-sm font-medium">Partner Revenue</CardTitle> <DollarSign className="h-4 w-4 text-muted-foreground" /> </CardHeader> <CardContent> <div className="text-2xl font-bold" data-testid="text-partner-revenue"> {isLoading ? <Skeleton className="h-8 w-16" /> : "$0"}
+ </p> </CardContent> </Card> <Card> <CardHeader className="flex flex-row items-center justify-between gap-2 pb-2"> <CardTitle className="text-sm font-medium">Partner Revenue</CardTitle> <DollarSign className="h-4 w-4 text-muted-foreground" /> </CardHeader> <CardContent> <div className="text-2xl font-bold" data-testid="text-partner-revenue"> {isLoading ? <Skeleton className="h-8 w-16" /> : "—"}
  </div> <p className="text-xs text-muted-foreground"> This month
- </p> </CardContent> </Card> </div> <Card> <CardHeader> <CardTitle>Partner Directory</CardTitle> <CardDescription>All registered reseller partners and their</CardDescription> </CardHeader> <CardContent> {isLoading ? (
+ </p> </CardContent> </Card> </div> <Card> <CardHeader> <CardTitle>Partner Directory</CardTitle> <CardDescription>All registered reseller partners and their account details, status, and seat allocations</CardDescription> </CardHeader> <CardContent> {isLoading ? (
  <div className="space-y-3"> {[1, 2, 3].map((i) => (
  <Skeleton key={i} className="h-16 w-full" /> ))}
- </div> ) : !partners?.length ? (
+ </div> ) : isError ? (
+ <div className="text-center py-12 text-muted-foreground"> <AlertTriangle className="h-10 w-10 mx-auto mb-3 text-amber-500" /> <p className="text-sm font-medium">Failed to load partner directory</p> </div> ) : !partners?.length ? (
  <div className="text-center py-12 text-muted-foreground"> <Handshake className="h-12 w-12 mx-auto mb-4 opacity-50" /> <p>No reseller partners yet</p> <p className="text-sm">Add your first partner to get started</p> </div> ) : (
  <Table> <TableHeader> <TableRow> <TableHead>Company</TableHead> <TableHead>Partner Code</TableHead> <TableHead>Tier</TableHead> <TableHead>Seats</TableHead> <TableHead>Status</TableHead> <TableHead>Joined</TableHead> </TableRow> </TableHeader> <TableBody> {partners.map((partner) => (
  <TableRow key={partner.id} data-testid={`row-partner-${partner.id}`}> <TableCell> <div> <p className="font-medium">{partner.companyName}</p> <p className="text-xs text-muted-foreground">{partner.contactEmail}</p> </div> </TableCell> <TableCell> <div className="flex items-center gap-2"> <code className="text-xs bg-muted px-2 py-1 rounded"> {partner.partnerCode}
@@ -311,6 +326,9 @@ function PartnersTab() {
 }
 
 export function ResellersContent({ showHeader = false }: ResellersContentProps) {
+ const { data: operations, isLoading: operationsLoading, isError: operationsError } = useQuery<ResellerOperationsData>({
+ queryKey: ["/api/admin/reseller-operations"]});
+
  return (
  <div className="space-y-6"> {showHeader && (
  <div className="flex items-center justify-between gap-4 flex-wrap"> <div> <h1 className="text-2xl font-bold tracking-tight" data-testid="text-resellers-title"> Reseller Partners
@@ -319,7 +337,7 @@ export function ResellersContent({ showHeader = false }: ResellersContentProps) 
  <Tabs defaultValue="operations" className="space-y-6"> <TabsList data-testid="tabs-reseller-views"> <TabsTrigger value="operations" data-testid="tab-operations"> <Activity className="h-4 w-4 mr-2" /> Operations Dashboard
  </TabsTrigger> <TabsTrigger value="pipeline" data-testid="tab-pipeline"> <Users className="h-4 w-4 mr-2" /> Client Pipeline
  </TabsTrigger> <TabsTrigger value="partners" data-testid="tab-partners"> <Handshake className="h-4 w-4 mr-2" /> Partners
- </TabsTrigger> </TabsList> <TabsContent value="operations" className="space-y-6"> <OperationsDashboardTab /> </TabsContent> <TabsContent value="pipeline" className="space-y-6"> <ClientPipelineTab /> </TabsContent> <TabsContent value="partners" className="space-y-6"> <PartnersTab /> </TabsContent> </Tabs> </div> );
+ </TabsTrigger> </TabsList> <TabsContent value="operations" className="space-y-6"> <OperationsDashboardTab operations={operations} isLoading={operationsLoading} isError={operationsError} /> </TabsContent> <TabsContent value="pipeline" className="space-y-6"> <ClientPipelineTab operations={operations} isLoading={operationsLoading} isError={operationsError} /> </TabsContent> <TabsContent value="partners" className="space-y-6"> <PartnersTab /> </TabsContent> </Tabs> </div> );
 }
 
 export default function HalogateAdminResellers() {

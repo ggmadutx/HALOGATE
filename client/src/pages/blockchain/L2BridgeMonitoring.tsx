@@ -74,7 +74,7 @@ export default function L2BridgeMonitoring() {
  const [activeTab, handleTabChange] = useTabUrl("/l2-bridge-monitoring", "overview", L2_VALID_TABS);
  const [selectedBridge, setSelectedBridge] = useState<string | null>(null);
 
- const { data: monitoringData, isLoading, refetch } = useQuery<{
+ const { data: monitoringData, isLoading, isError, refetch } = useQuery<{
  bridges: BridgeStatus[];
  flows: CrossChainFlow[];
  alerts: ComplianceAlert[];
@@ -123,6 +123,15 @@ export default function L2BridgeMonitoring() {
  if (isLoading) {
  return (
  <div className="space-y-6"> <Skeleton className="h-10 w-64" /> <Skeleton className="h-96 w-full" /> </div> );
+ }
+
+ if (isError) {
+  return (
+    <div className="flex items-center justify-center gap-2 py-12 text-destructive" data-testid="error-state">
+      <AlertTriangle className="h-5 w-5" />
+      <span>Failed to load data. Please refresh the page.</span>
+    </div>
+  );
  }
 
  return (

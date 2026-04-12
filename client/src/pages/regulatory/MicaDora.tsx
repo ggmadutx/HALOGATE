@@ -236,19 +236,19 @@ export default function MicaDora() {
  const { user } = useAuth();
  const orgProfileId = user?.orgProfileId || "";
 
- const { data: obligations, isLoading: obligationsLoading } = useQuery<Obligation[]>({
+ const { data: obligations, isLoading: obligationsLoading, isError: isErrorObligations } = useQuery<Obligation[]>({
  queryKey: ["/api/mica-dora/obligations", { orgProfileId }],
  enabled: !!orgProfileId});
 
- const { data: artifacts, isLoading: artifactsLoading } = useQuery<Artifact[]>({
+ const { data: artifacts, isLoading: artifactsLoading, isError: isErrorArtifacts } = useQuery<Artifact[]>({
  queryKey: ["/api/mica-dora/artifacts", { orgProfileId }],
  enabled: !!orgProfileId});
 
- const { data: ictControls, isLoading: ictControlsLoading } = useQuery<IctControl[]>({
+ const { data: ictControls, isLoading: ictControlsLoading, isError: isErrorIctControls } = useQuery<IctControl[]>({
  queryKey: ["/api/mica-dora/ict-controls", { orgProfileId }],
  enabled: !!orgProfileId});
 
- const { data: travelRuleTransmissions, isLoading: travelRuleLoading } = useQuery<TravelRuleTransmission[]>({
+ const { data: travelRuleTransmissions, isLoading: travelRuleLoading, isError: isErrorTravelRule } = useQuery<TravelRuleTransmission[]>({
  queryKey: ["/api/mica-dora/travel-rule", { orgProfileId }],
  enabled: !!orgProfileId});
 

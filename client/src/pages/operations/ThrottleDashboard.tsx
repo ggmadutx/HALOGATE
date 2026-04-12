@@ -95,11 +95,11 @@ interface AlertSummary {
 export default function ThrottleDashboard() {
  const { toast } = useToast();
 
- const { data: stats, isLoading: statsLoading, refetch: refetchStats } = useQuery<ThrottleStats>({
+ const { data: stats, isLoading: statsLoading, isError: statsError, refetch: refetchStats } = useQuery<ThrottleStats>({
  queryKey: ["/api/platform/throttle/stats"],
  refetchInterval: 5000});
 
- const { data: tenants, isLoading: tenantsLoading } = useQuery<TenantThrottleState[]>({
+ const { data: tenants, isLoading: tenantsLoading, isError: tenantsError } = useQuery<TenantThrottleState[]>({
  queryKey: ["/api/platform/throttle/tenants"],
  refetchInterval: 5000});
 

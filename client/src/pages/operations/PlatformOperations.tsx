@@ -70,13 +70,13 @@ function OperationsCenterContent() {
  severity: "low",
  workaround: ""});
 
- const { data: status, isLoading: statusLoading } = useQuery<OperationsStatus>({
+ const { data: status, isLoading: statusLoading, isError: statusError } = useQuery<OperationsStatus>({
  queryKey: ["/api/platform/operations/status"]});
 
- const { data: services, isLoading: servicesLoading } = useQuery<ServiceInfo[]>({
+ const { data: services, isLoading: servicesLoading, isError: servicesError } = useQuery<ServiceInfo[]>({
  queryKey: ["/api/platform/operations/services"]});
 
- const { data: knownIssues, isLoading: issuesLoading } = useQuery<KnownIssue[]>({
+ const { data: knownIssues, isLoading: issuesLoading, isError: issuesError } = useQuery<KnownIssue[]>({
  queryKey: ["/api/platform/operations/known-issues"]});
 
  const enableReadOnlyMutation = useMutation({

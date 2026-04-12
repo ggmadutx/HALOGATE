@@ -71,7 +71,7 @@ export default function LawEnforcement({ showHeader = true }: { showHeader?: boo
  const [selectedRequest, setSelectedRequest] = useState<LawEnforcementRequest | null>(null);
  const { toast } = useToast();
 
- const { data: requests, isLoading } = useQuery<LawEnforcementRequest[]>({
+ const { data: requests, isLoading, isError } = useQuery<LawEnforcementRequest[]>({
  queryKey: ["/api/law-enforcement"]});
 
  const form = useForm<FormData>({

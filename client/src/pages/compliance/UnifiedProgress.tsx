@@ -141,7 +141,7 @@ function ProgressSkeleton() {
 }
 
 export default function UnifiedProgress() {
- const { data, isLoading, error } = useQuery<UnifiedProgressData>({
+ const { data, isLoading, isError, error } = useQuery<UnifiedProgressData>({
  queryKey: ["/api/smart-automation/unified-progress"]});
 
  if (error) {

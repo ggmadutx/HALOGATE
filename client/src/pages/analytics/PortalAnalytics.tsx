@@ -176,16 +176,16 @@ function RecentActivityFeed({
 }
 
 export default function PortalAnalytics() {
- const { data: summary, isLoading: summaryLoading } = useQuery<AnalyticsSummary>({
+ const { data: summary, isLoading: summaryLoading, isError: summaryError } = useQuery<AnalyticsSummary>({
  queryKey: ["/api/platform/analytics/summary"]});
 
- const { data: eventsByType, isLoading: eventsLoading } = useQuery<EventsByType[]>({
+ const { data: eventsByType, isLoading: eventsLoading, isError: eventsError } = useQuery<EventsByType[]>({
  queryKey: ["/api/platform/analytics/events-by-type"]});
 
- const { data: activityTimeline, isLoading: timelineLoading } = useQuery<ActivityTimelineItem[]>({
+ const { data: activityTimeline, isLoading: timelineLoading, isError: timelineError } = useQuery<ActivityTimelineItem[]>({
  queryKey: ["/api/platform/analytics/activity-timeline"]});
 
- const { data: recentActivityResponse, isLoading: activityLoading } = useQuery<any>({
+ const { data: recentActivityResponse, isLoading: activityLoading, isError: activityError } = useQuery<any>({
  queryKey: ["/api/platform/analytics/recent-activity"]});
  const recentActivity: PortalActivityLog[] = Array.isArray(recentActivityResponse) ? recentActivityResponse : (recentActivityResponse?.data ?? recentActivityResponse?.items ?? []);
 

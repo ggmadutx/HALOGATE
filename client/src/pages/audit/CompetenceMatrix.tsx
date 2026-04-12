@@ -81,7 +81,7 @@ export default function CompetenceMatrix({ showHeader = true }: { showHeader?: b
  const [attestingIds, setAttestingIds] = useState<Set<number>>(new Set());
  const { toast } = useToast();
 
- const { data: entries, isLoading } = useQuery<any[]>({
+ const { data: entries, isLoading, isError } = useQuery<any[]>({
  queryKey: ["/api/competence-matrix"]});
 
  const { data: attestations } = useQuery<any[]>({
@@ -282,6 +282,15 @@ export default function CompetenceMatrix({ showHeader = true }: { showHeader?: b
  return (
  <div className={showHeader ? "container mx-auto p-6 space-y-6" : "space-y-6"} data-testid="loading-skeleton"> <Skeleton className="h-8 w-64" /> <div className="grid grid-cols-1 md:grid-cols-4 gap-4"> {[...Array(4)].map((_, i) => <Skeleton key={i} className="h-24" />)}
  </div> <Skeleton className="h-96" /> </div> );
+ }
+
+ if (isError) {
+   return (
+     <div className="flex items-center justify-center gap-2 py-12 text-destructive" data-testid="error-state">
+       <AlertTriangle className="h-5 w-5" />
+       <span>Failed to load data. Please refresh the page.</span>
+     </div>
+   );
  }
 
  return (

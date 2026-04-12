@@ -229,20 +229,20 @@ export default function ConsentManagement() {
  
  const { toast } = useToast();
 
- const { data: categories, isLoading: categoriesLoading } = useQuery<CookieCategory[]>({
+ const { data: categories, isLoading: categoriesLoading, isError: categoriesError } = useQuery<CookieCategory[]>({
  queryKey: ["/api/cookie-categories"]});
 
- const { data: consentRecords, isLoading: recordsLoading } = useQuery<ConsentRecord[]>({
+ const { data: consentRecords, isLoading: recordsLoading, isError: recordsError } = useQuery<ConsentRecord[]>({
  queryKey: ["/api/consent-records"]});
 
- const { data: scanners, isLoading: scannersLoading } = useQuery<CookieScanner[]>({
+ const { data: scanners, isLoading: scannersLoading, isError: scannersError } = useQuery<CookieScanner[]>({
  queryKey: ["/api/cookie-scanners"]});
 
- const { data: scanResults, isLoading: resultsLoading } = useQuery<{ scanner: CookieScanner; results: ScanResult[] }>({
+ const { data: scanResults, isLoading: resultsLoading, isError: resultsError } = useQuery<{ scanner: CookieScanner; results: ScanResult[] }>({
  queryKey: ["/api/cookie-scanners", selectedScannerId, "results"],
  enabled: !!selectedScannerId && isResultsDialogOpen});
 
- const { data: geoRules, isLoading: geoRulesLoading } = useQuery<GeoConsentRule[]>({
+ const { data: geoRules, isLoading: geoRulesLoading, isError: geoRulesError } = useQuery<GeoConsentRule[]>({
  queryKey: ["/api/geo-consent-rules"]});
 
  const { data: detectedRegion } = useQuery<{ regionCode: string; regionName: string; matchedRule?: GeoConsentRule }>({

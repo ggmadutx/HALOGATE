@@ -109,7 +109,7 @@ const traditionalTiers: PricingTier[] = [
   {
     id: "professional",
     name: "Professional",
-    description: "Replace your DSAR tracker, vendor spreadsheet, and compliance",
+    description: "Replace your DSAR tracker, vendor spreadsheet, and compliance silos with one unified platform",
     annualPrice: 54000,
     annualDisplay: "$54,000",
     icon: Shield,
@@ -250,7 +250,7 @@ const blockchainTiers: PricingTier[] = [
   {
     id: "protocol",
     name: "Protocol",
-    description: "Everything a DeFi protocol needs to operate under",
+    description: "Everything a DeFi protocol needs to operate under MiCA, DORA, and digital asset regulation",
     annualPrice: 75000,
     annualDisplay: "$75,000",
     icon: Wallet,
@@ -319,7 +319,7 @@ const blockchainTiers: PricingTier[] = [
   {
     id: "global",
     name: "Global",
-    description: "Autonomous blockchain compliance at institutional scale",
+    description: "Autonomous compliance monitoring at institutional scale",
     annualPrice: 300000,
     annualDisplay: "$300,000+",
     icon: Globe,
@@ -341,7 +341,7 @@ const blockchainTiers: PricingTier[] = [
     features: [
       "All Exchange features, plus:",
       "Zero-knowledge compliance proofs — attest to regulators without revealing underlying data",
-      "Autonomous blockchain compliance agents — continuous monitoring across 30+ networks",
+      "Autonomous compliance agents — continuous monitoring across 30+ networks",
       "Predictive risk analytics — control failure forecasting and audit readiness scoring",
       "Multi-jurisdiction VASP licensing and sovereign regulatory reporting (CARF)",
       "GENIUS Act compliance and DAO governance frameworks",
@@ -377,7 +377,7 @@ const blockchainTiers: PricingTier[] = [
     },
     features: [
       "Everything in Global, plus:",
-      "Private Dedicated Instance — Isolated blockchain compliance infrastructure",
+      "Private Dedicated Instance — Isolated compliance infrastructure",
       "BYOK (Bring Your Own Key) Management — Cryptographic sovereignty",
       "Cross-Chain Sovereign Proofs — Real-time attestations to National Competent Authorities",
       "Private Chain Node Support — Compliance for permissioned and private networks",

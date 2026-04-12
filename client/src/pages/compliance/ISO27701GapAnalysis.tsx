@@ -393,19 +393,29 @@ export default function ISO27701GapAnalysis() {
  const [selectedControl, setSelectedControl] = useState<ISO27701Control | null>(null);
  const [detailDialogOpen, setDetailDialogOpen] = useState(false);
 
- const { data: summaryData, isLoading: summaryLoading } = useQuery<SummaryResponse>({
+ const { data: summaryData, isLoading: summaryLoading, isError: summaryError } = useQuery<SummaryResponse>({
  queryKey: ["/api/iso-27701/summary"]});
 
- const { data: controlsData, isLoading: controlsLoading } = useQuery<ISO27701Control[]>({
+ const { data: controlsData, isLoading: controlsLoading, isError: controlsError } = useQuery<ISO27701Control[]>({
  queryKey: ["/api/iso-27701/controls"]});
 
- const { data: categoriesData, isLoading: categoriesLoading } = useQuery<CategoryWithControls[]>({
+ const { data: categoriesData, isLoading: categoriesLoading, isError: categoriesError } = useQuery<CategoryWithControls[]>({
  queryKey: ["/api/iso-27701/categories"]});
 
  const isLoading = summaryLoading || controlsLoading || categoriesLoading;
+ const isError = summaryError || controlsError || categoriesError;
 
  if (isLoading) {
  return <LoadingSkeleton />;
+ }
+
+ if (isError) {
+   return (
+     <div className="flex items-center justify-center gap-2 py-12 text-destructive" data-testid="error-state">
+       <AlertTriangle className="h-5 w-5" />
+       <span>Failed to load data. Please refresh the page.</span>
+     </div>
+   );
  }
 
  const summary = summaryData?.overall ?? {

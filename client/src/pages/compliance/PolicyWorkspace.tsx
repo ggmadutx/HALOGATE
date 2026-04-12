@@ -274,18 +274,18 @@ export default function PolicyWorkspace() {
  return () => clearTimeout(timer);
  }, [searchInput]);
 
- const { data: policies = [], isLoading: policiesLoading } = useQuery<Policy[]>({
+ const { data: policies = [], isLoading: policiesLoading, isError: policiesError } = useQuery<Policy[]>({
  queryKey: ['/api/policies', { search: searchQuery }]});
 
  // Use static template library which has 327 real templates vs database which has fewer
- const { data: templatesResponse, isLoading: templatesLoading } = useQuery<{ templates: PolicyTemplate[]; total: number }>({
+ const { data: templatesResponse, isLoading: templatesLoading, isError: templatesError } = useQuery<{ templates: PolicyTemplate[]; total: number }>({
  queryKey: ['/api/template-library/policies']});
  const templates = templatesResponse?.templates || [];
 
- const { data: drafts = [], isLoading: draftsLoading } = useQuery<DraftPolicy[]>({
+ const { data: drafts = [], isLoading: draftsLoading, isError: draftsError } = useQuery<DraftPolicy[]>({
  queryKey: ['/api/policy-drafts', { search: searchQuery }]});
 
- const { data: versionHistory = [], isLoading: historyLoading } = useQuery<VersionEntry[]>({
+ const { data: versionHistory = [], isLoading: historyLoading, isError: historyError } = useQuery<VersionEntry[]>({
  queryKey: ['/api/policy-version-history']});
 
  const { data: teamMembers = [] } = useQuery<TeamMember[]>({

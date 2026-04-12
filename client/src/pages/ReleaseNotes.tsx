@@ -73,7 +73,7 @@ export default function ReleaseNotes() {
  const { toast } = useToast();
  const [filter, setFilter] = useState<string>("all");
 
- const { data: notesResp, isLoading } = useQuery({ queryKey: ["/api/release-notes"], staleTime: 5 * 60 * 1000 });
+ const { data: notesResp, isLoading, isError } = useQuery({ queryKey: ["/api/release-notes"], staleTime: 5 * 60 * 1000 });
  const { data: unreadResp } = useQuery({ queryKey: ["/api/release-notes/unread-count"], staleTime: 5 * 60 * 1000 });
 
  const notes = (notesResp as any)?.data || [];

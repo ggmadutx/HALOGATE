@@ -26,6 +26,7 @@ import {
   Target,
   RefreshCw,
   AlertCircle,
+  AlertTriangle,
   CheckCircle2,
   Users,
   Calendar,
@@ -386,7 +387,7 @@ function StripeConnectWidget({ data, isLoading }: { data?: PartnerDashboardOverv
 }
 
 function ApprovalStatusWidget() {
-  const { data: actionStatus, isLoading } = useQuery<ActionStatusData>({
+  const { data: actionStatus, isLoading, isError } = useQuery<ActionStatusData>({
     queryKey: ["/api/partner/action-status"]
   });
 

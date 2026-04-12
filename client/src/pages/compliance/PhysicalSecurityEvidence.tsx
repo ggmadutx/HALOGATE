@@ -85,12 +85,21 @@ function verificationBadgeVariant(status: string | null | undefined): "default" 
 }
 
 function ProviderControlsTab() {
- const { data, isLoading } = useQuery<ApiResponse<PhysicalSecurityControl[]>>({
+ const { data, isLoading, isError } = useQuery<ApiResponse<PhysicalSecurityControl[]>>({
  queryKey: ["/api/physical-security/controls"]});
 
  const controls = data?.data || [];
 
  if (isLoading) return <LoadingSkeleton />;
+
+ if (isError) {
+   return (
+     <div className="flex items-center justify-center gap-2 py-12 text-destructive" data-testid="error-state">
+       <AlertTriangle className="h-5 w-5" />
+       <span>Failed to load data. Please refresh the page.</span>
+     </div>
+   );
+ };
 
  return (
  <div className="space-y-4" data-testid="tab-provider-controls"> <Card> <CardHeader> <CardTitle className="text-lg" data-testid="text-provider-controls-title">Provider Security Controls</CardTitle> <CardDescription>Cloud provider physical security controls mapped</CardDescription> </CardHeader> <CardContent> {controls.length === 0 ? (
@@ -114,12 +123,21 @@ function ProviderControlsTab() {
 }
 
 function SharedResponsibilityTab() {
- const { data, isLoading } = useQuery<ApiResponse<PhysicalSecurityControl[]>>({
+ const { data, isLoading, isError } = useQuery<ApiResponse<PhysicalSecurityControl[]>>({
  queryKey: ["/api/physical-security/controls"]});
 
  const controls = data?.data || [];
 
  if (isLoading) return <LoadingSkeleton />;
+
+ if (isError) {
+   return (
+     <div className="flex items-center justify-center gap-2 py-12 text-destructive" data-testid="error-state">
+       <AlertTriangle className="h-5 w-5" />
+       <span>Failed to load data. Please refresh the page.</span>
+     </div>
+   );
+ };
 
  const providerControls = controls.filter((c) => c.responsibilityModel?.toLowerCase() === "provider");
  const sharedControls = controls.filter((c) => c.responsibilityModel?.toLowerCase() === "shared");
@@ -159,12 +177,21 @@ function SharedResponsibilityTab() {
 }
 
 function AttestationsTab() {
- const { data, isLoading } = useQuery<ApiResponse<PhysicalSecurityControl[]>>({
+ const { data, isLoading, isError } = useQuery<ApiResponse<PhysicalSecurityControl[]>>({
  queryKey: ["/api/physical-security/controls"]});
 
  const controls = data?.data || [];
 
  if (isLoading) return <LoadingSkeleton />;
+
+ if (isError) {
+   return (
+     <div className="flex items-center justify-center gap-2 py-12 text-destructive" data-testid="error-state">
+       <AlertTriangle className="h-5 w-5" />
+       <span>Failed to load data. Please refresh the page.</span>
+     </div>
+   );
+ };
 
  const attestations = controls.filter((c) => c.certificationName);
 
@@ -206,7 +233,7 @@ function AttestationsTab() {
 }
 
 export default function PhysicalSecurityEvidence() {
- const { data: summaryData, isLoading } = useQuery<ApiResponse<PhysicalSecuritySummary>>({
+ const { data: summaryData, isLoading, isError } = useQuery<ApiResponse<PhysicalSecuritySummary>>({
  queryKey: ["/api/physical-security/summary"]});
 
  const summary = summaryData?.data || {

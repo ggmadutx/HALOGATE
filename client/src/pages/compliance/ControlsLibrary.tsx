@@ -359,10 +359,10 @@ export default function ControlsLibrary() {
  }).length;
  };
  
- const { data: stats, isLoading } = useQuery<ControlsLibraryStats>({
+ const { data: stats, isLoading, isError } = useQuery<ControlsLibraryStats>({
  queryKey: ["/api/controls-library/stats"]});
 
- const { data: controlsData, isLoading: isLoadingControls } = useQuery<ControlsListResponse>({
+ const { data: controlsData, isLoading: isLoadingControls, isError: isErrorControls } = useQuery<ControlsListResponse>({
  queryKey: ["/api/controls-library/list", frameworkFilter],
  queryFn: async () => {
   const params = new URLSearchParams({ limit: "500" });

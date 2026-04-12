@@ -140,10 +140,10 @@ export default function DeFiCompliance() {
  const [activeTab, handleTabChange] = useTabUrl("/defi-compliance", "protocols", DEFI_VALID_TABS);
  const { toast } = useToast();
 
- const { data: protocolsData, isLoading: protocolsLoading } = useQuery<{ protocols: DeFiProtocol[]; total: number }>({
+ const { data: protocolsData, isLoading: protocolsLoading, isError: protocolsError } = useQuery<{ protocols: DeFiProtocol[]; total: number }>({
  queryKey: ["/api/defi/protocols"]});
 
- const { data: transactionsData, isLoading: transactionsLoading } = useQuery<{ transactions: DeFiTransaction[]; total: number }>({
+ const { data: transactionsData, isLoading: transactionsLoading, isError: transactionsError } = useQuery<{ transactions: DeFiTransaction[]; total: number }>({
  queryKey: ["/api/defi/transactions"]});
 
  const form = useForm<ProtocolFormData>({

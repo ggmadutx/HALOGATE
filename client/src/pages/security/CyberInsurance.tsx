@@ -63,7 +63,7 @@ export default function CyberInsurance() {
  const { toast } = useToast();
  const queryClient = useQueryClient();
 
- const { data: policies = [], isLoading } = useQuery<InsurancePolicy[]>({
+ const { data: policies = [], isLoading, isError } = useQuery<InsurancePolicy[]>({
  queryKey: ["/api/insurance/policies"]});
 
  const createMutation = useMutation({

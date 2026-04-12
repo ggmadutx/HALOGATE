@@ -531,15 +531,15 @@ export default function OccCryptoCustodyAuditProgram() {
  return domains;
  }, []);
 
- const { data: examEvidence = [], isLoading: examLoading } = useQuery<any[]>({
+ const { data: examEvidence = [], isLoading: examLoading, isError: examError } = useQuery<any[]>({
  queryKey: ["/api/occ/examination-evidence"]});
  const { data: examStats } = useQuery<any>({
  queryKey: ["/api/occ/examination-evidence/stats"]});
- const { data: supervisoryActions = [], isLoading: supervisoryLoading } = useQuery<any[]>({
+ const { data: supervisoryActions = [], isLoading: supervisoryLoading, isError: supervisoryError } = useQuery<any[]>({
  queryKey: ["/api/occ/supervisory-actions"]});
  const { data: supervisoryStats } = useQuery<any>({
  queryKey: ["/api/occ/supervisory-actions/stats"]});
- const { data: ilCompliance = [], isLoading: ilLoading } = useQuery<any[]>({
+ const { data: ilCompliance = [], isLoading: ilLoading, isError: ilError } = useQuery<any[]>({
  queryKey: ["/api/occ/il-compliance"]});
  const { data: ilStats } = useQuery<any>({
  queryKey: ["/api/occ/il-compliance/stats"]});

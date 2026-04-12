@@ -333,7 +333,7 @@ export default function HalogateTrust() {
  </div> </CardContent> </Card> </div> </section> {/* Cryptographic Integrity - Our Differentiator */}
  <section className="py-12 px-4 sm:px-6 border-t border-border" id="cryptographic-integrity"> <div className="max-w-4xl mx-auto"> <div className="text-center mb-8"> <Badge className="mb-4 bg-primary/20 text-primary border-primary/30 text-xs uppercase tracking-wide"> Our Differentiator
  </Badge> <h2 className="text-2xl font-bold text-foreground mb-4 flex items-center justify-center gap-2"> <Fingerprint className="h-6 w-6 text-primary" /> Cryptographic Integrity Stamping
- </h2> <p className="text-muted-foreground max-w-2xl mx-auto"> As a blockchain compliance platform, we practice what we preach. Every policy and procedure 
+ </h2> <p className="text-muted-foreground max-w-2xl mx-auto"> As a compliance platform built for regulated industries, we practice what we preach. Every policy and procedure
  is cryptographically stamped with verifiable SHA-256 hashes.
  </p> </div> <Card className="bg-card border-border mb-6"> <CardContent className="p-6"> <div className="grid md:grid-cols-2 gap-6"> <div> <h3 className="font-semibold text-foreground mb-3 flex items-center gap-2"> <Hash className="h-4 w-4 text-primary" /> What We Stamp
  </h3> <ul className="space-y-2 text-sm text-muted-foreground"> <li className="flex items-center gap-2"> <CheckCircle2 className="h-3 w-3 text-emerald-400" /> 15 security policies (POL-001 to POL-015)

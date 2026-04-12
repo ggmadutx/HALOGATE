@@ -81,7 +81,7 @@ function ScoreColor(score: number) {
 export default function PartnerHipaaReadiness() {
  const [activeTab, setActiveTab] = useState("overview");
 
- const { data: clientStatuses = [], isLoading, refetch } = useQuery<ClientHipaaReadiness[]>({
+ const { data: clientStatuses = [], isLoading, isError, refetch } = useQuery<ClientHipaaReadiness[]>({
  queryKey: ["/api/reseller/hipaa-readiness"]});
 
  const hipaaClients = clientStatuses.filter(c => c.hasHipaaFramework);
@@ -112,7 +112,8 @@ export default function PartnerHipaaReadiness() {
  </TabsTrigger> <TabsTrigger value="documents" data-testid="tab-documents"> <FileText className="h-3.5 w-3.5 mr-1.5" /> HIPAA Document Kit
  </TabsTrigger> </TabsList> <TabsContent value="overview" className="space-y-4 mt-4"> <Card data-testid="card-client-overview"> <CardHeader> <CardTitle className="text-base">Client HIPAA Compliance Status</CardTitle> <CardDescription>HIPAA readiness scores</CardDescription> </CardHeader> <CardContent> {isLoading ? (
  <div className="space-y-3"> {[1, 2, 3].map(i => <Skeleton key={i} className="h-12 w-full" />)}
- </div> ) : displayClients.length === 0 ? (
+ </div> ) : isError ? (
+ <div className="flex items-center justify-center gap-2 py-8 text-destructive" data-testid="error-hipaa-data"> <AlertTriangle className="h-5 w-5 shrink-0" /> <span className="text-sm">Failed to load HIPAA readiness data. Please try again.</span> </div> ) : displayClients.length === 0 ? (
  <p className="text-sm text-muted-foreground text-center py-8">No healthcare clients found</p> ) : (
  <Table> <TableHeader> <TableRow> <TableHead>Client</TableHead> <TableHead>Tier</TableHead> <TableHead>HIPAA Score</TableHead> <TableHead>Admin / Physical / Technical</TableHead> <TableHead>BAA</TableHead> <TableHead>Training</TableHead> <TableHead>Open Findings</TableHead> <TableHead>Last Snapshot</TableHead> </TableRow> </TableHeader> <TableBody> {displayClients.map((client, i) => (
  <TableRow

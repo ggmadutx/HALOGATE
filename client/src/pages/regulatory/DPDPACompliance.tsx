@@ -131,16 +131,16 @@ export default function DPDPACompliance() {
  const { toast } = useToast();
  const [deployedTemplates, setDeployedTemplates] = useState<Set<string>>(new Set());
 
- const { data: legalBases, isLoading: loadingBases } = useQuery<LegalBasis[]>({
+ const { data: legalBases, isLoading: loadingBases, isError: isErrorBases } = useQuery<LegalBasis[]>({
  queryKey: ["/api/dpdpa/legal-bases"]});
 
- const { data: rights, isLoading: loadingRights } = useQuery<DataPrincipalRight[]>({
+ const { data: rights, isLoading: loadingRights, isError: isErrorRights } = useQuery<DataPrincipalRight[]>({
  queryKey: ["/api/dpdpa/rights"]});
 
- const { data: checklist, isLoading: loadingChecklist } = useQuery<ChecklistCategory[]>({
+ const { data: checklist, isLoading: loadingChecklist, isError: isErrorChecklist } = useQuery<ChecklistCategory[]>({
  queryKey: ["/api/dpdpa/checklist"]});
 
- const { data: templates, isLoading: loadingTemplates } = useQuery<{ policies: Template[]; assessments: Template[] }>({
+ const { data: templates, isLoading: loadingTemplates, isError: isErrorTemplates } = useQuery<{ policies: Template[]; assessments: Template[] }>({
  queryKey: ["/api/dpdpa/templates"]});
 
  const isLoading = loadingBases || loadingRights || loadingChecklist || loadingTemplates;

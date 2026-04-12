@@ -160,7 +160,7 @@ export function ApplicationsContent({ showHeader = false }: ApplicationsContentP
  const [esignModalOpen, setEsignModalOpen] = useState(false);
  const [partnerForEsign, setPartnerForEsign] = useState<PartnerApplication | null>(null);
 
- const { data: rawApplications, isLoading } = useQuery<ResellerPartner[]>({
+ const { data: rawApplications, isLoading, isError } = useQuery<ResellerPartner[]>({
  queryKey: ["/api/partner-applications"]});
 
  const applications: PartnerApplication[] = rawApplications?.map(mapPartnerToApplication) || [];

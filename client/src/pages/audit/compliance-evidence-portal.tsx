@@ -181,7 +181,7 @@ function ComplianceEvidencePortalInner({ showPageChrome = true }: { showPageChro
  const [typeFilter, setTypeFilter] = useState<string>("all");
  const [searchQuery, setSearchQuery] = useState<string>("");
 
- const { data: healthData, isLoading: healthLoading, refetch: refetchHealth, isFetching: healthFetching } = useQuery<ChainHealthData>({
+ const { data: healthData, isLoading: healthLoading, isError: isErrorHealth, refetch: refetchHealth, isFetching: healthFetching } = useQuery<ChainHealthData>({
  queryKey: ["/api/chain-evidence/health"],
  queryFn: async () => {
  const response = await fetch("/api/chain-evidence/health");
@@ -190,7 +190,7 @@ function ComplianceEvidencePortalInner({ showPageChrome = true }: { showPageChro
  },
  refetchInterval: 30000});
 
- const { data: evidenceData, isLoading: evidenceLoading, refetch: refetchEvidence, isFetching: evidenceFetching } = useQuery<RecentEvidenceResponse>({
+ const { data: evidenceData, isLoading: evidenceLoading, isError: isErrorEvidence, refetch: refetchEvidence, isFetching: evidenceFetching } = useQuery<RecentEvidenceResponse>({
  queryKey: ["/api/chain-evidence/recent", { limit: 50 }],
  queryFn: async () => {
  const response = await fetch("/api/chain-evidence/recent?limit=50");

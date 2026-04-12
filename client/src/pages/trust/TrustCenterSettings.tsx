@@ -283,14 +283,14 @@ export default function TrustCenterSettings() {
  const [cssExpanded, setCssExpanded] = useState(false);
  const [domainVerificationStatus, setDomainVerificationStatus] = useState<"pending" | "verified" | "failed" | null>(null);
 
- const { data: configData, isLoading: configLoading } = useQuery<{
+ const { data: configData, isLoading: configLoading, isError: configError } = useQuery<{
  config: TrustCenterConfig | null;
  suggestedSlug?: string;
  companyName?: string;
  }>({
  queryKey: ["/api/trust-center/config"]});
 
- const { data: publications, isLoading: pubLoading } = useQuery<Publication[]>({
+ const { data: publications, isLoading: pubLoading, isError: pubError } = useQuery<Publication[]>({
  queryKey: ["/api/trust-center/publications"]});
 
  const form = useForm<ConfigFormData>({
@@ -407,6 +407,15 @@ export default function TrustCenterSettings() {
  if (configLoading) {
  return (
  <div className="space-y-6"> <Skeleton className="h-8 w-64" /> <Skeleton className="h-[400px] w-full" /> </div> );
+ }
+
+ if (configError) {
+  return (
+    <div className="flex items-center justify-center gap-2 py-12 text-destructive" data-testid="error-state">
+      <AlertTriangle className="h-5 w-5" />
+      <span>Failed to load data. Please refresh the page.</span>
+    </div>
+  );
  }
 
  return (

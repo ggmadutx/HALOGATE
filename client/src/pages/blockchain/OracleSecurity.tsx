@@ -36,7 +36,7 @@ const formatStatus = (status: string): string => {
 };
 
 function OracleSecurityContent({ showHeader = true }: { showHeader?: boolean }) {
- const { data, isLoading } = useQuery<any>({
+ const { data, isLoading, isError } = useQuery<any>({
  queryKey: ["/api/oracle-security"]});
 
  const stats = data?.stats ?? {

@@ -84,11 +84,11 @@ function QuickActionButton({
 }
 
 function StatusCards() {
-  const { data: summaryRaw, isLoading: summaryLoading } = useQuery<ApiEnvelope<AutomationSummaryData> | AutomationSummaryData>({
+  const { data: summaryRaw, isLoading: summaryLoading, isError: summaryError } = useQuery<ApiEnvelope<AutomationSummaryData> | AutomationSummaryData>({
     queryKey: ["/api/automation/summary"],
   });
 
-  const { data: agentMetricsRaw, isLoading: agentsLoading } = useQuery<ApiEnvelope<AgentMetricsData> | AgentMetricsData>({
+  const { data: agentMetricsRaw, isLoading: agentsLoading, isError: agentsError } = useQuery<ApiEnvelope<AgentMetricsData> | AgentMetricsData>({
     queryKey: ["/api/agents/metrics/aggregate"],
   });
 

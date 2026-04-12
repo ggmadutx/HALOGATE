@@ -231,12 +231,21 @@ function AuditScheduleTab() {
  const [editAudit, setEditAudit] = useState<Audit | undefined>();
  const [editOpen, setEditOpen] = useState(false);
 
- const { data, isLoading } = useQuery<ApiResponse<Audit[]>>({
+ const { data, isLoading, isError } = useQuery<ApiResponse<Audit[]>>({
  queryKey: ["/api/internal-audit/schedule"]});
 
  const schedule = data?.data || [];
 
  if (isLoading) return <LoadingSkeleton />;
+
+ if (isError) {
+   return (
+     <div className="flex items-center justify-center gap-2 py-12 text-destructive" data-testid="error-state">
+       <AlertTriangle className="h-5 w-5" />
+       <span>Failed to load data. Please refresh the page.</span>
+     </div>
+   );
+ };
 
  return (
  <div className="space-y-4"> <Card> <CardHeader className="flex flex-row items-center justify-between gap-2 flex-wrap"> <div> <CardTitle className="text-lg">Audit Schedule</CardTitle> <CardDescription>Planned and upcoming audits ordered by date</CardDescription> </div> <Button onClick={() => setAddOpen(true)} data-testid="button-schedule-audit"> <Plus className="h-4 w-4 mr-2" /> Schedule Audit
@@ -270,12 +279,21 @@ function AuditDetailsTab() {
  const [editAudit, setEditAudit] = useState<Audit | undefined>();
  const [editOpen, setEditOpen] = useState(false);
 
- const { data, isLoading } = useQuery<ApiResponse<Audit[]>>({
+ const { data, isLoading, isError } = useQuery<ApiResponse<Audit[]>>({
  queryKey: ["/api/internal-audit/audits"]});
 
  const audits = data?.data || [];
 
  if (isLoading) return <LoadingSkeleton />;
+
+ if (isError) {
+   return (
+     <div className="flex items-center justify-center gap-2 py-12 text-destructive" data-testid="error-state">
+       <AlertTriangle className="h-5 w-5" />
+       <span>Failed to load data. Please refresh the page.</span>
+     </div>
+   );
+ };
 
  if (audits.length === 0) {
  return (
@@ -336,16 +354,25 @@ function AuditDetailsTab() {
 }
 
 function SummaryDashboardTab() {
- const { data: summaryData, isLoading: summaryLoading } = useQuery<ApiResponse<AuditSummary>>({
+ const { data: summaryData, isLoading: summaryLoading, isError: summaryError } = useQuery<ApiResponse<AuditSummary>>({
  queryKey: ["/api/internal-audit/summary"]});
 
- const { data: auditsData, isLoading: auditsLoading } = useQuery<ApiResponse<Audit[]>>({
+ const { data: auditsData, isLoading: auditsLoading, isError: auditsError } = useQuery<ApiResponse<Audit[]>>({
  queryKey: ["/api/internal-audit/audits"]});
 
- const { data: scheduleData, isLoading: scheduleLoading } = useQuery<ApiResponse<Audit[]>>({
+ const { data: scheduleData, isLoading: scheduleLoading, isError: scheduleError } = useQuery<ApiResponse<Audit[]>>({
  queryKey: ["/api/internal-audit/schedule"]});
 
  if (summaryLoading || auditsLoading || scheduleLoading) return <LoadingSkeleton />;
+
+ if (summaryError || auditsError || scheduleError) {
+   return (
+     <div className="flex items-center justify-center gap-2 py-12 text-destructive" data-testid="error-state">
+       <AlertTriangle className="h-5 w-5" />
+       <span>Failed to load data. Please refresh the page.</span>
+     </div>
+   );
+ }
 
  const summary = summaryData?.data;
  const audits = auditsData?.data || [];
@@ -400,7 +427,7 @@ function SummaryDashboardTab() {
 }
 
 export default function InternalAuditProgram() {
- const { data: summaryData, isLoading } = useQuery<ApiResponse<AuditSummary>>({
+ const { data: summaryData, isLoading, isError } = useQuery<ApiResponse<AuditSummary>>({
  queryKey: ["/api/internal-audit/summary"]});
 
  const summary = summaryData?.data;

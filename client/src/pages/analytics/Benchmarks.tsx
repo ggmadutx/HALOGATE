@@ -108,7 +108,7 @@ export default function Benchmarks() {
  const [selectedIndustry, setSelectedIndustry] = useState("defi");
  const { toast } = useToast();
 
- const { data: comparison, isLoading } = useQuery<BenchmarkComparison>({
+ const { data: comparison, isLoading, isError } = useQuery<BenchmarkComparison>({
  queryKey: ["/api/benchmarks/comparison", selectedIndustry],
  queryFn: async () => {
  const response = await fetch(`/api/benchmarks/comparison?industry=${selectedIndustry}`, {
@@ -167,6 +167,15 @@ export default function Benchmarks() {
  <div className="space-y-6"> <div className="flex items-center justify-between gap-4 flex-wrap"> <div> <Skeleton className="h-8 w-64 mb-2" /> <Skeleton className="h-4 w-96" /> </div> <div className="flex items-center gap-3 flex-wrap"> <Skeleton className="h-9 w-40" /> <Skeleton className="h-9 w-36" /> </div> </div> <div className="grid gap-4 md:grid-cols-4"> {[1, 2, 3, 4].map((i) => (
  <Card key={i}> <CardHeader className="pb-2"> <Skeleton className="h-4 w-24" /> </CardHeader> <CardContent> <Skeleton className="h-8 w-16" /> </CardContent> </Card> ))}
  </div> <Skeleton className="h-80 w-full" /> </div> );
+ }
+
+ if (isError) {
+   return (
+     <div className="flex items-center justify-center gap-2 py-12 text-destructive" data-testid="error-state">
+       <AlertTriangle className="h-5 w-5" />
+       <span>Failed to load data. Please refresh the page.</span>
+     </div>
+   );
  }
 
  const summary = comparison?.summary || {

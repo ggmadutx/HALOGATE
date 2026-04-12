@@ -52,6 +52,7 @@ import {
 } from "lucide-react";
 import { Link } from "wouter";
 import { format, differenceInDays, differenceInHours } from "date-fns";
+import { formatCurrencyCents as formatCurrency } from "@/lib/adminUtils";
 
 const halogateLogoUrl = "/images/halogate-logo.jpg";
 
@@ -115,15 +116,6 @@ const tierColors: Record<string, string> = {
   business: "bg-purple-500/20 text-purple-600 dark:text-purple-400",
   enterprise: "bg-amber-500/20 text-amber-600 dark:text-amber-400"
 };
-
-function formatCurrency(cents: number): string {
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0
-  }).format(cents / 100);
-}
 
 function getHealthIcon(score: number) {
   if (score >= 80) return <CheckCircle2 className="h-4 w-4 text-green-500" />;

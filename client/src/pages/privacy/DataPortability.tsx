@@ -109,7 +109,7 @@ export default function DataPortability() {
  const orgProfileId = user?.orgProfileId;
  const [selectedCategories, setSelectedCategories] = useState<string[]>(DATA_CATEGORIES.map(c => c.key));
 
- const { data: exports, isLoading } = useQuery<TenantExport[]>({
+ const { data: exports, isLoading, isError } = useQuery<TenantExport[]>({
  queryKey: ["/api/tenant-exports", orgProfileId],
  enabled: !!orgProfileId,
  refetchInterval: (query) => {

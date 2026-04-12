@@ -208,7 +208,7 @@ function FrameworkCard({
 // ============================================================================
 
 export default function OperationsCommandCenter() {
- const { data: overview, isLoading, refetch, isRefetching } = useOperationsOverview();
+ const { data: overview, isLoading, isError, refetch, isRefetching } = useOperationsOverview();
  const { data: health } = usePlatformHealth();
  const { data: frameworksData, isLoading: isLoadingFrameworks } = useFrameworks();
  const reseedMutation = useReseedFramework();
@@ -302,6 +302,11 @@ export default function OperationsCommandCenter() {
  const handleStartTour = () => {
  startTour();
  };
+
+ if (isError) {
+ return (
+ <div className="space-y-6"> <div className="flex items-center gap-3"> <div className="p-2.5 rounded-lg bg-blue-500/10 border border-blue-500/30"> <Activity className="h-6 w-6 text-blue-600" /> </div> <h1 className="text-2xl font-bold tracking-tight">Operations Command Center</h1> </div> <Card className="border-amber-500/30"> <CardContent className="flex flex-col items-center justify-center py-12 text-muted-foreground" data-testid="operations-command-error"> <AlertTriangle className="h-10 w-10 text-amber-500 mb-3" /> <p className="text-sm font-medium">Failed to load operations data</p> <Button variant="outline" size="sm" className="mt-3" onClick={handleRefresh}>Retry</Button> </CardContent> </Card> </div> );
+ }
 
  return (
  <div className="space-y-6"> {/* Header */}

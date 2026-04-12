@@ -32,7 +32,7 @@ export default function ValidationHub() {
   const orgId = user?.orgProfileId || "F4R5_VnJ6rP3JqF97g8_k"; // Fallback for drill/demo
 
   // Fetch justifications for the organization
-  const { data: justifications, isLoading } = useQuery<any[]>({
+  const { data: justifications, isLoading, isError } = useQuery<any[]>({
     queryKey: [`/api/compliance-justifications/org/${orgId}`],
   });
 
@@ -85,6 +85,15 @@ export default function ValidationHub() {
 
   if (isLoading) {
     return <div className="p-8 space-y-6 bg-[#0a0b0d] min-h-screen text-slate-200"><Skeleton className="h-[600px] w-full" /></div>;
+  }
+
+  if (isError) {
+    return (
+      <div className="flex items-center justify-center gap-2 py-12 text-destructive" data-testid="error-state">
+        <AlertTriangle className="h-5 w-5" />
+        <span>Failed to load data. Please refresh the page.</span>
+      </div>
+    );
   }
 
   return (

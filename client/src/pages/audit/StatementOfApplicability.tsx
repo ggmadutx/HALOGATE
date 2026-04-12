@@ -171,9 +171,9 @@ function StatementOfApplicabilityContent({ showHeader = true }: { showHeader?: b
  const [controlFormData, setControlFormData] = useState({ controlId: "", controlTitle: "", applicability: "Applicable", justification: "", implementationStatus: "Planned" });
  const { toast } = useToast();
 
- const { data: soaVersions, isLoading } = useQuery<SoAVersion[]>({ queryKey: ["/api/soa"] });
+ const { data: soaVersions, isLoading, isError } = useQuery<SoAVersion[]>({ queryKey: ["/api/soa"] });
 
- const { data: controlEntries, isLoading: controlsLoading } = useQuery<ControlEntry[]>({
+ const { data: controlEntries, isLoading: controlsLoading, isError: controlsError } = useQuery<ControlEntry[]>({
  queryKey: ["/api/soa", selectedSoA?.id, "controls"],
  enabled: !!selectedSoA});
 
@@ -425,6 +425,15 @@ function StatementOfApplicabilityContent({ showHeader = true }: { showHeader?: b
  return (
  <div className={showHeader ? "container mx-auto p-6 space-y-6" : "space-y-6"} data-testid="loading-skeleton"> <Skeleton className="h-8 w-64" /> <div className="grid grid-cols-1 md:grid-cols-4 gap-4"> {[...Array(4)].map((_, i) => <Skeleton key={i} className="h-24" />)}
  </div> <Skeleton className="h-96" /> </div> );
+ }
+
+ if (isError) {
+   return (
+     <div className="flex items-center justify-center gap-2 py-12 text-destructive" data-testid="error-state">
+       <AlertTriangle className="h-5 w-5" />
+       <span>Failed to load data. Please refresh the page.</span>
+     </div>
+   );
  }
 
  return (

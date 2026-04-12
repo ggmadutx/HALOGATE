@@ -138,7 +138,7 @@ export default function MicaArticleMatrix() {
   const [regulation, setRegulation] = useState<"all" | "MiCA" | "DORA">("all");
   const [statusFilter, setStatusFilter] = useState<"all" | ComplianceStatus>("all");
 
-  const { data, isLoading } = useQuery<MatrixData>({
+  const { data, isLoading, isError } = useQuery<MatrixData>({
     queryKey: ["/api/mica/article-matrix", regulation],
     queryFn: async () => {
       const params = regulation !== "all" ? `?regulation=${regulation}` : "";

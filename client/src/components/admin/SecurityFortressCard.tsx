@@ -1,5 +1,5 @@
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from "@/components/ui/card";
-import { ShieldAlert, ShieldCheck, ShieldX, Activity, Lock, Cpu, Zap, RefreshCw, FileText } from "lucide-react";
+import { ShieldAlert, ShieldCheck, ShieldX, Activity, Lock, Cpu, Zap, RefreshCw, FileText, Loader2, AlertTriangle } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { useQuery } from "@tanstack/react-query";
@@ -12,21 +12,21 @@ import { cn } from "@/lib/utils";
  * Displays real-time RLS status, Sealed Secrets health, and RTA Agent scores.
  */
 export function SecurityFortressCard() {
-  const { data: rtaResults, isLoading: isRtaLoading } = useQuery<{
+  const { data: rtaResults, isLoading: isRtaLoading, isError: isRtaError } = useQuery<{
     score: number;
     tests: Array<{ name: string; status: "passed" | "failed"; details?: string }>;
   }>({
     queryKey: ["/api/admin/rta/simulations/latest"],
   });
 
-  const { data: bcdrData, isLoading: isBcdrLoading } = useQuery<{
+  const { data: bcdrData, isLoading: isBcdrLoading, isError: isBcdrError } = useQuery<{
     plans: { total: number; withOverdueTests: number };
     tests: { rtoCompliance: number };
   }>({
     queryKey: ["/api/bcdr/dashboard"],
   });
 
-  const { data: documentVersions, isLoading: isVersionsLoading } = useQuery<any[]>({
+  const { data: documentVersions, isLoading: isVersionsLoading, isError: isVersionsError } = useQuery<any[]>({
     queryKey: ["/api/document-versions"],
   });
 
@@ -153,17 +153,26 @@ export function SecurityFortressCard() {
             <span className="text-[10px] font-mono text-zinc-500">Autonomous Chaos Testing</span>
           </div>
           <div className="space-y-1.5">
-            {rtaResults?.tests?.map((test, idx) => (
+            {isRtaLoading ? (
+              <div className="flex items-center justify-between text-[11px] font-mono text-zinc-500">
+                <span>Loading test results...</span>
+                <Loader2 className="h-3 w-3 animate-spin" />
+              </div>
+            ) : isRtaError ? (
+              <div className="flex items-center gap-1.5 text-[11px] font-mono text-rose-400">
+                <AlertTriangle className="h-3 w-3" />
+                <span>Failed to load test results</span>
+              </div>
+            ) : rtaResults?.tests?.length ? rtaResults.tests.map((test, idx) => (
               <div key={idx} className="flex items-center justify-between text-[11px] font-mono">
                 <span className="text-zinc-400">{test.name} Simulation</span>
                 <span className={test.status === 'passed' ? "text-emerald-400" : "text-rose-400"}>
                   {test.status.toUpperCase()}
                 </span>
               </div>
-            )) || (
-              <div className="flex items-center justify-between text-[11px] font-mono text-zinc-500 italic">
-                <span>Initializing agent...</span>
-                <Loader2 className="h-3 w-3 animate-spin" />
+            )) : (
+              <div className="text-[11px] font-mono text-zinc-500 italic">
+                No test data available
               </div>
             )}
           </div>
@@ -173,18 +182,3 @@ export function SecurityFortressCard() {
   );
 }
 
-function Loader2({ className }: { className?: string }) {
-  return (
-    <svg 
-      className={className}
-      viewBox="0 0 24 24" 
-      fill="none" 
-      stroke="currentColor" 
-      strokeWidth="2" 
-      strokeLinecap="round" 
-      strokeLinejoin="round"
-    >
-      <path d="M21 12a9 9 0 1 1-6.219-8.56" />
-    </svg>
-  );
-}

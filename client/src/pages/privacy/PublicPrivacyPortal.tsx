@@ -4,7 +4,7 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Shield, Search, CheckCircle, Clock, AlertCircle, Loader2, ExternalLink, Mail, Phone } from "lucide-react";
+import { Shield, Search, CheckCircle, Clock, AlertCircle, AlertTriangle, Loader2, ExternalLink, Mail, Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 const privacyPortalHeroImage = "/images/halogate-logo.jpg";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
@@ -76,7 +76,7 @@ export default function PublicPrivacyPortal() {
  const [statusResult, setStatusResult] = useState<StatusResult | null>(null);
  const [statusError, setStatusError] = useState<string | null>(null);
 
- const { data: config, isLoading, error } = useQuery<PortalConfig>({
+ const { data: config, isLoading, isError, error } = useQuery<PortalConfig>({
  queryKey: ["/api/privacy-portal", orgSlug, "config"],
  queryFn: () => fetch(`/api/privacy-portal/${orgSlug}/config`).then(res => {
  if (!res.ok) throw new Error("Portal not found");
@@ -151,6 +151,15 @@ export default function PublicPrivacyPortal() {
  if (isLoading) {
  return (
  <div className="min-h-screen flex items-center justify-center bg-background"> <div className="text-center space-y-4"> <Loader2 className="h-8 w-8 animate-spin mx-auto text-muted-foreground" /> <p className="text-muted-foreground">Loading portal...</p> </div> </div> );
+ }
+
+ if (isError) {
+   return (
+     <div className="flex items-center justify-center gap-2 py-12 text-destructive" data-testid="error-state">
+       <AlertTriangle className="h-5 w-5" />
+       <span>Failed to load data. Please refresh the page.</span>
+     </div>
+   );
  }
 
  if (error || !config) {

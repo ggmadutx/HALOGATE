@@ -140,19 +140,19 @@ export default function LGPDCompliance() {
  requesterEmail: "",
  cpf: ""});
 
- const { data: complianceStatus, isLoading: isLoadingCompliance } = useQuery<LGPDComplianceStatus>({
+ const { data: complianceStatus, isLoading: isLoadingCompliance, isError: isErrorCompliance } = useQuery<LGPDComplianceStatus>({
  queryKey: ["/api/lgpd/compliance-status"]});
 
- const { data: legalBases, isLoading: isLoadingLegalBases } = useQuery<{ legalBases: LGPDLegalBasis[]; totalCount: number }>({
+ const { data: legalBases, isLoading: isLoadingLegalBases, isError: isErrorLegalBases } = useQuery<{ legalBases: LGPDLegalBasis[]; totalCount: number }>({
  queryKey: ["/api/lgpd/legal-bases"]});
 
- const { data: dataSubjectRights, isLoading: isLoadingRights } = useQuery<{ rights: LGPDDataSubjectRight[]; totalCount: number }>({
+ const { data: dataSubjectRights, isLoading: isLoadingRights, isError: isErrorRights } = useQuery<{ rights: LGPDDataSubjectRight[]; totalCount: number }>({
  queryKey: ["/api/lgpd/data-subject-rights"]});
 
- const { data: crossBorderMechanisms, isLoading: isLoadingMechanisms } = useQuery<{ mechanisms: LGPDCrossBorderMechanism[]; totalCount: number }>({
+ const { data: crossBorderMechanisms, isLoading: isLoadingMechanisms, isError: isErrorMechanisms } = useQuery<{ mechanisms: LGPDCrossBorderMechanism[]; totalCount: number }>({
  queryKey: ["/api/lgpd/cross-border-mechanisms"]});
 
- const { data: templates, isLoading: isLoadingTemplates } = useQuery<LGPDTemplates>({
+ const { data: templates, isLoading: isLoadingTemplates, isError: isErrorTemplates } = useQuery<LGPDTemplates>({
  queryKey: ["/api/lgpd/templates"]});
 
  const createDsarMutation = useMutation({

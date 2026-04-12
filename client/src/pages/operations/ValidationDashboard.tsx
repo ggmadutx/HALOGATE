@@ -148,7 +148,7 @@ export default function ValidationDashboard() {
   const { user } = useAuth();
   const orgId = user?.orgProfileId || "org_default";
 
-  const { data: health, isLoading, refetch } = useQuery<HealthReport>({
+  const { data: health, isLoading, isError, refetch } = useQuery<HealthReport>({
     queryKey: ["/api/validation/health", orgId],
   });
 
@@ -162,6 +162,15 @@ export default function ValidationDashboard() {
           <Skeleton className="h-48" />
         </div>
         <Skeleton className="h-64" />
+      </div>
+    );
+  }
+
+  if (isError) {
+    return (
+      <div className="flex items-center justify-center gap-2 py-12 text-destructive" data-testid="error-state">
+        <AlertTriangle className="h-5 w-5" />
+        <span>Failed to load data. Please refresh the page.</span>
       </div>
     );
   }

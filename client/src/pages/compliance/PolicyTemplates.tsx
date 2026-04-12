@@ -25,7 +25,8 @@ import {
   Calendar,
   FileCheck,
   Layers,
-  Filter
+  Filter,
+  AlertTriangle
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
@@ -85,7 +86,7 @@ export function PolicyTemplatesTab() {
  const [complexityFilter, setComplexityFilter] = useState<string>("all");
  const [sortBy, setSortBy] = useState<string>("downloads");
 
- const { data: templatesData, isLoading } = useQuery<TemplatesResponse>({
+ const { data: templatesData, isLoading, isError } = useQuery<TemplatesResponse>({
  queryKey: ['/api/template-library/policies', sortBy],
  queryFn: async () => {
  const res = await fetch(`/api/template-library/policies?sort=${encodeURIComponent(sortBy)}`, { credentials: "include" });

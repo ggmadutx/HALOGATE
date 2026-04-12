@@ -62,7 +62,7 @@ export default function AuditPackageExport() {
   });
 
   // Live preview: fetch counts whenever framework changes
-  const { data: preview, isLoading: previewLoading } = useQuery<PackagePreview>({
+  const { data: preview, isLoading: previewLoading, isError: isPreviewError } = useQuery<PackagePreview>({
     queryKey: ["/api/audit-package/preview", framework],
     queryFn: async () => {
       const params = framework !== "all" ? `?framework=${encodeURIComponent(framework)}` : "";

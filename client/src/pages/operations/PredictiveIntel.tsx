@@ -89,11 +89,11 @@ const sentimentColors = {
 export default function PredictiveIntel() {
   const [jurisdictionFilter, setJurisdictionFilter] = useState<string>("all");
 
-  const { data: alertsData, isLoading: isLoadingAlerts } = useQuery<PredictiveAlert[]>({
+  const { data: alertsData, isLoading: isLoadingAlerts, isError: isErrorAlerts } = useQuery<PredictiveAlert[]>({
     queryKey: ["/api/predictive/alerts"]
   });
 
-  const { data: insightsData, isLoading: isLoadingInsights } = useQuery<{
+  const { data: insightsData, isLoading: isLoadingInsights, isError: isErrorInsights } = useQuery<{
     tasks: LifecycleTask[];
     summary: Record<string, number>;
   }>({

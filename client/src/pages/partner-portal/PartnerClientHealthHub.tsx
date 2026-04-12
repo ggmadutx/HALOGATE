@@ -1,5 +1,7 @@
+import { useQuery } from "@tanstack/react-query";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { HeartPulse, ClipboardList, Users, Shield, Link2 } from "lucide-react";
+import type { ResellerClientSubmission } from "@shared/schema";
 import PartnerClientHealth from "./PartnerClientHealth";
 import PartnerOnboardingChecklist from "./PartnerOnboardingChecklist";
 import PartnerAuditorAccess from "./PartnerAuditorAccess";
@@ -15,6 +17,10 @@ const CLIENT_HUB_TABS = [
 ] as const;
 
 export default function PartnerClientHealthHub() {
+  const { data: clients = [], isLoading: clientsLoading, isError: clientsError } = useQuery<ResellerClientSubmission[]>({
+    queryKey: ["/api/reseller/clients"],
+  });
+
   return (
     <div className="flex flex-col flex-1 min-h-0" data-testid="page-client-health-hub">
       <Tabs defaultValue="health" className="flex flex-col flex-1">
@@ -38,13 +44,13 @@ export default function PartnerClientHealthHub() {
         </div>
 
         <TabsContent value="health" className="flex-1 m-0">
-          <PartnerClientHealth />
+          <PartnerClientHealth clients={clients} clientsLoading={clientsLoading} clientsError={clientsError} />
         </TabsContent>
         <TabsContent value="onboarding" className="flex-1 m-0">
-          <PartnerOnboardingChecklist />
+          <PartnerOnboardingChecklist clients={clients} clientsLoading={clientsLoading} clientsError={clientsError} />
         </TabsContent>
         <TabsContent value="auditor" className="flex-1 m-0">
-          <PartnerAuditorAccess />
+          <PartnerAuditorAccess clients={clients} clientsLoading={clientsLoading} clientsError={clientsError} />
         </TabsContent>
         <TabsContent value="hipaa" className="flex-1 m-0">
           <PartnerHipaaReadiness />

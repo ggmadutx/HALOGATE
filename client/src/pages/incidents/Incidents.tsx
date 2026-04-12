@@ -57,7 +57,7 @@ export default function Incidents({ showHeader = true }: { showHeader?: boolean 
  const [statusFilter, setStatusFilter] = useState("all");
  const { toast } = useToast();
 
- const { data: incidents, isLoading } = useQuery<Incident[]>({
+ const { data: incidents, isLoading, isError } = useQuery<Incident[]>({
  queryKey: ["/api/incidents"]});
 
  const form = useForm<InsertIncident>({

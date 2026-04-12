@@ -88,7 +88,7 @@ export default function AdminDiagramHub() {
  }
  }, []);
 
- const { data: diagrams, isLoading } = useQuery<Diagram[]>({
+ const { data: diagrams, isLoading, isError } = useQuery<Diagram[]>({
  queryKey: [API_BASE],
  queryFn: async () => {
  const res = await fetch(API_BASE, { credentials: "include" });
@@ -170,7 +170,8 @@ export default function AdminDiagramHub() {
  </div> </div> <div> <h2 className="text-lg font-semibold text-foreground mb-4" data-testid="text-admin-section-diagrams">Platform Diagrams</h2> {isLoading ? (
  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"> {[1, 2, 3].map((i) => (
  <Card key={i}> <CardHeader> <Skeleton className="h-5 w-3/4" /> <Skeleton className="h-4 w-1/2 mt-2" /> </CardHeader> <CardContent> <Skeleton className="h-4 w-full" /> <Skeleton className="h-4 w-2/3 mt-2" /> </CardContent> </Card> ))}
- </div> ) : diagramList.length === 0 ? (
+ </div> ) : isError ? (
+ <Card data-testid="card-admin-diagrams-error"> <CardContent className="flex flex-col items-center justify-center py-12 text-center"> <AlertTriangle className="h-10 w-10 text-amber-500 mb-3" /> <p className="text-sm font-medium">Failed to load diagrams</p> </CardContent> </Card> ) : diagramList.length === 0 ? (
  <Card data-testid="card-admin-empty-state"> <CardContent className="flex flex-col items-center justify-center py-12 text-center"> <FileText className="h-12 w-12 text-muted-foreground/50 mb-4" /> <h3 className="text-lg font-medium text-foreground">No platform diagrams yet</h3> <p className="text-sm text-muted-foreground mt-1 max-w-sm">Get started by selecting a diagram type</p> <Button className="mt-4" onClick={() => openCreateDialog()} data-testid="button-admin-empty-create"> <Plus className="h-4 w-4 mr-2" /> Create Your First Platform Diagram
  </Button> </CardContent> </Card> ) : (
  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"> {diagramList.map((diagram) => {

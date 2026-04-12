@@ -223,14 +223,14 @@ export default function KMSManagement() {
  const [awsCreateKeyOpen, setAwsCreateKeyOpen] = useState(false);
  const [newAwsKeyData, setNewAwsKeyData] = useState({ alias: ""});
 
- const { data: stats, isLoading: statsLoading } = useQuery<KMSStats>({
+ const { data: stats, isLoading: statsLoading, isError: statsError } = useQuery<KMSStats>({
  queryKey: ["/api/platform/kms/stats"]});
 
  const { data: health } = useQuery<KMSHealthStatus>({
  queryKey: ["/api/platform/kms/health"],
  refetchInterval: 30000});
 
- const { data: keys = [], isLoading: keysLoading } = useQuery<TenantCMK[]>({
+ const { data: keys = [], isLoading: keysLoading, isError: keysError } = useQuery<TenantCMK[]>({
  queryKey: ["/api/platform/kms/keys"]});
 
  const { data: auditEvents = [] } = useQuery<KMSAuditEvent[]>({
@@ -242,15 +242,15 @@ export default function KMSManagement() {
  const { data: accessDenied = [] } = useQuery<KMSAuditEvent[]>({
  queryKey: ["/api/platform/kms/audit/access-denied"]});
 
- const { data: awsStatus, isLoading: awsStatusLoading, refetch: refetchAwsStatus } = useQuery<AWSSecurityStatus>({
+ const { data: awsStatus, isLoading: awsStatusLoading, isError: awsStatusError, refetch: refetchAwsStatus } = useQuery<AWSSecurityStatus>({
  queryKey: ["/api/platform/aws-security/status"],
  refetchInterval: 60000});
 
- const { data: awsKeys = [], isLoading: awsKeysLoading, refetch: refetchAwsKeys } = useQuery<AWSKMSKey[]>({
+ const { data: awsKeys = [], isLoading: awsKeysLoading, isError: awsKeysError, refetch: refetchAwsKeys } = useQuery<AWSKMSKey[]>({
  queryKey: ["/api/platform/aws-security/kms/keys"],
  enabled: awsStatus?.initialized ?? false});
 
- const { data: awsSecrets = [], isLoading: awsSecretsLoading, refetch: refetchAwsSecrets } = useQuery<AWSSecret[]>({
+ const { data: awsSecrets = [], isLoading: awsSecretsLoading, isError: awsSecretsError, refetch: refetchAwsSecrets } = useQuery<AWSSecret[]>({
  queryKey: ["/api/platform/aws-security/secrets"],
  enabled: awsStatus?.initialized ?? false});
 

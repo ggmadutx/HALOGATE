@@ -128,46 +128,46 @@ function TrendIcon({ direction }: { direction: "up" | "down" | "stable" }) {
 
 function AutomationDashboardContent() {
  const [, setDashboardLocation] = useLocation();
- const { data: summaryData, isLoading: summaryLoading } = useQuery<{ success: boolean; data: AutomationSummary }>({
+ const { data: summaryData, isLoading: summaryLoading, isError: summaryError } = useQuery<{ success: boolean; data: AutomationSummary }>({
  queryKey: ["/api/automation/summary"]});
 
- const { data: evidenceData, isLoading: evidenceLoading } = useQuery<{ success: boolean; data: any[] }>({
+ const { data: evidenceData, isLoading: evidenceLoading, isError: evidenceError } = useQuery<{ success: boolean; data: any[] }>({
  queryKey: ["/api/automation/evidence-freshness"]});
 
- const { data: healthAlertsData, isLoading: healthAlertsLoading } = useQuery<{ success: boolean; data: any[] }>({
+ const { data: healthAlertsData, isLoading: healthAlertsLoading, isError: healthAlertsError } = useQuery<{ success: boolean; data: any[] }>({
  queryKey: ["/api/automation/health-alerts"]});
 
- const { data: regulatoryData, isLoading: regulatoryLoading } = useQuery<{ success: boolean; data: any[] }>({
+ const { data: regulatoryData, isLoading: regulatoryLoading, isError: regulatoryError } = useQuery<{ success: boolean; data: any[] }>({
  queryKey: ["/api/automation/regulatory-changes"]});
 
- const { data: onChainData, isLoading: onChainLoading } = useQuery<{ success: boolean; data: any[] }>({
+ const { data: onChainData, isLoading: onChainLoading, isError: onChainError } = useQuery<{ success: boolean; data: any[] }>({
  queryKey: ["/api/automation/onchain-alerts"]});
 
- const { data: recurringData, isLoading: recurringLoading } = useQuery<{ success: boolean; data: any[] }>({
+ const { data: recurringData, isLoading: recurringLoading, isError: recurringError } = useQuery<{ success: boolean; data: any[] }>({
  queryKey: ["/api/automation/recurring-tasks"]});
 
- const { data: vendorData, isLoading: vendorLoading } = useQuery<{ success: boolean; data: any[] }>({
+ const { data: vendorData, isLoading: vendorLoading, isError: vendorError } = useQuery<{ success: boolean; data: any[] }>({
  queryKey: ["/api/automation/vendor-assessments"]});
 
- const { data: policyData, isLoading: policyLoading } = useQuery<{ success: boolean; data: any[] }>({
+ const { data: policyData, isLoading: policyLoading, isError: policyError } = useQuery<{ success: boolean; data: any[] }>({
  queryKey: ["/api/automation/policy-reviews"]});
 
- const { data: trainingData, isLoading: trainingLoading } = useQuery<{ success: boolean; data: any[] }>({
+ const { data: trainingData, isLoading: trainingLoading, isError: trainingError } = useQuery<{ success: boolean; data: any[] }>({
  queryKey: ["/api/automation/training-assignments"]});
 
- const { data: incidentData, isLoading: incidentLoading } = useQuery<{ success: boolean; data: any[] }>({
+ const { data: incidentData, isLoading: incidentLoading, isError: incidentError } = useQuery<{ success: boolean; data: any[] }>({
  queryKey: ["/api/automation/incident-patterns"]});
 
- const { data: auditScheduleData, isLoading: auditScheduleLoading } = useQuery<{ success: boolean; data: any[] }>({
+ const { data: auditScheduleData, isLoading: auditScheduleLoading, isError: auditScheduleError } = useQuery<{ success: boolean; data: any[] }>({
  queryKey: ["/api/automation/audit-schedules"]});
 
- const { data: riskData, isLoading: riskLoading } = useQuery<{ success: boolean; data: any[] }>({
+ const { data: riskData, isLoading: riskLoading, isError: riskError } = useQuery<{ success: boolean; data: any[] }>({
  queryKey: ["/api/automation/risk-predictions"]});
 
- const { data: controlTestsData, isLoading: controlTestsLoading } = useQuery<{ success: boolean; data: any[] }>({
+ const { data: controlTestsData, isLoading: controlTestsLoading, isError: controlTestsError } = useQuery<{ success: boolean; data: any[] }>({
  queryKey: ["/api/automation/control-tests"]});
 
- const { data: impactData, isLoading: impactLoading } = useQuery<{ success: boolean; data: any }>({
+ const { data: impactData, isLoading: impactLoading, isError: impactError } = useQuery<{ success: boolean; data: any }>({
  queryKey: ["/api/automation/impact-summary"]});
 
  const { toast } = useToast();

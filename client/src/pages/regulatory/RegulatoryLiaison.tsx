@@ -116,13 +116,13 @@ export default function RegulatoryLiaison() {
  jurisdiction: "",
  primaryContact: ""});
 
- const { data: regulatorsData, isLoading: isLoadingRegulators } = useQuery<{
+ const { data: regulatorsData, isLoading: isLoadingRegulators, isError: isErrorRegulators } = useQuery<{
  regulators: Regulator[];
  stats: LiaisonStats;
  }>({
  queryKey: ["/api/liaison/regulators"]});
 
- const { data: engagementsData, isLoading: isLoadingEngagements } = useQuery<{
+ const { data: engagementsData, isLoading: isLoadingEngagements, isError: isErrorEngagements } = useQuery<{
  engagements: Engagement[];
  }>({
  queryKey: ["/api/liaison/engagements"]});

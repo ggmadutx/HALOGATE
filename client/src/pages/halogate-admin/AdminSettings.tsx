@@ -120,37 +120,53 @@ export default function AdminSettings() {
 
  const [hasChanges, setHasChanges] = useState(false);
 
- const { data: currentSettings, isLoading, refetch } = useQuery({
+ const { data: currentSettings, isLoading, isError, refetch } = useQuery({
  queryKey: ["/api/admin/platform-settings"],
  staleTime: 5 * 60 * 1000,
  select: (data: any) => data});
 
+ // Sync loaded settings into local state
+ useState(() => {
+ if (currentSettings?.platform) setPlatformSettings(s => ({ ...s, ...currentSettings.platform }));
+ if (currentSettings?.notifications) setNotificationSettings(s => ({ ...s, ...currentSettings.notifications }));
+ if (currentSettings?.preferences) setSystemPreferences(s => ({ ...s, ...currentSettings.preferences }));
+ });
+
  const savePlatformMutation = useMutation({
- mutationFn: async (_settings: PlatformSettings) => {
- await new Promise(resolve => setTimeout(resolve, 500));
- return { success: true };
+ mutationFn: async (settings: PlatformSettings) => {
+ return apiRequest("PATCH", "/api/admin/platform-settings", { platform: settings });
  },
  onSuccess: () => {
  setHasChanges(false);
+ queryClient.invalidateQueries({ queryKey: ["/api/admin/platform-settings"] });
  toast({ title: "Settings saved", description: "Platform settings updated successfully." });
+ },
+ onError: () => {
+ toast({ title: "Save failed", description: "Could not save platform settings.", variant: "destructive" });
  }});
 
  const saveNotificationMutation = useMutation({
- mutationFn: async (_settings: NotificationSettings) => {
- await new Promise(resolve => setTimeout(resolve, 300));
- return { success: true };
+ mutationFn: async (settings: NotificationSettings) => {
+ return apiRequest("PATCH", "/api/admin/platform-settings", { notifications: settings });
  },
  onSuccess: () => {
+ queryClient.invalidateQueries({ queryKey: ["/api/admin/platform-settings"] });
  toast({ title: "Notification settings saved", description: "Your notification preferences updated." });
+ },
+ onError: () => {
+ toast({ title: "Save failed", description: "Could not save notification settings.", variant: "destructive" });
  }});
 
  const savePreferencesMutation = useMutation({
- mutationFn: async (_prefs: SystemPreferences) => {
- await new Promise(resolve => setTimeout(resolve, 300));
- return { success: true };
+ mutationFn: async (prefs: SystemPreferences) => {
+ return apiRequest("PATCH", "/api/admin/platform-settings", { preferences: prefs });
  },
  onSuccess: () => {
+ queryClient.invalidateQueries({ queryKey: ["/api/admin/platform-settings"] });
  toast({ title: "Preferences saved", description: "System preferences updated." });
+ },
+ onError: () => {
+ toast({ title: "Save failed", description: "Could not save system preferences.", variant: "destructive" });
  }});
 
  const handlePlatformChange = <K extends keyof PlatformSettings>(key: K, value: PlatformSettings[K]) => {

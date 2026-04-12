@@ -223,22 +223,14 @@ const LMS_TOAST = {
 
 export default function PartnerTraining() {
  const { toast } = useToast();
- const [courses] = useState<Course[]>(mockCourses);
- const [certifications] = useState<Certification[]>(mockCertifications);
- const [isLoading] = useState(false);
+ const courses = mockCourses;
+ const certifications = mockCertifications;
  const [activeCourseId, setActiveCourseId] = useState<string | null>(null);
  const [requestedCerts, setRequestedCerts] = useState<Set<string>>(new Set());
 
  const completedCourses = courses.filter((c) => c.completedModules === c.modules).length;
  const earnedCerts = certifications.filter((c) => c.earnedAt).length;
  const totalHours = courses.reduce((sum, c) => sum + (c.completedModules / c.modules) * c.duration, 0);
-
- if (isLoading) {
- return (
- <div className="space-y-6"> <Skeleton className="h-8 w-64" /> <div className="grid grid-cols-1 md:grid-cols-4 gap-4"> {[1, 2, 3, 4].map((i) => (
- <Skeleton key={i} className="h-32" /> ))}
- </div> <Skeleton className="h-96" /> </div> );
- }
 
  return (
  <div className="space-y-6"> <div className="flex items-center justify-between gap-4 flex-wrap"> <div> <h1 className="text-2xl font-bold tracking-tight" data-testid="text-training-title"> Training & Certification

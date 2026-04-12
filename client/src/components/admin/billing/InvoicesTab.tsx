@@ -478,7 +478,7 @@ export function InvoicesTab() {
   const [selectedInvoice, setSelectedInvoice] = useState<Invoice | null>(null);
   const [selectedInvoiceIds, setSelectedInvoiceIds] = useState<Set<string>>(new Set());
 
-  const { data: invoicesResponse, isLoading, refetch } = useQuery<any>({
+  const { data: invoicesResponse, isLoading, isError, refetch } = useQuery<any>({
     queryKey: ["/api/admin/billing/invoices"],
   });
   const data: Invoice[] = Array.isArray(invoicesResponse)
@@ -638,6 +638,18 @@ export function InvoicesTab() {
           <div className="space-y-4">
             {[...Array(5)].map((_, i) => <Skeleton key={i} className="h-12 w-full" />)}
           </div>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  if (isError) {
+    return (
+      <Card>
+        <CardContent className="flex flex-col items-center justify-center py-12 text-muted-foreground" data-testid="invoices-tab-error">
+          <AlertCircle className="h-8 w-8 text-amber-500 mb-3" />
+          <p className="text-sm font-medium">Failed to load invoices</p>
+          <Button variant="outline" size="sm" className="mt-3" onClick={() => refetch()}>Retry</Button>
         </CardContent>
       </Card>
     );

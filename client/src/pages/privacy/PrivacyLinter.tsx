@@ -81,7 +81,7 @@ export default function PrivacyLinter() {
  const [fileName, setFileName] = useState("");
  const [scanResult, setScanResult] = useState<ScanResult | null>(null);
 
- const { data: historicalScans = [], isLoading: scansLoading } = useQuery<HistoricalScan[]>({
+ const { data: historicalScans = [], isLoading: scansLoading, isError: scansError } = useQuery<HistoricalScan[]>({
  queryKey: ["/api/privacy-linter-scans"]});
 
  const analyzeMutation = useMutation({

@@ -472,7 +472,7 @@ export default function LegalDocuments() {
  const [dialogOpen, setDialogOpen] = useState(false);
  const { toast } = useToast();
 
- const { data: templates, isLoading } = useQuery<LegalDocumentTemplate[]>({
+ const { data: templates, isLoading, isError } = useQuery<LegalDocumentTemplate[]>({
  queryKey: ["/api/platform/legal/templates"]});
 
  const handleSelectTemplate = (template: LegalDocumentTemplate) => {
@@ -485,6 +485,15 @@ export default function LegalDocuments() {
  <div className="container mx-auto space-y-6"> <Skeleton className="h-10 w-64" /> <Skeleton className="h-4 w-96" /> <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3"> {[1, 2, 3, 4, 5].map((i) => (
  <Skeleton key={i} className="h-48" /> ))}
  </div> </div> );
+ }
+
+ if (isError) {
+ return (
+ <div className="flex items-center justify-center gap-2 py-12 text-destructive" data-testid="error-state">
+ <AlertTriangle className="h-5 w-5" />
+ <span>Failed to load data. Please refresh the page.</span>
+ </div>
+ );
  }
 
  const templatesByCategory = {

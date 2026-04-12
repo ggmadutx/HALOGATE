@@ -82,13 +82,13 @@ export default function ZKComplianceProofs() {
  const [formData, setFormData] = useState<Record<string, string>>({});
  const { toast } = useToast();
 
- const { data: circuitsData, isLoading: isLoadingCircuits } = useQuery<{
+ const { data: circuitsData, isLoading: isLoadingCircuits, isError: isErrorCircuits } = useQuery<{
  circuits: ZkCircuit[];
  count: number;
  }>({
  queryKey: ["/api/zk/proofs/circuits"]});
 
- const { data: proofsData, isLoading: isLoadingProofs } = useQuery<{
+ const { data: proofsData, isLoading: isLoadingProofs, isError: isErrorProofs } = useQuery<{
  proofs: ZkProof[];
  count: number;
  }>({

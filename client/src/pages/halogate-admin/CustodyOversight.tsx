@@ -88,12 +88,17 @@ const riskLevelBadge = (level: string | null) => {
 export default function CustodyOversight() {
  const [activeTab, setActiveTab] = useState("arrangements");
 
- const { data, isLoading } = useQuery<CustodyOverviewData>({
+ const { data, isLoading, isError } = useQuery<CustodyOverviewData>({
  queryKey: ["/api/admin/custody-overview"]});
 
  if (isLoading) {
  return (
  <div className="space-y-6" data-testid="custody-oversight-loading"> <Skeleton className="h-8 w-64" /> <div className="grid gap-4 md:grid-cols-3"> <Skeleton className="h-28" /> <Skeleton className="h-28" /> <Skeleton className="h-28" /> </div> <Skeleton className="h-96" /> </div> );
+ }
+
+ if (isError) {
+ return (
+ <div className="flex flex-col items-center justify-center py-20 text-muted-foreground" data-testid="custody-oversight-error"> <AlertTriangle className="h-10 w-10 text-amber-500 mb-3" /> <p className="text-sm font-medium">Failed to load custody data</p> </div> );
  }
 
  const summary = data?.summary || {

@@ -384,13 +384,13 @@ export default function DataDiscovery() {
  { id: "sf-8", source: "AWS S3 - Customer Data", dataType: "Health Records", location: "medical/claims.json", classification: "secret", riskLevel: "critical", sampleCount: 780, recommendation: "Ensure HIPAA compliance and audit logging" },
  ];
 
- const { data: dataSources, isLoading: sourcesLoading } = useQuery<DataSource[]>({
+ const { data: dataSources, isLoading: sourcesLoading, isError: sourcesError } = useQuery<DataSource[]>({
  queryKey: ["/api/data-discovery/sources"]});
 
- const { data: scans, isLoading: scansLoading } = useQuery<Scan[]>({
+ const { data: scans, isLoading: scansLoading, isError: scansError } = useQuery<Scan[]>({
  queryKey: ["/api/data-discovery/scans"]});
 
- const { data: findings, isLoading: findingsLoading } = useQuery<Finding[]>({
+ const { data: findings, isLoading: findingsLoading, isError: findingsError } = useQuery<Finding[]>({
  queryKey: ["/api/data-discovery/findings"]});
 
  const { data: syncStatus } = useQuery<InventorySyncStatus>({

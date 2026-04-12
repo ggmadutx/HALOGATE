@@ -268,7 +268,7 @@ export default function DPIA() {
  score: 9,
  mitigation: ""});
 
- const { data: dpias, isLoading } = useQuery<DataProtectionImpactAssessment[]>({
+ const { data: dpias, isLoading, isError } = useQuery<DataProtectionImpactAssessment[]>({
  queryKey: ["/api/data-protection-impact-assessments"]});
 
  const filteredDpias = useMemo(() => {

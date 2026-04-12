@@ -127,19 +127,19 @@ function computeTscScores(preFlightScore: number, rulesCompliance: number, platf
 }
 
 export default function HalogateAdminDashboard() {
-  const { data: preFlightData, isLoading: preFlightLoading } = useQuery<PreFlightResult>({
+  const { data: preFlightData, isLoading: preFlightLoading, isError: preFlightError } = useQuery<PreFlightResult>({
     queryKey: ["/api/pre-flight-check/history"]
   });
 
-  const { data: mandatoryRulesData, isLoading: rulesLoading } = useQuery<MandatoryRulesReport>({
+  const { data: mandatoryRulesData, isLoading: rulesLoading, isError: rulesError } = useQuery<MandatoryRulesReport>({
     queryKey: ["/api/mandatory-rules/check"]
   });
 
-  const { data: globalStats, isLoading: globalLoading } = useQuery<GlobalComplianceStats>({
+  const { data: globalStats, isLoading: globalLoading, isError: globalError } = useQuery<GlobalComplianceStats>({
     queryKey: ["/api/admin/compliance/global-stats"]
   });
 
-  const { data: quickActionsData, isLoading: quickActionsLoading } = useQuery<QuickActionsSummary>({
+  const { data: quickActionsData, isLoading: quickActionsLoading, isError: quickActionsError } = useQuery<QuickActionsSummary>({
     queryKey: ["/api/admin/quick-actions/summary"]
   });
 
@@ -342,39 +342,43 @@ export default function HalogateAdminDashboard() {
       <AdminJourneyProgressWidget />
 
       <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard 
-          title="Pre-Flight Score" 
-          value={preFlightScore} 
-          subtitle="Internal System Health" 
-          icon={Target} 
+        <StatCard
+          title="Pre-Flight Score"
+          value={preFlightScore}
+          subtitle="Internal System Health"
+          icon={Target}
           isLoading={preFlightLoading}
+          isError={preFlightError}
           href="/halogate-admin/pre-flight"
         />
-        <StatCard 
-          title="Mandatory Rules" 
-          value={rulesCompliance} 
-          subtitle="Security Guardrails" 
-          icon={ShieldCheck} 
+        <StatCard
+          title="Mandatory Rules"
+          value={rulesCompliance}
+          subtitle="Security Guardrails"
+          icon={ShieldCheck}
           isLoading={rulesLoading}
+          isError={rulesError}
           href="/halogate-admin/mandatory-rules"
         />
-        <StatCard 
-          title="Reseller Pipeline" 
-          value={quickActionsData?.pendingPartnerApplications ?? 0} 
-          subtitle="Growth Velocity" 
-          icon={Handshake} 
+        <StatCard
+          title="Reseller Pipeline"
+          value={quickActionsData?.pendingPartnerApplications ?? 0}
+          subtitle="Growth Velocity"
+          icon={Handshake}
           isCount
           isLoading={quickActionsLoading}
+          isError={quickActionsError}
           href="/halogate-admin/partner-applications"
         />
-        <StatCard 
-          title="Critical Escalations" 
-          value={globalStats?.criticalGaps ?? 0} 
-          subtitle="Systemic Vulnerabilities" 
-          icon={AlertTriangle} 
+        <StatCard
+          title="Critical Escalations"
+          value={globalStats?.criticalGaps ?? 0}
+          subtitle="Systemic Vulnerabilities"
+          icon={AlertTriangle}
           isCount
           variant="destructive"
           isLoading={globalLoading}
+          isError={globalError}
           href="/halogate-admin/compliance-insights"
         />
       </div>
@@ -563,24 +567,35 @@ export default function HalogateAdminDashboard() {
             <PremiumCardDescription>Items requiring immediate review</PremiumCardDescription>
           </PremiumCardHeader>
           <PremiumCardContent className="space-y-4">
-            <QuickActionRow 
-              label="Partner Applications" 
-              count={quickActionsData?.pendingPartnerApplications} 
-              icon={Users} 
-              href="/halogate-admin/partner-applications" 
-            />
-            <QuickActionRow 
-              label="Pending Commissions" 
-              count={quickActionsData?.pendingCommissions} 
-              icon={DollarSign} 
-              href="/halogate-admin/commissions" 
-            />
-            <QuickActionRow 
-              label="Demo Requests" 
-              count={quickActionsData?.pendingDemoRequests} 
-              icon={PlayCircle} 
-              href="/halogate-admin/demo-requests" 
-            />
+            {quickActionsLoading ? (
+              Array(3).fill(0).map((_, i) => <Skeleton key={i} className="h-12 w-full rounded-xl" />)
+            ) : quickActionsError ? (
+              <div className="flex flex-col items-center justify-center py-6 text-muted-foreground">
+                <AlertTriangle className="h-6 w-6 text-amber-500 mb-2" />
+                <p className="text-xs">Failed to load reseller data</p>
+              </div>
+            ) : (
+              <>
+                <QuickActionRow
+                  label="Partner Applications"
+                  count={quickActionsData?.pendingPartnerApplications ?? 0}
+                  icon={Users}
+                  href="/halogate-admin/partner-applications"
+                />
+                <QuickActionRow
+                  label="Pending Commissions"
+                  count={quickActionsData?.pendingCommissions ?? 0}
+                  icon={DollarSign}
+                  href="/halogate-admin/commissions"
+                />
+                <QuickActionRow
+                  label="Demo Requests"
+                  count={quickActionsData?.pendingDemoRequests ?? 0}
+                  icon={PlayCircle}
+                  href="/halogate-admin/demo-requests"
+                />
+              </>
+            )}
           </PremiumCardContent>
         </PremiumCard>
 
@@ -639,7 +654,7 @@ export default function HalogateAdminDashboard() {
   );
 }
 
-function StatCard({ title, value, subtitle, icon: Icon, isCount = false, variant = "default", isLoading, href }: any) {
+function StatCard({ title, value, subtitle, icon: Icon, isCount = false, variant = "default", isLoading, isError, href }: any) {
   return (
     <Link href={href}>
       <PremiumCard className="h-full cursor-pointer hover:scale-[1.02] active:scale-[0.98]">
@@ -653,6 +668,10 @@ function StatCard({ title, value, subtitle, icon: Icon, isCount = false, variant
             </div>
             {isLoading ? (
               <Skeleton className="h-4 w-12" />
+            ) : isError ? (
+              <Badge variant="outline" className="border-rose-500/30 bg-rose-500/10 text-rose-400 text-[10px]">
+                ERROR
+              </Badge>
             ) : (
               <Badge variant="outline" className="border-border bg-muted/20 text-[10px]">
                 {isCount ? "COUNT" : "READINESS"}
@@ -662,6 +681,8 @@ function StatCard({ title, value, subtitle, icon: Icon, isCount = false, variant
           <div className="space-y-1">
             {isLoading ? (
               <Skeleton className="h-8 w-24" />
+            ) : isError ? (
+              <h3 className="text-3xl font-black tracking-tight text-muted-foreground">—</h3>
             ) : (
               <h3 className="text-3xl font-black tracking-tight text-foreground">
                 {isCount ? value : `${Math.round(value)}%`}

@@ -100,7 +100,7 @@ export default function About() {
 
  useEffect(() => {
  applySEO({
-   title: "About HaloGate | Enterprise Compliance Platform",
+   title: "About Halogate | Enterprise Compliance Platform",
    description: "A small team of GRC professionals building compliance infrastructure for regulated industries. 75+ frameworks, 2,000+ controls, from privacy and banking to blockchain and AI governance.",
    path: "/about",
  });
@@ -128,7 +128,7 @@ export default function About() {
  </h2> </div> <div className="grid md:grid-cols-2 gap-6"> {values.map((value, index) => (
  <Card key={index} className="overflow-visible hover-elevate"> <CardContent className="p-6"> <div className="flex items-start gap-4"> <div className="p-3 rounded-lg bg-teal-500/10 flex-shrink-0"> <value.icon className="h-6 w-6 text-teal-500 dark:text-teal-400" /> </div> <div> <h3 className="text-lg font-semibold text-foreground mb-2" data-testid={`text-value-${index}`}>{value.title}</h3> <p className="text-sm text-muted-foreground">{value.description}</p> </div> </div> </CardContent> </Card> ))}
  </div> </div> </section> <section className="py-20 px-4 sm:px-6 border-t border-border"> <div className="max-w-4xl mx-auto text-center"> <h2 className="text-3xl font-bold text-foreground mb-4" data-testid="text-cta-heading"> Want to see if we can help?
- </h2> <p className="text-muted-foreground mb-8 max-w-2xl mx-auto">Take our gap assessment to see where you</p> <div className="flex flex-col sm:flex-row items-center justify-center gap-4"> <Button 
+ </h2> <p className="text-muted-foreground mb-8 max-w-2xl mx-auto">Take our gap assessment to see where you stand across your regulatory obligations.</p> <div className="flex flex-col sm:flex-row items-center justify-center gap-4"> <Button 
  size="lg" 
  className="bg-gradient-to-r from-teal-600 to-teal-500 hover:from-teal-500 hover:to-teal-400 border-0 text-white"
  data-testid="button-cta-assessment"

@@ -72,13 +72,13 @@ const providerTypeIcons = {
 export default function ZKAttestation() {
  const [activeTab, setActiveTab] = useState("providers");
 
- const { data: providersData, isLoading: isLoadingProviders } = useQuery<{
+ const { data: providersData, isLoading: isLoadingProviders, isError: isErrorProviders } = useQuery<{
  providers: ZKProvider[];
  stats: ZKStats;
  }>({
  queryKey: ["/api/zk/providers"]});
 
- const { data: attestationsData, isLoading: isLoadingAttestations } = useQuery<{
+ const { data: attestationsData, isLoading: isLoadingAttestations, isError: isErrorAttestations } = useQuery<{
  attestations: ZKAttestation[];
  }>({
  queryKey: ["/api/zk/attestations"]});

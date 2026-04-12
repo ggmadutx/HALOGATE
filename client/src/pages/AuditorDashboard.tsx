@@ -43,17 +43,17 @@ import { format } from "date-fns";
  */
 export default function AuditorDashboard() {
   // 1. Fetch Pulse Status
-  const { data: pulseStatus, isLoading: isPulseLoading } = useQuery<any>({
+  const { data: pulseStatus, isLoading: isPulseLoading, isError: isErrorPulse } = useQuery<any>({
     queryKey: ["/api/admin/pulse/status"],
   });
 
   // 2. Fetch Auditor Logs (specifically for Ghost Auditor Results)
-  const { data: auditLogs, isLoading: isLogsLoading } = useQuery<any[]>({
+  const { data: auditLogs, isLoading: isLogsLoading, isError: isErrorLogs } = useQuery<any[]>({
     queryKey: ["/api/compliance/audit-logs", { action: "PENETRATION_AUDIT_EXECUTION" }],
   });
 
   // 3. Fetch Signed Evidence Packs
-  const { data: evidencePacks, isLoading: isPacksLoading } = useQuery<any[]>({
+  const { data: evidencePacks, isLoading: isPacksLoading, isError: isErrorPacks } = useQuery<any[]>({
     queryKey: ["/api/compliance/evidence-packages"],
   });
 

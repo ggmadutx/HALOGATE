@@ -143,7 +143,7 @@ function AuditFindingsInner({ showHeader = true }: { showHeader?: boolean }) {
  const [searchQuery, setSearchQuery] = useState("");
  const { toast } = useToast();
 
- const { data: findings, isLoading } = useQuery<AuditFinding[]>({
+ const { data: findings, isLoading, isError } = useQuery<AuditFinding[]>({
  queryKey: ["/api/audit-findings"]});
 
  const { data: users } = useQuery<User[]>({

@@ -94,13 +94,13 @@ export default function SovereignReporting() {
  reportingPeriod: "annual",
  byokKeyId: ""});
 
- const { data: reports = [], isLoading: reportsLoading } = useQuery<SovereignReport[]>({
+ const { data: reports = [], isLoading: reportsLoading, isError: isErrorReports } = useQuery<SovereignReport[]>({
  queryKey: ["/api/sovereign-reports"]});
 
- const { data: byokKeys = [], isLoading: keysLoading } = useQuery<ByokClientKey[]>({
+ const { data: byokKeys = [], isLoading: keysLoading, isError: isErrorKeys } = useQuery<ByokClientKey[]>({
  queryKey: ["/api/byok/keys"]});
 
- const { data: reportDetails, isLoading: detailsLoading } = useQuery<ReportWithDetails>({
+ const { data: reportDetails, isLoading: detailsLoading, isError: isErrorDetails } = useQuery<ReportWithDetails>({
  queryKey: ["/api/sovereign-reports", selectedReportId],
  enabled: selectedReportId !== null});
 

@@ -635,13 +635,13 @@ export default function OperationsManual() {
  }>({
  queryKey: ["/api/platform/ops-manual/team"]});
 
- const { data: rulesData, isLoading: rulesLoading } = useQuery<{ rules: GoldenRule[] }>({
+ const { data: rulesData, isLoading: rulesLoading, isError: rulesError } = useQuery<{ rules: GoldenRule[] }>({
  queryKey: ["/api/platform/ops-manual/golden-rules"]});
 
  const { data: checklistData, isLoading: checklistLoading, refetch: refetchChecklist } = useQuery<DailyChecklist>({
  queryKey: ["/api/platform/ops-manual/checklist", selectedDate]});
 
- const { data: statsData, isLoading: statsLoading } = useQuery<{
+ const { data: statsData, isLoading: statsLoading, isError: statsError } = useQuery<{
  checklistCompletionRate: number;
  avgHandoffTime: string;
  fireDrillsCompleted: number;

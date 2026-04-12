@@ -159,10 +159,10 @@ function NFTTab() {
  const [transactionStatuses, setTransactionStatuses] = useState<Record<string, string>>({});
  const [ipCheckRunning, setIpCheckRunning] = useState(false);
 
- const { data: collectionsData, isLoading: collectionsLoading } = useQuery<{ collections: NFTCollection[]; total: number }>({
+ const { data: collectionsData, isLoading: collectionsLoading, isError: collectionsError } = useQuery<{ collections: NFTCollection[]; total: number }>({
  queryKey: ["/api/nft/collections"]});
 
- const { data: transactionsData, isLoading: transactionsLoading } = useQuery<{ transactions: HighValueTransaction[]; total: number }>({
+ const { data: transactionsData, isLoading: transactionsLoading, isError: transactionsError } = useQuery<{ transactions: HighValueTransaction[]; total: number }>({
  queryKey: ["/api/nft/high-value-transactions"]});
 
  const collections = collectionsData?.collections || [];

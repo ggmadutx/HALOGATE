@@ -35,10 +35,12 @@ import {
   XCircle,
   CreditCard,
   TrendingUp,
-  Calendar
+  Calendar,
+  AlertTriangle
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { queryClient, apiRequest } from "@/lib/queryClient";
+import { formatCurrencyCents as formatCurrency, commissionStatusColors as statusColors } from "@/lib/adminUtils";
 import type { PartnerCommission, ResellerPartner } from "@shared/schema";
 import { format } from "date-fns";
 
@@ -49,25 +51,11 @@ const commissionTypeLabels: Record<string, string> = {
  mdf: "Marketing Development Fund",
  clawback: "Clawback"};
 
-const statusColors: Record<string, string> = {
- pending: "bg-amber-500/20 text-amber-600 dark:text-amber-400",
- approved: "bg-blue-500/20 text-blue-600 dark:text-blue-400",
- paid: "bg-green-500/20 text-green-600 dark:text-green-400",
- cancelled: "bg-destructive/20 text-destructive"};
-
 const statusIcons: Record<string, typeof Clock> = {
  pending: Clock,
  approved: CheckCircle2,
  paid: CreditCard,
  cancelled: XCircle};
-
-function formatCurrency(cents: number): string {
- return new Intl.NumberFormat("en-US", {
- style: "currency",
- currency: "USD",
- minimumFractionDigits: 0,
- maximumFractionDigits: 0}).format(cents / 100);
-}
 
 interface CommissionsContentProps {
  showHeader?: boolean;
@@ -87,7 +75,7 @@ export function CommissionsContent({ showHeader = false }: CommissionsContentPro
  dealValue: "",
  commissionRate: "8"});
 
- const { data: commissionsResponse, isLoading: commissionsLoading } = useQuery<{ data: PartnerCommission[] }>({
+ const { data: commissionsResponse, isLoading: commissionsLoading, isError: commissionsError } = useQuery<{ data: PartnerCommission[] }>({
  queryKey: ["/api/partner-commissions"]});
  const commissions = commissionsResponse?.data || [];
 
@@ -209,7 +197,8 @@ export function CommissionsContent({ showHeader = false }: CommissionsContentPro
  </p> </CardContent> </Card> </div> <Card> <CardHeader className="flex flex-row items-center justify-between gap-2 flex-wrap"> <div> <CardTitle>Commission Records</CardTitle> <CardDescription>All partner commission transactions</CardDescription> </div> <Select value={statusFilter} onValueChange={setStatusFilter}> <SelectTrigger className="w-40" data-testid="select-status-filter"> <SelectValue placeholder="Filter by status" /> </SelectTrigger> <SelectContent> <SelectItem value="all">All Status</SelectItem> <SelectItem value="pending">Pending</SelectItem> <SelectItem value="approved">Approved</SelectItem> <SelectItem value="paid">Paid</SelectItem> <SelectItem value="cancelled">Cancelled</SelectItem> </SelectContent> </Select> </CardHeader> <CardContent> {commissionsLoading ? (
  <div className="space-y-3"> {[1, 2, 3].map((i) => (
  <Skeleton key={i} className="h-16 w-full" /> ))}
- </div> ) : !filteredCommissions?.length ? (
+ </div> ) : commissionsError ? (
+ <div className="text-center py-12 text-muted-foreground"> <AlertTriangle className="h-10 w-10 mx-auto mb-3 text-amber-500" /> <p className="text-sm font-medium">Failed to load commission records</p> </div> ) : !filteredCommissions?.length ? (
  <div className="text-center py-12 text-muted-foreground"> <DollarSign className="h-12 w-12 mx-auto mb-4 opacity-50" /> <p>No commission records found</p> <p className="text-sm">Create a commission to get started</p> </div> ) : (
  <Table> <TableHeader> <TableRow> <TableHead>Partner</TableHead> <TableHead>Type</TableHead> <TableHead>Client</TableHead> <TableHead>Deal Value</TableHead> <TableHead>Rate</TableHead> <TableHead>Commission</TableHead> <TableHead>Status</TableHead> <TableHead>Date</TableHead> <TableHead>Actions</TableHead> </TableRow> </TableHeader> <TableBody> {filteredCommissions && filteredCommissions.length > 0 ? filteredCommissions.map((commission) => {
  const StatusIcon = statusIcons[commission.status || "pending"];

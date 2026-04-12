@@ -17,6 +17,7 @@ import {
   CheckCircle,
   Clock,
   AlertCircle,
+  AlertTriangle,
   Rocket,
   Target,
   RefreshCw,
@@ -51,7 +52,7 @@ const statusIconMap: Record<string, typeof Clock> = {
 export default function ImplementationRoadmap() {
  const { toast } = useToast();
 
- const { data: milestones, isLoading } = useQuery<ImplementationMilestone[]>({
+ const { data: milestones, isLoading, isError } = useQuery<ImplementationMilestone[]>({
  queryKey: ["/api/implementation-milestones"]});
 
  const seedMilestonesMutation = useMutation({
@@ -98,6 +99,15 @@ export default function ImplementationRoadmap() {
  return (
  <div className="space-y-6"> <Skeleton className="h-8 w-64" /> <div className="grid gap-4 md:grid-cols-4"> {[1, 2, 3, 4].map(i => <Skeleton key={i} className="h-24" />)}
  </div> <Skeleton className="h-96" /> </div> );
+ }
+
+ if (isError) {
+   return (
+     <div className="flex items-center justify-center gap-2 py-12 text-destructive" data-testid="error-state">
+       <AlertTriangle className="h-5 w-5" />
+       <span>Failed to load data. Please refresh the page.</span>
+     </div>
+   );
  }
 
  return (

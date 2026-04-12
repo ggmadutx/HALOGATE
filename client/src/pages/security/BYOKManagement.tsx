@@ -77,10 +77,10 @@ export default function BYOKManagement() {
  supportsDecryption: true,
  supportsSigning: false});
 
- const { data: keys = [], isLoading: keysLoading } = useQuery<ByokClientKey[]>({
+ const { data: keys = [], isLoading: keysLoading, isError: keysError } = useQuery<ByokClientKey[]>({
  queryKey: ["/api/byok/keys"]});
 
- const { data: handshakeEvents = [], isLoading: eventsLoading } = useQuery<ByokHandshakeEvent[]>({
+ const { data: handshakeEvents = [], isLoading: eventsLoading, isError: eventsError } = useQuery<ByokHandshakeEvent[]>({
  queryKey: ["/api/byok/keys", selectedKeyId, "handshake-events"],
  enabled: selectedKeyId !== null});
 

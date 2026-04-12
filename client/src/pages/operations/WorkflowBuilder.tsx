@@ -284,7 +284,7 @@ function TemplatesTab() {
  const queryString = queryParams.toString();
  const fullUrl = queryString ? `/api/workflows/templates?${queryString}` : "/api/workflows/templates";
 
- const { data: templatesData, isLoading } = useQuery<{ templates: WorkflowTemplate[]; total: number }>({
+ const { data: templatesData, isLoading, isError } = useQuery<{ templates: WorkflowTemplate[]; total: number }>({
  queryKey: [fullUrl]});
 
  const templates = Array.isArray(templatesData?.templates) ? templatesData.templates : [];
@@ -340,7 +340,7 @@ function TemplatesTab() {
 function MyWorkflowsTab() {
  const { toast } = useToast();
  const [viewWorkflow, setViewWorkflow] = useState<DeployedWorkflow | null>(null);
- const { data, isLoading } = useQuery<{ definitions: DeployedWorkflow[]; total: number }>({
+ const { data, isLoading, isError } = useQuery<{ definitions: DeployedWorkflow[]; total: number }>({
  queryKey: ["/api/workflows/definitions"]});
  const workflows = Array.isArray(data?.definitions) ? data.definitions : [];
 
@@ -480,7 +480,7 @@ function RunningTab() {
  const queryString = queryParams.toString();
  const fullUrl = queryString ? `/api/workflows/instances?${queryString}` : "/api/workflows/instances";
 
- const { data: instancesData, isLoading } = useQuery<{ instances: WorkflowInstance[]; total: number }>({
+ const { data: instancesData, isLoading, isError } = useQuery<{ instances: WorkflowInstance[]; total: number }>({
  queryKey: [fullUrl]});
 
  const instances = Array.isArray(instancesData?.instances) ? instancesData.instances : [];
@@ -620,7 +620,7 @@ function DesignerTab() {
  const [cloneName, setCloneName] = useState("");
  const { toast } = useToast();
 
- const { data: workflowsData, isLoading } = useQuery<{ definitions: DeployedWorkflow[]; total: number }>({
+ const { data: workflowsData, isLoading, isError } = useQuery<{ definitions: DeployedWorkflow[]; total: number }>({
  queryKey: ["/api/workflows/definitions"]});
  const workflows = Array.isArray(workflowsData?.definitions) ? workflowsData.definitions : [];
 
@@ -757,7 +757,7 @@ function TriggersTab() {
  queryKey: ["/api/workflows/definitions"]});
  const workflows = Array.isArray(workflowsResponse?.definitions) ? workflowsResponse.definitions : [];
 
- const { data: triggersData, isLoading } = useQuery<any[]>({
+ const { data: triggersData, isLoading, isError } = useQuery<any[]>({
  queryKey: ["/api/workflows/triggers"]});
  const triggers = Array.isArray(triggersData) ? triggersData : [];
 
@@ -874,7 +874,7 @@ function ConnectorsTab() {
  const [connectorConfig, setConnectorConfig] = useState<Record<string, string>>({});
  const { toast } = useToast();
 
- const { data: connectors = [], isLoading } = useQuery<any[]>({
+ const { data: connectors = [], isLoading, isError } = useQuery<any[]>({
  queryKey: ["/api/integrations/connectors"]});
 
  const createMutation = useMutation({
@@ -1042,7 +1042,7 @@ function AuditTab() {
  const queryString = queryParams.toString();
  const fullUrl = queryString ? `/api/workflows/audit-logs?${queryString}` : "/api/workflows/audit-logs";
 
- const { data: logsData, isLoading } = useQuery<{ logs: any[]; total: number }>({
+ const { data: logsData, isLoading, isError } = useQuery<{ logs: any[]; total: number }>({
  queryKey: [fullUrl]});
  const logs = Array.isArray(logsData?.logs) ? logsData.logs : [];
 
@@ -1121,7 +1121,7 @@ function AuditTab() {
 }
 
 function AnalyticsTab() {
- const { data: analytics, isLoading } = useQuery<WorkflowAnalytics>({
+ const { data: analytics, isLoading, isError } = useQuery<WorkflowAnalytics>({
  queryKey: ["/api/workflows/analytics"]});
 
  const defaultAnalytics: WorkflowAnalytics = {

@@ -53,13 +53,13 @@ export default function DigitalSignatureHub() {
  const [selectedAttestation, setSelectedAttestation] = useState<Attestation | null>(null);
  const [isSigningDialogOpen, setIsSigningDialogOpen] = useState(false);
 
- const { data: pendingAttestations, isLoading: isPendingLoading } = useQuery<Attestation[]>({
+ const { data: pendingAttestations, isLoading: isPendingLoading, isError: isPendingError } = useQuery<Attestation[]>({
  queryKey: ["/api/attestations/pending"]});
 
- const { data: signatures, isLoading: isSignaturesLoading } = useQuery<Signature[]>({
+ const { data: signatures, isLoading: isSignaturesLoading, isError: isSignaturesError } = useQuery<Signature[]>({
  queryKey: ["/api/signatures"]});
 
- const { data: completedAttestations, isLoading: isCompletedLoading } = useQuery<SignedAttestation[]>({
+ const { data: completedAttestations, isLoading: isCompletedLoading, isError: isCompletedError } = useQuery<SignedAttestation[]>({
  queryKey: ["/api/attestations", { status: "signed" }]});
 
  const signMutation = useMutation({

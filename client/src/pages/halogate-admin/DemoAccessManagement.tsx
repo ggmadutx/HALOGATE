@@ -67,12 +67,13 @@ export default function DemoAccessManagement() {
  const { toast } = useToast();
  const [showCreateDialog, setShowCreateDialog] = useState(false);
  const [newLink, setNewLink] = useState<{ url: string; label: string } | null>(null);
+ const [confirmRevokeId, setConfirmRevokeId] = useState<number | null>(null);
  const [formLabel, setFormLabel] = useState("");
  const [formProspectName, setFormProspectName] = useState("");
  const [formProspectEmail, setFormProspectEmail] = useState("");
  const [formExpirationDays, setFormExpirationDays] = useState(30);
 
- const { data: links, isLoading } = useQuery<LinkEntry[]>({
+ const { data: links, isLoading, isError } = useQuery<LinkEntry[]>({
  queryKey: ["/api/demo-access/admin/links"]});
 
  const createMutation = useMutation({
@@ -141,16 +142,16 @@ export default function DemoAccessManagement() {
 
  return (
  <div className="space-y-6 max-w-6xl mx-auto"> <div className="flex flex-wrap items-start justify-between gap-4"> <div> <h1 className="text-2xl font-bold flex items-center gap-2" data-testid="text-page-title"> <Link2 className="h-6 w-6 text-primary" /> Demo Access Links
- </h1> <p className="text-muted-foreground mt-1" data-testid="text-page-description">Create and manage demo access links for business</p> </div> <Button
+ </h1> <p className="text-muted-foreground mt-1" data-testid="text-page-description">Create and manage demo access links for business partners and prospects</p> </div> <Button
  onClick={() => setShowCreateDialog(true)}
  data-testid="button-create-demo-link"
  > <Plus className="h-4 w-4 mr-2" /> Create Demo Link
  </Button> </div> <Card> <CardHeader> <CardTitle className="flex items-center gap-2"> <Users className="h-5 w-5" /> Demo Links
- </CardTitle> <CardDescription>All demo access links with their</CardDescription> </CardHeader> <CardContent> {isLoading ? (
+ </CardTitle> <CardDescription>All demo access links with their status, usage, and expiration</CardDescription> </CardHeader> <CardContent> {isLoading ? (
  <div className="space-y-3" data-testid="loading-skeleton"> {[1, 2, 3].map((i) => (
  <div key={i} className="h-16 rounded-md bg-muted animate-pulse" /> ))}
  </div> ) : !links || links.length === 0 ? (
- <div className="text-center py-12" data-testid="empty-state"> <Link2 className="h-12 w-12 mx-auto text-muted-foreground/40 mb-4" /> <h3 className="text-lg font-medium text-muted-foreground">No demo links yet</h3> <p className="text-sm text-muted-foreground/70 mt-1 mb-4">Create your first demo access link to</p> <Button
+ <div className="text-center py-12" data-testid="empty-state"> <Link2 className="h-12 w-12 mx-auto text-muted-foreground/40 mb-4" /> <h3 className="text-lg font-medium text-muted-foreground">No demo links yet</h3> <p className="text-sm text-muted-foreground/70 mt-1 mb-4">Create your first demo access link to share with a prospect</p> <Button
  variant="outline"
  onClick={() => setShowCreateDialog(true)}
  data-testid="button-create-first-link"
@@ -181,7 +182,7 @@ export default function DemoAccessManagement() {
  <Button
  variant="ghost"
  size="icon"
- onClick={() => revokeMutation.mutate(entry.link.id)}
+ onClick={() => setConfirmRevokeId(entry.link.id)}
  disabled={revokeMutation.isPending}
  data-testid={`button-revoke-link-${entry.link.id}`}
  > <Trash2 className="h-4 w-4 text-destructive" /> </Button> )}
@@ -229,7 +230,24 @@ export default function DemoAccessManagement() {
  disabled={!formLabel.trim() || !formProspectName.trim() || createMutation.isPending}
  data-testid="button-submit-create"
  > {createMutation.isPending ? "Creating..." : "Create Link"}
- </Button> </div> </div> </DialogContent> </Dialog> <Dialog open={!!newLink} onOpenChange={() => setNewLink(null)}> <DialogContent data-testid="dialog-link-created"> <DialogHeader> <DialogTitle>Demo Link Created</DialogTitle> <DialogDescription> Share this link with your prospect. They can use it to access the demo.
+ </Button> </div> </div> </DialogContent> </Dialog> <Dialog open={confirmRevokeId !== null} onOpenChange={(open) => !open && setConfirmRevokeId(null)}> <DialogContent data-testid="dialog-confirm-revoke"> <DialogHeader> <DialogTitle>Revoke Demo Link</DialogTitle> <DialogDescription> This will immediately invalidate the link. The prospect will no longer be able to access the demo. This action cannot be undone.
+ </DialogDescription> </DialogHeader> <div className="flex justify-end gap-2 pt-4"> <Button
+ variant="outline"
+ onClick={() => setConfirmRevokeId(null)}
+ data-testid="button-cancel-revoke"
+ > Cancel
+ </Button> <Button
+ variant="destructive"
+ onClick={() => {
+ if (confirmRevokeId !== null) {
+ revokeMutation.mutate(confirmRevokeId);
+ setConfirmRevokeId(null);
+ }
+ }}
+ disabled={revokeMutation.isPending}
+ data-testid="button-confirm-revoke"
+ > {revokeMutation.isPending ? "Revoking..." : "Revoke Link"}
+ </Button> </div> </DialogContent> </Dialog> <Dialog open={!!newLink} onOpenChange={() => setNewLink(null)}> <DialogContent data-testid="dialog-link-created"> <DialogHeader> <DialogTitle>Demo Link Created</DialogTitle> <DialogDescription> Share this link with your prospect. They can use it to access the demo.
  </DialogDescription> </DialogHeader> <div className="space-y-4 pt-2"> <div className="space-y-2"> <Label>Link for "{newLink?.label}"</Label> <div className="flex items-center gap-2"> <Input
  readOnly
  value={newLink?.url || ""}

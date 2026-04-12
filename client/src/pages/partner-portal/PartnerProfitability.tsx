@@ -37,6 +37,7 @@ import { PremiumCard, PremiumCardHeader, PremiumCardTitle, PremiumCardDescriptio
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import { useLocation } from "wouter";
 import { useToast } from "@/hooks/use-toast";
+import { formatCurrencyDollars as formatCurrency } from "@/lib/adminUtils";
 
 interface TierEconomics {
  name: string;
@@ -130,13 +131,6 @@ const dealScenarios = [
  salesCycle: "12-20 weeks"},
 ];
 
-function formatCurrency(amount: number): string {
- return new Intl.NumberFormat("en-US", {
- style: "currency",
- currency: "USD",
- minimumFractionDigits: 0,
- maximumFractionDigits: 0}).format(amount);
-}
 
 function EarningsCalculator() {
  const [totalClients, setTotalClients] = useState([8]);

@@ -68,7 +68,7 @@ export default function RetentionScheduleManagement() {
   const [showCreate, setShowCreate] = useState(false);
   const [search, setSearch] = useState("");
 
-  const { data: schedules = [], isLoading } = useQuery<any[]>({
+  const { data: schedules = [], isLoading, isError } = useQuery<any[]>({
     queryKey: ["/api/retention-schedules"],
   });
 
@@ -115,6 +115,15 @@ export default function RetentionScheduleManagement() {
         <Skeleton className="h-8 w-64" />
         <div className="grid grid-cols-4 gap-4">{[1, 2, 3, 4].map(i => <Skeleton key={i} className="h-24" />)}</div>
         <Skeleton className="h-96" />
+      </div>
+    );
+  }
+
+  if (isError) {
+    return (
+      <div className="flex items-center justify-center gap-2 py-12 text-destructive" data-testid="error-state">
+        <AlertTriangle className="h-5 w-5" />
+        <span>Failed to load data. Please refresh the page.</span>
       </div>
     );
   }

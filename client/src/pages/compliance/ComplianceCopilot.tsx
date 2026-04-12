@@ -133,7 +133,7 @@ export default function ComplianceCopilot() {
     scrollToBottom();
   }, [chatMessages, streamingContent, scrollToBottom]);
 
-  const { data: conversations = [], isLoading: isLoadingConversations } = useQuery<ConversationItem[]>({
+  const { data: conversations = [], isLoading: isLoadingConversations, isError: isErrorConversations } = useQuery<ConversationItem[]>({
     queryKey: ["/api/conversations"],
     queryFn: async () => {
       const res = await fetch("/api/conversations", { credentials: "include" });

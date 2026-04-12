@@ -139,10 +139,10 @@ export default function HalogateAdminHelpdesk() {
  const [assigneeFilter, setAssigneeFilter] = useState<string>("all");
  const { toast } = useToast();
 
- const { data: tickets, isLoading } = useQuery<SupportTicket[]>({
+ const { data: tickets, isLoading, isError: ticketsError } = useQuery<SupportTicket[]>({
  queryKey: ["/api/support/tickets"]});
 
- const { data: ticketStats } = useQuery<TicketStats>({
+ const { data: ticketStats, isError: statsError } = useQuery<TicketStats>({
  queryKey: ["/api/support/tickets/stats"]});
 
  const { data: selectedTicket, isLoading: isLoadingTicket } = useQuery<TicketWithComments>({
@@ -152,7 +152,7 @@ export default function HalogateAdminHelpdesk() {
  const { data: staffMembers } = useQuery<UserType[]>({
  queryKey: ["/api/users"]});
 
- const { data: ticketHistory, isLoading: isLoadingHistory } = useQuery<TicketStatusHistoryWithUser[]>({
+ const { data: ticketHistory, isLoading: isLoadingHistory, isError: historyError } = useQuery<TicketStatusHistoryWithUser[]>({
  queryKey: ["/api/support/tickets", selectedTicketId, "history"],
  enabled: !!selectedTicketId});
 
@@ -309,7 +309,8 @@ export default function HalogateAdminHelpdesk() {
  </CardDescription> </CardHeader> <CardContent> {isLoading ? (
  <div className="space-y-3"> {[1, 2, 3, 4, 5].map((i) => (
  <Skeleton key={i} className="h-20 w-full" /> ))}
- </div> ) : filteredAndSortedTickets.length === 0 ? (
+ </div> ) : ticketsError ? (
+ <div className="text-center py-12 text-muted-foreground"> <AlertTriangle className="h-10 w-10 mx-auto mb-3 text-amber-500" /> <p className="text-lg font-medium">Failed to load tickets</p> <p className="text-sm">Please refresh the page to try again</p> </div> ) : filteredAndSortedTickets.length === 0 ? (
  <div className="text-center py-12 text-muted-foreground"> <Ticket className="h-12 w-12 mx-auto mb-3 opacity-50" /> <p className="text-lg font-medium">No tickets found</p> <p className="text-sm">Try adjusting your filters</p> </div> ) : (
  <div className="space-y-2"> {filteredAndSortedTickets.map((ticket) => {
  const slaInfo = getSlaIndicator(ticket.slaResponseDeadline, ticket.slaBreached);

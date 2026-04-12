@@ -424,5 +424,7 @@ export default function PreFlightAuditCheck() {
 
  {previousChecksQuery.isLoading && (
  <Card> <CardContent className="py-8 text-center"> <Loader2 className="h-6 w-6 animate-spin mx-auto mb-2 text-muted-foreground" /> <p className="text-sm text-muted-foreground">Loading previous checks...</p> </CardContent> </Card> )}
+ {previousChecksQuery.isError && (
+ <Card data-testid="error-previous-checks"> <CardContent className="py-6 flex items-center justify-center gap-2 text-destructive"> <AlertTriangle className="h-4 w-4 shrink-0" /> <span className="text-sm">Failed to load previous checks. Please refresh.</span> </CardContent> </Card> )}
  </div> );
 }

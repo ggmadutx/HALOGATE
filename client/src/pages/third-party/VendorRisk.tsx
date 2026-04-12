@@ -209,15 +209,15 @@ export function VendorRiskTab() {
  const { user } = useAuth();
  const orgProfileId = user?.orgProfileId || "";
 
- const { data: vendors, isLoading: vendorsLoading } = useQuery<ModuleVendor[]>({
+ const { data: vendors, isLoading: vendorsLoading, isError: isErrorVendors } = useQuery<ModuleVendor[]>({
  queryKey: ["/api/vendors"],
  enabled: !!orgProfileId});
 
- const { data: assessments, isLoading: assessmentsLoading } = useQuery<ModuleVendorAssessment[]>({
+ const { data: assessments, isLoading: assessmentsLoading, isError: isErrorAssessments } = useQuery<ModuleVendorAssessment[]>({
  queryKey: ["/api/vendors", selectedVendor?.id, "assessments"],
  enabled: !!selectedVendor});
 
- const { data: dpas, isLoading: dpasLoading } = useQuery<ModuleDataProcessingAgreement[]>({
+ const { data: dpas, isLoading: dpasLoading, isError: isErrorDpas } = useQuery<ModuleDataProcessingAgreement[]>({
  queryKey: ["/api/vendors", selectedVendor?.id, "dpas"],
  enabled: !!selectedVendor});
 

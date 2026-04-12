@@ -162,10 +162,10 @@ function AuditorWorkspaceInner({ showHeader = true }: { showHeader?: boolean }) 
  framework: "",
  auditorFirm: ""}});
 
- const { data: packagesData, isLoading: packagesLoading } = useQuery<{ packages: EvidencePackage[]; total: number }>({
+ const { data: packagesData, isLoading: packagesLoading, isError: isErrorPackages } = useQuery<{ packages: EvidencePackage[]; total: number }>({
  queryKey: ["/api/auditor/packages"]});
 
- const { data: mappingsData, isLoading: mappingsLoading } = useQuery<{ mappings: AuditControlMapping[]; total: number }>({
+ const { data: mappingsData, isLoading: mappingsLoading, isError: isErrorMappings } = useQuery<{ mappings: AuditControlMapping[]; total: number }>({
  queryKey: ["/api/auditor/mappings"],
  enabled: mappingsOpen});
 

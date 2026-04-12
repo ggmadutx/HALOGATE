@@ -101,13 +101,13 @@ function getRiskLevelLabel(level: number): string {
 export default function RuntimeMonitoring() {
  const [activeTab, setActiveTab] = useState("contracts");
 
- const { data: contractsData, isLoading: isLoadingContracts } = useQuery<{
+ const { data: contractsData, isLoading: isLoadingContracts, isError: isErrorContracts } = useQuery<{
  contracts: MonitoredContract[];
  stats: MonitoringStats;
  }>({
  queryKey: ["/api/contracts/monitoring"]});
 
- const { data: alertsData, isLoading: isLoadingAlerts } = useQuery<{
+ const { data: alertsData, isLoading: isLoadingAlerts, isError: isErrorAlerts } = useQuery<{
  alerts: ContractAlert[];
  }>({
  queryKey: ["/api/contracts/alerts"]});

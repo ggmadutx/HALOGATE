@@ -22,6 +22,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
+import type { ResellerClientSubmission } from "@shared/schema";
 import {
   CheckCircle2,
   Building2,
@@ -56,11 +57,6 @@ interface Phase {
  items: ChecklistItem[];
 }
 
-interface ResellerClient {
- id: string;
- name: string;
- status?: string;
-}
 
 interface OnboardingProgressItem {
  id: string;
@@ -179,16 +175,17 @@ function getPhaseIcon(phaseId: string) {
  }
 }
 
-export default function PartnerOnboardingChecklist() {
+export default function PartnerOnboardingChecklist({ clients, clientsLoading: isLoadingClients, clientsError }: {
+ clients: ResellerClientSubmission[];
+ clientsLoading: boolean;
+ clientsError: boolean;
+}) {
  const { toast } = useToast();
  const [, navigate] = useLocation();
  const [selectedClient, setSelectedClient] = useState<string>("");
  const [expandedPhases, setExpandedPhases] = useState<string[]>(["phase-1"]);
 
- const { data: clients = [], isLoading: isLoadingClients, error: clientsError } = useQuery<ResellerClient[]>({
- queryKey: ["/api/reseller/clients"]});
-
- const { data: onboardingProgress = [], isLoading: isLoadingProgress, error: progressError } = useQuery<OnboardingProgressItem[]>({
+ const { data: onboardingProgress = [], isLoading: isLoadingProgress, isError: isProgressError, error: progressError } = useQuery<OnboardingProgressItem[]>({
  queryKey: ["/api/reseller/clients", selectedClient, "onboarding"],
  enabled: !!selectedClient});
 
@@ -291,7 +288,7 @@ export default function PartnerOnboardingChecklist() {
 
  toast({
  title: "Progress Saved",
- description: `Onboarding progress for${clients.find(c => c.id === selectedClient)?.name}is automatically synced`});
+ description: `Onboarding progress for ${clients.find(c => c.id === selectedClient)?.clientCompanyName} is automatically synced`});
  };
 
  const handleExportPDF = () => {
@@ -303,7 +300,7 @@ export default function PartnerOnboardingChecklist() {
  return;
  }
 
- const clientName = clients.find(c => c.id === selectedClient)?.name || "Unknown Client";
+ const clientName = clients.find(c => c.id === selectedClient)?.clientCompanyName || "Unknown Client";
  const exportDate = new Date().toISOString().split("T")[0];
  const overallProg = getOverallProgress();
 
@@ -356,8 +353,7 @@ export default function PartnerOnboardingChecklist() {
 
  if (clientsError) {
  return (
- <div className="space-y-6"> <Alert variant="destructive"> <AlertTriangle className="h-4 w-4" /> <AlertTitle>Error Loading Clients</AlertTitle> <AlertDescription> {clientsError instanceof Error ? clientsError.message : "Failed to load client list. Please try again later."}
- </AlertDescription> </Alert> </div> );
+ <div className="space-y-6"> <Alert variant="destructive" data-testid="alert-clients-error"> <AlertTriangle className="h-4 w-4" /> <AlertTitle>Error Loading Clients</AlertTitle> <AlertDescription>Failed to load client list. Please try again later.</AlertDescription> </Alert> </div> );
  }
 
  return (
@@ -392,7 +388,7 @@ export default function PartnerOnboardingChecklist() {
  key={client.id} 
  value={client.id}
  data-testid={`select-client-${client.id}`}
- > {client.name}
+ > {client.clientCompanyName}
  </SelectItem> ))
  )}
  </SelectContent> </Select> )}

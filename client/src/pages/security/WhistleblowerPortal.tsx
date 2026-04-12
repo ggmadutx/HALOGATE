@@ -3,7 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Skeleton } from "@/components/ui/skeleton";
-import { MessageSquare, CheckCircle, Search, Clock } from "lucide-react";
+import { MessageSquare, CheckCircle, Search, Clock, AlertTriangle } from "lucide-react";
 
 interface Report {
  id: number;
@@ -21,7 +21,7 @@ interface WhistleblowerData {
 }
 
 export default function WhistleblowerPortal() {
- const { data, isLoading } = useQuery<WhistleblowerData>({ queryKey: ['/api/whistleblower-reports'] });
+ const { data, isLoading, isError } = useQuery<WhistleblowerData>({ queryKey: ['/api/whistleblower-reports'] });
 
  const getSeverityBadge = (severity: string) => {
  switch (severity) {
@@ -46,6 +46,15 @@ export default function WhistleblowerPortal() {
  return (
  <div className="space-y-6" data-testid="whistleblower-loading"> <Skeleton className="h-8 w-64" /> <div className="grid grid-cols-1 md:grid-cols-4 gap-4"> {[1,2,3,4].map(i => <Skeleton key={i} className="h-32" />)}
  </div> <Skeleton className="h-96" /> </div> );
+ }
+
+ if (isError) {
+  return (
+    <div className="flex items-center justify-center gap-2 py-12 text-destructive" data-testid="error-state">
+      <AlertTriangle className="h-5 w-5" />
+      <span>Failed to load data. Please refresh the page.</span>
+    </div>
+  );
  }
 
  return (

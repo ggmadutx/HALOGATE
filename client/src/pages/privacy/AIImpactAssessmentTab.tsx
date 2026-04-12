@@ -49,7 +49,7 @@ export function AIImpactAssessmentTab() {
   const { toast } = useToast();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
 
-  const { data: assessments, isLoading } = useQuery<any[]>({
+  const { data: assessments, isLoading, isError } = useQuery<any[]>({
     queryKey: ["/api/privacy/ai-impact-assessments"],
   });
 

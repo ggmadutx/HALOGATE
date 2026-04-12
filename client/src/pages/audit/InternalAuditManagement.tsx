@@ -209,13 +209,13 @@ export default function InternalAuditManagement() {
  findingId: "", actionType: "corrective" as string,
  owner: "", dueDate: "", verificationMethod: "", orgProfileId: "org-1"});
 
- const { data: dashboard, isLoading: dashLoading } = useQuery<DashboardStats>({
+ const { data: dashboard, isLoading: dashLoading, isError: isErrorDash } = useQuery<DashboardStats>({
  queryKey: ["/api/internal-audits/dashboard"]});
 
- const { data: programs, isLoading: programsLoading } = useQuery<AuditProgram[]>({
+ const { data: programs, isLoading: programsLoading, isError: isErrorPrograms } = useQuery<AuditProgram[]>({
  queryKey: ["/api/internal-audits/programs"]});
 
- const { data: plans, isLoading: plansLoading } = useQuery<AuditPlan[]>({
+ const { data: plans, isLoading: plansLoading, isError: isErrorPlans } = useQuery<AuditPlan[]>({
  queryKey: ["/api/internal-audits/plans", planStatusFilter !== "all" ? planStatusFilter : undefined],
  queryFn: () => {
  const url = planStatusFilter !== "all"
@@ -227,13 +227,13 @@ export default function InternalAuditManagement() {
  });
  }});
 
- const { data: findings, isLoading: findingsLoading } = useQuery<AuditFinding[]>({
+ const { data: findings, isLoading: findingsLoading, isError: isErrorFindings } = useQuery<AuditFinding[]>({
  queryKey: ["/api/internal-audits/findings"]});
 
- const { data: correctiveActions, isLoading: casLoading } = useQuery<CorrectiveAction[]>({
+ const { data: correctiveActions, isLoading: casLoading, isError: isErrorCas } = useQuery<CorrectiveAction[]>({
  queryKey: ["/api/internal-audits/corrective-actions"]});
 
- const { data: checklist, isLoading: checklistLoading } = useQuery<AuditChecklist[]>({
+ const { data: checklist, isLoading: checklistLoading, isError: isErrorChecklist } = useQuery<AuditChecklist[]>({
  queryKey: ["/api/internal-audits/plans", expandedPlanId, "checklist"],
  queryFn: () => fetch(`/api/internal-audits/plans/${expandedPlanId}/checklist`, { credentials: "include" })
  .then(r => { if (!r.ok) throw new Error("Failed"); return r.json(); }),

@@ -365,7 +365,7 @@ function LogsDialog({
  webhookId: number;
  webhookName: string;
 }) {
- const { data: logs, isLoading } = useQuery<WebhookLog[]>({
+ const { data: logs, isLoading, isError } = useQuery<WebhookLog[]>({
  queryKey: ["/api/integrations/webhooks", webhookId, "logs"],
  enabled: open});
 
@@ -446,7 +446,7 @@ export default function WebhooksPage() {
  webhook: WebhookType | null;
  }>({ open: false, webhook: null });
 
- const { data: webhooks, isLoading } = useQuery<WebhookType[]>({
+ const { data: webhooks, isLoading, isError } = useQuery<WebhookType[]>({
  queryKey: ["/api/integrations/webhooks"]});
 
  const testMutation = useMutation({

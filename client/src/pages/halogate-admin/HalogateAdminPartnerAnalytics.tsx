@@ -40,6 +40,7 @@ import {
 import { StatGrid, RoundedStatCard } from "@/components/ui/rounded-stat-card";
 import { useToast } from "@/hooks/use-toast";
 import { queryClient, apiRequest } from "@/lib/queryClient";
+import { formatCurrencyCents as formatCurrency, formatCurrencyCompact, commissionStatusColors } from "@/lib/adminUtils";
 import type { ResellerPartner, PartnerCommission } from "@shared/schema";
 
 interface PartnerAnalytics {
@@ -71,31 +72,6 @@ const tierThresholds: Record<string, { arr: number; clients: number }> = {
 
 const PIPELINE_VALUE_PER_SEAT = 99900; // Value in cents
 
-const commissionStatusColors: Record<string, string> = {
- pending: "bg-amber-500/20 text-amber-600 dark:text-amber-400",
- approved: "bg-blue-500/20 text-blue-600 dark:text-blue-400",
- paid: "bg-green-500/20 text-green-600 dark:text-green-400",
- cancelled: "bg-destructive/20 text-destructive"};
-
-function formatCurrency(cents: number): string {
- return new Intl.NumberFormat("en-US", {
- style: "currency",
- currency: "USD",
- minimumFractionDigits: 0,
- maximumFractionDigits: 0}).format(cents / 100);
-}
-
-function formatCurrencyCompact(cents: number): string {
- const dollars = cents / 100;
- if (dollars >= 1000000) {
- return `$${(dollars / 1000000).toFixed(1)}M`;
- }
- if (dollars >= 1000) {
- return `$${(dollars / 1000).toFixed(0)}K`;
- }
- return formatCurrency(cents);
-}
-
 interface PartnerAnalyticsContentProps {
  showHeader?: boolean;
 }
@@ -104,11 +80,11 @@ export function PartnerAnalyticsContent({ showHeader = false }: PartnerAnalytics
  const { toast } = useToast();
  const [selectedTier, setSelectedTier] = useState<string>("all");
 
- const { data: partnersResponse, isLoading: partnersLoading } = useQuery<{ data: ResellerPartner[] }>({
+ const { data: partnersResponse, isLoading: partnersLoading, isError: partnersError } = useQuery<{ data: ResellerPartner[] }>({
  queryKey: ["/api/reseller-partners"]});
  const partners = partnersResponse?.data || [];
 
- const { data: commissionsResponse, isLoading: commissionsLoading } = useQuery<{ data: PartnerCommission[] }>({
+ const { data: commissionsResponse, isLoading: commissionsLoading, isError: commissionsError } = useQuery<{ data: PartnerCommission[] }>({
  queryKey: ["/api/partner-commissions"]});
  const commissions = commissionsResponse?.data || [];
 
@@ -185,6 +161,12 @@ export function PartnerAnalyticsContent({ showHeader = false }: PartnerAnalytics
  };
 
  const isLoading = partnersLoading || commissionsLoading;
+ const isError = partnersError || commissionsError;
+
+ if (isError) {
+ return (
+ <div className="flex flex-col items-center justify-center py-20 text-muted-foreground" data-testid="partner-analytics-error"> <AlertTriangle className="h-10 w-10 text-amber-500 mb-3" /> <p className="text-sm font-medium">Failed to load partner analytics</p> </div> );
+ }
 
  return (
  <div className="space-y-6"> {showHeader ? (

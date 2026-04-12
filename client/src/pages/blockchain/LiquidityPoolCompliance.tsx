@@ -23,7 +23,7 @@ interface PoolData {
 }
 
 export function LiquidityPoolTab() {
- const { data, isLoading } = useQuery<PoolData>({ queryKey: ['/api/liquidity-pools'] });
+ const { data, isLoading, isError } = useQuery<PoolData>({ queryKey: ['/api/liquidity-pools'] });
 
  const getStatusBadge = (status: string) => {
  switch (status) {
@@ -40,6 +40,15 @@ export function LiquidityPoolTab() {
  </div> <Skeleton className="h-96" /> </div> );
  }
 
+ if (isError) {
+  return (
+    <div className="flex items-center justify-center gap-2 py-12 text-destructive" data-testid="error-state">
+      <AlertTriangle className="h-5 w-5" />
+      <span>Failed to load data. Please refresh the page.</span>
+    </div>
+  );
+ }
+
  return (
  <div className="space-y-6" data-testid="liquidity-pools-tab"> <div className="grid grid-cols-1 md:grid-cols-4 gap-4"> <Card data-testid="stat-total"> <CardHeader className="flex flex-row items-center justify-between gap-2 pb-2"> <CardTitle className="text-sm font-medium">Total Pools</CardTitle> <Droplet className="h-4 w-4 text-muted-foreground" /> </CardHeader> <CardContent> <div className="text-2xl font-bold">{data?.stats.total_pools?.toLocaleString()}</div> </CardContent> </Card> <Card data-testid="stat-compliant"> <CardHeader className="flex flex-row items-center justify-between gap-2 pb-2"> <CardTitle className="text-sm font-medium">Compliant</CardTitle> <CheckCircle className="h-4 w-4 text-green-500" /> </CardHeader> <CardContent> <div className="text-2xl font-bold text-green-500">{data?.stats.compliant?.toLocaleString()}</div> </CardContent> </Card> <Card data-testid="stat-flagged"> <CardHeader className="flex flex-row items-center justify-between gap-2 pb-2"> <CardTitle className="text-sm font-medium">Flagged</CardTitle> <AlertTriangle className="h-4 w-4 text-red-500" /> </CardHeader> <CardContent> <div className="text-2xl font-bold text-red-500">{data?.stats.flagged}</div> </CardContent> </Card> <Card data-testid="stat-tvl"> <CardHeader className="flex flex-row items-center justify-between gap-2 pb-2"> <CardTitle className="text-sm font-medium">Total TVL</CardTitle> <DollarSign className="h-4 w-4 text-muted-foreground" /> </CardHeader> <CardContent> <div className="text-2xl font-bold">{data?.stats.total_tvl}</div> </CardContent> </Card> </div> <Card> <CardHeader> <CardTitle>Pool Registry</CardTitle> </CardHeader> <CardContent> <Table> <TableHeader> <TableRow> <TableHead>Pool</TableHead> <TableHead>DEX</TableHead> <TableHead>Chain</TableHead> <TableHead>TVL</TableHead> <TableHead>Status</TableHead> <TableHead>AML Risk</TableHead> <TableHead>Sanctioned</TableHead> </TableRow> </TableHeader> <TableBody> {data?.pools && data.pools.length > 0 ? data.pools.map((p) => (
  <TableRow key={p.id} data-testid={`row-pool-${p.id}`}> <TableCell className="font-medium">{p.pool_name}</TableCell> <TableCell>{p.dex_protocol}</TableCell> <TableCell>{p.chain}</TableCell> <TableCell className="font-mono">{p.tvl}</TableCell> <TableCell>{getStatusBadge(p.compliance_status)}</TableCell> <TableCell> <div className="flex items-center gap-2"> <Progress value={p.aml_risk_score} className="w-12" /> <span className="text-sm">{p.aml_risk_score}</span> </div> </TableCell> <TableCell><Badge variant={p.sanctioned_exposure > 0.5 ? "destructive" : "outline"}>{p.sanctioned_exposure}%</Badge></TableCell> </TableRow> )) : <TableRow><TableCell colSpan={7} className="text-center py-8 text-muted-foreground">No pools found</TableCell></TableRow>}
@@ -47,7 +56,7 @@ export function LiquidityPoolTab() {
 }
 
 export default function LiquidityPoolCompliance() {
- const { data, isLoading } = useQuery<PoolData>({ queryKey: ['/api/liquidity-pools'] });
+ const { data, isLoading, isError } = useQuery<PoolData>({ queryKey: ['/api/liquidity-pools'] });
 
  const getStatusBadge = (status: string) => {
  switch (status) {
@@ -62,6 +71,15 @@ export default function LiquidityPoolCompliance() {
  return (
  <div className="space-y-6" data-testid="pools-loading"> <Skeleton className="h-8 w-64" /> <div className="grid grid-cols-1 md:grid-cols-4 gap-4"> {[1,2,3,4].map(i => <Skeleton key={i} className="h-32" />)}
  </div> <Skeleton className="h-96" /> </div> );
+ }
+
+ if (isError) {
+  return (
+    <div className="flex items-center justify-center gap-2 py-12 text-destructive" data-testid="error-state">
+      <AlertTriangle className="h-5 w-5" />
+      <span>Failed to load data. Please refresh the page.</span>
+    </div>
+  );
  }
 
  return (

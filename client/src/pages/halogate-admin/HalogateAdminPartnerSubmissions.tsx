@@ -61,7 +61,7 @@ export function SubmissionsContent({ showHeader = false }: SubmissionsContentPro
  const [newStatus, setNewStatus] = useState("");
  const [adminNotes, setAdminNotes] = useState("");
 
- const { data: submissionsResponse, isLoading } = useQuery<{ data: ResellerClientSubmission[] }>({
+ const { data: submissionsResponse, isLoading, isError } = useQuery<{ data: ResellerClientSubmission[] }>({
  queryKey: ["/api/reseller-submissions"]});
  const submissions = submissionsResponse?.data || [];
 
@@ -92,7 +92,7 @@ export function SubmissionsContent({ showHeader = false }: SubmissionsContentPro
  return (
  <div className="space-y-6"> {showHeader && (
  <div> <h1 className="text-2xl font-bold tracking-tight" data-testid="text-submissions-title"> Partner Submissions
- </h1> <p className="text-muted-foreground">Review and process client submissions from</p> </div> )}
+ </h1> <p className="text-muted-foreground">Review and process client submissions from reseller partners</p> </div> )}
 
  <div className="grid grid-cols-1 md:grid-cols-4 gap-4"> <Card> <CardHeader className="flex flex-row items-center justify-between gap-2 pb-2"> <CardTitle className="text-sm font-medium">Total Submissions</CardTitle> <UserPlus className="h-4 w-4 text-muted-foreground" /> </CardHeader> <CardContent> <div className="text-2xl font-bold" data-testid="text-total-submissions"> {isLoading ? <Skeleton className="h-8 w-16" /> : submissions?.length || 0}
  </div> </CardContent> </Card> <Card> <CardHeader className="flex flex-row items-center justify-between gap-2 pb-2"> <CardTitle className="text-sm font-medium">Pending Review</CardTitle> <Clock className="h-4 w-4 text-amber-500" /> </CardHeader> <CardContent> <div className="text-2xl font-bold text-amber-600" data-testid="text-pending-count"> {isLoading ? <Skeleton className="h-8 w-16" /> : pendingCount}

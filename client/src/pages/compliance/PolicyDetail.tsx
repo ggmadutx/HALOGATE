@@ -71,7 +71,7 @@ export default function PolicyDetail() {
  const [showRevisionDialog, setShowRevisionDialog] = useState(false);
  const { toast } = useToast();
 
- const { data: policy, isLoading, error } = useQuery<Policy>({
+ const { data: policy, isLoading, isError, error } = useQuery<Policy>({
  queryKey: ["/api/policies", id],
  enabled: !!id});
 

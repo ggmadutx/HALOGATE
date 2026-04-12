@@ -90,7 +90,7 @@ export default function GriotAssistant() {
  const [renameValue, setRenameValue] = useState("");
  const messagesEndRef = useRef<HTMLDivElement>(null);
 
- const { data: conversations = [], isLoading: isLoadingConversations } = useQuery<AiConversation[]>({
+ const { data: conversations = [], isLoading: isLoadingConversations, isError: isErrorConversations } = useQuery<AiConversation[]>({
  queryKey: ["/api/ai-assistant/conversations", { status: sidebarTab }],
  queryFn: async () => {
    const res = await fetch(`/api/ai-assistant/conversations?status=${sidebarTab}`, { credentials: "include" });
@@ -99,7 +99,7 @@ export default function GriotAssistant() {
    return Array.isArray(data) ? data : (Array.isArray(data?.data) ? data.data : []);
  }});
 
- const { data: messages = [], isLoading: isLoadingMessages } = useQuery<AiMessage[]>({
+ const { data: messages = [], isLoading: isLoadingMessages, isError: isErrorMessages } = useQuery<AiMessage[]>({
  queryKey: ["/api/ai-assistant/conversations", selectedConversationId, "messages"],
  queryFn: async () => {
    const res = await fetch(`/api/ai-assistant/conversations/${selectedConversationId}/messages`, { credentials: "include" });

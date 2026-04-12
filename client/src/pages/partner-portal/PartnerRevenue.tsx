@@ -1,3 +1,4 @@
+import { useQuery } from "@tanstack/react-query";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Target, DollarSign, Megaphone, Calendar, Award } from "lucide-react";
 import PartnerProfitability from "./PartnerProfitability";
@@ -5,6 +6,15 @@ import PartnerCommissions from "./PartnerCommissions";
 import PartnerMDF from "./PartnerMDF";
 import PartnerQBR from "./PartnerQBR";
 import PartnerTierProgress from "./PartnerTierProgress";
+
+interface PartnerInfo {
+  id: string;
+  partnerId: string;
+  tier: string;
+  partnerCode: string;
+  totalRevenue?: number;
+  activeSeats?: number;
+}
 
 const REVENUE_TABS = [
   { value: "profitability", label: "Profitability", icon: Target },
@@ -15,6 +25,10 @@ const REVENUE_TABS = [
 ] as const;
 
 export default function PartnerRevenue() {
+  const { data: partnerInfo, isLoading: isLoadingPartner, isError: isErrorPartner } = useQuery<PartnerInfo>({
+    queryKey: ["/api/my-partner/info"],
+  });
+
   return (
     <div className="flex flex-col flex-1 min-h-0" data-testid="page-partner-revenue">
       <Tabs defaultValue="profitability" className="flex flex-col flex-1">
@@ -44,13 +58,13 @@ export default function PartnerRevenue() {
           <PartnerCommissions />
         </TabsContent>
         <TabsContent value="mdf" className="flex-1 m-0">
-          <PartnerMDF />
+          <PartnerMDF partnerInfo={partnerInfo} isLoadingPartner={isLoadingPartner} />
         </TabsContent>
         <TabsContent value="qbr" className="flex-1 m-0">
-          <PartnerQBR />
+          <PartnerQBR partnerInfo={partnerInfo} />
         </TabsContent>
         <TabsContent value="tier" className="flex-1 m-0">
-          <PartnerTierProgress />
+          <PartnerTierProgress partnerInfo={partnerInfo} isLoadingPartner={isLoadingPartner} />
         </TabsContent>
       </Tabs>
     </div>

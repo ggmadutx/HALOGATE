@@ -569,10 +569,10 @@ export default function TrainingCenter() {
  const [activeQuizModuleTitle, setActiveQuizModuleTitle] = useState<string>("");
  const { toast } = useToast();
 
- const { data: modules = [], isLoading: modulesLoading } = useQuery<TrainingModule[]>({
+ const { data: modules = [], isLoading: modulesLoading, isError: isErrorModules } = useQuery<TrainingModule[]>({
  queryKey: ['/api/training/modules']});
 
- const { data: userProgress = [], isLoading: progressLoading } = useQuery<TrainingProgressItem[]>({
+ const { data: userProgress = [], isLoading: progressLoading, isError: isErrorProgress } = useQuery<TrainingProgressItem[]>({
  queryKey: ['/api/training/progress']});
 
  const { data: stats } = useQuery<TrainingStats>({

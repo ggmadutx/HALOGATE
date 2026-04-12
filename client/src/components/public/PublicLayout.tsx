@@ -57,6 +57,7 @@ export function PublicLayout({ children, hideFooter, breadcrumbs }: PublicLayout
     { label: "Features", href: "/#features" },
     { label: "Verify", href: "/verify" },
     { label: "Trust Center", href: "/trust" },
+    { label: "About", href: "/about" },
     { label: "Insights", href: "/insights" },
     { label: "Security", href: "/security-posture" },
     { label: "Pricing", href: "/pricing" },
@@ -228,7 +229,7 @@ export function PublicLayout({ children, hideFooter, breadcrumbs }: PublicLayout
                   <span className="text-lg font-semibold">Halogate</span>
                 </div>
                 <p className="text-gray-600 dark:text-gray-500 text-sm">
-                  Enterprise blockchain compliance infrastructure.
+                  Compliance automation for regulated industries.
                 </p>
               </div>
               

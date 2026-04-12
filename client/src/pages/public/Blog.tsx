@@ -540,7 +540,7 @@ export default function Blog() {
  meta.setAttribute('content', content);
  };
 
- const description="Expert analysis on blockchain compliance, privacy regulation,";
+ const description="Expert analysis on privacy regulation, financial compliance, and GRC for regulated industries.";
  setMetaTag('description', description, false);
  setMetaTag('og:title', 'Blog | Halogate - Compliance & Regulatory Insights');
  setMetaTag('og:description', description);

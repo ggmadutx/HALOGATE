@@ -162,7 +162,7 @@ export default function Policies() {
  }
  };
 
- const { data: policies, isLoading } = useQuery<Policy[]>({
+ const { data: policies, isLoading, isError } = useQuery<Policy[]>({
  queryKey: ["/api/policies"]});
 
  // Type for library template deployments
@@ -180,7 +180,7 @@ export default function Policies() {
  status: string;
  }
 
- const { data: libraryTemplatesData, isLoading: isLoadingLibrary } = useQuery<{ templates: LibraryTemplate[]; count: number }>(
+ const { data: libraryTemplatesData, isLoading: isLoadingLibrary, isError: isErrorLibrary } = useQuery<{ templates: LibraryTemplate[]; count: number }>(
  {
  queryKey: ["/api/policies/library-templates"]}
  );

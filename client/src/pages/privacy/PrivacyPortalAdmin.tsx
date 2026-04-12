@@ -63,10 +63,10 @@ export default function PrivacyPortalAdmin() {
  const [selectedRequest, setSelectedRequest] = useState<PublicDsarRequest | null>(null);
  const [copied, setCopied] = useState(false);
 
- const { data: config, isLoading: configLoading } = useQuery<PrivacyPortalConfig>({
+ const { data: config, isLoading: configLoading, isError: configError } = useQuery<PrivacyPortalConfig>({
  queryKey: ["/api/privacy-portal/config"]});
 
- const { data: requests = [], isLoading: requestsLoading } = useQuery<PublicDsarRequest[]>({
+ const { data: requests = [], isLoading: requestsLoading, isError: requestsError } = useQuery<PublicDsarRequest[]>({
  queryKey: ["/api/privacy-portal/requests"]});
 
  const { data: orgProfile } = useQuery<{ orgSlug: string }>({

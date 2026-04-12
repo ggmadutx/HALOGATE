@@ -150,10 +150,10 @@ export default function DataRedaction() {
  const [selectedTab, setSelectedTab] = useState("profiles");
  const { toast } = useToast();
 
- const { data: profiles, isLoading: profilesLoading } = useQuery<RedactionProfile[]>({
+ const { data: profiles, isLoading: profilesLoading, isError: profilesError } = useQuery<RedactionProfile[]>({
  queryKey: ["/api/data-redaction/profiles"]});
 
- const { data: executionLogs, isLoading: logsLoading } = useQuery<ExecutionLog[]>({
+ const { data: executionLogs, isLoading: logsLoading, isError: logsError } = useQuery<ExecutionLog[]>({
  queryKey: ["/api/data-redaction/logs"]});
 
  const form = useForm<ProfileFormValues>({

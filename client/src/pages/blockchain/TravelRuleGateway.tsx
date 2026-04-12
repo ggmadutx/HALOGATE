@@ -139,10 +139,10 @@ export default function TravelRuleGateway() {
  const [statusFilter, setStatusFilter] = useState<string>("all");
  const [showOverview, setShowOverview] = useState(false);
 
- const { data: transfersData, isLoading: transfersLoading } = useQuery<{ transfers: Transfer[]; total: number }>({
+ const { data: transfersData, isLoading: transfersLoading, isError: transfersError } = useQuery<{ transfers: Transfer[]; total: number }>({
  queryKey: ["/api/travel-rule/transfers"]});
 
- const { data: connectionsData, isLoading: connectionsLoading } = useQuery<{ connections: VaspConnection[]; total: number }>({
+ const { data: connectionsData, isLoading: connectionsLoading, isError: connectionsError } = useQuery<{ connections: VaspConnection[]; total: number }>({
  queryKey: ["/api/travel-rule/vasp-connections"]});
 
  const transfers = transfersData?.transfers || [];

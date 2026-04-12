@@ -117,7 +117,7 @@ function feeCeilingBadgeClass(status: string) {
 export default function BitcoinAnchoringOversight() {
  const { toast } = useToast();
 
- const { data, isLoading } = useQuery<AnchorOverview>({
+ const { data, isLoading, isError } = useQuery<AnchorOverview>({
  queryKey: ["/api/verification/admin/anchor-overview"]});
 
  const triggerMutation = useMutation({

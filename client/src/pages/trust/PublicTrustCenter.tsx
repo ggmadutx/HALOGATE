@@ -76,7 +76,7 @@ export default function PublicTrustCenter() {
  const params = useParams<{ slug: string }>();
  const slug = params?.slug;
 
- const { data, isLoading, error } = useQuery<TrustCenterData>({
+ const { data, isLoading, isError, error } = useQuery<TrustCenterData>({
  queryKey: ["/api/public/trust-center", slug],
  queryFn: async () => {
  const res = await fetch(`/api/public/trust-center/${slug}`);
@@ -90,6 +90,15 @@ export default function PublicTrustCenter() {
  if (isLoading) {
  return (
  <div className="min-h-screen bg-background"> <div className="max-w-5xl mx-auto space-y-6"> <Skeleton className="h-32 w-full" /> <Skeleton className="h-64 w-full" /> <Skeleton className="h-48 w-full" /> </div> </div> );
+ }
+
+ if (isError) {
+ return (
+ <div className="flex items-center justify-center gap-2 py-12 text-destructive" data-testid="error-state">
+ <AlertTriangle className="h-5 w-5" />
+ <span>Failed to load data. Please refresh the page.</span>
+ </div>
+ );
  }
 
  if (error || !data) {

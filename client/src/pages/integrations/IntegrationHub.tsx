@@ -215,10 +215,10 @@ function CatalogTab() {
  const { data: integrationsData } = useQuery<Integration[]>({
  queryKey: ["/api/integrations"]});
 
- const { data: categoriesData, isLoading: categoriesLoading } = useQuery<CategoriesResponse>({
+ const { data: categoriesData, isLoading: categoriesLoading, isError: categoriesError } = useQuery<CategoriesResponse>({
  queryKey: ["/api/integrations/hub/categories"]});
 
- const { data: connectorsData, isLoading: connectorsLoading } = useQuery<ConnectorsResponse>({
+ const { data: connectorsData, isLoading: connectorsLoading, isError: connectorsError } = useQuery<ConnectorsResponse>({
  queryKey: ["/api/integrations/hub/connectors", { 
  category: activeCategory, 
  search: searchQuery,
@@ -416,7 +416,7 @@ function ConnectedIntegrationRow({
 }
 
 function ConnectedTab() {
- const { data: integrations, isLoading } = useQuery<Integration[]>({
+ const { data: integrations, isLoading, isError } = useQuery<Integration[]>({
  queryKey: ["/api/integrations"]});
 
  const { data: connectorsData } = useQuery<ConnectorsResponse>({

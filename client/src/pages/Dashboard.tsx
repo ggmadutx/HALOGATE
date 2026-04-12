@@ -934,7 +934,7 @@ export default function Dashboard() {
     autoStart: true
   });
 
-  const { data: stats, isLoading: statsLoading } = useQuery<DashboardStats>({
+  const { data: stats, isLoading: statsLoading, isError: isErrorStats } = useQuery<DashboardStats>({
     queryKey: ["/api/dashboard/stats"]
   });
 

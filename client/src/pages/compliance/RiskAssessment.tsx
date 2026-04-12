@@ -240,7 +240,7 @@ function RiskRegisterTab() {
  const [riskStatusFilter, setRiskStatusFilter] = useState("all");
  const { toast } = useToast();
 
- const { data, isLoading } = useQuery<ApiResponse<Risk[]>>({
+ const { data, isLoading, isError } = useQuery<ApiResponse<Risk[]>>({
  queryKey: ["/api/risk-assessment/risks"]});
 
  const risks = data?.data || [];
@@ -301,6 +301,15 @@ function RiskRegisterTab() {
  const importableGaps = gapImportData?.gaps?.filter((g: any) => g.severity === 'critical' || g.severity === 'high') || [];
 
  if (isLoading) return <LoadingSkeleton />;
+
+ if (isError) {
+   return (
+     <div className="flex items-center justify-center gap-2 py-12 text-destructive" data-testid="error-state">
+       <AlertTriangle className="h-5 w-5" />
+       <span>Failed to load data. Please refresh the page.</span>
+     </div>
+   );
+ }
 
  return (
  <div className="space-y-4"> <Card> <CardHeader className="flex flex-row items-center justify-between gap-2 flex-wrap"> <CardTitle className="text-lg">Risk Register</CardTitle> <div className="flex items-center gap-2 flex-wrap"> <Button
@@ -392,12 +401,21 @@ const likelihoodLabels = ["Rare", "Unlikely", "Possible", "Likely", "Almost Cert
 const impactLabels = ["Negligible", "Minor", "Moderate", "Major", "Catastrophic"];
 
 function RiskMatrixTab() {
- const { data, isLoading } = useQuery<ApiResponse<MatrixCell[]>>({
+ const { data, isLoading, isError } = useQuery<ApiResponse<MatrixCell[]>>({
  queryKey: ["/api/risk-assessment/matrix"]});
 
  const matrixCells = data?.data || [];
 
  if (isLoading) return <LoadingSkeleton />;
+
+ if (isError) {
+   return (
+     <div className="flex items-center justify-center gap-2 py-12 text-destructive" data-testid="error-state">
+       <AlertTriangle className="h-5 w-5" />
+       <span>Failed to load data. Please refresh the page.</span>
+     </div>
+   );
+ };
 
  const getCell = (likelihood: number, impact: number) => {
  return matrixCells.find(c => c.likelihood === likelihood && c.impact === impact);
@@ -440,13 +458,22 @@ function treatmentBadgeVariant(option: string): "destructive" | "default" | "sec
 }
 
 function TreatmentPlansTab() {
- const { data, isLoading } = useQuery<ApiResponse<Risk[]>>({
+ const { data, isLoading, isError } = useQuery<ApiResponse<Risk[]>>({
  queryKey: ["/api/risk-assessment/risks"]});
 
  const risks = data?.data || [];
  const treatedRisks = risks.filter(r => r.treatmentOption != null && r.treatmentOption !== "");
 
  if (isLoading) return <LoadingSkeleton />;
+
+ if (isError) {
+   return (
+     <div className="flex items-center justify-center gap-2 py-12 text-destructive" data-testid="error-state">
+       <AlertTriangle className="h-5 w-5" />
+       <span>Failed to load data. Please refresh the page.</span>
+     </div>
+   );
+ };
 
  return (
  <div className="space-y-4"> {treatedRisks.length === 0 ? (
@@ -465,13 +492,22 @@ function TreatmentPlansTab() {
 }
 
 function RiskAcceptancesTab() {
- const { data, isLoading } = useQuery<ApiResponse<Risk[]>>({
+ const { data, isLoading, isError } = useQuery<ApiResponse<Risk[]>>({
  queryKey: ["/api/risk-assessment/risks"]});
 
  const risks = data?.data || [];
  const acceptedRisks = risks.filter(r => r.riskAccepted === true);
 
  if (isLoading) return <LoadingSkeleton />;
+
+ if (isError) {
+   return (
+     <div className="flex items-center justify-center gap-2 py-12 text-destructive" data-testid="error-state">
+       <AlertTriangle className="h-5 w-5" />
+       <span>Failed to load data. Please refresh the page.</span>
+     </div>
+   );
+ };
 
  return (
  <Card> <CardHeader> <CardTitle className="text-lg">Risk Acceptances</CardTitle> <CardDescription>Risks formally accepted with documented criteria</CardDescription> </CardHeader> <CardContent> {acceptedRisks.length === 0 ? (
@@ -491,7 +527,7 @@ function RiskAcceptancesTab() {
 }
 
 export function RiskAssessmentTab() {
- const { data: summaryData, isLoading: summaryLoading } = useQuery<ApiResponse<RiskSummary>>({
+ const { data: summaryData, isLoading: summaryLoading, isError: summaryError } = useQuery<ApiResponse<RiskSummary>>({
  queryKey: ["/api/risk-assessment/summary"]});
 
  const summary = summaryData?.data;
@@ -511,7 +547,7 @@ export function RiskAssessmentTab() {
 }
 
 export default function RiskAssessment() {
- const { data: summaryData, isLoading: summaryLoading } = useQuery<ApiResponse<RiskSummary>>({
+ const { data: summaryData, isLoading: summaryLoading, isError: summaryError } = useQuery<ApiResponse<RiskSummary>>({
  queryKey: ["/api/risk-assessment/summary"]});
 
  const summary = summaryData?.data;

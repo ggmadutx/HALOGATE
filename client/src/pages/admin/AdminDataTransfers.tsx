@@ -19,6 +19,7 @@ import {
   XCircle,
   CheckCircle,
   AlertCircle,
+  AlertTriangle,
   Info,
   ArrowUpDown,
   BarChart3,
@@ -126,7 +127,7 @@ export default function AdminDataTransfers() {
  const [reason, setReason] = useState("");
  const [selectedCategories, setSelectedCategories] = useState<string[]>(DATA_CATEGORIES.map(c => c.key));
 
- const { data: exports, isLoading } = useQuery<TenantExport[]>({
+ const { data: exports, isLoading, isError } = useQuery<TenantExport[]>({
  queryKey: ["/api/tenant-exports", "all"],
  queryFn: async () => {
  const res = await fetch("/api/tenant-exports?all=true");

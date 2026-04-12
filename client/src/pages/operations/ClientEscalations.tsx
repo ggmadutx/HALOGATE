@@ -274,7 +274,7 @@ export default function ClientEscalations() {
  stepsToReproduce: "",
  signedBy: ""});
 
- const { data: escalations, isLoading } = useQuery<ResellerEscalation[]>({
+ const { data: escalations, isLoading, isError } = useQuery<ResellerEscalation[]>({
  queryKey: ["/api/platform/reseller-escalations"]});
 
  const { data: partnersResponse } = useQuery<any>({

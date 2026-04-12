@@ -268,7 +268,7 @@ function AuditorExportsInner({ showHeader = true }: { showHeader?: boolean }) {
  const [newModules, setNewModules] = useState<string[]>(["soa", "evidence_snapshots", "control_tests", "capa", "risk_treatment", "asset_register"]);
  const [seeded, setSeeded] = useState(false);
 
- const { data: templatesData, isLoading: templatesLoading } = useQuery<{
+ const { data: templatesData, isLoading: templatesLoading, isError: isErrorTemplates } = useQuery<{
  success: boolean;
  templates: AuditorTemplate[];
  }>({
@@ -281,7 +281,7 @@ function AuditorExportsInner({ showHeader = true }: { showHeader?: boolean }) {
  queryKey: ["/api/auditor-exports/templates", selectedFirm],
  enabled: !!selectedFirm});
 
- const { data: exportJobsData, isLoading: exportJobsLoading } = useQuery<AuditorExportJob[]>({
+ const { data: exportJobsData, isLoading: exportJobsLoading, isError: isErrorExportJobs } = useQuery<AuditorExportJob[]>({
  queryKey: ["/api/auditor-export-jobs"]});
 
  const exportJobs = exportJobsData || [];

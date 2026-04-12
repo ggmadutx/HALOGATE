@@ -64,14 +64,14 @@ export function usePageTitle(overrideTitle?: string) {
 
     if (portal === "public") {
       if (pageTitle) {
-        document.title = `${pageTitle} | HaloGate`;
+        document.title = `${pageTitle} | Halogate`;
       }
     } else {
       const portalLabel = portalLabels[portal];
       if (pageTitle) {
-        document.title = `${pageTitle} | ${portalLabel} | HaloGate`;
+        document.title = `${pageTitle} | ${portalLabel} | Halogate`;
       } else {
-        document.title = `${portalLabel} | HaloGate`;
+        document.title = `${portalLabel} | Halogate`;
       }
     }
 

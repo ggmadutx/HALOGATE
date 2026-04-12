@@ -93,13 +93,13 @@ export default function BulkOperations() {
  count: number;
  }>({ open: false, type: "approve", count: 0 });
 
- const { data: pendingPartners, isLoading: loadingPartners } = useQuery<ResellerPartner[]>({
+ const { data: pendingPartners, isLoading: loadingPartners, isError: partnersError } = useQuery<ResellerPartner[]>({
  queryKey: ["/api/platform/bulk/pending-partners"]});
 
- const { data: approvedSubmissions, isLoading: loadingSubmissions } = useQuery<ResellerClientSubmission[]>({
+ const { data: approvedSubmissions, isLoading: loadingSubmissions, isError: submissionsError } = useQuery<ResellerClientSubmission[]>({
  queryKey: ["/api/platform/bulk/approved-submissions"]});
 
- const { data: operationHistory, isLoading: loadingHistory } = useQuery<PortalActivityLog[]>({
+ const { data: operationHistory, isLoading: loadingHistory, isError: historyError } = useQuery<PortalActivityLog[]>({
  queryKey: ["/api/platform/bulk/operation-history"]});
 
  const bulkApproveMutation = useMutation<BulkOperationResult, Error, string[]>({

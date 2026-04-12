@@ -114,11 +114,11 @@ export default function ChangeManagement() {
  const { toast } = useToast();
 
  // Fetch Change Requests
- const { data: changes = [], isLoading: changesLoading } = useQuery<ChangeRequest[]>({
+ const { data: changes = [], isLoading: changesLoading, isError: changesError } = useQuery<ChangeRequest[]>({
  queryKey: ["/api/change-management/requests"]});
 
  // Fetch CAB Meetings
- const { data: cabMeetings = [], isLoading: cabLoading } = useQuery<CabMeeting[]>({
+ const { data: cabMeetings = [], isLoading: cabLoading, isError: cabError } = useQuery<CabMeeting[]>({
  queryKey: ["/api/change-management/cab-meetings"]});
 
  // Update change status

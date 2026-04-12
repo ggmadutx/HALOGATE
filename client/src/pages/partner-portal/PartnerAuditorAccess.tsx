@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -167,7 +166,11 @@ const statusColors: Record<string, string> = {
  "Expiring Soon": "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200",
  "Expired": "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"};
 
-export default function PartnerAuditorAccess() {
+export default function PartnerAuditorAccess({ clients, clientsLoading, clientsError }: {
+ clients: ResellerClientSubmission[];
+ clientsLoading: boolean;
+ clientsError: boolean;
+}) {
  const { toast } = useToast();
  const [selectedClient, setSelectedClient] = useState<string>("");
  const [grantAccessOpen, setGrantAccessOpen] = useState(false);
@@ -175,9 +178,6 @@ export default function PartnerAuditorAccess() {
  const [activityLogOpen, setActivityLogOpen] = useState(false);
  const [activityFilter, setActivityFilter] = useState<string>("all");
  const [auditors, setAuditors] = useState<Record<string, AuditorAccess[]>>(mockAuditors);
-
- const { data: clients = [], isLoading: clientsLoading } = useQuery<ResellerClientSubmission[]>({
- queryKey: ["/api/reseller/clients"]});
 
  const grantForm = useForm<GrantAccessFormData>({
  resolver: zodResolver(grantAccessSchema),
@@ -306,8 +306,8 @@ export default function PartnerAuditorAccess() {
 
  return (
  <div className="space-y-6" data-testid="page-partner-auditor-access"> <div className="space-y-4"> <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between"> <div> <h1 className="text-2xl font-semibold" data-testid="text-page-title"> Auditor Access Management
- </h1> <p className="text-muted-foreground" data-testid="text-page-subtitle">Grant and manage read-only access</p> </div> <div className="flex flex-wrap items-center gap-3"> <Select value={selectedClient} onValueChange={setSelectedClient}> <SelectTrigger className="w-[220px]" data-testid="select-client"> <SelectValue placeholder={clientsLoading ? "Loading..." : "Select client..."} /> </SelectTrigger> <SelectContent> {clients.map((client) => (
- <SelectItem key={client.id} value={String(client.id)} data-testid={`option-client-${client.id}`}> {client.companyName}
+ </h1> <p className="text-muted-foreground" data-testid="text-page-subtitle">Grant and manage read-only access</p> </div> <div className="flex flex-wrap items-center gap-3"> <Select value={selectedClient} onValueChange={setSelectedClient}> <SelectTrigger className="w-[220px]" data-testid="select-client"> <SelectValue placeholder={clientsLoading ? "Loading..." : clientsError ? "Failed to load clients" : "Select client..."} /> </SelectTrigger> <SelectContent> {clients.map((client) => (
+ <SelectItem key={client.id} value={String(client.id)} data-testid={`option-client-${client.id}`}> {client.clientCompanyName}
  </SelectItem> ))}
  </SelectContent> </Select> </div> </div> <Alert variant="default" data-testid="alert-user-cap-warning"> <AlertTriangle className="h-4 w-4" /> <AlertTitle>User Cap Notice</AlertTitle> <AlertDescription> Auditor logins count toward your client's 100-user Active User cap
  </AlertDescription> </Alert> </div> {!selectedClient ? (

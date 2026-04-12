@@ -282,13 +282,13 @@ export default function TemplateLandscape() {
  const [selectedType, setSelectedType] = useState<"policy" | "assessment" | "all">("all");
  const [isExporting, setIsExporting] = useState(false);
 
- const { data: stats, isLoading } = useQuery<TemplateStats>({
+ const { data: stats, isLoading, isError } = useQuery<TemplateStats>({
  queryKey: ["/api/template-library/stats"]});
 
  const { data: usageStats } = useQuery<UsageStats>({
  queryKey: ["/api/template-library/usage"]});
 
- const { data: gapsData, isLoading: gapsLoading } = useQuery<GapAnalysisData>({
+ const { data: gapsData, isLoading: gapsLoading, isError: isErrorGaps } = useQuery<GapAnalysisData>({
  queryKey: ["/api/template-library/gaps"]});
 
  const { data: controlsStats } = useQuery<ControlsLibraryStats>({

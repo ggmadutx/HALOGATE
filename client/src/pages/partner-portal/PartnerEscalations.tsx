@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import type { ResellerEscalation } from "@shared/schema";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -114,80 +116,6 @@ const routingRules: Record<IssueType, RoutingRule> = {
  team: "customer-success",
  color: "bg-teal-500/10 text-teal-600 dark:text-teal-400"}};
 
-interface Escalation {
- id: string;
- caseNumber: string;
- severity: "p1_critical" | "p2_high" | "p3_normal";
- status: "submitted" | "in_review" | "investigating" | "resolved" | "rejected" | "closed";
- subject: string;
- clientName: string;
- errorMessage: string;
- issueType: IssueType;
- routedTo: string;
- createdAt: Date;
- slaDeadline: Date;
- updatedAt: Date;
- resolvedAt: Date | null;
-}
-
-const mockEscalations: Escalation[] = [
- {
- id: "esc-001",
- caseNumber: "ESC-2024-001",
- severity: "p1_critical",
- status: "investigating",
- subject: "Database connection timeout on compliance reports",
- clientName: "DeFi Protocol Inc",
- errorMessage: "500 Internal Server Error - Connection timeout",
- issueType: "technical",
- routedTo: "Platform Engineering",
- createdAt: new Date(Date.now() - 90 * 60 * 1000),
- slaDeadline: new Date(Date.now() - 30 * 60 * 1000),
- updatedAt: new Date(Date.now() - 30 * 60 * 1000),
- resolvedAt: null},
- {
- id: "esc-002",
- caseNumber: "ESC-2024-002",
- severity: "p2_high",
- status: "in_review",
- subject: "DSAR export fails for large datasets",
- clientName: "CryptoExchange Ltd",
- errorMessage: "File too large error during export",
- issueType: "compliance",
- routedTo: "Compliance Team",
- createdAt: new Date(Date.now() - 5 * 60 * 60 * 1000),
- slaDeadline: new Date(Date.now() + 3 * 60 * 60 * 1000),
- updatedAt: new Date(Date.now() - 60 * 60 * 1000),
- resolvedAt: null},
- {
- id: "esc-003",
- caseNumber: "ESC-2024-003",
- severity: "p3_normal",
- status: "resolved",
- subject: "UI rendering issue in consent dashboard",
- clientName: "NFT Marketplace Co",
- errorMessage: "Charts not displaying correctly in Safari",
- issueType: "technical",
- routedTo: "Platform Engineering",
- createdAt: new Date(Date.now() - 48 * 60 * 60 * 1000),
- slaDeadline: new Date(Date.now() - 24 * 60 * 60 * 1000),
- updatedAt: new Date(Date.now() - 20 * 60 * 60 * 1000),
- resolvedAt: new Date(Date.now() - 20 * 60 * 60 * 1000)},
- {
- id: "esc-004",
- caseNumber: "ESC-2024-004",
- severity: "p3_normal",
- status: "submitted",
- subject: "Question about API rate limits",
- clientName: "Blockchain Gaming Studio",
- errorMessage: "Need clarification on rate limiting behavior",
- issueType: "integration",
- routedTo: "Integration Support",
- createdAt: new Date(Date.now() - 2 * 60 * 60 * 1000),
- slaDeadline: new Date(Date.now() + 22 * 60 * 60 * 1000),
- updatedAt: new Date(Date.now() - 2 * 60 * 60 * 1000),
- resolvedAt: null},
-];
 
 // Severity icon and metadata mappings
 const severityIconMap: Record<string, typeof AlertTriangle> = {
@@ -239,14 +167,14 @@ function getSLAStatus(deadline: Date, status: string) {
 }
 
 export default function PartnerEscalations() {
- const [escalations] = useState<Escalation[]>(mockEscalations);
- const [viewingEscalation, setViewingEscalation] = useState<Escalation | null>(null);
+ const { data: escalations = [], isLoading, isError } = useQuery<ResellerEscalation[]>({
+ queryKey: ["/api/partner-escalations"]});
+ const [viewingEscalation, setViewingEscalation] = useState<ResellerEscalation | null>(null);
  const [viewDialogOpen, setViewDialogOpen] = useState(false);
  const [isDialogOpen, setIsDialogOpen] = useState(false);
  const [checkedItems, setCheckedItems] = useState<string[]>([]);
  const [selectedSeverity, setSelectedSeverity] = useState<string>("");
  const [selectedIssueType, setSelectedIssueType] = useState<IssueType | "">("");
- const [isLoading] = useState(false);
  const { toast } = useToast();
 
  const currentRouting = selectedIssueType ? routingRules[selectedIssueType] : null;
@@ -304,8 +232,7 @@ export default function PartnerEscalations() {
  }
 
  return (
- <div className="space-y-6"> <Alert className="border-amber-500/50 bg-amber-500/10"> <AlertTriangle className="h-4 w-4 text-amber-500" /> <AlertTitle className="text-amber-700 dark:text-amber-400">Demo Data</AlertTitle> <AlertDescription className="text-amber-600 dark:text-amber-300"> The escalations below are sample records for illustration. Your real client escalations will appear here once submitted.
- </AlertDescription> </Alert> <div className="flex items-center justify-between gap-4 flex-wrap"> <div> <h1 className="text-2xl font-bold tracking-tight" data-testid="text-escalations-title"> Support Escalations
+ <div className="space-y-6"> <div className="flex items-center justify-between gap-4 flex-wrap"> <div> <h1 className="text-2xl font-bold tracking-tight" data-testid="text-escalations-title"> Support Escalations
  </h1> <p className="text-muted-foreground">Submit and track support escalations for</p> </div> <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}> <DialogTrigger asChild><Button data-testid="button-new-escalation"> <Plus className="h-4 w-4 mr-2" /> New Escalation
  </Button></DialogTrigger> <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto"> <DialogHeader> <DialogTitle>Create New Escalation</DialogTitle> <DialogDescription> Submit a support escalation for platform-level issues affecting your clients
  </DialogDescription> </DialogHeader> <div className="grid gap-4 py-4"> <Card className="border-amber-500/50" data-testid="card-tier1-verification"> <CardHeader className="pb-3"> <CardTitle className="text-base flex items-center gap-2"> <CheckCircle2 className="h-4 w-4 text-amber-500" /> Tier 1 Verification (Required)
@@ -373,16 +300,16 @@ export default function PartnerEscalations() {
  const statusValue = (escalation.status as EscalationStatus) || "submitted";
  const severityVariant = getEscalationSeverityBadgeVariant(severityValue);
  const severityLabel = getEscalationSeverityLabel(severityValue);
- const sla = getSLAStatus(escalation.slaDeadline, escalation.status);
+ const sla = getSLAStatus(escalation.slaDeadline ? new Date(escalation.slaDeadline as any) : new Date(), escalation.status || "");
  const SeverityIcon = severityIconMap[escalation.severity] || FileText;
- const routing = routingRules[escalation.issueType];
+ const routing = routingRules[escalation.issueType as IssueType] || routingRules.technical;
  const RoutingIcon = routing.icon;
 
  return (
  <TableRow key={escalation.id} data-testid={`row-escalation-${escalation.id}`}> <TableCell
  className="font-mono text-sm"
  data-testid={`text-case-${escalation.id}`}
- > {escalation.caseNumber}
+ > {escalation.internalCaseNumber}
  </TableCell> <TableCell> <Badge variant={severityVariant} data-testid={`badge-severity-${escalation.id}`}> <SeverityIcon className="h-3 w-3 mr-1" /> {severityLabel}
  </Badge> </TableCell> <TableCell> <div> <p className="font-medium" data-testid={`text-subject-${escalation.id}`}> {escalation.subject}
  </p> <p className="text-sm text-muted-foreground truncate max-w-xs"> {escalation.errorMessage}
@@ -398,7 +325,11 @@ export default function PartnerEscalations() {
  data-testid={`button-view-${escalation.id}`}
  > <Eye className="h-4 w-4" /> </Button> </TableCell> </TableRow> );
  })}
- {escalations.length === 0 && (
+ {isError && (
+ <TableRow> <TableCell colSpan={8} className="text-center py-8 text-destructive"> <div className="flex items-center justify-center gap-2"> <AlertTriangle className="h-4 w-4" /> Failed to load escalations. Please refresh.
+ </div>
+ </TableCell> </TableRow> )}
+ {!isError && escalations.length === 0 && (
  <TableRow> <TableCell colSpan={8} className="text-center py-8 text-muted-foreground"> No escalations submitted yet.
  </TableCell> </TableRow> )}
  </TableBody> </Table> </CardContent> </Card> <Card data-testid="card-sla-info"> <CardHeader> <CardTitle className="flex items-center gap-2"> <Clock className="h-5 w-5 text-primary" /> SLA Guidelines
@@ -412,8 +343,8 @@ export default function PartnerEscalations() {
  </div> </CardContent> </Card> </TabsContent> <TabsContent value="performance" className="mt-6"> <EscalationPerformanceMetrics /> </TabsContent> </Tabs> <Dialog open={viewDialogOpen} onOpenChange={setViewDialogOpen}> <DialogContent className="max-w-lg"> <DialogHeader> <DialogTitle>{viewingEscalation?.caseNumber} — {viewingEscalation?.subject}</DialogTitle> <DialogDescription>Escalation details and current status</DialogDescription> </DialogHeader> {viewingEscalation && (
  <div className="space-y-4 text-sm"> <div className="grid grid-cols-2 gap-3"> <div> <p className="text-muted-foreground">Client</p> <p className="font-medium">{viewingEscalation.clientName}</p> </div> <div> <p className="text-muted-foreground">Routed To</p> <p className="font-medium">{viewingEscalation.routedTo}</p> </div> <div> <p className="text-muted-foreground">Severity</p> <Badge variant={getEscalationSeverityBadgeVariant(viewingEscalation.severity)}> {getEscalationSeverityLabel(viewingEscalation.severity)}
  </Badge> </div> <div> <p className="text-muted-foreground">Status</p> <Badge variant={getEscalationBadgeVariant(viewingEscalation.status)}> {getEscalationLabel(viewingEscalation.status)}
- </Badge> </div> <div> <p className="text-muted-foreground">Created</p> <p className="font-medium">{format(viewingEscalation.createdAt, "MMM d, yyyy h:mm a")}</p> </div> <div> <p className="text-muted-foreground">SLA Deadline</p> <p className="font-medium">{format(viewingEscalation.slaDeadline, "MMM d, yyyy h:mm a")}</p> </div> </div> <div> <p className="text-muted-foreground mb-1">Error / Description</p> <p className="p-3 rounded-md bg-muted font-mono text-xs">{viewingEscalation.errorMessage}</p> </div> {viewingEscalation.resolvedAt && (
- <div> <p className="text-muted-foreground">Resolved</p> <p className="font-medium">{format(viewingEscalation.resolvedAt, "MMM d, yyyy h:mm a")}</p> </div> )}
+ </Badge> </div> <div> <p className="text-muted-foreground">Created</p> <p className="font-medium">{format(new Date(viewingEscalation.createdAt as any), "MMM d, yyyy h:mm a")}</p> </div> <div> <p className="text-muted-foreground">SLA Deadline</p> <p className="font-medium">{viewingEscalation.slaDeadline ? format(new Date(viewingEscalation.slaDeadline as any), "MMM d, yyyy h:mm a") : "—"}</p> </div> </div> <div> <p className="text-muted-foreground mb-1">Error / Description</p> <p className="p-3 rounded-md bg-muted font-mono text-xs">{viewingEscalation.errorMessage}</p> </div> {viewingEscalation.resolvedAt && (
+ <div> <p className="text-muted-foreground">Resolved</p> <p className="font-medium">{format(new Date(viewingEscalation.resolvedAt as any), "MMM d, yyyy h:mm a")}</p> </div> )}
  </div> )}
  <DialogFooter> <Button variant="outline" onClick={() => setViewDialogOpen(false)}>Close</Button> </DialogFooter> </DialogContent> </Dialog> </div> );
 }

@@ -123,11 +123,11 @@ export default function FileEncryptionManagement({ embedded = false }: FileEncry
  const [detailsDialogOpen, setDetailsDialogOpen] = useState(false);
  const [activeRotationId, setActiveRotationId] = useState<string | null>(null);
 
- const { data: stats, isLoading: statsLoading } = useQuery<RotationStats>({
+ const { data: stats, isLoading: statsLoading, isError: statsError } = useQuery<RotationStats>({
  queryKey: ["/api/admin/file-encryption/rotate/stats"],
  select: (data: any) => data?.data ?? data});
 
- const { data: history = [], isLoading: historyLoading, refetch: refetchHistory } = useQuery<RotationHistory[]>({
+ const { data: history = [], isLoading: historyLoading, isError: historyError, refetch: refetchHistory } = useQuery<RotationHistory[]>({
  queryKey: ["/api/admin/file-encryption/rotate/history"],
  select: (data: any) => Array.isArray(data) ? data : (data?.data ?? [])});
 

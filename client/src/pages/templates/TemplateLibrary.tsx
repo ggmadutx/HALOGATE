@@ -375,14 +375,14 @@ export default function TemplateLibrary() {
  // Collapsible sections
  const [policyBreakdownExpanded, setPolicyBreakdownExpanded] = useState(true);
 
- const { data: stats, isLoading: statsLoading } = useQuery<TemplateStats>({
+ const { data: stats, isLoading: statsLoading, isError: isErrorStats } = useQuery<TemplateStats>({
  queryKey: ["/api/template-library/stats"]});
 
- const { data: documentsResponse, isLoading: documentsLoading, error: documentsError } = useQuery<DocumentsResponse>({
+ const { data: documentsResponse, isLoading: documentsLoading, isError: isErrorDocuments, error: documentsError } = useQuery<DocumentsResponse>({
  queryKey: ["/api/template-library/documents"]});
  const documents = documentsResponse?.documents;
 
- const { data: selectedDocument, isLoading: documentLoading } = useQuery<DocumentDetail>({
+ const { data: selectedDocument, isLoading: documentLoading, isError: isErrorDocument } = useQuery<DocumentDetail>({
  queryKey: ["/api/template-library/documents", selectedDocumentId],
  enabled: !!selectedDocumentId});
 

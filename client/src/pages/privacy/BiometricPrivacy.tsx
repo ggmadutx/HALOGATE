@@ -72,7 +72,7 @@ export default function BiometricPrivacy() {
  const { toast } = useToast();
  const { user } = useAuth();
 
- const { data: consents, isLoading } = useQuery<BiometricConsent[]>({
+ const { data: consents, isLoading, isError } = useQuery<BiometricConsent[]>({
  queryKey: ["/api/biometric-consents"]});
 
  const form = useForm<FormData>({

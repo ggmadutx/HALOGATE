@@ -128,13 +128,13 @@ export default function RegulatorSubmissions() {
    },
  });
 
- const { data: templatesData, isLoading: isLoadingTemplates } = useQuery<{
+ const { data: templatesData, isLoading: isLoadingTemplates, isError: isErrorTemplates } = useQuery<{
  templates: SubmissionTemplate[];
  stats: SubmissionStats;
  }>({
  queryKey: ["/api/submissions/templates"]});
 
- const { data: jobsData, isLoading: isLoadingJobs } = useQuery<{
+ const { data: jobsData, isLoading: isLoadingJobs, isError: isErrorJobs } = useQuery<{
  jobs: SubmissionJob[];
  }>({
  queryKey: ["/api/submissions/jobs"]});

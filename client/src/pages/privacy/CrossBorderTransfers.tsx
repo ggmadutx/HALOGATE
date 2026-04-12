@@ -38,7 +38,7 @@ export default function CrossBorderTransfers() {
  direction: "outgoing", assetType: "BTC", amount: "", originatorCountry: "", beneficiaryCountry: "",
  originatorName: "", beneficiaryName: "", dataExchangeStatus: "pending", selfHostedWallet: false});
 
- const { data, isLoading } = useQuery<TransferData>({ queryKey: ['/api/cross-border-transfers'] });
+ const { data, isLoading, isError } = useQuery<TransferData>({ queryKey: ['/api/cross-border-transfers'] });
 
  const createMutation = useMutation({
  mutationFn: async (data: Record<string, unknown>) => apiRequest("POST", "/api/cross-border-transfers", data),
@@ -74,6 +74,15 @@ export default function CrossBorderTransfers() {
  if (isLoading) {
  return (
  <div className="space-y-6" data-testid="transfers-loading"> <Skeleton className="h-8 w-64" /> <div className="grid grid-cols-1 md:grid-cols-4 gap-4">{[1,2,3,4].map(i => <Skeleton key={i} className="h-32" />)}</div> <Skeleton className="h-96" /> </div> );
+ }
+
+ if (isError) {
+   return (
+     <div className="flex items-center justify-center gap-2 py-12 text-destructive" data-testid="error-state">
+       <AlertTriangle className="h-5 w-5" />
+       <span>Failed to load data. Please refresh the page.</span>
+     </div>
+   );
  }
 
  return (

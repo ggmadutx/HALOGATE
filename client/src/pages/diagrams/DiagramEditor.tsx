@@ -206,7 +206,7 @@ export default function DiagramEditor() {
 
  const diagramId = params.id;
 
- const { data: diagramData, isLoading } = useQuery<{
+ const { data: diagramData, isLoading, isError } = useQuery<{
  nodes: DbDiagramNode[];
  edges: DbDiagramEdge[];
  } & Diagram>({
@@ -325,6 +325,15 @@ export default function DiagramEditor() {
  if (isLoading) {
  return (
  <div className="flex flex-col h-full p-6 gap-4"> <div className="flex items-center gap-3"> <Skeleton className="h-8 w-8" /> <Skeleton className="h-6 w-48" /> </div> <Skeleton className="flex-1 rounded-lg" /> </div> );
+ }
+
+ if (isError) {
+  return (
+    <div className="flex items-center justify-center gap-2 py-12 text-destructive" data-testid="error-state">
+      <AlertTriangle className="h-5 w-5" />
+      <span>Failed to load data. Please refresh the page.</span>
+    </div>
+  );
  }
 
  if (!diagramData) {

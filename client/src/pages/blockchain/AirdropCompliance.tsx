@@ -54,7 +54,7 @@ export function AirdropComplianceTab() {
  const [isEditing, setIsEditing] = useState(false);
  const { toast } = useToast();
  
- const { data, isLoading } = useQuery<any>({
+ const { data, isLoading, isError } = useQuery<any>({
  queryKey: ["/api/airdrop-compliance"]});
 
  const airdrops: Airdrop[] = data?.airdrops ?? [];
@@ -125,7 +125,7 @@ export default function AirdropCompliance() {
  const [isEditing, setIsEditing] = useState(false);
  const { toast } = useToast();
  
- const { data, isLoading } = useQuery<any>({
+ const { data, isLoading, isError } = useQuery<any>({
  queryKey: ["/api/airdrop-compliance"]});
 
  const airdrops: Airdrop[] = data?.airdrops ?? [];

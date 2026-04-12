@@ -135,7 +135,7 @@ export default function SecurityQuestionnaire() {
  const [results, setResults] = useState<QuestionnaireResult | null>(null);
  const [preFlightResult, setPreFlightResult] = useState<{ criticalBlockers: { id: string; title: string }[] } | null>(null);
 
- const { data: questionsData, isLoading: loadingQuestions } = useQuery<QuestionsData>({
+ const { data: questionsData, isLoading: loadingQuestions, isError: questionsError } = useQuery<QuestionsData>({
  queryKey: ["/api/security-questionnaires/questions", isBlockchainFocused],
  queryFn: async () => {
  const res = await fetch(`/api/security-questionnaires/questions?blockchain=${isBlockchainFocused}`);
@@ -162,7 +162,7 @@ export default function SecurityQuestionnaire() {
  gaps?: string[];
  }
 
- const { data: existingQuestionnaire, isLoading: loadingExisting } = useQuery<ExistingQuestionnaire | null>({
+ const { data: existingQuestionnaire, isLoading: loadingExisting, isError: existingError } = useQuery<ExistingQuestionnaire | null>({
  queryKey: ["/api/security-questionnaires/current"]});
 
  useEffect(() => {

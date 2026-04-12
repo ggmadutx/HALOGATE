@@ -67,7 +67,7 @@ export default function ControlGapAnalysis() {
   const [search, setSearch] = useState("");
   const [severityFilter, setSeverityFilter] = useState("all");
 
-  const { data, isLoading } = useQuery<GapAnalysisData>({
+  const { data, isLoading, isError } = useQuery<GapAnalysisData>({
     queryKey: ["/api/compliance/gap-analysis", framework],
     queryFn: async () => {
       const params = framework !== "all" ? `?framework=${encodeURIComponent(framework)}` : "";

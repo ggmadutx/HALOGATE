@@ -104,11 +104,11 @@ export default function SOXCompliance() {
  const { toast } = useToast();
 
  // Fetch SOX Controls
- const { data: controls = [], isLoading: controlsLoading } = useQuery<SoxControl[]>({
+ const { data: controls = [], isLoading: controlsLoading, isError: isErrorControls } = useQuery<SoxControl[]>({
  queryKey: ["/api/sox/controls"]});
 
  // Fetch SoD Conflicts
- const { data: sodConflicts = [], isLoading: conflictsLoading } = useQuery<SodConflict[]>({
+ const { data: sodConflicts = [], isLoading: conflictsLoading, isError: isErrorConflicts } = useQuery<SodConflict[]>({
  queryKey: ["/api/sox/sod-conflicts"]});
 
  // Update control test status

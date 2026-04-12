@@ -66,10 +66,10 @@ export default function RegulatoryDefense() {
  const [isDocDialogOpen, setIsDocDialogOpen] = useState(false);
  const { toast } = useToast();
 
- const { data: regulatoryDocs, isLoading: docsLoading } = useQuery<RegulatoryDocument[]>({
+ const { data: regulatoryDocs, isLoading: docsLoading, isError: isErrorDocs } = useQuery<RegulatoryDocument[]>({
  queryKey: ["/api/regulatory-documents"]});
 
- const { data: piiLeakScans, isLoading: scansLoading } = useQuery<PiiLeakScan[]>({
+ const { data: piiLeakScans, isLoading: scansLoading, isError: isErrorScans } = useQuery<PiiLeakScan[]>({
  queryKey: ["/api/pii-leak-scans"]});
 
  const docForm = useForm<RegulatoryDocFormData>({

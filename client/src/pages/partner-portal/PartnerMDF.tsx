@@ -60,6 +60,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useToast } from "@/hooks/use-toast";
+import { formatCurrencyCents as formatCurrency } from "@/lib/adminUtils";
 
 interface MdfRequest {
  id: number;
@@ -115,14 +116,6 @@ const requestTypeConfig: Record<string, { label: string; icon: typeof Megaphone;
  icon: GraduationCap,
  color: "bg-orange-500/20 text-orange-600 dark:text-orange-400"}};
 
-function formatCurrency(cents: number): string {
- return new Intl.NumberFormat("en-US", {
- style: "currency",
- currency: "USD",
- minimumFractionDigits: 0,
- maximumFractionDigits: 0}).format(cents / 100);
-}
-
 const newRequestSchema = z.object({
  requestType: z.enum(["event_marketing", "digital_campaign", "content_development", "training_event"]),
  eventName: z.string().min(3, "Event name must be at least 3 characters"),
@@ -140,25 +133,22 @@ function TierUpgradeMessage() {
  </Link></Button> </div> </CardContent> </Card> );
 }
 
-export default function PartnerMDF() {
+export default function PartnerMDF({ partnerInfo, isLoadingPartner }: { partnerInfo: PartnerInfo | undefined; isLoadingPartner: boolean }) {
  const [statusFilter, setStatusFilter] = useState<string>("all");
  const [isDialogOpen, setIsDialogOpen] = useState(false);
  const { toast } = useToast();
 
  const currentFiscalYear = new Date().getFullYear();
 
- const { data: partnerInfo, isLoading: isLoadingPartner } = useQuery<PartnerInfo>({
- queryKey: ["/api/my-partner/info"]});
-
  const partnerId = partnerInfo?.id;
  const partnerTier = partnerInfo?.tier || "registered";
  const isEligible = partnerTier.toLowerCase() === "gold" || partnerTier.toLowerCase() === "platinum";
 
- const { data: mdfBudget, isLoading: isLoadingBudget } = useQuery<MdfBudget>({
+ const { data: mdfBudget, isLoading: isLoadingBudget, isError: isErrorBudget } = useQuery<MdfBudget>({
  queryKey: ["/api/partner/mdf-budget", partnerId, currentFiscalYear],
  enabled: !!partnerId && isEligible});
 
- const { data: mdfRequests, isLoading: isLoadingRequests, error } = useQuery<MdfRequest[]>({
+ const { data: mdfRequests, isLoading: isLoadingRequests, isError: isErrorRequests, error } = useQuery<MdfRequest[]>({
  queryKey: ["/api/partner/mdf-requests", partnerId],
  enabled: !!partnerId && isEligible});
 

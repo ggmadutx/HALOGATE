@@ -90,7 +90,7 @@ export function ComplianceGapsPanel() {
  const [, setLocation] = useLocation();
  const { toast } = useToast();
 
- const { data, isLoading } = useQuery<ComplianceGapsData>({
+ const { data, isLoading, isError } = useQuery<ComplianceGapsData>({
  queryKey: ["/api/blockchain/compliance-gaps"]});
 
  const remediateMutation = useMutation({
@@ -129,6 +129,15 @@ export function ComplianceGapsPanel() {
  <div className="space-y-4" data-testid="loading-compliance-gaps"> <Skeleton className="h-20" /> <Skeleton className="h-32" /> <div className="space-y-3"> {[1, 2, 3].map((i) => (
  <Skeleton key={i} className="h-48" /> ))}
  </div> </div> );
+ }
+
+ if (isError) {
+   return (
+     <div className="flex items-center justify-center gap-2 py-12 text-destructive" data-testid="error-state">
+       <AlertTriangle className="h-5 w-5" />
+       <span>Failed to load data. Please refresh the page.</span>
+     </div>
+   );
  }
 
  const gaps = data?.gaps || [];

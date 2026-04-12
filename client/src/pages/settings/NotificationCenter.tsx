@@ -66,7 +66,7 @@ export default function NotificationCenter() {
  const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
  const [tab, setTab] = useState("all");
 
- const { data, isLoading } = useQuery<{ data: Notification[]; pagination: any; unreadCount: number }>({
+ const { data, isLoading, isError } = useQuery<{ data: Notification[]; pagination: any; unreadCount: number }>({
  queryKey: ["/api/notifications"],
  refetchInterval: 30000});
 

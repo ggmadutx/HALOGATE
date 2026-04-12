@@ -144,7 +144,7 @@ export default function RopaGenerator() {
  const [editingRecord, setEditingRecord] = useState<RopaRecord | null>(null);
  const { toast } = useToast();
 
- const { data: ropaRecords, isLoading: ropaLoading } = useQuery<RopaRecord[]>({
+ const { data: ropaRecords, isLoading: ropaLoading, isError: ropaError } = useQuery<RopaRecord[]>({
  queryKey: ["/api/ropa"]});
 
   const anchorMutation = useMutation({
@@ -168,7 +168,7 @@ export default function RopaGenerator() {
     }
   });
 
- const { data: inventoryItems, isLoading: inventoryLoading } = useQuery<DataInventoryItem[]>({
+ const { data: inventoryItems, isLoading: inventoryLoading, isError: inventoryError } = useQuery<DataInventoryItem[]>({
  queryKey: ["/api/data-inventory"]});
 
  const form = useForm<RopaFormValues>({

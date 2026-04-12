@@ -159,16 +159,16 @@ export default function AuditorVerificationPortal() {
  }
  }, []);
 
- const { data: stats, isLoading: statsLoading } = useQuery<VerificationStats>({
+ const { data: stats, isLoading: statsLoading, isError: isErrorStats } = useQuery<VerificationStats>({
  queryKey: ["/api/public/verification/stats"]});
 
- const { data: bitcoinStats, isLoading: btcStatsLoading } = useQuery<BitcoinStats>({
+ const { data: bitcoinStats, isLoading: btcStatsLoading, isError: isErrorBtcStats } = useQuery<BitcoinStats>({
  queryKey: ["/api/public/verification/bitcoin/stats"]});
 
- const { data: bitcoinAnchorsData, isLoading: btcAnchorsLoading } = useQuery<{ anchors: BitcoinAnchor[] }>({
+ const { data: bitcoinAnchorsData, isLoading: btcAnchorsLoading, isError: isErrorBtcAnchors } = useQuery<{ anchors: BitcoinAnchor[] }>({
  queryKey: ["/api/public/verification/bitcoin/anchors"]});
 
- const { data: trees, isLoading: treesLoading } = useQuery<MerkleTree[]>({
+ const { data: trees, isLoading: treesLoading, isError: isErrorTrees } = useQuery<MerkleTree[]>({
  queryKey: ["/api/public/verification/trees"]});
 
  const [certificateId, setCertificateId] = useState("");
@@ -815,7 +815,7 @@ export default function AuditorVerificationPortal() {
  aria-label="Copy file verification command"
  > {copiedText === "node verify-evidence.cjs --file document.pdf --proof proof.json" ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
  </Button> </div> </div> </div> </div> </div> <div className="flex items-start gap-3"> <div className="w-6 h-6 rounded-full bg-[#64FFDA]/20 flex items-center justify-center text-[#64FFDA] text-xs font-bold flex-shrink-0 mt-0.5">4</div> <div className="text-sm text-[#A0B1C0]"> <p className="text-[#E8EEF2] font-medium mb-1">Confirm on Bitcoin independently</p> <p>The script output will include a mempool.space URL. Open it in your browser to confirm the Bitcoin transaction exists. Check that the OP_RETURN data in the transaction contains the meta-root hash that the script computed. This is the final, trustless confirmation that your evidence was anchored to the Bitcoin blockchain at the stated block height.</p> </div> </div> </div> </div> <div className="p-3 rounded-lg bg-[#0d1117] border border-[#2D3F54] text-xs text-[#A0B1C0] mt-4" data-testid="text-offline-note"> <p><strong className="text-[#E8EEF2]">Note for auditors:</strong> The verification script performs standard SHA-256 hashing and binary Merkle tree traversal to validate the proof chain from document hash through tenant root and meta-root to the Bitcoin OP_RETURN anchor. The script makes no network calls to Halogate servers. The only external reference is the mempool.space URL for on-chain confirmation, which you navigate to manually. For a complete guide, visit the <a href="/auditor-guide" className="text-[#64FFDA] hover:underline">Auditor Verification Guide</a>.</p> </div> </CardContent> </Card> </div> </section> {/* Footer */}
- <footer className="py-12 px-4 sm:px-6 border-t border-[#2D3F54] bg-[#0a0e14]" data-testid="footer-verification"> <div className="max-w-4xl mx-auto text-center"> <div className="flex items-center justify-center gap-3 mb-4"> <ShieldCheck className="w-6 h-6 text-[#64FFDA]" /> <span className="text-lg font-bold text-[#E8EEF2]">Halogate</span> </div> <p className="text-sm text-[#A0B1C0] mb-2" data-testid="text-footer-tagline"> Powered by cryptographic attestation and Bitcoin anchoring
+ <footer className="py-12 px-4 sm:px-6 border-t border-[#2D3F54] bg-[#0a0e14]" data-testid="footer-verification"> <div className="max-w-4xl mx-auto text-center"> <div className="flex items-center justify-center gap-3 mb-4"> <ShieldCheck className="w-6 h-6 text-[#64FFDA]" /> <span className="text-lg font-bold text-[#E8EEF2]">Halogate</span> </div> <p className="text-sm text-[#A0B1C0] mb-2" data-testid="text-footer-tagline"> Tamper-evident compliance evidence — cryptographically verifiable by any auditor
  </p> <p className="text-xs text-[#A0B1C0]/50"> All verification data is publicly accessible. No login required. No data is transmitted during client-side hash computation. Evidence integrity anchored via Bitcoin OP_RETURN.
  </p> </div> </footer> </div> </PublicLayout> );
 }

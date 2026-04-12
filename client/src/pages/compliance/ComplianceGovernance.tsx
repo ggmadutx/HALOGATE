@@ -355,7 +355,7 @@ function DependenciesTab() {
  const [depRiskFilter, setDepRiskFilter] = useState("all");
  const [depTypeFilter, setDepTypeFilter] = useState("all");
 
- const { data, isLoading } = useQuery<ApiResponse<Dependency[]>>({
+ const { data, isLoading, isError } = useQuery<ApiResponse<Dependency[]>>({
  queryKey: ["/api/compliance-governance/dependencies"]});
 
  const dependencies = data?.data || [];
@@ -425,7 +425,7 @@ function BusinessContinuityTab() {
  const [editTarget, setEditTarget] = useState<BCTarget | undefined>();
  const [editOpen, setEditOpen] = useState(false);
 
- const { data, isLoading } = useQuery<ApiResponse<BCTarget[]>>({
+ const { data, isLoading, isError } = useQuery<ApiResponse<BCTarget[]>>({
  queryKey: ["/api/compliance-governance/continuity/targets"]});
 
  const targets = data?.data || [];
@@ -470,7 +470,7 @@ function BusinessContinuityTab() {
 }
 
 function AuditIntegrityTab() {
- const { data, isLoading, refetch, isFetching } = useQuery<ApiResponse<AuditIntegrity>>({
+ const { data, isLoading, isError, refetch, isFetching } = useQuery<ApiResponse<AuditIntegrity>>({
  queryKey: ["/api/compliance-governance/audit/integrity"]});
 
  const integrity = data?.data;
@@ -502,7 +502,7 @@ function AuditIntegrityTab() {
 }
 
 function DataClassificationTab() {
- const { data, isLoading } = useQuery<ApiResponse<{ levels: ClassificationLevel[]; totalLevels: number; lastUpdated: string }>>({
+ const { data, isLoading, isError } = useQuery<ApiResponse<{ levels: ClassificationLevel[]; totalLevels: number; lastUpdated: string }>>({
  queryKey: ["/api/compliance-governance/classification/registry"]});
 
  const registry = data?.data;

@@ -32,11 +32,11 @@ export default function RegulatoryIngestionDashboard() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  const { data: pendingRegs, isLoading: loadingPending, refetch: refetchPending } = useQuery<PendingRegulation[]>({
+  const { data: pendingRegs, isLoading: loadingPending, isError: pendingError, refetch: refetchPending } = useQuery<PendingRegulation[]>({
     queryKey: ["/api/regulatory-ingestion/pending"],
   });
 
-  const { data: activeAlerts, isLoading: loadingAlerts, refetch: refetchAlerts } = useQuery<ActiveAlert[]>({
+  const { data: activeAlerts, isLoading: loadingAlerts, isError: alertsError, refetch: refetchAlerts } = useQuery<ActiveAlert[]>({
     queryKey: ["/api/regulatory-ingestion/active-alerts"],
   });
 
@@ -167,6 +167,14 @@ export default function RegulatoryIngestionDashboard() {
                 <Skeleton key={i} className="h-14 w-full" />
               ))}
             </div>
+          ) : alertsError ? (
+            <div className="text-center py-10 text-muted-foreground">
+              <AlertTriangle className="h-8 w-8 mx-auto mb-3 text-amber-500" />
+              <p className="text-sm">Failed to load regulatory alerts.</p>
+              <Button variant="outline" size="sm" className="mt-3" onClick={() => refetchAlerts()}>
+                <RefreshCw className="h-3 w-3 mr-1" /> Retry
+              </Button>
+            </div>
           ) : !activeAlerts?.length ? (
             <div className="text-center py-10 text-muted-foreground">
               <CheckCircle2 className="h-10 w-10 mx-auto mb-3 opacity-40" />
@@ -213,6 +221,14 @@ export default function RegulatoryIngestionDashboard() {
               {Array.from({ length: 3 }).map((_, i) => (
                 <Skeleton key={i} className="h-16 w-full" />
               ))}
+            </div>
+          ) : pendingError ? (
+            <div className="text-center py-10 text-muted-foreground">
+              <AlertTriangle className="h-8 w-8 mx-auto mb-3 text-amber-500" />
+              <p className="text-sm">Failed to load pending regulations.</p>
+              <Button variant="outline" size="sm" className="mt-3" onClick={() => refetchPending()}>
+                <RefreshCw className="h-3 w-3 mr-1" /> Retry
+              </Button>
             </div>
           ) : !pendingRegs?.length ? (
             <div className="text-center py-10 text-muted-foreground">

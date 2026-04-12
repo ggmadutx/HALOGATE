@@ -125,7 +125,7 @@ export default function AuditLogPage() {
  return params.toString();
  };
 
- const { data, isLoading, refetch } = useQuery<{ logs: AuditLog[]; total: number }>({
+ const { data, isLoading, isError, refetch } = useQuery<{ logs: AuditLog[]; total: number }>({
  queryKey: ["/api/audit-log", page, limit, action, resourceType, userSearch, startDate?.toISOString(), endDate?.toISOString()],
  queryFn: async () => {
  const response = await fetch(`/api/audit-log?${buildQueryString()}`);

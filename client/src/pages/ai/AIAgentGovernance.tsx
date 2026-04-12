@@ -118,7 +118,7 @@ export default function AIAgentGovernance() {
 
  const seedTriggered = useRef(false);
 
- const { data: agents = [], isLoading } = useQuery<AiAgent[]>({
+ const { data: agents = [], isLoading, isError } = useQuery<AiAgent[]>({
  queryKey: ["/api/ai-agent-governance/agents", orgProfileId],
  queryFn: () => fetch(`/api/ai-agent-governance/agents?orgProfileId=${orgProfileId}`).then((r) => r.json()),
  enabled: !!orgProfileId});
@@ -219,6 +219,15 @@ export default function AIAgentGovernance() {
  <div className="space-y-6"> <Skeleton className="h-8 w-72" /> <div className="grid grid-cols-1 md:grid-cols-4 gap-4"> {[1, 2, 3, 4].map((i) => (
  <Skeleton key={i} className="h-28" /> ))}
  </div> <Skeleton className="h-96" /> </div> );
+ }
+
+ if (isError) {
+  return (
+    <div className="flex items-center justify-center gap-2 py-12 text-destructive" data-testid="error-state">
+      <AlertTriangle className="h-5 w-5" />
+      <span>Failed to load data. Please refresh the page.</span>
+    </div>
+  );
  }
 
  return (

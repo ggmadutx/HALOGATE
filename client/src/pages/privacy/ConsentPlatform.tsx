@@ -128,7 +128,7 @@ function PoliciesTab() {
  const [editingPolicy, setEditingPolicy] = useState<CmsConsentPolicy | null>(null);
  const { toast } = useToast();
 
- const { data: policies, isLoading } = useQuery<CmsConsentPolicy[]>({
+ const { data: policies, isLoading, isError } = useQuery<CmsConsentPolicy[]>({
  queryKey: ["/api/consent/policies"]});
 
  const form = useForm<PolicyFormValues>({
@@ -267,7 +267,7 @@ function CategoriesTab() {
  const [editingCategory, setEditingCategory] = useState<CmsCookieCategory | null>(null);
  const { toast } = useToast();
 
- const { data: categories, isLoading } = useQuery<CmsCookieCategory[]>({
+ const { data: categories, isLoading, isError } = useQuery<CmsCookieCategory[]>({
  queryKey: ["/api/consent/cookie-categories"]});
 
  const form = useForm<CategoryFormValues>({
@@ -399,7 +399,7 @@ function BannersTab() {
  const [previewBanner, setPreviewBanner] = useState<CmsBannerConfiguration | null>(null);
  const { toast } = useToast();
 
- const { data: banners, isLoading } = useQuery<CmsBannerConfiguration[]>({
+ const { data: banners, isLoading, isError } = useQuery<CmsBannerConfiguration[]>({
  queryKey: ["/api/consent/banners"]});
 
  const form = useForm<BannerFormValues>({
@@ -665,7 +665,7 @@ function RecordsTab() {
  const [searchQuery, setSearchQuery] = useState("");
  const [statusFilter, setStatusFilter] = useState<string>("all");
 
- const { data: records, isLoading } = useQuery<CmsConsentRecord[]>({
+ const { data: records, isLoading, isError } = useQuery<CmsConsentRecord[]>({
  queryKey: ["/api/consent/records"]});
 
  const filteredRecords = useMemo(() => {

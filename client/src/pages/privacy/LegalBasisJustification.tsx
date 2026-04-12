@@ -130,7 +130,7 @@ export default function LegalBasisJustificationPage() {
  const [viewingJustification, setViewingJustification] = useState<LegalBasisJustification | null>(null);
  const { toast } = useToast();
 
- const { data: justifications, isLoading } = useQuery<LegalBasisJustification[]>({
+ const { data: justifications, isLoading, isError } = useQuery<LegalBasisJustification[]>({
  queryKey: ["/api/enterprise/legal-basis-justifications"]});
 
  const form = useForm<FormValues>({

@@ -16,6 +16,7 @@ import {
   Activity,
   Database
 } from "lucide-react";
+import { formatCurrencyDollars } from "@/lib/adminUtils";
 import { format } from "date-fns";
 
 interface L2Network {
@@ -76,13 +77,6 @@ const riskLevelColors = {
  medium: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300",
  high: "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300"};
 
-function formatCurrency(value: number): string {
- if (value >= 1e9) return `$${(value / 1e9).toFixed(2)}B`;
- if (value >= 1e6) return `$${(value / 1e6).toFixed(2)}M`;
- if (value >= 1e3) return `$${(value / 1e3).toFixed(2)}K`;
- return `$${value.toFixed(2)}`;
-}
-
 function formatDuration(hours: number): string {
  if (hours >= 24) return `${Math.floor(hours / 24)}d ${hours % 24}h`;
  return `${hours}h`;
@@ -99,13 +93,13 @@ const formatStatus = (status: string): string => {
 export function L2ControlsTab() {
  const [activeTab, setActiveTab] = useState("networks");
 
- const { data: networksData, isLoading: isLoadingNetworks } = useQuery<{
+ const { data: networksData, isLoading: isLoadingNetworks, isError: isErrorNetworks } = useQuery<{
  networks: L2Network[];
  stats: L2Stats;
  }>({
  queryKey: ["/api/l2/networks"]});
 
- const { data: controlsData, isLoading: isLoadingControls } = useQuery<{
+ const { data: controlsData, isLoading: isLoadingControls, isError: isErrorControls } = useQuery<{
  controls: L2Control[];
  }>({
  queryKey: ["/api/l2/controls"]});
@@ -119,7 +113,7 @@ export function L2ControlsTab() {
  const controls = controlsData?.controls ?? [];
 
  return (
- <div className="space-y-6"> <div className="grid grid-cols-1 md:grid-cols-4 gap-4"> <Card data-testid="stat-networks-monitored"> <CardContent className="pt-6"> <div className="flex items-center justify-between"> <div> <p className="text-sm text-muted-foreground">Networks Monitored</p> <p className="text-3xl font-bold">{stats.networksMonitored}</p> </div> <Network className="h-10 w-10 text-muted-foreground/30" /> </div> </CardContent> </Card> <Card data-testid="stat-total-l2-tvl"> <CardContent className="pt-6"> <div className="flex items-center justify-between"> <div> <p className="text-sm text-muted-foreground">Total L2 TVL</p> <p className="text-3xl font-bold">{formatCurrency(stats.totalL2TVL)}</p> </div> <Blocks className="h-10 w-10 text-muted-foreground/30" /> </div> </CardContent> </Card> <Card data-testid="stat-compliant-networks"> <CardContent className="pt-6"> <div className="flex items-center justify-between"> <div> <p className="text-sm text-muted-foreground">Compliant Networks</p> <p className="text-3xl font-bold">{stats.compliantNetworks}</p> </div> <CheckCircle className="h-10 w-10 text-muted-foreground/30" /> </div> </CardContent> </Card> <Card data-testid="stat-pending-reviews"> <CardContent className="pt-6"> <div className="flex items-center justify-between"> <div> <p className="text-sm text-muted-foreground">Pending Reviews</p> <p className="text-3xl font-bold">{stats.pendingReviews}</p> </div> <Shield className="h-10 w-10 text-muted-foreground/30" /> </div> </CardContent> </Card> </div> <Tabs value={activeTab} onValueChange={setActiveTab}> <TabsList data-testid="tabs-l2"> <TabsTrigger value="networks" data-testid="tab-networks"> <Network className="h-4 w-4 mr-2" /> L2 Networks
+ <div className="space-y-6"> <div className="grid grid-cols-1 md:grid-cols-4 gap-4"> <Card data-testid="stat-networks-monitored"> <CardContent className="pt-6"> <div className="flex items-center justify-between"> <div> <p className="text-sm text-muted-foreground">Networks Monitored</p> <p className="text-3xl font-bold">{stats.networksMonitored}</p> </div> <Network className="h-10 w-10 text-muted-foreground/30" /> </div> </CardContent> </Card> <Card data-testid="stat-total-l2-tvl"> <CardContent className="pt-6"> <div className="flex items-center justify-between"> <div> <p className="text-sm text-muted-foreground">Total L2 TVL</p> <p className="text-3xl font-bold">{formatCurrencyDollars(stats.totalL2TVL)}</p> </div> <Blocks className="h-10 w-10 text-muted-foreground/30" /> </div> </CardContent> </Card> <Card data-testid="stat-compliant-networks"> <CardContent className="pt-6"> <div className="flex items-center justify-between"> <div> <p className="text-sm text-muted-foreground">Compliant Networks</p> <p className="text-3xl font-bold">{stats.compliantNetworks}</p> </div> <CheckCircle className="h-10 w-10 text-muted-foreground/30" /> </div> </CardContent> </Card> <Card data-testid="stat-pending-reviews"> <CardContent className="pt-6"> <div className="flex items-center justify-between"> <div> <p className="text-sm text-muted-foreground">Pending Reviews</p> <p className="text-3xl font-bold">{stats.pendingReviews}</p> </div> <Shield className="h-10 w-10 text-muted-foreground/30" /> </div> </CardContent> </Card> </div> <Tabs value={activeTab} onValueChange={setActiveTab}> <TabsList data-testid="tabs-l2"> <TabsTrigger value="networks" data-testid="tab-networks"> <Network className="h-4 w-4 mr-2" /> L2 Networks
  </TabsTrigger> <TabsTrigger value="controls" data-testid="tab-controls"> <Shield className="h-4 w-4 mr-2" /> Compliance Controls
  </TabsTrigger> </TabsList> <TabsContent value="networks" className="mt-4"> <Card> <CardHeader> <CardTitle className="flex items-center gap-2"> <Network className="h-5 w-5" /> Layer 2 Networks
  </CardTitle> <CardDescription>Monitored L2 networks with TVL, sequencer</CardDescription> </CardHeader> <CardContent> {isLoadingNetworks ? (
@@ -138,7 +132,7 @@ export function L2ControlsTab() {
  {network.regulatoryStatus === "pending" && <Clock className="h-3 w-3 mr-1" />}
  {network.regulatoryStatus === "non-compliant" && <AlertTriangle className="h-3 w-3 mr-1" />}
  {network.regulatoryStatus}
- </Badge> </div> </div> <div className="grid grid-cols-4 gap-4 mt-3 text-sm"> <div> <p className="text-muted-foreground">TVL</p> <p className="font-medium">{formatCurrency(network.tvl)}</p> </div> <div> <p className="text-muted-foreground">Withdrawal Delay</p> <p className="font-medium">{formatDuration(network.withdrawalDelay)}</p> </div> <div> <p className="text-muted-foreground">Data Availability</p> <p className="font-medium flex items-center gap-1"> <Database className="h-3 w-3" /> {network.dataAvailability}
+ </Badge> </div> </div> <div className="grid grid-cols-4 gap-4 mt-3 text-sm"> <div> <p className="text-muted-foreground">TVL</p> <p className="font-medium">{formatCurrencyDollars(network.tvl)}</p> </div> <div> <p className="text-muted-foreground">Withdrawal Delay</p> <p className="font-medium">{formatDuration(network.withdrawalDelay)}</p> </div> <div> <p className="text-muted-foreground">Data Availability</p> <p className="font-medium flex items-center gap-1"> <Database className="h-3 w-3" /> {network.dataAvailability}
  </p> </div> <div> <p className="text-muted-foreground">Last Block</p> <p className="font-medium"> {format(new Date(network.lastBlockAt), "MMM d, HH:mm")}
  </p> </div> </div> </div> ))}
  </div> </ScrollArea> )}

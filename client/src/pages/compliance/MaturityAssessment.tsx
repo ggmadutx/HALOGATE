@@ -237,10 +237,10 @@ function MaturityAssessmentContent({ showHeader = true }: { showHeader?: boolean
  ).length;
  };
 
- const { data: assessments = [], isLoading: assessmentsLoading } = useQuery<MaturityAssessment[]>({
+ const { data: assessments = [], isLoading: assessmentsLoading, isError: assessmentsError } = useQuery<MaturityAssessment[]>({
  queryKey: ["/api/maturity-assessments"]});
 
- const { data: currentAssessment, isLoading: assessmentLoading } = useQuery<MaturityAssessment>({
+ const { data: currentAssessment, isLoading: assessmentLoading, isError: assessmentError } = useQuery<MaturityAssessment>({
  queryKey: ["/api/maturity-assessments", selectedAssessment],
  enabled: !!selectedAssessment});
 

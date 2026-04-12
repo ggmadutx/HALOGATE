@@ -124,11 +124,11 @@ export default function StablecoinReserves() {
  const [editReserve, setEditReserve] = useState<StablecoinReserve | null>(null);
  const [formData, setFormData] = useState({ stablecoinName: "", stablecoinSymbol: "", tokenType: "emt", totalSupply: "", reserveAmount: "", auditorName: "", chain: "ethereum" });
 
- const { data: reservesData, isLoading: reservesLoading } = useQuery<{ reserves: StablecoinReserve[]; total: number }>({
+ const { data: reservesData, isLoading: reservesLoading, isError: reservesError } = useQuery<{ reserves: StablecoinReserve[]; total: number }>({
  queryKey: ["/api/stablecoin/reserves"]});
- const { data: assetsData, isLoading: assetsLoading } = useQuery<{ assets: ReserveAsset[]; total: number }>({
+ const { data: assetsData, isLoading: assetsLoading, isError: assetsError } = useQuery<{ assets: ReserveAsset[]; total: number }>({
  queryKey: ["/api/stablecoin/assets"]});
- const { data: alertsData, isLoading: alertsLoading } = useQuery<{ alerts: TokenAlert[]; total: number }>({
+ const { data: alertsData, isLoading: alertsLoading, isError: alertsError } = useQuery<{ alerts: TokenAlert[]; total: number }>({
  queryKey: ["/api/stablecoin/alerts"]});
 
  const createMutation = useMutation({

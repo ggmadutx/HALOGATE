@@ -32,6 +32,7 @@ import {
   Lock
 } from "lucide-react";
 import { format, formatDistanceToNow } from "date-fns";
+import { formatCurrencyDollars } from "@/lib/adminUtils";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 
@@ -73,12 +74,6 @@ const statusColors: Record<string, string> = {
   unverified: "bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-300"
 };
 
-function formatCurrency(value: string | number): string {
-  const num = typeof value === "string" ? parseFloat(value) : value;
-  if (num >= 1e9) return `$${(num / 1e9).toFixed(2)}B`;
-  if (num >= 1e6) return `$${(num / 1e6).toFixed(2)}M`;
-  return `$${num.toLocaleString()}`;
-}
 
 export default function ProofOfReserves() {
   const [activeTab, setActiveTab] = useState("monitors");
@@ -87,13 +82,13 @@ export default function ProofOfReserves() {
   const queryClient = useQueryClient();
 
   // Queries
-  const { data: monitors = [], isLoading: isLoadingMonitors } = useQuery<ReserveMonitor[]>({
+  const { data: monitors = [], isLoading: isLoadingMonitors, isError: isErrorMonitors } = useQuery<ReserveMonitor[]>({
     queryKey: ["/api/sovereign/reserves/monitors"]
   });
 
   const activeMonitor = monitors[0]; // For demo, use the first one
 
-  const { data: latestAttestation, isLoading: isLoadingLatest } = useQuery<ReserveAttestation>({
+  const { data: latestAttestation, isLoading: isLoadingLatest, isError: isErrorLatest } = useQuery<ReserveAttestation>({
     queryKey: ["/api/sovereign/reserves/latest", { monitorId: activeMonitor?.id }],
     enabled: !!activeMonitor?.id
   });
@@ -179,7 +174,7 @@ export default function ProofOfReserves() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Current Reserves</p>
-                <p className="text-2xl font-bold font-mono">{activeMonitor ? formatCurrency(activeMonitor.currentReserves) : "--"}</p>
+                <p className="text-2xl font-bold font-mono">{activeMonitor ? formatCurrencyDollars(parseFloat(activeMonitor.currentReserves)) : "--"}</p>
               </div>
               <Coins className="h-8 w-8 text-primary/40" />
             </div>
@@ -190,7 +185,7 @@ export default function ProofOfReserves() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Total Liabilities</p>
-                <p className="text-2xl font-bold font-mono">{activeMonitor ? formatCurrency(activeMonitor.currentLiabilities) : "--"}</p>
+                <p className="text-2xl font-bold font-mono">{activeMonitor ? formatCurrencyDollars(parseFloat(activeMonitor.currentLiabilities)) : "--"}</p>
               </div>
               <Building className="h-8 w-8 text-muted-foreground/30" />
             </div>
@@ -283,7 +278,7 @@ export default function ProofOfReserves() {
                         <Progress value={Math.min(ratio, 100)} className="h-2 rounded-full" />
                         <div className="flex justify-between text-[11px] text-muted-foreground font-mono font-medium">
                           <span>0%</span>
-                          <span className="text-primary font-bold text-xs">Verified Reserves: {formatCurrency(monitor.currentReserves)}</span>
+                          <span className="text-primary font-bold text-xs">Verified Reserves: {formatCurrencyDollars(parseFloat(monitor.currentReserves))}</span>
                         </div>
                       </div>
                     </div>
@@ -444,7 +439,7 @@ export default function ProofOfReserves() {
                         </div>
                         <div className="flex justify-between items-center border-t border-border/40 pt-3">
                           <span className="text-xs font-medium text-muted-foreground">Snapshot Balance:</span>
-                          <span className="font-mono font-black text-primary text-base underline underline-offset-4 decoration-primary/20">{formatCurrency(verificationResult.balanceSnapshot)}</span>
+                          <span className="font-mono font-black text-primary text-base underline underline-offset-4 decoration-primary/20">{formatCurrencyDollars(Number(verificationResult.balanceSnapshot))}</span>
                         </div>
                       </div>
                     </div>

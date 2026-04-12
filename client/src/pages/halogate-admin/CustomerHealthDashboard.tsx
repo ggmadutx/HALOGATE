@@ -121,10 +121,18 @@ export default function CustomerHealthDashboard() {
           <div className="flex items-center gap-6">
             <div className="text-right">
               <p className="text-[10px] font-bold text-muted-foreground/50 uppercase tracking-widest">Platform Integrity</p>
-              <p className="text-4xl font-black text-foreground">{healthData?.averageHealth || 0}%</p>
-              <div className="flex items-center justify-end gap-1.5 mt-1 text-emerald-400 text-xs font-bold">
-                <TrendingUp className="h-3 w-3" /> +2.4%
-              </div>
+              <p className="text-4xl font-black text-foreground">{healthData?.averageHealth ?? 0}%</p>
+              {healthData?.healthTrend != null && (
+                <div className={cn(
+                  "flex items-center justify-end gap-1.5 mt-1 text-xs font-bold",
+                  healthData.healthTrend >= 0 ? "text-emerald-400" : "text-rose-400"
+                )}>
+                  {healthData.healthTrend >= 0
+                    ? <TrendingUp className="h-3 w-3" />
+                    : <TrendingDown className="h-3 w-3" />}
+                  {healthData.healthTrend >= 0 ? "+" : ""}{healthData.healthTrend}%
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -204,6 +212,18 @@ export default function CustomerHealthDashboard() {
           {healthLoading ? (
             <div className="p-8 space-y-4">
               {[...Array(5)].map((_, i) => <Skeleton key={i} className="h-12 w-full bg-muted/20 rounded-lg" />)}
+            </div>
+          ) : healthError ? (
+            <div className="flex flex-col items-center justify-center py-16 text-center">
+              <AlertTriangle className="h-10 w-10 text-amber-500 mb-3" />
+              <p className="text-sm font-medium text-muted-foreground">Failed to load customer health data</p>
+              <Button variant="outline" size="sm" className="mt-4" onClick={() => refetchHealth()}>
+                <RefreshCw className="h-4 w-4 mr-2" /> Retry
+              </Button>
+            </div>
+          ) : filteredCustomers.length === 0 ? (
+            <div className="flex flex-col items-center justify-center py-16 text-center">
+              <p className="text-sm text-muted-foreground">No customers match the selected filter.</p>
             </div>
           ) : (
             <div className="overflow-x-auto">

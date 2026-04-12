@@ -118,19 +118,19 @@ export default function ComplianceAutopilotPage() {
     document.title = "Compliance Autopilot | Halogate";
   }, []);
 
-  const { data: pathsData, isLoading: pathsLoading } = useQuery<{ paths: ReadinessPath[] }>({
+  const { data: pathsData, isLoading: pathsLoading, isError: pathsError } = useQuery<{ paths: ReadinessPath[] }>({
     queryKey: ["/api/readiness-paths"],
   });
 
-  const { data: impactData, isLoading: impactLoading } = useQuery<{ success: boolean; data: any }>({
+  const { data: impactData, isLoading: impactLoading, isError: impactError } = useQuery<{ success: boolean; data: any }>({
     queryKey: ["/api/automation/impact-summary"],
   });
 
-  const { data: summaryData, isLoading: summaryLoading } = useQuery<{ success: boolean; data: any }>({
+  const { data: summaryData, isLoading: summaryLoading, isError: summaryError } = useQuery<{ success: boolean; data: any }>({
     queryKey: ["/api/automation/summary"],
   });
 
-  const { data: recurringData, isLoading: recurringLoading } = useQuery<{ success: boolean; data: RecurringTask[] }>({
+  const { data: recurringData, isLoading: recurringLoading, isError: recurringError } = useQuery<{ success: boolean; data: RecurringTask[] }>({
     queryKey: ["/api/automation/recurring-tasks"],
   });
 

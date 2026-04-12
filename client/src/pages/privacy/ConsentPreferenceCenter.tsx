@@ -145,7 +145,7 @@ export default function ConsentPreferenceCenter() {
  const [editingPreference, setEditingPreference] = useState<ConsentPreference | null>(null);
  const { toast } = useToast();
 
- const { data: preferences, isLoading } = useQuery<ConsentPreference[]>({
+ const { data: preferences, isLoading, isError } = useQuery<ConsentPreference[]>({
  queryKey: ["/api/enterprise/consent-preferences"]});
 
  const form = useForm<ConsentFormValues>({

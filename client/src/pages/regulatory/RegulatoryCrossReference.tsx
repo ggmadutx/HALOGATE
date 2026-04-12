@@ -159,7 +159,7 @@ export default function RegulatoryCrossReference() {
  const [cmStrength, setCmStrength] = useState<string>("all");
  const [cmSearch, setCmSearch] = useState("");
 
- const { data: crossReferences, isLoading } = useQuery<RegulatoryCrossReference[]>({
+ const { data: crossReferences, isLoading, isError } = useQuery<RegulatoryCrossReference[]>({
  queryKey: ["/api/enterprise/cross-references"]});
 
  const { data: availableFrameworks = [] } = useQuery<string[]>({
@@ -172,7 +172,7 @@ export default function RegulatoryCrossReference() {
  if (cmStrength !== "all") cmParams.set("strength", cmStrength);
  const cmQueryString = cmParams.toString();
 
- const { data: controlMappings = [], isLoading: cmLoading } = useQuery<CrossFrameworkMapping[]>({
+ const { data: controlMappings = [], isLoading: cmLoading, isError: isErrorCm } = useQuery<CrossFrameworkMapping[]>({
    queryKey: [`/api/cross-framework-mappings${cmQueryString ? `?${cmQueryString}` : ""}`],
  });
 

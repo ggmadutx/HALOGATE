@@ -164,10 +164,10 @@ function ReportList({ onSelectReport }: { onSelectReport: (id: string) => void }
  auditorOrg: ""});
  const { toast } = useToast();
 
- const { data: templatesResponse, isLoading: templatesLoading } = useQuery<ApiResponse<ReportTemplate[]>>({
+ const { data: templatesResponse, isLoading: templatesLoading, isError: isErrorTemplates } = useQuery<ApiResponse<ReportTemplate[]>>({
  queryKey: ["/api/audit-reports/templates"]});
 
- const { data: reportsResponse, isLoading: reportsLoading } = useQuery<ApiResponse<AuditReport[]>>({
+ const { data: reportsResponse, isLoading: reportsLoading, isError: isErrorReports } = useQuery<ApiResponse<AuditReport[]>>({
  queryKey: ["/api/audit-reports"]});
 
  const templates = templatesResponse?.data || [];
@@ -273,7 +273,7 @@ function ReportEditor({ reportId, onBack }: { reportId: string; onBack: () => vo
  status: "open"});
  const { toast } = useToast();
 
- const { data: reportResponse, isLoading } = useQuery<ApiResponse<FullReport>>({
+ const { data: reportResponse, isLoading, isError } = useQuery<ApiResponse<FullReport>>({
  queryKey: ["/api/audit-reports", reportId]});
 
  const report = reportResponse?.data;

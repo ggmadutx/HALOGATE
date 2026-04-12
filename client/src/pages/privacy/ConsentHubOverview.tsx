@@ -85,19 +85,19 @@ export function ConsentHubOverviewContent() {
  const [, setLocation] = useLocation();
  const { toast } = useToast();
 
- const { data: consentRecords = [], isLoading: isLoadingRecords } = useQuery<ConsentRecord[]>({
+ const { data: consentRecords = [], isLoading: isLoadingRecords, isError: isErrorRecords } = useQuery<ConsentRecord[]>({
  queryKey: ['/api/consent-records']});
 
- const { data: cookieScanResults = [], isLoading: isLoadingScans } = useQuery<CookieScan[]>({
+ const { data: cookieScanResults = [], isLoading: isLoadingScans, isError: isErrorScans } = useQuery<CookieScan[]>({
  queryKey: ['/api/consent-hub/cookie-scans']});
 
- const { data: userPreferences = [], isLoading: isLoadingPreferences } = useQuery<ConsentPreference[]>({
+ const { data: userPreferences = [], isLoading: isLoadingPreferences, isError: isErrorPreferences } = useQuery<ConsentPreference[]>({
  queryKey: ['/api/consent-hub/preferences']});
 
- const { data: integrationSyncStatus = [], isLoading: isLoadingIntegrations } = useQuery<ConsentIntegration[]>({
+ const { data: integrationSyncStatus = [], isLoading: isLoadingIntegrations, isError: isErrorIntegrations } = useQuery<ConsentIntegration[]>({
  queryKey: ['/api/consent-hub/integrations']});
 
- const { data: recentActivity = [], isLoading: isLoadingActivity } = useQuery<ConsentActivityLog[]>({
+ const { data: recentActivity = [], isLoading: isLoadingActivity, isError: isErrorActivity } = useQuery<ConsentActivityLog[]>({
  queryKey: ['/api/consent-hub/activity']});
 
  const seedDataMutation = useMutation({

@@ -115,7 +115,7 @@ function CustomerDueDiligenceTab() {
   const [showAddDialog, setShowAddDialog] = useState(false);
   const { toast } = useToast();
 
-  const { data, isLoading } = useQuery<{ customers: CustomerRecord[]; stats: { total: number; high_risk: number; pending_kyc: number; pep_flagged: number; sanctions_hits: number } }>({
+  const { data, isLoading, isError } = useQuery<{ customers: CustomerRecord[]; stats: { total: number; high_risk: number; pending_kyc: number; pep_flagged: number; sanctions_hits: number } }>({
     queryKey: ["/api/bsa-aml/customers"],
   });
 
@@ -306,7 +306,7 @@ function CustomerDueDiligenceTab() {
 
 function SarFilingTab() {
   const { toast } = useToast();
-  const { data, isLoading } = useQuery<{ filings: SarFiling[]; stats: { total: number; pending: number; submitted: number; overdue: number } }>({
+  const { data, isLoading, isError } = useQuery<{ filings: SarFiling[]; stats: { total: number; pending: number; submitted: number; overdue: number } }>({
     queryKey: ["/api/bsa-aml/sar-filings"],
   });
 
@@ -412,7 +412,7 @@ function SarFilingTab() {
 
 function SanctionsScreeningTab() {
   const { toast } = useToast();
-  const { data, isLoading } = useQuery<{ results: SanctionsResult[]; stats: { total_screened: number; confirmed_matches: number; false_positives: number; pending_review: number } }>({
+  const { data, isLoading, isError } = useQuery<{ results: SanctionsResult[]; stats: { total_screened: number; confirmed_matches: number; false_positives: number; pending_review: number } }>({
     queryKey: ["/api/bsa-aml/sanctions"],
   });
 
@@ -548,7 +548,7 @@ function SanctionsScreeningTab() {
 }
 
 function ProgramDocumentsTab() {
-  const { data, isLoading } = useQuery<{ documents: ProgramDocument[] }>({
+  const { data, isLoading, isError } = useQuery<{ documents: ProgramDocument[] }>({
     queryKey: ["/api/bsa-aml/program-documents"],
   });
 

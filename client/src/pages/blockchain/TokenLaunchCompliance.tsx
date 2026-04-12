@@ -166,7 +166,7 @@ export function TokenLaunchTab() {
  const [secFilter, setSecFilter] = useState<string>("all");
  const { toast } = useToast();
 
- const { data, isLoading } = useQuery<{
+ const { data, isLoading, isError } = useQuery<{
  launches: TokenLaunch[];
  stats: TokenLaunchStats;
  }>({
@@ -294,7 +294,7 @@ export function BlockchainMaturityAssessment() {
    { id: "fn_2", category: "Functional Maturity", criterion: "Primary use is not investment/speculation", description: "The token has demonstrable utility beyond price appreciation", met: false, weight: 10, evidence: "" },
  ];
 
- const { data, isLoading } = useQuery<{
+ const { data, isLoading, isError } = useQuery<{
    criteria: MaturityCriterion[];
    overallStatus: MaturityStatus;
    score: number;
@@ -490,7 +490,7 @@ function CrossFrameworkMappingView() {
  const [selectedMapping, setSelectedMapping] = useState<CrossFrameworkMapping | null>(null);
  const [expandedProvision, setExpandedProvision] = useState<string | null>(null);
 
- const { data, isLoading } = useQuery<MappingData>({
+ const { data, isLoading, isError } = useQuery<MappingData>({
  queryKey: ["/api/sec-mica-mapping"]});
 
  if (isLoading) {
@@ -498,6 +498,15 @@ function CrossFrameworkMappingView() {
  <div className="space-y-4"> {Array.from({ length: 3 }).map((_, i) => (
  <Card key={i}><CardContent className="p-6"><Skeleton className="h-24 w-full" /></CardContent></Card> ))}
  </div> );
+ }
+
+ if (isError) {
+  return (
+    <div className="flex items-center justify-center gap-2 py-12 text-destructive" data-testid="error-state">
+      <AlertTriangle className="h-5 w-5" />
+      <span>Failed to load data. Please refresh the page.</span>
+    </div>
+  );
  }
 
  if (!data) return null;

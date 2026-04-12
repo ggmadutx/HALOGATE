@@ -7,7 +7,7 @@ import { AlertCircle, Building2, CheckCircle, Clock, DollarSign, RefreshCw } fro
 import { AgingReport, formatCurrency } from "./billingTypes";
 
 export function AgingReportTab() {
-  const { data, isLoading, refetch } = useQuery<AgingReport>({
+  const { data, isLoading, isError, refetch } = useQuery<AgingReport>({
     queryKey: ["/api/admin/billing/aging-report"],
   });
 
@@ -22,6 +22,16 @@ export function AgingReportTab() {
             </Card>
           ))}
         </div>
+      </div>
+    );
+  }
+
+  if (isError) {
+    return (
+      <div className="flex flex-col items-center justify-center py-12 text-muted-foreground" data-testid="aging-report-error">
+        <AlertCircle className="h-10 w-10 text-amber-500 mb-3" />
+        <p className="text-sm font-medium">Failed to load aging report</p>
+        <Button variant="outline" size="sm" className="mt-3" onClick={() => refetch()}>Retry</Button>
       </div>
     );
   }

@@ -87,7 +87,7 @@ function AuditCenterInner({ showHeader = true }: { showHeader?: boolean }) {
   const [activeTab, setActiveTab] = useState("overview");
   const [, setLocation] = useLocation();
 
-  const { data: auditLogs, isLoading: logsLoading } = useQuery<{ logs: AuditLog[]; total: number }>({
+  const { data: auditLogs, isLoading: logsLoading, isError: logsError } = useQuery<{ logs: AuditLog[]; total: number }>({
     queryKey: ["/api/audit-log", 1, 100],
     queryFn: async () => {
       const response = await fetch("/api/audit-log?page=1&limit=100");
@@ -96,7 +96,7 @@ function AuditCenterInner({ showHeader = true }: { showHeader?: boolean }) {
     }
   });
 
-  const { data: findingsRaw, isLoading: findingsLoading } = useQuery<any>({
+  const { data: findingsRaw, isLoading: findingsLoading, isError: findingsError } = useQuery<any>({
     queryKey: ["/api/audit-findings"]
   });
   

@@ -93,7 +93,7 @@ export default function EvidenceChainVisualization() {
  const [controlId, setControlId] = useState("CTRL-001");
  const [searchInput, setSearchInput] = useState("CTRL-001");
  
- const { data: chain, isLoading, refetch } = useQuery<EvidenceChain>({
+ const { data: chain, isLoading, isError, refetch } = useQuery<EvidenceChain>({
  queryKey: ["/api/evidence-chain-viz", controlId],
  enabled: !!controlId});
  

@@ -378,13 +378,13 @@ export default function AccessReviews() {
  const [detailsOpen, setDetailsOpen] = useState(false);
  const { toast } = useToast();
 
- const { data: stats, isLoading: statsLoading } = useQuery<AccessReviewStats>({
+ const { data: stats, isLoading: statsLoading, isError: statsError } = useQuery<AccessReviewStats>({
  queryKey: ["/api/access-reviews/stats"]});
 
- const { data: campaigns, isLoading: campaignsLoading, refetch: refetchCampaigns } = useQuery<AccessReviewCampaign[]>({
+ const { data: campaigns, isLoading: campaignsLoading, isError: campaignsError, refetch: refetchCampaigns } = useQuery<AccessReviewCampaign[]>({
  queryKey: ["/api/access-reviews/campaigns"]});
 
- const { data: inactiveUsers, isLoading: inactiveLoading } = useQuery<InactiveUser[]>({
+ const { data: inactiveUsers, isLoading: inactiveLoading, isError: inactiveError } = useQuery<InactiveUser[]>({
  queryKey: ["/api/access-reviews/inactive-users"]});
 
  const openCampaignDetails = async (campaignId: string) => {

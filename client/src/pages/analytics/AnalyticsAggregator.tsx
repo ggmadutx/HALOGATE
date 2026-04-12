@@ -106,12 +106,12 @@ export default function AnalyticsAggregator() {
  const [searchAddress, setSearchAddress] = useState("");
  const { toast } = useToast();
 
- const { data: providersResponse, isLoading: providersLoading } = useQuery<{ data: AnalyticsProvider[]; pagination: any }>({
+ const { data: providersResponse, isLoading: providersLoading, isError: providersError } = useQuery<{ data: AnalyticsProvider[]; pagination: any }>({
  queryKey: ["/api/analytics/providers"]});
  
  const providersData = { providers: providersResponse?.data || [], total: providersResponse?.pagination?.totalCount || 0 };
 
- const { data: walletScoresResponse, isLoading: scoresLoading } = useQuery<{ data: WalletScore[]; pagination: any }>({
+ const { data: walletScoresResponse, isLoading: scoresLoading, isError: scoresError } = useQuery<{ data: WalletScore[]; pagination: any }>({
  queryKey: ["/api/analytics/wallet-scores"]});
  
  const walletScoresData = { scores: walletScoresResponse?.data || [], total: walletScoresResponse?.pagination?.totalCount || 0 };

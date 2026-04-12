@@ -199,17 +199,27 @@ export default function ISOGapAnalysis() {
  const { toast } = useToast();
  const [selectedControl, setSelectedControl] = useState<string | null>(null);
  const [remediationStarted, setRemediationStarted] = useState<Set<string>>(new Set());
- const { data: summary, isLoading: summaryLoading } = useQuery<SummaryData>({
+ const { data: summary, isLoading: summaryLoading, isError: summaryError } = useQuery<SummaryData>({
  queryKey: ["/api/iso-gap-analysis/summary"]});
 
- const { data: controlsData, isLoading: controlsLoading } = useQuery<{ categories: Category[] }>({
+ const { data: controlsData, isLoading: controlsLoading, isError: controlsError } = useQuery<{ categories: Category[] }>({
  queryKey: ["/api/iso-gap-analysis/controls"]});
 
  const isLoading = summaryLoading || controlsLoading;
+ const isError = summaryError || controlsError;
 
  if (isLoading) {
  return (
  <div className="p-6 max-w-7xl mx-auto"> <SummaryLoadingSkeleton /> </div> );
+ }
+
+ if (isError) {
+   return (
+     <div className="flex items-center justify-center gap-2 py-12 text-destructive" data-testid="error-state">
+       <AlertTriangle className="h-5 w-5" />
+       <span>Failed to load data. Please refresh the page.</span>
+     </div>
+   );
  }
 
  const categories = controlsData?.categories ?? [];

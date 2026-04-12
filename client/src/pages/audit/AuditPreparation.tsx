@@ -167,7 +167,7 @@ function AuditPreparationInner({ showHeader = true }: { showHeader?: boolean }) 
  auditorEmail: "",
  notes: ""});
 
- const { data: readinessData, isLoading: readinessLoading } = useQuery<ReadinessData>({
+ const { data: readinessData, isLoading: readinessLoading, isError: readinessError } = useQuery<ReadinessData>({
  queryKey: ["/api/audit-prep/readiness", selectedAuditType],
  enabled: !!selectedAuditType && currentStep >= 2});
 

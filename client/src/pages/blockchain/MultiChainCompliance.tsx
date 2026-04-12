@@ -70,7 +70,7 @@ export function MultiChainComplianceContent() {
 
 export default function MultiChainCompliance({ showHeader = true }: { showHeader?: boolean } = {}) {
  const [filterType, setFilterType] = useState<NetworkType>("all");
- const { data: networks, isLoading } = useQuery<NetworkData[]>({
+ const { data: networks, isLoading, isError } = useQuery<NetworkData[]>({
  queryKey: ['/api/multichain/networks']});
 
  const form = useForm<z.infer<typeof networkSchema>>({

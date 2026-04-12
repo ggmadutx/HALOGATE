@@ -51,7 +51,7 @@ export default function PhysicalSecurity() {
  const { toast } = useToast();
  const queryClient = useQueryClient();
 
- const { data: logs = [], isLoading } = useQuery<PhysicalAccessLog[]>({
+ const { data: logs = [], isLoading, isError } = useQuery<PhysicalAccessLog[]>({
  queryKey: ["/api/physical-security/access-logs"]});
 
  const createMutation = useMutation({

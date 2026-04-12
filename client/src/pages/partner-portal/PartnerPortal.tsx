@@ -79,6 +79,7 @@ import { format } from "date-fns";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth, isPlatformStaff } from "@/hooks/use-auth";
 import type { ResellerPartner, ResellerClientSubmission, PartnerCommission, MdfRequest, QbrSession, PartnerSpecialization, PartnerMdfBudget, PartnerDeal } from "@shared/schema";
+import { commissionStatusColors, formatCurrencyCents as formatCurrency } from "@/lib/adminUtils";
 const halogateLogoUrl = "/images/halogate-logo.jpg";
 
 const tierColors: Record<string, string> = {
@@ -103,10 +104,6 @@ const statusLabels: Record<string, string> = {
  active: "Active",
  rejected: "Rejected"};
 
-const commissionStatusColors: Record<string, string> = {
- pending: "bg-amber-500/20 text-amber-600 dark:text-amber-400",
- approved: "bg-blue-500/20 text-blue-600 dark:text-blue-400",
- paid: "bg-green-500/20 text-green-600 dark:text-green-400"};
 
 const tierThresholds: Record<string, { arr: number; clients: number; quartersRequired: number }> = {
  silver: { arr: 240000, clients: 4, quartersRequired: 1 },
@@ -265,14 +262,6 @@ const tierEnablementGates: TierEnablementGateExtended[] = [
  teamCertificationRequired: true,
  minimumScore: 90},
 ];
-
-function formatCurrency(cents: number): string {
- return new Intl.NumberFormat("en-US", {
- style: "currency",
- currency: "USD",
- minimumFractionDigits: 0,
- maximumFractionDigits: 0}).format(cents / 100);
-}
 
 type PartnerTier = "registered" | "silver" | "gold" | "platinum";
 
@@ -512,12 +501,12 @@ function MDFManagementCard({ partner }: { partner: ResellerPartner | undefined }
  const tierBenefits = allTierBenefits.find(t => t.key === currentTier);
  const hasMdfAccess = (tierBenefits?.mdfRate || 0) > 0;
 
- const { data: mdfRequests = [], isLoading: mdfRequestsLoading } = useQuery<MdfRequest[]>({
+ const { data: mdfRequests = [], isLoading: mdfRequestsLoading, isError: isErrorMdfRequests } = useQuery<MdfRequest[]>({
  queryKey: ['/api/partner/mdf-requests', partner?.id],
  enabled: !!partner?.id});
 
  const currentYear = new Date().getFullYear();
- const { data: mdfBudgetData, isLoading: mdfBudgetLoading } = useQuery<PartnerMdfBudget>({
+ const { data: mdfBudgetData, isLoading: mdfBudgetLoading, isError: isErrorMdfBudget } = useQuery<PartnerMdfBudget>({
  queryKey: ['/api/partner/mdf-budget', partner?.id, currentYear],
  enabled: !!partner?.id});
 
@@ -567,7 +556,7 @@ function MDFManagementCard({ partner }: { partner: ResellerPartner | undefined }
 function QBRSchedulingCard({ partner }: { partner: ResellerPartner | undefined }) {
  const [selectedQBR, setSelectedQBR] = useState<QbrSession | null>(null);
  const [isQBRDetailOpen, setIsQBRDetailOpen] = useState(false);
- const { data: qbrSessions = [], isLoading } = useQuery<QbrSession[]>({
+ const { data: qbrSessions = [], isLoading, isError: isErrorQbr } = useQuery<QbrSession[]>({
  queryKey: ['/api/partner/qbr-sessions', partner?.id],
  enabled: !!partner?.id});
 
@@ -613,7 +602,7 @@ function QBRSchedulingCard({ partner }: { partner: ResellerPartner | undefined }
 function SpecializationBadgesCard({ partner }: { partner: ResellerPartner | undefined }) {
   const [, navigate] = useLocation();
   const { toast } = useToast();
- const { data: earnedSpecializations = [], isLoading } = useQuery<PartnerSpecialization[]>({
+ const { data: earnedSpecializations = [], isLoading, isError: isErrorSpecializations } = useQuery<PartnerSpecialization[]>({
  queryKey: ['/api/partner/specializations', partner?.id],
  enabled: !!partner?.id});
 
@@ -1040,7 +1029,7 @@ function DealProtectionCard({ partner }: { partner: ResellerPartner | undefined 
  const tierBenefits = allTierBenefits.find(t => t.key === currentTier);
  const protectionDays = tierBenefits?.dealProtectionDays || 60;
  
- const { data: registeredDeals = [], isLoading: dealsLoading } = useQuery<PartnerDeal[]>({
+ const { data: registeredDeals = [], isLoading: dealsLoading, isError: isErrorDeals } = useQuery<PartnerDeal[]>({
  queryKey: ["/api/my-partner/deals"]});
  
  const protectionRules = [
@@ -1438,7 +1427,7 @@ interface DashboardMetricsData {
 }
 
 function PipelineActionsPanel() {
- const { data: actionStatusResponse, isLoading } = useQuery<{ data: ActionStatusData }>({
+ const { data: actionStatusResponse, isLoading, isError: isErrorActionStatus } = useQuery<{ data: ActionStatusData }>({
  queryKey: ['/api/partner/action-status']});
 
  const actionStatus = actionStatusResponse?.data;
@@ -1510,7 +1499,7 @@ function PipelineActionsPanel() {
 
 function BusinessMetricsWidget() {
   const [, navigate] = useLocation();
- const { data: metricsResponse, isLoading } = useQuery<{ data: DashboardMetricsData }>({
+ const { data: metricsResponse, isLoading, isError: isErrorMetrics } = useQuery<{ data: DashboardMetricsData }>({
  queryKey: ['/api/partner/dashboard-metrics']});
 
  const metrics = metricsResponse?.data;
@@ -1575,7 +1564,7 @@ export default function PartnerPortal() {
  const isAdmin = user ? isPlatformStaff(user) : false;
  const [selectedPartnerId, setSelectedPartnerId] = useState<string | null>(null);
  
- const { data: partnersResponse, isLoading: partnersListLoading } = useQuery<{ data: ResellerPartner[] }>({
+ const { data: partnersResponse, isLoading: partnersListLoading, isError: isErrorPartnersList } = useQuery<{ data: ResellerPartner[] }>({
  queryKey: ["/api/reseller-partners"],
  enabled: isAdmin});
  
@@ -1595,19 +1584,19 @@ export default function PartnerPortal() {
  ? `/api/admin/partners/${selectedPartnerId}/stats`
  : "/api/my-partner/stats";
 
- const { data: partner, isLoading: partnerLoading, error: partnerError } = useQuery<ResellerPartner>({
+ const { data: partner, isLoading: partnerLoading, isError: isErrorPartner, error: partnerError } = useQuery<ResellerPartner>({
  queryKey: [profileEndpoint],
  enabled: !isAdmin || !!selectedPartnerId});
 
- const { data: submissions = [], isLoading: submissionsLoading } = useQuery<ResellerClientSubmission[]>({
+ const { data: submissions = [], isLoading: submissionsLoading, isError: isErrorSubmissions } = useQuery<ResellerClientSubmission[]>({
  queryKey: [submissionsEndpoint],
  enabled: !isAdmin || !!selectedPartnerId});
 
- const { data: commissions = [], isLoading: commissionsLoading } = useQuery<PartnerCommission[]>({
+ const { data: commissions = [], isLoading: commissionsLoading, isError: isErrorCommissions } = useQuery<PartnerCommission[]>({
  queryKey: [commissionsEndpoint],
  enabled: !isAdmin || !!selectedPartnerId});
 
- const { data: stats, isLoading: statsLoading } = useQuery<PartnerStats>({
+ const { data: stats, isLoading: statsLoading, isError: isErrorStats } = useQuery<PartnerStats>({
  queryKey: [statsEndpoint],
  enabled: !isAdmin || !!selectedPartnerId});
 

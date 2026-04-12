@@ -142,10 +142,10 @@ export default function SandboxProgram() {
  const [selectedApplication, setSelectedApplication] = useState<string | null>(null);
  const { toast } = useToast();
 
- const { data: applicationsData, isLoading: applicationsLoading } = useQuery<{ applications: SandboxApplication[]; total: number }>({
+ const { data: applicationsData, isLoading: applicationsLoading, isError: applicationsError } = useQuery<{ applications: SandboxApplication[]; total: number }>({
  queryKey: ["/api/sandbox/applications"]});
 
- const { data: engagementsData, isLoading: engagementsLoading } = useQuery<{ engagements: SandboxEngagement[]; total: number }>({
+ const { data: engagementsData, isLoading: engagementsLoading, isError: engagementsError } = useQuery<{ engagements: SandboxEngagement[]; total: number }>({
  queryKey: ["/api/sandbox/engagements"]});
 
  const form = useForm<ApplicationFormData>({

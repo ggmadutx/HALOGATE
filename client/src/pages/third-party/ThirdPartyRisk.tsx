@@ -142,7 +142,7 @@ export function ThirdPartyRiskTab() {
  const [isQuestionnaireDialogOpen, setIsQuestionnaireDialogOpen] = useState(false);
  const { toast } = useToast();
 
- const { data: vendors, isLoading } = useQuery<ThirdPartyVendor[]>({
+ const { data: vendors, isLoading, isError } = useQuery<ThirdPartyVendor[]>({
  queryKey: ["/api/third-party/vendors"]});
 
  const { data: assessments } = useQuery<VendorAssessment[]>({

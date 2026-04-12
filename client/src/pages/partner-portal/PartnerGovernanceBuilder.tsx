@@ -199,13 +199,14 @@ export default function PartnerGovernanceBuilder() {
  const [policyDocuments, setPolicyDocuments] = useState<Record<string, PolicyDocument>>({});
  const [configVersion, setConfigVersion] = useState<number | undefined>(undefined);
 
- const { data: clients = [], isLoading: isLoadingClients } = useQuery<ResellerManagedClient[]>({
+ const { data: clients = [], isLoading: isLoadingClients, isError: clientsError } = useQuery<ResellerManagedClient[]>({
  queryKey: ["/api/reseller/clients"]});
 
- const { 
- data: governanceConfig, 
+ const {
+ data: governanceConfig,
  isLoading: isLoadingConfig,
- isFetching: isFetchingConfig 
+ isError: configError,
+ isFetching: isFetchingConfig
  } = useQuery<GovernanceConfig>({
  queryKey: ["/api/reseller/clients", selectedClient, "governance", "active"],
  enabled: !!selectedClient});
@@ -505,7 +506,9 @@ export default function PartnerGovernanceBuilder() {
  {isFetchingConfig && selectedClient && (
  <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" /> )}
  </CardTitle> </CardHeader> <CardContent> {isLoadingClients ? (
- <Skeleton className="h-10 w-full max-w-md" data-testid="skeleton-client-select" /> ) : (
+ <Skeleton className="h-10 w-full max-w-md" data-testid="skeleton-client-select" /> ) : clientsError ? (
+ <div className="flex items-center gap-2 text-destructive text-sm" data-testid="error-clients"> <AlertCircle className="h-4 w-4 shrink-0" /> Failed to load clients. Please refresh the page.
+ </div> ) : (
  <Select value={selectedClient} onValueChange={setSelectedClient}> <SelectTrigger className="w-full max-w-md" data-testid="select-client"> <SelectValue placeholder="Select a client to configure" /> </SelectTrigger> <SelectContent> {clients.map((client) => (
  <SelectItem key={client.id} value={client.id} data-testid={`select-client-${client.id}`}> {client.clientName}
  </SelectItem> ))}
@@ -514,7 +517,8 @@ export default function PartnerGovernanceBuilder() {
  <p className="text-xs text-muted-foreground mt-2"> Configuration version: {configVersion}
  </p> )}
  </CardContent> </Card> <Tabs value={activeTab} onValueChange={setActiveTab}> <TabsList className="grid w-full grid-cols-3"> <TabsTrigger value="entity-scope" data-testid="tab-entity-scope" className="flex items-center gap-2"> <Building2 className="h-4 w-4" /> <span className="hidden sm:inline">Entity Scope</span> </TabsTrigger> <TabsTrigger value="risk-profile" data-testid="tab-risk-profile" className="flex items-center gap-2"> <Shield className="h-4 w-4" /> <span className="hidden sm:inline">Risk Profile</span> </TabsTrigger> <TabsTrigger value="policy-setup" data-testid="tab-policy-setup" className="flex items-center gap-2"> <FileText className="h-4 w-4" /> <span className="hidden sm:inline">Policy Setup</span> </TabsTrigger> </TabsList> <TabsContent value="entity-scope" className="space-y-6 mt-6"> {isLoadingConfig && selectedClient ? (
- <div className="space-y-6"> <Card> <CardHeader> <Skeleton className="h-5 w-48" /> <Skeleton className="h-4 w-64 mt-2" /> </CardHeader> <CardContent className="space-y-4"> <div className="grid gap-4 sm:grid-cols-2"> <Skeleton className="h-10 w-full" /> <Skeleton className="h-10 w-full" /> </div> <Skeleton className="h-10 w-full max-w-md" /> </CardContent> </Card> </div> ) : (
+ <div className="space-y-6"> <Card> <CardHeader> <Skeleton className="h-5 w-48" /> <Skeleton className="h-4 w-64 mt-2" /> </CardHeader> <CardContent className="space-y-4"> <div className="grid gap-4 sm:grid-cols-2"> <Skeleton className="h-10 w-full" /> <Skeleton className="h-10 w-full" /> </div> <Skeleton className="h-10 w-full max-w-md" /> </CardContent> </Card> </div> ) : configError ? (
+ <div className="flex items-center gap-2 py-8 text-destructive justify-center" data-testid="error-governance-config"> <AlertCircle className="h-5 w-5 shrink-0" /> <span className="text-sm">Failed to load governance configuration. Please try again.</span> </div> ) : (
  <> <Card> <CardHeader> <CardTitle className="text-base flex items-center gap-2"> <Scale className="h-4 w-4" /> Legal Entity Information
  </CardTitle> <CardDescription>Define the legal structure of the</CardDescription> </CardHeader> <CardContent className="space-y-4"> <div className="grid gap-4 sm:grid-cols-2"> <div className="space-y-2"> <Label htmlFor="legal-entity-name">Legal Entity Name</Label> <Input
  id="legal-entity-name"

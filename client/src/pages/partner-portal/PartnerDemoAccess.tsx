@@ -13,7 +13,7 @@ import {
  DialogTitle,
  DialogDescription} from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, Copy, Trash2, Link2, Users, ArrowLeft } from "lucide-react";
+import { Plus, Copy, Trash2, Link2, Users, ArrowLeft, AlertTriangle } from "lucide-react";
 import { Link } from "wouter";
 
 interface DemoAccessLink {
@@ -73,7 +73,7 @@ export default function PartnerDemoAccess() {
  const [formProspectEmail, setFormProspectEmail] = useState("");
  const [formExpirationDays, setFormExpirationDays] = useState(30);
 
- const { data: links, isLoading } = useQuery<LinkEntry[]>({
+ const { data: links, isLoading, isError } = useQuery<LinkEntry[]>({
  queryKey: ["/api/demo-access/partner/links"]});
 
  const createMutation = useMutation({
@@ -150,7 +150,8 @@ export default function PartnerDemoAccess() {
  </CardTitle> <CardDescription>All demo access links with their</CardDescription> </CardHeader> <CardContent> {isLoading ? (
  <div className="space-y-3" data-testid="partner-loading-skeleton"> {[1, 2, 3].map((i) => (
  <div key={i} className="h-16 rounded-md bg-muted animate-pulse" /> ))}
- </div> ) : !links || links.length === 0 ? (
+ </div> ) : isError ? (
+ <div className="flex items-center justify-center gap-2 py-8 text-destructive" data-testid="partner-error-links"> <AlertTriangle className="h-5 w-5 shrink-0" /> <span className="text-sm">Failed to load demo links. Please try again.</span> </div> ) : !links || links.length === 0 ? (
  <div className="text-center py-12" data-testid="partner-empty-state"> <Link2 className="h-12 w-12 mx-auto text-muted-foreground/40 mb-4" /> <h3 className="text-lg font-medium text-muted-foreground">No demo links yet</h3> <p className="text-sm text-muted-foreground/70 mt-1 mb-4">Create your first demo access link to</p> <Button
  variant="outline"
  onClick={() => setShowCreateDialog(true)}

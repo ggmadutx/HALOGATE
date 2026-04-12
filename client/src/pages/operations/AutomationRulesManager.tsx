@@ -130,7 +130,7 @@ export default function AutomationRulesManager() {
  triggerType: "dsar_sla_breach",
  actionType: "send_notification"});
 
- const { data: rules = [], isLoading } = useQuery<AutomationRule[]>({
+ const { data: rules = [], isLoading, isError } = useQuery<AutomationRule[]>({
  queryKey: ["/api/automation-rules"]});
 
  const createMutation = useMutation({

@@ -436,11 +436,20 @@ function LoadingSkeleton() {
 export default function ManagedServicesPackages() {
  const [exportDialogPkg, setExportDialogPkg] = useState<ServicePackage | null>(null);
 
- const { data: brandingConfig, isLoading } = useQuery<PartnerBrandingConfig | null>({
+ const { data: brandingConfig, isLoading, isError } = useQuery<PartnerBrandingConfig | null>({
  queryKey: ["/api/reseller/branding"]});
 
  if (isLoading) {
  return <LoadingSkeleton />;
+ }
+
+ if (isError) {
+   return (
+     <div className="flex items-center justify-center gap-2 py-12 text-destructive" data-testid="error-state">
+       <AlertTriangle className="h-5 w-5" />
+       <span>Failed to load data. Please refresh the page.</span>
+     </div>
+   );
  }
 
  return (

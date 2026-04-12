@@ -243,7 +243,7 @@ function RegistryTab() {
  const [severityFilter, setSeverityFilter] = useState("all");
  const [incidentStatusFilter, setIncidentStatusFilter] = useState("all");
 
- const { data, isLoading } = useQuery<ApiResponse<Incident[]>>({
+ const { data, isLoading, isError } = useQuery<ApiResponse<Incident[]>>({
  queryKey: ["/api/incident-response/incidents"]});
 
  const incidents = data?.data || [];
@@ -289,7 +289,7 @@ function RegistryTab() {
 }
 
 function SlaStatusTab() {
- const { data, isLoading } = useQuery<ApiResponse<SlaItem[]>>({
+ const { data, isLoading, isError } = useQuery<ApiResponse<SlaItem[]>>({
  queryKey: ["/api/incident-response/sla-status"]});
 
  const slaItems = data?.data || [];
@@ -323,7 +323,7 @@ function SlaStatusTab() {
 }
 
 function BreachNotificationsTab() {
- const { data, isLoading } = useQuery<ApiResponse<BreachItem[]>>({
+ const { data, isLoading, isError } = useQuery<ApiResponse<BreachItem[]>>({
  queryKey: ["/api/incident-response/breach-notifications"]});
 
  const breaches = data?.data || [];
@@ -349,7 +349,7 @@ function BreachNotificationsTab() {
 }
 
 function PostMortemsTab() {
- const { data, isLoading } = useQuery<ApiResponse<Incident[]>>({
+ const { data, isLoading, isError } = useQuery<ApiResponse<Incident[]>>({
  queryKey: ["/api/incident-response/incidents"]});
 
  const incidents = data?.data || [];
@@ -388,7 +388,7 @@ function PostMortemsTab() {
 }
 
 export default function IncidentResponse() {
- const { data: summaryData, isLoading: summaryLoading } = useQuery<ApiResponse<SummaryData>>({
+ const { data: summaryData, isLoading: summaryLoading, isError: summaryError } = useQuery<ApiResponse<SummaryData>>({
  queryKey: ["/api/incident-response/summary"]});
 
  const { data: slaData } = useQuery<ApiResponse<SlaItem[]>>({

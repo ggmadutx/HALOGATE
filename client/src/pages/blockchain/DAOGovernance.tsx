@@ -190,10 +190,10 @@ export default function DAOGovernance() {
  const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
  const { toast } = useToast();
 
- const { data: organizationsData, isLoading: orgsLoading } = useQuery<{ organizations: DAOOrganization[]; total: number }>({
+ const { data: organizationsData, isLoading: orgsLoading, isError: orgsError } = useQuery<{ organizations: DAOOrganization[]; total: number }>({
  queryKey: ["/api/dao/organizations"]});
 
- const { data: proposalsData, isLoading: proposalsLoading } = useQuery<{ proposals: DAOProposal[]; total: number }>({
+ const { data: proposalsData, isLoading: proposalsLoading, isError: proposalsError } = useQuery<{ proposals: DAOProposal[]; total: number }>({
  queryKey: ["/api/dao/proposals"]});
 
  const form = useForm<DAOFormData>({

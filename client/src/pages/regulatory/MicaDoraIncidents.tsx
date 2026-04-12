@@ -544,27 +544,27 @@ function IncidentDetailSheet({
  const [isAddExecutiveOpen, setIsAddExecutiveOpen] = useState(false);
  const [isScheduleLiaisonOpen, setIsScheduleLiaisonOpen] = useState(false);
 
- const { data: timeline, isLoading: timelineLoading } = useQuery<TimelineEntry[]>({
+ const { data: timeline, isLoading: timelineLoading, isError: isErrorTimeline } = useQuery<TimelineEntry[]>({
  queryKey: ["/api/mica-dora/incidents", incident?.id, "timeline"],
  enabled: !!incident?.id && isOpen});
 
- const { data: evidence, isLoading: evidenceLoading } = useQuery<Evidence[]>({
+ const { data: evidence, isLoading: evidenceLoading, isError: isErrorEvidence } = useQuery<Evidence[]>({
  queryKey: ["/api/mica-dora/incidents", incident?.id, "evidence"],
  enabled: !!incident?.id && isOpen});
 
- const { data: jurisdictions, isLoading: jurisdictionsLoading } = useQuery<IncidentJurisdiction[]>({
+ const { data: jurisdictions, isLoading: jurisdictionsLoading, isError: isErrorJurisdictions } = useQuery<IncidentJurisdiction[]>({
  queryKey: ["/api/mica-dora/incidents", incident?.id, "jurisdictions"],
  enabled: !!incident?.id && isOpen});
 
- const { data: workflows, isLoading: workflowsLoading } = useQuery<IncidentWorkflow[]>({
+ const { data: workflows, isLoading: workflowsLoading, isError: isErrorWorkflows } = useQuery<IncidentWorkflow[]>({
  queryKey: ["/api/mica-dora/incidents", incident?.id, "workflows"],
  enabled: !!incident?.id && isOpen});
 
- const { data: executives, isLoading: executivesLoading } = useQuery<IncidentExecutive[]>({
+ const { data: executives, isLoading: executivesLoading, isError: isErrorExecutives } = useQuery<IncidentExecutive[]>({
  queryKey: ["/api/mica-dora/incidents", incident?.id, "executives"],
  enabled: !!incident?.id && isOpen});
 
- const { data: liaisonEngagements, isLoading: liaisonLoading } = useQuery<IncidentLiaison[]>({
+ const { data: liaisonEngagements, isLoading: liaisonLoading, isError: isErrorLiaison } = useQuery<IncidentLiaison[]>({
  queryKey: ["/api/mica-dora/incidents", incident?.id, "liaison"],
  enabled: !!incident?.id && isOpen});
 
@@ -861,16 +861,16 @@ export default function MicaDoraIncidents() {
  const [classificationFilter, setClassificationFilter] = useState<string>("all");
  const [priorityFilter, setPriorityFilter] = useState<string>("all");
 
- const { data: dashboardStats, isLoading: statsLoading } = useQuery<DashboardStats>({
+ const { data: dashboardStats, isLoading: statsLoading, isError: isErrorStats } = useQuery<DashboardStats>({
  queryKey: ["/api/mica-dora/dashboard"]});
 
- const { data: slaDashboard, isLoading: slaLoading } = useQuery<SLADashboard>({
+ const { data: slaDashboard, isLoading: slaLoading, isError: isErrorSla } = useQuery<SLADashboard>({
  queryKey: ["/api/mica-dora/sla-dashboard"]});
 
  const { data: templates } = useQuery<IncidentTemplate[]>({
  queryKey: ["/api/mica-dora/incident-templates"]});
 
- const { data: incidents, isLoading: incidentsLoading, refetch } = useQuery<Incident[]>({
+ const { data: incidents, isLoading: incidentsLoading, isError: isErrorIncidents, refetch } = useQuery<Incident[]>({
  queryKey: ["/api/mica-dora/incidents"]});
 
  const form = useForm<IncidentFormData>({

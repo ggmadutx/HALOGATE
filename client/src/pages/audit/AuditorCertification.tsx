@@ -99,13 +99,13 @@ function AuditorCertificationInner() {
  const [levelFilter, setLevelFilter] = useState<string>("all");
  const [specializationFilter, setSpecializationFilter] = useState<string>("all");
 
- const { data: auditorsData, isLoading: isLoadingAuditors } = useQuery<{
+ const { data: auditorsData, isLoading: isLoadingAuditors, isError: isErrorAuditors } = useQuery<{
  auditors: CertifiedAuditor[];
  stats: CertificationStats;
  }>({
  queryKey: ["/api/auditor-cert/auditors"]});
 
- const { data: trainingData, isLoading: isLoadingTraining } = useQuery<{
+ const { data: trainingData, isLoading: isLoadingTraining, isError: isErrorTraining } = useQuery<{
  modules: TrainingModule[];
  }>({
  queryKey: ["/api/auditor-cert/training"]});

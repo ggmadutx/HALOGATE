@@ -45,7 +45,7 @@ export default function BurnInHUD() {
   const [chaosLog, setChaosLog] = useState<any[]>([]);
 
   // 1. Fetch Forge Status (Centralized Burn-In & Affirmation Telemetry)
-  const { data: forgeData, isLoading: statusLoading } = useQuery<any>({
+  const { data: forgeData, isLoading: statusLoading, isError: statusError } = useQuery<any>({
     queryKey: ["/api/admin/forge/burn-in-status"],
     refetchInterval: 5000,
   });
@@ -105,6 +105,15 @@ export default function BurnInHUD() {
     return (
       <div className="flex items-center justify-center p-20">
         <Activity className="h-8 w-8 text-cyan-500 animate-pulse" />
+      </div>
+    );
+  }
+
+  if (statusError) {
+    return (
+      <div className="flex items-center justify-center gap-2 py-12 text-destructive" data-testid="error-state">
+        <AlertTriangle className="h-5 w-5" />
+        <span>Failed to load data. Please refresh the page.</span>
       </div>
     );
   }

@@ -245,7 +245,7 @@ export default function DSARManagement() {
  steps: tourConfigs.dsar.steps,
  autoStart: true});
 
- const { data: dsarRequests, isLoading } = useQuery<DsarRequest[]>({
+ const { data: dsarRequests, isLoading, isError } = useQuery<DsarRequest[]>({
  queryKey: ["/api/dsar"]});
 
  const slaStats = useMemo(() => {

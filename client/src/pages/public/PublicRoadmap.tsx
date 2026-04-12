@@ -45,12 +45,12 @@ const completedFeatures = [
  {
  icon: Shield,
  title: "Controls Library",
- description: "control framework covering major compliance standards",
- metric: "2,100+ controls"},
+ description: "Pre-mapped control library covering major compliance standards across privacy, security, and financial regulation",
+ metric: "2,000+ controls"},
  {
  icon: FileCheck,
  title: "MiCA/DORA Modules",
- description: "Full EU crypto regulation compliance with automated gap",
+ description: "Full EU digital asset regulation compliance with automated gap analysis across MiCA and DORA",
  metric: "100% coverage"},
  {
  icon: Key,

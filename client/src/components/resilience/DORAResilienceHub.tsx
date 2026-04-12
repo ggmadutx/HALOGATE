@@ -106,7 +106,7 @@ const SCENARIOS: ResilienceScenario[] = [
   {
     id: "scen-004",
     scenarioName: "Regulatory Divergence — EU AI Act Emergency Prohibition",
-    description: "Simulates the European Commission issuing an emergency prohibition on a specific AI technique used in HaloGate's automated evidence classification. Tests capability kill-switch response and service degradation handling.",
+    description: "Simulates the European Commission issuing an emergency prohibition on a specific AI technique used in Halogate's automated evidence classification. Tests capability kill-switch response and service degradation handling.",
     triggerType: "regulatory",
     simulatedDuration: "7 days compliance window",
     affectedSystems: ["AI Classification Agent", "Evidence Auto-Tagging", "Policy Synthesis Agent", "Algorithmic Impact Registry"],

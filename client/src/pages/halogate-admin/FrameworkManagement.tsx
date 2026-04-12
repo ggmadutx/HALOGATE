@@ -35,7 +35,8 @@ import {
   ArrowLeft,
   Eye,
   RefreshCw,
-  Settings
+  Settings,
+  AlertTriangle
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
@@ -119,7 +120,7 @@ function ControlStatusBadge({ status }: { status: string | null }) {
 }
 
 export default function FrameworkManagement() {
- const { data: frameworksData, isLoading, refetch, isRefetching } = useFrameworks();
+ const { data: frameworksData, isLoading, isError: frameworksError, refetch, isRefetching } = useFrameworks();
  const reseedMutation = useReseedFramework();
  const syncAllMutation = useSyncAllFrameworks();
  const { toast } = useToast();
@@ -178,7 +179,8 @@ export default function FrameworkManagement() {
  data-testid="button-sync-all"
  > <RefreshCw className={cn("h-4 w-4 mr-2", (isRefetching || syncAllMutation.isPending) && "animate-spin")} /> Sync All
  </Button> </div> </div> {isLoading ? (
- <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3"> <Skeleton className="h-56 w-full" /> <Skeleton className="h-56 w-full" /> <Skeleton className="h-56 w-full" /> <Skeleton className="h-56 w-full" /> <Skeleton className="h-56 w-full" /> <Skeleton className="h-56 w-full" /> </div> ) : frameworksData && frameworksData.frameworks.length > 0 ? (
+ <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3"> <Skeleton className="h-56 w-full" /> <Skeleton className="h-56 w-full" /> <Skeleton className="h-56 w-full" /> <Skeleton className="h-56 w-full" /> <Skeleton className="h-56 w-full" /> <Skeleton className="h-56 w-full" /> </div> ) : frameworksError ? (
+ <Card> <CardContent className="py-12"> <div className="text-center"> <AlertTriangle className="h-10 w-10 mx-auto mb-3 text-amber-500" /> <p className="font-medium">Failed to load frameworks</p> <Button variant="outline" size="sm" className="mt-3" onClick={() => refetch()}><RefreshCw className="h-3 w-3 mr-1" /> Retry</Button> </div> </CardContent> </Card> ) : frameworksData && frameworksData.frameworks.length > 0 ? (
  <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3"> {frameworksData.frameworks.map((framework) => (
  <FrameworkCard
  key={framework.id}

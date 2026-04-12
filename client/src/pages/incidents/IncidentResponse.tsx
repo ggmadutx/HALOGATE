@@ -35,10 +35,10 @@ type BreachIncident = {
 export default function IncidentResponse({ showHeader = true }: { showHeader?: boolean }) {
  const [activeTab, setActiveTab] = useState("overview");
 
- const { data: incidents, isLoading: incidentsLoading } = useQuery<Incident[]>({
+ const { data: incidents, isLoading: incidentsLoading, isError: incidentsError } = useQuery<Incident[]>({
  queryKey: ["/api/incidents"]});
 
- const { data: breaches, isLoading: breachesLoading } = useQuery<BreachIncident[]>({
+ const { data: breaches, isLoading: breachesLoading, isError: breachesError } = useQuery<BreachIncident[]>({
  queryKey: ["/api/enterprise/breach-incidents"]});
 
  const stats = {

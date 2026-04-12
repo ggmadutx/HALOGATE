@@ -68,13 +68,13 @@ export default function CompliancePassport() {
  const { toast } = useToast();
  const [activeTab, setActiveTab] = useState("issued");
 
- const { data: issuedData, isLoading: isLoadingIssued } = useQuery<{
+ const { data: issuedData, isLoading: isLoadingIssued, isError: isErrorIssued } = useQuery<{
  passports: IssuedPassport[];
  stats: PassportStats;
  }>({
  queryKey: ["/api/passports/issued"]});
 
- const { data: acceptedData, isLoading: isLoadingAccepted } = useQuery<{
+ const { data: acceptedData, isLoading: isLoadingAccepted, isError: isErrorAccepted } = useQuery<{
  passports: AcceptedPassport[];
  }>({
  queryKey: ["/api/passports/accepted"]});

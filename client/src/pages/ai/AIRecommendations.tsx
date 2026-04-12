@@ -112,7 +112,7 @@ export default function AIRecommendations() {
  const [viewMode, setViewMode] = useState<"list" | "matrix">("list");
 
  // Fetch recommendations
- const { data, isLoading, error } = useQuery<RecommendationResult>({
+ const { data, isLoading, isError, error } = useQuery<RecommendationResult>({
  queryKey: ["/api/ai-recommendations"]});
 
  // Dismiss recommendation mutation

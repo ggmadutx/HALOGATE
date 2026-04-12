@@ -229,7 +229,7 @@ function DunningSettingsDialog({
 export function OverviewTab() {
   const [dunningDialogOpen, setDunningDialogOpen] = useState(false);
 
-  const { data, isLoading, refetch } = useQuery<BillingOverview>({ queryKey: ["/api/admin/billing/overview"] });
+  const { data, isLoading, isError, refetch } = useQuery<BillingOverview>({ queryKey: ["/api/admin/billing/overview"] });
   const { data: monthlyRevenue, isLoading: isLoadingMonthly } = useQuery<MonthlyRevenue[]>({ queryKey: ["/api/admin/billing/analytics/monthly-revenue"] });
   const { data: paymentMethods, isLoading: isLoadingMethods } = useQuery<PaymentMethodBreakdown[]>({ queryKey: ["/api/admin/billing/analytics/payment-methods"] });
   const { data: dunningSettings } = useQuery<DunningSettings>({ queryKey: ["/api/admin/billing/dunning/settings"] });
@@ -252,6 +252,16 @@ export function OverviewTab() {
             </Card>
           ))}
         </div>
+      </div>
+    );
+  }
+
+  if (isError) {
+    return (
+      <div className="flex flex-col items-center justify-center py-12 text-muted-foreground" data-testid="billing-overview-error">
+        <AlertCircle className="h-10 w-10 text-amber-500 mb-3" />
+        <p className="text-sm font-medium">Failed to load billing overview</p>
+        <Button variant="outline" size="sm" className="mt-3" onClick={() => refetch()}>Retry</Button>
       </div>
     );
   }

@@ -200,7 +200,7 @@ function CertificationTrackingPage({ showHeader = true }: { showHeader?: boolean
  const [isGapDialogOpen, setIsGapDialogOpen] = useState(false);
  const { toast } = useToast();
 
- const { data: certifications, isLoading } = useQuery<Certification[]>({
+ const { data: certifications, isLoading, isError } = useQuery<Certification[]>({
  queryKey: ["/api/certifications"]});
 
  const form = useForm<CertificationFormValues>({
@@ -255,7 +255,7 @@ function CertificationTrackingPage({ showHeader = true }: { showHeader?: boolean
  toast({ title: "Failed to delete certification", variant: "destructive" });
  }});
 
- const { data: gapActions, isLoading: isGapLoading } = useQuery<GapClosureAction[]>({
+ const { data: gapActions, isLoading: isGapLoading, isError: isGapError } = useQuery<GapClosureAction[]>({
  queryKey: ["/api/gap-closure-actions"]});
 
  const { data: gapStats } = useQuery<GapClosureStats>({

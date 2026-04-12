@@ -11,7 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Calendar as CalendarComponent } from "@/components/ui/calendar";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { CalendarIcon, CreditCard, FileText, RefreshCw, Search, X } from "lucide-react";
+import { AlertCircle, CalendarIcon, CreditCard, FileText, RefreshCw, Search, X } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import {
@@ -101,7 +101,7 @@ export function PaymentsTab() {
   const [selectedPayment, setSelectedPayment] = useState<Payment | null>(null);
   const [isDetailsDialogOpen, setIsDetailsDialogOpen] = useState(false);
 
-  const { data: paymentsRaw, isLoading, refetch } = useQuery<any>({
+  const { data: paymentsRaw, isLoading, isError, refetch } = useQuery<any>({
     queryKey: ["/api/admin/billing/payments"],
   });
   const data: Payment[] = Array.isArray(paymentsRaw) ? paymentsRaw : (paymentsRaw?.data ?? []);
@@ -145,6 +145,18 @@ export function PaymentsTab() {
           <div className="space-y-4">
             {[...Array(5)].map((_, i) => <Skeleton key={i} className="h-12 w-full" />)}
           </div>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  if (isError) {
+    return (
+      <Card>
+        <CardContent className="flex flex-col items-center justify-center py-12 text-muted-foreground" data-testid="payments-tab-error">
+          <AlertCircle className="h-8 w-8 text-amber-500 mb-3" />
+          <p className="text-sm font-medium">Failed to load payments</p>
+          <Button variant="outline" size="sm" className="mt-3" onClick={() => refetch()}>Retry</Button>
         </CardContent>
       </Card>
     );

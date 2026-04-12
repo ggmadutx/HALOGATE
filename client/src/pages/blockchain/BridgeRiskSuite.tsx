@@ -14,6 +14,7 @@ import {
   Clock,
   ExternalLink
 } from "lucide-react";
+import { formatCurrencyDollars } from "@/lib/adminUtils";
 import { format } from "date-fns";
 
 interface BridgeProtocol {
@@ -63,13 +64,6 @@ const incidentStatusColors = {
  investigating: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300",
  resolved: "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300"};
 
-function formatCurrency(value: number): string {
- if (value >= 1e9) return `$${(value / 1e9).toFixed(2)}B`;
- if (value >= 1e6) return `$${(value / 1e6).toFixed(2)}M`;
- if (value >= 1e3) return `$${(value / 1e3).toFixed(2)}K`;
- return `$${value.toFixed(2)}`;
-}
-
 const formatStatus = (status: string): string => {
  return status
  .replace(/-/g, '_')
@@ -81,13 +75,13 @@ const formatStatus = (status: string): string => {
 export function BridgeRiskTab() {
  const [activeTab, setActiveTab] = useState("protocols");
 
- const { data: protocolsData, isLoading: isLoadingProtocols } = useQuery<{
+ const { data: protocolsData, isLoading: isLoadingProtocols, isError: isErrorProtocols } = useQuery<{
  protocols: BridgeProtocol[];
  stats: BridgeStats;
  }>({
  queryKey: ["/api/bridge/protocols"]});
 
- const { data: incidentsData, isLoading: isLoadingIncidents } = useQuery<{
+ const { data: incidentsData, isLoading: isLoadingIncidents, isError: isErrorIncidents } = useQuery<{
  incidents: BridgeIncident[];
  }>({
  queryKey: ["/api/bridge/incidents"]});
@@ -101,7 +95,7 @@ export function BridgeRiskTab() {
  const incidents = incidentsData?.incidents ?? [];
 
  return (
- <div className="space-y-6"> <div className="grid grid-cols-1 md:grid-cols-4 gap-4"> <Card data-testid="stat-total-tvl"> <CardContent className="pt-6"> <div className="flex items-center justify-between"> <div> <p className="text-sm text-muted-foreground">Total TVL</p> <p className="text-3xl font-bold">{formatCurrency(stats.totalTVL)}</p> </div> <TrendingUp className="h-10 w-10 text-muted-foreground/30" /> </div> </CardContent> </Card> <Card data-testid="stat-protocols-monitored"> <CardContent className="pt-6"> <div className="flex items-center justify-between"> <div> <p className="text-sm text-muted-foreground">Protocols Monitored</p> <p className="text-3xl font-bold">{stats.protocolsMonitored}</p> </div> <Link2 className="h-10 w-10 text-muted-foreground/30" /> </div> </CardContent> </Card> <Card data-testid="stat-active-incidents"> <CardContent className="pt-6"> <div className="flex items-center justify-between"> <div> <p className="text-sm text-muted-foreground">Active Incidents</p> <p className="text-3xl font-bold">{stats.activeIncidents}</p> </div> <AlertTriangle className="h-10 w-10 text-muted-foreground/30" /> </div> </CardContent> </Card> <Card data-testid="stat-avg-security"> <CardContent className="pt-6"> <div className="flex items-center justify-between"> <div> <p className="text-sm text-muted-foreground">Avg Security Score</p> <p className="text-3xl font-bold">{stats.avgSecurityScore.toFixed(1)}/10</p> </div> <Shield className="h-10 w-10 text-muted-foreground/30" /> </div> </CardContent> </Card> </div> <Tabs value={activeTab} onValueChange={setActiveTab}> <TabsList data-testid="tabs-bridge"> <TabsTrigger value="protocols" data-testid="tab-protocols"> <Link2 className="h-4 w-4 mr-2" /> Bridge Protocols
+ <div className="space-y-6"> <div className="grid grid-cols-1 md:grid-cols-4 gap-4"> <Card data-testid="stat-total-tvl"> <CardContent className="pt-6"> <div className="flex items-center justify-between"> <div> <p className="text-sm text-muted-foreground">Total TVL</p> <p className="text-3xl font-bold">{formatCurrencyDollars(stats.totalTVL)}</p> </div> <TrendingUp className="h-10 w-10 text-muted-foreground/30" /> </div> </CardContent> </Card> <Card data-testid="stat-protocols-monitored"> <CardContent className="pt-6"> <div className="flex items-center justify-between"> <div> <p className="text-sm text-muted-foreground">Protocols Monitored</p> <p className="text-3xl font-bold">{stats.protocolsMonitored}</p> </div> <Link2 className="h-10 w-10 text-muted-foreground/30" /> </div> </CardContent> </Card> <Card data-testid="stat-active-incidents"> <CardContent className="pt-6"> <div className="flex items-center justify-between"> <div> <p className="text-sm text-muted-foreground">Active Incidents</p> <p className="text-3xl font-bold">{stats.activeIncidents}</p> </div> <AlertTriangle className="h-10 w-10 text-muted-foreground/30" /> </div> </CardContent> </Card> <Card data-testid="stat-avg-security"> <CardContent className="pt-6"> <div className="flex items-center justify-between"> <div> <p className="text-sm text-muted-foreground">Avg Security Score</p> <p className="text-3xl font-bold">{stats.avgSecurityScore.toFixed(1)}/10</p> </div> <Shield className="h-10 w-10 text-muted-foreground/30" /> </div> </CardContent> </Card> </div> <Tabs value={activeTab} onValueChange={setActiveTab}> <TabsList data-testid="tabs-bridge"> <TabsTrigger value="protocols" data-testid="tab-protocols"> <Link2 className="h-4 w-4 mr-2" /> Bridge Protocols
  </TabsTrigger> <TabsTrigger value="incidents" data-testid="tab-incidents"> <AlertTriangle className="h-4 w-4 mr-2" /> Security Incidents
  </TabsTrigger> </TabsList> <TabsContent value="protocols" className="mt-4"> <Card> <CardHeader> <CardTitle className="flex items-center gap-2"> <Link2 className="h-5 w-5" /> Monitored Bridge Protocols
  </CardTitle> <CardDescription>Cross-chain bridges with security assessments</CardDescription> </CardHeader> <CardContent> {isLoadingProtocols ? (
@@ -117,7 +111,7 @@ export function BridgeRiskTab() {
  > <div className="flex items-start justify-between gap-2 mb-2"> <div className="flex items-center gap-2"> <div className="p-2 rounded-md bg-muted"> <Link2 className="h-5 w-5" /> </div> <div> <p className="font-medium">{protocol.name}</p> <p className="text-xs text-muted-foreground flex items-center gap-1"> {protocol.chain}
  <ExternalLink className="h-3 w-3" /> {protocol.targetChain}
  </p> </div> </div> <Badge className={auditStatusColors[protocol.auditStatus]} variant="outline"> {protocol.auditStatus}
- </Badge> </div> <div className="grid grid-cols-3 gap-4 mt-3 text-sm"> <div> <p className="text-muted-foreground">TVL</p> <p className="font-medium">{formatCurrency(protocol.tvl)}</p> </div> <div> <p className="text-muted-foreground">Security Score</p> <p className="font-medium">{protocol.securityScore}/10</p> </div> <div> <p className="text-muted-foreground">Last Audit</p> <p className="font-medium"> {protocol.lastAuditDate
+ </Badge> </div> <div className="grid grid-cols-3 gap-4 mt-3 text-sm"> <div> <p className="text-muted-foreground">TVL</p> <p className="font-medium">{formatCurrencyDollars(protocol.tvl)}</p> </div> <div> <p className="text-muted-foreground">Security Score</p> <p className="font-medium">{protocol.securityScore}/10</p> </div> <div> <p className="text-muted-foreground">Last Audit</p> <p className="font-medium"> {protocol.lastAuditDate
  ? format(new Date(protocol.lastAuditDate), "MMM d, yyyy")
  : "Never"}
  </p> </div> </div> <div className="flex items-center gap-2 mt-3"> {protocol.isActive ? (
@@ -141,7 +135,7 @@ export function BridgeRiskTab() {
  > <div className="flex items-start justify-between gap-2 mb-2"> <div className="flex items-center gap-2"> <div className="p-2 rounded-md bg-muted"> <AlertTriangle className="h-5 w-5" /> </div> <div> <p className="font-medium">{incident.bridgeName}</p> <p className="text-xs text-muted-foreground">{incident.type}</p> </div> </div> <div className="flex items-center gap-2"> <Badge className={severityColors[incident.severity]} variant="outline"> {incident.severity}
  </Badge> <Badge className={incidentStatusColors[incident.status]} variant="outline"> {formatStatus(incident.status)}
  </Badge> </div> </div> <p className="text-sm text-muted-foreground mb-3"> {incident.description}
- </p> <div className="flex items-center justify-between text-sm"> <span className="text-muted-foreground"> Amount Affected: <span className="font-medium">{formatCurrency(incident.amountAffected)}</span> </span> <span className="text-muted-foreground"> {format(new Date(incident.occurredAt), "MMM d, yyyy HH:mm")}
+ </p> <div className="flex items-center justify-between text-sm"> <span className="text-muted-foreground"> Amount Affected: <span className="font-medium">{formatCurrencyDollars(incident.amountAffected)}</span> </span> <span className="text-muted-foreground"> {format(new Date(incident.occurredAt), "MMM d, yyyy HH:mm")}
  </span> </div> </div> ))}
  </div> </ScrollArea> )}
  </CardContent> </Card> </TabsContent> </Tabs> </div> );

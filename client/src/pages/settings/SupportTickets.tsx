@@ -260,7 +260,7 @@ function KnowledgeBaseTab() {
  const [expandedArticleId, setExpandedArticleId] = useState<string | null>(null);
  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
 
- const { data: articles, isLoading } = useQuery<KnowledgeBaseArticle[]>({
+ const { data: articles, isLoading, isError } = useQuery<KnowledgeBaseArticle[]>({
  queryKey: ["/api/guidance/knowledge-base"]});
 
  const publishedArticles = articles?.filter((a) => a.isPublished) || [];
@@ -292,6 +292,15 @@ function KnowledgeBaseTab() {
  <div className="space-y-4"> <Skeleton className="h-9 w-full" /> {[1, 2, 3, 4].map((i) => (
  <Skeleton key={i} className="h-24 w-full" /> ))}
  </div> );
+ }
+
+ if (isError) {
+ return (
+ <div className="flex items-center justify-center gap-2 py-12 text-destructive" data-testid="error-state">
+ <AlertTriangle className="h-5 w-5" />
+ <span>Failed to load data. Please refresh the page.</span>
+ </div>
+ );
  }
 
  return (
@@ -359,7 +368,7 @@ function QuickHelpTab() {
  const [expandedPanel, setExpandedPanel] = useState<string | null>(null);
  const [searchQuery, setSearchQuery] = useState("");
 
- const { data: allPanels, isLoading } = useQuery<HelpPanelData[]>({
+ const { data: allPanels, isLoading, isError } = useQuery<HelpPanelData[]>({
  queryKey: ["/api/guidance/help"]});
 
  const panels = (allPanels || []).filter((panel) => {
@@ -375,6 +384,15 @@ function QuickHelpTab() {
  <div className="space-y-4"> {[1, 2, 3, 4, 5, 6].map((i) => (
  <Skeleton key={i} className="h-20 w-full" /> ))}
  </div> );
+ }
+
+ if (isError) {
+ return (
+ <div className="flex items-center justify-center gap-2 py-12 text-destructive" data-testid="error-state">
+ <AlertTriangle className="h-5 w-5" />
+ <span>Failed to load data. Please refresh the page.</span>
+ </div>
+ );
  }
 
  return (
@@ -510,10 +528,10 @@ function SupportTicketsTab() {
  const [ticketFilter, setTicketFilter] = useState<"all" | "open" | "resolved">("all");
  const { toast } = useToast();
 
- const { data: tickets, isLoading } = useQuery<SupportTicket[]>({
+ const { data: tickets, isLoading, isError: isErrorTickets } = useQuery<SupportTicket[]>({
  queryKey: ["/api/support/tickets"]});
 
- const { data: selectedTicket, isLoading: isLoadingTicket } = useQuery<TicketWithComments>({
+ const { data: selectedTicket, isLoading: isLoadingTicket, isError: isErrorSelectedTicket } = useQuery<TicketWithComments>({
  queryKey: ["/api/support/tickets", selectedTicketId],
  enabled: !!selectedTicketId});
 

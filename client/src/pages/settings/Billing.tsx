@@ -137,7 +137,7 @@ function StatCard({
 }
 
 function InvoiceDetailsDialog({ invoice }: { invoice: Invoice }) {
- const { data: details, isLoading } = useQuery<InvoiceDetails>({
+ const { data: details, isLoading, isError } = useQuery<InvoiceDetails>({
  queryKey: [`/api/billing/invoices/${invoice.id}`]});
 
  return (
@@ -180,10 +180,10 @@ function InvoiceDetailsDialog({ invoice }: { invoice: Invoice }) {
 
 export default function Billing() {
  const { toast } = useToast();
- const { data: summary, isLoading: summaryLoading } = useQuery<BillingSummary>({
+ const { data: summary, isLoading: summaryLoading, isError: isErrorSummary } = useQuery<BillingSummary>({
  queryKey: ["/api/billing/summary"]});
 
- const { data: invoicesResponse, isLoading: invoicesLoading } = useQuery<InvoicesResponse>({
+ const { data: invoicesResponse, isLoading: invoicesLoading, isError: isErrorInvoices } = useQuery<InvoicesResponse>({
  queryKey: ["/api/billing/invoices"]});
 
  const invoices = invoicesResponse?.invoices || [];

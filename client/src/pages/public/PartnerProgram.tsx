@@ -227,7 +227,7 @@ export default function PartnerProgram() {
  className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/30 to-transparent"
  /> <div className="relative z-10 max-w-4xl mx-auto text-center"> <Badge variant="outline" className="mb-4 text-white/80 border-white/30" data-testid="badge-partner"> Partner Program
  </Badge> <h1 className="text-4xl md:text-5xl font-bold tracking-tight mb-4 text-white" data-testid="text-hero-title"> Partner with Halogate
- </h1> <p className="text-lg md:text-xl text-white/80 max-w-2xl mx-auto mb-8" data-testid="text-hero-subtitle"> Earn recurring revenue helping blockchain companies achieve compliance
+ </h1> <p className="text-lg md:text-xl text-white/80 max-w-2xl mx-auto mb-8" data-testid="text-hero-subtitle"> Earn recurring revenue helping regulated organizations achieve compliance
  </p> <Button size="lg" asChild data-testid="button-apply-hero"><a href="#apply"> Apply to Become a Partner
  <ArrowRight className="ml-2 h-4 w-4" /> </a></Button> </div> </section> <section className="py-16 px-4" data-testid="section-benefits"> <div className="max-w-6xl mx-auto"> <div className="text-center mb-12"> <h2 className="text-2xl md:text-3xl font-bold mb-3" data-testid="text-benefits-title"> Program Benefits
  </h2> <p className="text-muted-foreground max-w-2xl mx-auto" data-testid="text-benefits-subtitle">Everything you need to build a successful practice</p> </div> <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6" data-testid="benefits-grid"> {partnerBenefits.map((benefit, idx) => {
@@ -343,7 +343,7 @@ export default function PartnerProgram() {
  src={halogateLogoUrl} 
  alt="Halogate logo" 
  className="h-8 w-8 rounded-md object-cover"
- /> <span className="text-sm text-muted-foreground"> Halogate Privacy Platform
+ /> <span className="text-sm text-muted-foreground"> Halogate — Compliance Automation Platform
  </span> </div> <div className="flex items-center gap-6 text-sm text-muted-foreground"> <Link href="/privacy-policy" className="hover:text-foreground transition-colors" data-testid="link-privacy"> Privacy Policy
  </Link> <Link href="/terms" className="hover:text-foreground transition-colors" data-testid="link-terms"> Terms of Service
  </Link> </div> </div> </footer> </div> );

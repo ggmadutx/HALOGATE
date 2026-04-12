@@ -227,23 +227,23 @@ function LoadTestResultsPanel({ results }: { results: LoadTestResult[] }) {
 export default function CapacityDashboard() {
  const [refreshKey, setRefreshKey] = useState(0);
 
- const { data: metrics, isLoading: metricsLoading } = useQuery<ThroughputMetrics>({
+ const { data: metrics, isLoading: metricsLoading, isError: metricsError } = useQuery<ThroughputMetrics>({
  queryKey: ["/api/capacity/metrics", refreshKey],
  refetchInterval: 30000});
 
- const { data: breakers, isLoading: breakersLoading } = useQuery<ConnectorCircuitBreaker[]>({
+ const { data: breakers, isLoading: breakersLoading, isError: breakersError } = useQuery<ConnectorCircuitBreaker[]>({
  queryKey: ["/api/capacity/circuit-breakers", refreshKey],
  refetchInterval: 30000});
 
- const { data: isolation, isLoading: isolationLoading } = useQuery<TenantIsolation>({
+ const { data: isolation, isLoading: isolationLoading, isError: isolationError } = useQuery<TenantIsolation>({
  queryKey: ["/api/capacity/tenant-isolation", refreshKey],
  refetchInterval: 60000});
 
- const { data: sla, isLoading: slaLoading } = useQuery<SlaCompliance>({
+ const { data: sla, isLoading: slaLoading, isError: slaError } = useQuery<SlaCompliance>({
  queryKey: ["/api/capacity/sla-compliance", refreshKey],
  refetchInterval: 60000});
 
- const { data: loadTests, isLoading: loadTestsLoading } = useQuery<LoadTestResult[]>({
+ const { data: loadTests, isLoading: loadTestsLoading, isError: loadTestsError } = useQuery<LoadTestResult[]>({
  queryKey: ["/api/capacity/load-tests", refreshKey]});
 
  const handleRefresh = () => {

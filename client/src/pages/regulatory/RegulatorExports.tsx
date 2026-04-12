@@ -67,13 +67,13 @@ export default function RegulatorExports() {
  const { toast } = useToast();
  const [activeTab, setActiveTab] = useState("jobs");
 
- const { data: templatesData, isLoading: isLoadingTemplates } = useQuery<{
+ const { data: templatesData, isLoading: isLoadingTemplates, isError: isErrorTemplates } = useQuery<{
  templates: ExportTemplate[];
  total: number;
  }>({
  queryKey: ["/api/exports/templates"]});
 
- const { data: jobsData, isLoading: isLoadingJobs } = useQuery<{
+ const { data: jobsData, isLoading: isLoadingJobs, isError: isErrorJobs } = useQuery<{
  jobs: ExportJob[];
  total: number;
  }>({

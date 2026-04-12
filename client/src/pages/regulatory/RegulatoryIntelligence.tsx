@@ -126,7 +126,7 @@ function RegulatoryViewerSheet({
   data: RegulatoryViewerData | null;
 }) {
   // Fetch regulation analyses from the backend when the sheet is open
-  const { data: analyses, isLoading: analysesLoading } = useQuery<RegulationAnalysis[]>({
+  const { data: analyses, isLoading: analysesLoading, isError: isErrorAnalyses } = useQuery<RegulationAnalysis[]>({
     queryKey: ["/api/regulation-analyses"],
     enabled: open && !!data,
   });
@@ -291,10 +291,10 @@ function RegulatoryViewerSheet({
 function RegulatoryChangeFeed({ onViewDetails }: { onViewDetails: (data: RegulatoryViewerData) => void }) {
   const [expandedId, setExpandedId] = useState<string | null>(null);
 
- const { data: summary, isLoading: summaryLoading } = useQuery<ChangeSummary>({
+ const { data: summary, isLoading: summaryLoading, isError: isErrorSummary } = useQuery<ChangeSummary>({
  queryKey: ["/api/compliance/regulatory-changes/summary"]});
 
- const { data: changesData, isLoading: changesLoading } = useQuery<{ changes: RegulatoryChange[]; total: number }>({
+ const { data: changesData, isLoading: changesLoading, isError: isErrorChanges } = useQuery<{ changes: RegulatoryChange[]; total: number }>({
  queryKey: ["/api/compliance/regulatory-changes"]});
 
  const changes = changesData?.changes ?? [];
@@ -437,11 +437,11 @@ export default function RegulatoryIntelligence() {
  const [impactFilter, setImpactFilter] = useState<string>("all");
  const [viewerData, setViewerData] = useState<RegulatoryViewerData | null>(null);
 
- const { data: monitoringStatus, isLoading: isLoadingStatus } = useQuery<MonitoringStatus>({
+ const { data: monitoringStatus, isLoading: isLoadingStatus, isError: isErrorStatus } = useQuery<MonitoringStatus>({
  queryKey: ["/api/regulatory-intelligence/status"],
  refetchInterval: 60000});
 
- const { data: alertsData, isLoading: isLoadingAlerts } = useQuery<{ alerts: RegulatoryAlert[]; unreadCount: number }>({
+ const { data: alertsData, isLoading: isLoadingAlerts, isError: isErrorAlerts } = useQuery<{ alerts: RegulatoryAlert[]; unreadCount: number }>({
  queryKey: ["/api/regulatory-alerts"]});
 
  const manualFetchMutation = useMutation({

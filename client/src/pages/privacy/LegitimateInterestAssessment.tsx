@@ -167,7 +167,7 @@ function LegitimateInterestAssessmentContent({ showHeader = true }: { showHeader
  safeguard: "",
  effectivenessRating: "medium"});
 
- const { data: lias, isLoading } = useQuery<LegitimateInterestAssessmentType[]>({
+ const { data: lias, isLoading, isError } = useQuery<LegitimateInterestAssessmentType[]>({
  queryKey: ["/api/enterprise/lia"]});
 
  const createMutation = useMutation({

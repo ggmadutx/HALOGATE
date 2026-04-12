@@ -183,7 +183,7 @@ export default function PrivacyByDesign() {
  const [approvalGateStatuses, setApprovalGateStatuses] = useState<Record<string, "pending" | "approved" | "rejected">>({});
  const { toast } = useToast();
 
- const { data: projects, isLoading } = useQuery<PbDProject[]>({
+ const { data: projects, isLoading, isError } = useQuery<PbDProject[]>({
  queryKey: ["/api/privacy-by-design/projects"]});
 
  const form = useForm<ProjectFormValues>({

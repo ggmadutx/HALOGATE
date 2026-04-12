@@ -417,7 +417,7 @@ export function CrossBorderLifecycleCard() {
             <div className="rounded-lg border border-emerald-500/20 bg-emerald-500/5 p-3">
               <div className="flex items-center gap-1.5 mb-2">
                 <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
-                <span className="text-xs font-semibold text-emerald-600">HaloGate (New Way)</span>
+                <span className="text-xs font-semibold text-emerald-600">Halogate (New Way)</span>
               </div>
               <p className="text-[11px] text-muted-foreground italic">
                 "The AI harvested the logs and mapped them to the NDPA→GDPR Bridge. I reviewed the reasoning path and approved the Bitcoin Anchor. Now I can focus on our expansion strategy into France."

@@ -208,7 +208,7 @@ export default function AdminDiagramEditor() {
 
  const diagramId = params.id;
 
- const { data: diagramData, isLoading } = useQuery<{
+ const { data: diagramData, isLoading, isError } = useQuery<{
  nodes: DbDiagramNode[];
  edges: DbDiagramEdge[];
  } & Diagram>({
@@ -329,9 +329,15 @@ export default function AdminDiagramEditor() {
  <div className="flex flex-col h-full p-6 gap-4"> <div className="flex items-center gap-3"> <Skeleton className="h-8 w-8" /> <Skeleton className="h-6 w-48" /> </div> <Skeleton className="flex-1 rounded-lg" /> </div> );
  }
 
+ if (isError) {
+ return (
+ <div className="flex flex-col items-center justify-center h-full gap-4" data-testid="admin-diagram-error"> <AlertTriangle className="h-10 w-10 text-amber-500" /> <p className="text-muted-foreground font-medium">Failed to load diagram</p> <Button variant="outline" asChild data-testid="button-admin-back-to-hub"><Link href="/halogate-admin/diagrams"> <ArrowLeft className="h-4 w-4 mr-2" /> Back to Platform Diagram Studio
+ </Link></Button> </div> );
+ }
+
  if (!diagramData) {
  return (
- <div className="flex flex-col items-center justify-center h-full gap-4"> <p className="text-muted-foreground">Diagram not found</p> <Button variant="outline" asChild data-testid="button-admin-back-to-hub"><Link href="/halogate-admin/diagrams"> <ArrowLeft className="h-4 w-4 mr-2" /> Back to Platform Diagram Studio
+ <div className="flex flex-col items-center justify-center h-full gap-4" data-testid="admin-diagram-not-found"> <p className="text-muted-foreground">Diagram not found</p> <Button variant="outline" asChild data-testid="button-admin-back-to-hub"><Link href="/halogate-admin/diagrams"> <ArrowLeft className="h-4 w-4 mr-2" /> Back to Platform Diagram Studio
  </Link></Button> </div> );
  }
 

@@ -319,10 +319,10 @@ export default function BreachManagement({ showHeader = true }: { showHeader?: b
  const [statusFilter, setStatusFilter] = useState<string>("all");
  const { toast } = useToast();
 
- const { data: incidents, isLoading: incidentsLoading } = useQuery<BreachIncident[]>({
+ const { data: incidents, isLoading: incidentsLoading, isError: incidentsError } = useQuery<BreachIncident[]>({
  queryKey: ["/api/enterprise/breach-incidents"]});
 
- const { data: requirements, isLoading: requirementsLoading } = useQuery<BreachNotificationRequirement[]>({
+ const { data: requirements, isLoading: requirementsLoading, isError: requirementsError } = useQuery<BreachNotificationRequirement[]>({
  queryKey: ["/api/enterprise/breach-notification-requirements"]});
 
  const form = useForm<IncidentFormValues>({

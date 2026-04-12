@@ -26,7 +26,8 @@ import {
   History,
   PhoneCall,
   StickyNote,
-  ArrowRightLeft
+  ArrowRightLeft,
+  AlertTriangle
 } from "lucide-react";
 import type { DemoRequest, DemoRequestFollowUp } from "@shared/schema";
 import { format } from "date-fns";
@@ -37,7 +38,7 @@ export default function HalogateAdminDemoRequests() {
  const [followUpNotes, setFollowUpNotes] = useState<Record<string, string>>({});
  const [followUpAction, setFollowUpAction] = useState<Record<string, string>>({});
 
- const { data: demoRequests, isLoading } = useQuery<DemoRequest[]>({
+ const { data: demoRequests, isLoading, isError } = useQuery<DemoRequest[]>({
  queryKey: ["/api/halogate-admin/demo-requests"]});
 
  const statusMutation = useMutation({
@@ -138,7 +139,8 @@ export default function HalogateAdminDemoRequests() {
  </CardDescription> </CardHeader> <CardContent> {isLoading ? (
  <div className="space-y-4" data-testid="loading-skeleton"> {[1, 2, 3].map((i) => (
  <Skeleton key={i} className="h-32 w-full" /> ))}
- </div> ) : !demoRequests || demoRequests.length === 0 ? (
+ </div> ) : isError ? (
+ <div className="flex flex-col items-center justify-center py-12 text-center" data-testid="error-state"> <AlertTriangle className="h-10 w-10 text-amber-500 mb-3" /> <p className="text-sm font-medium">Failed to load demo requests</p> <Button variant="outline" size="sm" className="mt-3" onClick={() => queryClient.invalidateQueries({ queryKey: ["/api/halogate-admin/demo-requests"] })}>Retry</Button> </div> ) : !demoRequests || demoRequests.length === 0 ? (
  <div className="text-center py-12 text-muted-foreground" data-testid="empty-state"> <MessageSquare className="h-12 w-12 mx-auto mb-4 opacity-50" /> <p className="text-lg font-medium">No demo requests yet</p> <p className="text-sm">Demo requests will appear here when leads submit the form</p> </div> ) : (
  <div className="space-y-4"> {demoRequests.map((demo) => (
  <DemoRequestCard

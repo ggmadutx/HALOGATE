@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -165,7 +164,11 @@ const statusColors: Record<string, string> = {
  "Pending": "text-yellow-600 dark:text-yellow-400",
  "In Progress": "text-blue-600 dark:text-blue-400"};
 
-export default function PartnerClientHealth() {
+export default function PartnerClientHealth({ clients, clientsLoading, clientsError }: {
+ clients: ResellerClientSubmission[];
+ clientsLoading: boolean;
+ clientsError: boolean;
+}) {
  const { toast } = useToast();
  const [selectedClient, setSelectedClient] = useState<string>("");
  const [selectedMonth, setSelectedMonth] = useState<string>("2026-01");
@@ -173,9 +176,6 @@ export default function PartnerClientHealth() {
  const [eventTypeFilter, setEventTypeFilter] = useState<string>("all");
  const [currentPage, setCurrentPage] = useState(1);
  const itemsPerPage = 5;
-
- const { data: clients = [], isLoading: clientsLoading } = useQuery<ResellerClientSubmission[]>({
- queryKey: ["/api/reseller/clients"]});
 
  const [exportSections, setExportSections] = useState({
  scorecard: true,
@@ -286,7 +286,7 @@ export default function PartnerClientHealth() {
           <div className="flex flex-wrap items-center gap-3">
             <Select value={selectedClient} onValueChange={setSelectedClient} data-testid="select-client">
               <SelectTrigger className="w-[240px] bg-muted/30 border-border text-foreground h-11" data-testid="select-client-trigger">
-                <SelectValue placeholder={clientsLoading ? "Loading..." : "Select Client Unit"} />
+                <SelectValue placeholder={clientsLoading ? "Loading..." : clientsError ? "Failed to load clients" : "Select Client Unit"} />
               </SelectTrigger>
               <SelectContent className="bg-popover border-border text-foreground">
                 {clients.map((client) => (

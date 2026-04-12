@@ -344,12 +344,12 @@ export default function LifecycleDashboard() {
  const { toast } = useToast();
  const [completingTaskId, setCompletingTaskId] = useState<string | null>(null);
 
- const { data: profiles = [], isLoading: profilesLoading } = useQuery<OrgProfile[]>({
+ const { data: profiles = [], isLoading: profilesLoading, isError: profilesError } = useQuery<OrgProfile[]>({
  queryKey: ["/api/lifecycle/org-profiles"]});
 
  const selectedProfileId = profiles.length > 0 ? profiles[0].id : null;
 
- const { data: dashboardData, isLoading: dashboardLoading } = useQuery<DashboardData>({
+ const { data: dashboardData, isLoading: dashboardLoading, isError: dashboardError } = useQuery<DashboardData>({
  queryKey: ["/api/lifecycle/dashboard", selectedProfileId],
  enabled: !!selectedProfileId});
 

@@ -209,10 +209,10 @@ function TransferImpactAssessmentContent({ showHeader = true }: { showHeader?: b
  const [currentStep, setCurrentStep] = useState(1);
  const { toast } = useToast();
 
- const { data: tias, isLoading } = useQuery<TransferImpactAssessment[]>({
+ const { data: tias, isLoading, isError } = useQuery<TransferImpactAssessment[]>({
  queryKey: ["/api/enterprise/transfer-impact-assessments"]});
 
- const { data: referenceData, isLoading: refDataLoading } = useQuery<TiaReferenceData>({
+ const { data: referenceData, isLoading: refDataLoading, isError: refDataError } = useQuery<TiaReferenceData>({
  queryKey: ["/api/enterprise/tia-reference"]});
 
  const euAdequacyDecisions = referenceData?.adequacyDecisions || [];

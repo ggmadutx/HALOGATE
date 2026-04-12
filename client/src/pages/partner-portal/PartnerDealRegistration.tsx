@@ -43,6 +43,7 @@ import { useToast } from "@/hooks/use-toast";
 import { format, differenceInDays } from "date-fns";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
+import { formatCurrencyCents as formatCurrency } from "@/lib/adminUtils";
 import type { PartnerDeal } from "@shared/schema";
 
 const dealStatusColors: Record<string, string> = {
@@ -57,14 +58,6 @@ const dealStatusIcons: Record<string, React.ElementType> = {
  won: CheckCircle2,
  lost: XCircle};
 
-function formatCurrency(cents: number): string {
- return new Intl.NumberFormat("en-US", {
- style: "currency",
- currency: "USD",
- minimumFractionDigits: 0,
- maximumFractionDigits: 0}).format(cents / 100);
-}
-
 export default function PartnerDealRegistration() {
  const [isDialogOpen, setIsDialogOpen] = useState(false);
  const [formData, setFormData] = useState({
@@ -77,7 +70,7 @@ export default function PartnerDealRegistration() {
  notes: ""});
  const { toast } = useToast();
 
- const { data: deals = [], isLoading, error } = useQuery<PartnerDeal[]>({
+ const { data: deals = [], isLoading, isError, error } = useQuery<PartnerDeal[]>({
  queryKey: ["/api/my-partner/deals"]});
 
  const registerDealMutation = useMutation({

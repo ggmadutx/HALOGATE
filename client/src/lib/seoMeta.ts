@@ -39,5 +39,5 @@ export function applySEO({ title, description, path, image }: SEOConfig) {
 }
 
 export function resetSEO() {
-  document.title = "HaloGate";
+  document.title = "Halogate";
 }

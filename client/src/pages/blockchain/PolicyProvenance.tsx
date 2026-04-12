@@ -78,13 +78,13 @@ const changeTypeIcons = {
 export default function PolicyProvenance() {
  const [activeTab, setActiveTab] = useState("policies");
 
- const { data: policiesData, isLoading: isLoadingPolicies } = useQuery<{
+ const { data: policiesData, isLoading: isLoadingPolicies, isError: isErrorPolicies } = useQuery<{
  policies: PolicyRecord[];
  stats: ProvenanceStats;
  }>({
  queryKey: ["/api/provenance/policies"]});
 
- const { data: historyData, isLoading: isLoadingHistory } = useQuery<{
+ const { data: historyData, isLoading: isLoadingHistory, isError: isErrorHistory } = useQuery<{
  history: PolicyHistoryEntry[];
  }>({
  queryKey: ["/api/provenance/history"]});

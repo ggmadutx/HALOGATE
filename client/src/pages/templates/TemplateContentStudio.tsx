@@ -143,15 +143,15 @@ export default function TemplateContentStudio() {
  const [activeJobId, setActiveJobId] = useState<string | null>(null);
  const [generateTemplateId, setGenerateTemplateId] = useState<string | null>(null);
 
- const { data: documentsResponse, isLoading: documentsLoading, error: documentsError } = useQuery<DocumentsResponse>({
+ const { data: documentsResponse, isLoading: documentsLoading, isError: isErrorDocuments, error: documentsError } = useQuery<DocumentsResponse>({
  queryKey: ["/api/template-library/documents"]});
  const documents = documentsResponse?.documents;
 
- const { data: selectedDocument, isLoading: documentLoading } = useQuery<DocumentDetail>({
+ const { data: selectedDocument, isLoading: documentLoading, isError: isErrorDocument } = useQuery<DocumentDetail>({
  queryKey: ["/api/template-library/documents", selectedDocumentId],
  enabled: !!selectedDocumentId});
 
- const { data: jobStatus, isLoading: jobLoading } = useQuery<BulkJob>({
+ const { data: jobStatus, isLoading: jobLoading, isError: isErrorJob } = useQuery<BulkJob>({
  queryKey: ["/api/template-library/documents/jobs", activeJobId],
  enabled: !!activeJobId,
  refetchInterval: activeJobId ? 2000 : false});

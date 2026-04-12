@@ -128,10 +128,10 @@ export default function MandatoryRulesCheck() {
  const { toast } = useToast();
  const [historyOpen, setHistoryOpen] = useState(false);
 
- const { data: report, isLoading } = useQuery<MandatoryRulesReport>({
+ const { data: report, isLoading, isError } = useQuery<MandatoryRulesReport>({
  queryKey: ["/api/mandatory-rules/latest"]});
 
- const { data: history, isLoading: historyLoading } = useQuery<HistoryEntry[]>({
+ const { data: history, isLoading: historyLoading, isError: historyError } = useQuery<HistoryEntry[]>({
  queryKey: ["/api/mandatory-rules/history"],
  enabled: historyOpen});
 
@@ -160,6 +160,15 @@ export default function MandatoryRulesCheck() {
  <div className="space-y-6"> <div> <h1 className="text-2xl font-semibold" data-testid="text-page-title">Mandatory Rules Compliance</h1> <p className="text-muted-foreground mt-1">Automated validation of all platform mandatory</p> </div> <div className="grid gap-4 md:grid-cols-4"> {[1, 2, 3, 4].map((i) => (
  <Skeleton key={i} className="h-28" /> ))}
  </div> <Skeleton className="h-64" /> <Skeleton className="h-96" /> </div> );
+ }
+
+ if (isError) {
+   return (
+     <div className="flex items-center justify-center gap-2 py-12 text-destructive" data-testid="error-state">
+       <AlertTriangle className="h-5 w-5" />
+       <span>Failed to load data. Please refresh the page.</span>
+     </div>
+   );
  }
 
  const circumference = 2 * Math.PI * 70;

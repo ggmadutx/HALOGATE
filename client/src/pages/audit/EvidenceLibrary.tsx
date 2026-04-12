@@ -204,10 +204,10 @@ function EvidenceLibraryInner({ showPageChrome = true }: { showPageChrome?: bool
  const [verificationResult, setVerificationResult] = useState<VerificationResult | null>(null);
  const { toast } = useToast();
 
- const { data: evidenceItems, isLoading: itemsLoading } = useQuery<EvidenceItem[]>({
+ const { data: evidenceItems, isLoading: itemsLoading, isError: itemsError } = useQuery<EvidenceItem[]>({
  queryKey: ["/api/evidence-library/items"]});
 
- const { data: requirements, isLoading: requirementsLoading } = useQuery<EvidenceRequirement[]>({
+ const { data: requirements, isLoading: requirementsLoading, isError: requirementsError } = useQuery<EvidenceRequirement[]>({
  queryKey: ["/api/evidence-library/requirements"]});
 
  const { data: controls } = useQuery<PrivacyControl[]>({

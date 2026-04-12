@@ -37,10 +37,10 @@ export default function Activate() {
  setToken(tokenParam);
  }, []);
 
- const { data: user, isLoading: userLoading } = useQuery<{ id: string } | null>({
+ const { data: user, isLoading: userLoading, isError: isErrorUser } = useQuery<{ id: string } | null>({
  queryKey: ["/api/auth/user"]});
 
- const { data: validation, isLoading: validating, error } = useQuery<ValidationResponse>({
+ const { data: validation, isLoading: validating, isError: isErrorValidation, error } = useQuery<ValidationResponse>({
  queryKey: ["/api/invitations/validate", token],
  enabled: !!token,
  queryFn: async () => {

@@ -128,7 +128,7 @@ function StatusBadge({ status }: { status: "healthy" | "degraded" | "unhealthy" 
 function WAFSection() {
  const { toast } = useToast();
  
- const { data: health, isLoading: healthLoading } = useQuery<HealthStatus>({
+ const { data: health, isLoading: healthLoading, isError: healthError } = useQuery<HealthStatus>({
  queryKey: ["/api/platform/waf/health"]});
 
  const { data: acls, isLoading: aclsLoading, refetch: refetchAcls } = useQuery<WebACL[]>({
@@ -147,6 +147,10 @@ function WAFSection() {
 
  if (healthLoading) {
  return <Skeleton className="h-64 w-full" />;
+ }
+
+ if (healthError) {
+ return <div className="flex items-center gap-2 p-4 text-sm text-muted-foreground"><AlertTriangle className="h-4 w-4 text-amber-500" /> Failed to load WAF status</div>;
  }
 
  return (
@@ -174,7 +178,7 @@ function CloudFrontSection() {
  const { toast } = useToast();
  const [originDomain, setOriginDomain] = useState("");
  
- const { data: health, isLoading: healthLoading } = useQuery<HealthStatus>({
+ const { data: health, isLoading: healthLoading, isError: healthError } = useQuery<HealthStatus>({
  queryKey: ["/api/platform/cloudfront/health"]});
 
  const { data: distributions, isLoading: distLoading, refetch: refetchDist } = useQuery<Distribution[]>({
@@ -194,6 +198,10 @@ function CloudFrontSection() {
 
  if (healthLoading) {
  return <Skeleton className="h-64 w-full" />;
+ }
+
+ if (healthError) {
+ return <div className="flex items-center gap-2 p-4 text-sm text-muted-foreground"><AlertTriangle className="h-4 w-4 text-amber-500" /> Failed to load CloudFront status</div>;
  }
 
  return (
@@ -227,7 +235,7 @@ function S3Section() {
  const { toast } = useToast();
  const [newBucketName, setNewBucketName] = useState("");
  
- const { data: status, isLoading: statusLoading } = useQuery<S3Status>({
+ const { data: status, isLoading: statusLoading, isError: statusError } = useQuery<S3Status>({
  queryKey: ["/api/platform/aws-s3/status"]});
 
  const { data: buckets, isLoading: bucketsLoading, refetch: refetchBuckets } = useQuery<S3Bucket[]>({
@@ -247,6 +255,10 @@ function S3Section() {
 
  if (statusLoading) {
  return <Skeleton className="h-64 w-full" />;
+ }
+
+ if (statusError) {
+ return <div className="flex items-center gap-2 p-4 text-sm text-muted-foreground"><AlertTriangle className="h-4 w-4 text-amber-500" /> Failed to load S3 status</div>;
  }
 
  return (
@@ -279,7 +291,7 @@ function SESSection() {
  const { toast } = useToast();
  const [newIdentity, setNewIdentity] = useState("");
  
- const { data: status, isLoading: statusLoading } = useQuery<SESStatus>({
+ const { data: status, isLoading: statusLoading, isError: statusError } = useQuery<SESStatus>({
  queryKey: ["/api/platform/aws-ses/status"]});
 
  const { data: identities, isLoading: identitiesLoading, refetch: refetchIdentities } = useQuery<SESIdentity[]>({
@@ -299,6 +311,10 @@ function SESSection() {
 
  if (statusLoading) {
  return <Skeleton className="h-64 w-full" />;
+ }
+
+ if (statusError) {
+ return <div className="flex items-center gap-2 p-4 text-sm text-muted-foreground"><AlertTriangle className="h-4 w-4 text-amber-500" /> Failed to load SES status</div>;
  }
 
  return (
@@ -335,7 +351,7 @@ function SESSection() {
 function SecretsSection() {
  const { toast } = useToast();
  
- const { data: health, isLoading: healthLoading } = useQuery<SecretsHealth>({
+ const { data: health, isLoading: healthLoading, isError: healthError } = useQuery<SecretsHealth>({
  queryKey: ["/api/platform/secrets/health"]});
 
  const { data: cacheStats, isLoading: cacheLoading, refetch: refetchCache } = useQuery<SecretsCacheStats>({
@@ -353,6 +369,10 @@ function SecretsSection() {
 
  if (healthLoading) {
  return <Skeleton className="h-64 w-full" />;
+ }
+
+ if (healthError) {
+ return <div className="flex items-center gap-2 p-4 text-sm text-muted-foreground"><AlertTriangle className="h-4 w-4 text-amber-500" /> Failed to load Secrets Manager status</div>;
  }
 
  return (

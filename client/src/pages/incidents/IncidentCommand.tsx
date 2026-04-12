@@ -167,10 +167,10 @@ export default function IncidentCommand({ showHeader = true }: { showHeader?: bo
  const [showPostMortemForm, setShowPostMortemForm] = useState(false);
  const { toast } = useToast();
 
- const { data: incidents = [], isLoading } = useQuery<Incident[]>({
+ const { data: incidents = [], isLoading, isError } = useQuery<Incident[]>({
  queryKey: ['/api/incidents']});
 
- const { data: breachIncidentsRaw = [], isLoading: breachLoading } = useQuery<BreachIncident[]>({
+ const { data: breachIncidentsRaw = [], isLoading: breachLoading, isError: breachError } = useQuery<BreachIncident[]>({
  queryKey: ['/api/enterprise/breach-incidents']});
 
  const createIncidentMutation = useMutation({

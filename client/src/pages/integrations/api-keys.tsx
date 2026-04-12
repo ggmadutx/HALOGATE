@@ -372,7 +372,7 @@ export default function ApiKeysPage() {
  const [newKeyData, setNewKeyData] = useState<CreateApiKeyResponse | null>(null);
  const [keyToRevoke, setKeyToRevoke] = useState<ApiKey | null>(null);
 
- const { data: apiKeys = [], isLoading } = useQuery<ApiKey[]>({
+ const { data: apiKeys = [], isLoading, isError } = useQuery<ApiKey[]>({
  queryKey: ["/api/integrations/api-keys"]});
 
  const revokeMutation = useMutation({

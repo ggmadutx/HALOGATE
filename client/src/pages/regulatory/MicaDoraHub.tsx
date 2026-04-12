@@ -204,7 +204,7 @@ function KPICard({
 }
 
 function IncidentsTab() {
- const { data: incidents, isLoading } = useQuery<Incident[]>({
+ const { data: incidents, isLoading, isError } = useQuery<Incident[]>({
  queryKey: ["/api/mica-dora/incidents"]});
 
  if (isLoading) {
@@ -228,7 +228,7 @@ function IncidentsTab() {
 }
 
 function SLADashboardTab() {
- const { data: slaDashboard, isLoading } = useQuery<SLADashboard>({
+ const { data: slaDashboard, isLoading, isError } = useQuery<SLADashboard>({
  queryKey: ["/api/mica-dora/sla-dashboard"]});
 
  if (isLoading) {
@@ -258,7 +258,7 @@ function SLADashboardTab() {
 
 function MockDrillsTab() {
  const { toast } = useToast();
- const { data: drills, isLoading } = useQuery<MockDrill[]>({
+ const { data: drills, isLoading, isError } = useQuery<MockDrill[]>({
  queryKey: ["/api/mica-dora/mock-drills"]});
 
  const nextDrill = drills?.find(d => d.status === "pending");
@@ -292,7 +292,7 @@ function MockDrillsTab() {
 }
 
 function LiaisonHubTab() {
- const { data: engagements, isLoading } = useQuery<LiaisonEngagement[]>({
+ const { data: engagements, isLoading, isError } = useQuery<LiaisonEngagement[]>({
  queryKey: ["/api/mica-dora/liaison-engagements"]});
 
  const upcomingEngagements = engagements?.filter(e => e.status === "scheduled" || e.status === "pending") || [];
@@ -329,7 +329,7 @@ function LiaisonHubTab() {
 }
 
 function ReadinessDashboardTab() {
- const { data: paths, isLoading } = useQuery<ReadinessPath[]>({
+ const { data: paths, isLoading, isError } = useQuery<ReadinessPath[]>({
  queryKey: ["/api/readiness-paths"]});
 
  const activePaths = paths?.filter(p => p.status !== "not_started") || [];
@@ -369,10 +369,10 @@ export default function MicaDoraHub() {
  const [, setLocation] = useLocation();
  const { toast } = useToast();
 
- const { data: stats, isLoading: statsLoading } = useQuery<DashboardStats>({
+ const { data: stats, isLoading: statsLoading, isError: isErrorStats } = useQuery<DashboardStats>({
  queryKey: ["/api/mica-dora/incidents/stats"]});
 
- const { data: slaDashboard, isLoading: slaLoading } = useQuery<SLADashboard>({
+ const { data: slaDashboard, isLoading: slaLoading, isError: isErrorSla } = useQuery<SLADashboard>({
  queryKey: ["/api/mica-dora/incidents/sla-dashboard"]});
 
  const { data: drills } = useQuery<MockDrill[]>({

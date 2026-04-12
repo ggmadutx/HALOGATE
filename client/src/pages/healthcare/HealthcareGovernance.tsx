@@ -356,7 +356,7 @@ function EphiSystemsTab() {
  const [showInactive, setShowInactive] = useState(false);
  const [vaultExpanded, setVaultExpanded] = useState(false);
 
- const { data: systems = [], isLoading } = useQuery<EphiSystem[]>({
+ const { data: systems = [], isLoading, isError } = useQuery<EphiSystem[]>({
  queryKey: ["/api/healthcare-governance/ephi-systems"]});
 
  const createMutation = useMutation({
@@ -655,7 +655,7 @@ function OcrAuditSimTab() {
 function CoveredEntityOnboardingTab() {
  const { toast } = useToast();
 
- const { data: onboarding, isLoading } = useQuery<OnboardingRecord | null>({
+ const { data: onboarding, isLoading, isError } = useQuery<OnboardingRecord | null>({
  queryKey: ["/api/healthcare-governance/covered-entity-onboarding"]});
 
  const [startForm, setStartForm] = useState({ entityType: "hospital", entityName: "", npiNumber: "" });
@@ -854,7 +854,7 @@ function BreachNotificationsTab({ breachRules }: { breachRules: BreachNotificati
  const [expandedId, setExpandedId] = useState<string | null>(null);
  const [showPlaybook, setShowPlaybook] = useState(false);
 
- const { data: incidents = [], isLoading } = useQuery<BreachIncident[]>({
+ const { data: incidents = [], isLoading, isError } = useQuery<BreachIncident[]>({
  queryKey: ["/api/healthcare-governance/breach-incidents"]});
 
  const [form, setForm] = useState({
@@ -1003,7 +1003,7 @@ function BreachNotificationsTab({ breachRules }: { breachRules: BreachNotificati
 export default function HealthcareGovernance() {
  const [activeTab, setActiveTab] = useState("officer-dashboard");
 
- const { data: dashboardData, isLoading } = useQuery<{
+ const { data: dashboardData, isLoading, isError } = useQuery<{
  breachRules: BreachNotificationRule[];
  hipaaControls: HipaaControl[];
  crossMappings: CrossMapping[];
@@ -1017,6 +1017,15 @@ export default function HealthcareGovernance() {
  return (
  <div className="space-y-6"> <Skeleton className="h-10 w-64" /> <div className="grid grid-cols-1 md:grid-cols-4 gap-4"> {[1, 2, 3, 4].map(i => <Skeleton key={i} className="h-32" />)}
  </div> <Skeleton className="h-96" /> </div> );
+ }
+
+ if (isError) {
+   return (
+     <div className="flex items-center justify-center gap-2 py-12 text-destructive" data-testid="error-state">
+       <AlertTriangle className="h-5 w-5" />
+       <span>Failed to load data. Please refresh the page.</span>
+     </div>
+   );
  }
 
  const scores = dashboardData?.scores || { privacy: 0, security: 0, administrative: 0, overall: 0 };

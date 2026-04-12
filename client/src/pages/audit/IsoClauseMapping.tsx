@@ -48,10 +48,10 @@ function IsoClauseMappingContent({ showHeader = true }: { showHeader?: boolean }
  const [linkForm, setLinkForm] = useState({ controlId: "", clauseId: "", complianceNotes: "", status: "Mapped" });
  const { toast } = useToast();
 
- const { data: clauses, isLoading: clausesLoading } = useQuery<any[]>({
+ const { data: clauses, isLoading: clausesLoading, isError: isErrorClauses } = useQuery<any[]>({
  queryKey: ["/api/iso-clauses"]});
 
- const { data: links, isLoading: linksLoading } = useQuery<any[]>({
+ const { data: links, isLoading: linksLoading, isError: isErrorLinks } = useQuery<any[]>({
  queryKey: ["/api/control-clause-links"]});
 
  const seedMutation = useMutation({

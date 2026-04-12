@@ -75,13 +75,13 @@ function renderStars(rating: number) {
 function AuditorScorecardInner() {
  const [activeTab, setActiveTab] = useState("scorecards");
 
- const { data: scorecardsData, isLoading: isLoadingScorecards } = useQuery<{
+ const { data: scorecardsData, isLoading: isLoadingScorecards, isError: isErrorScorecards } = useQuery<{
  scorecards: AuditorScorecard[];
  stats: AuditorStats;
  }>({
  queryKey: ["/api/auditors/scorecards"]});
 
- const { data: engagementsData, isLoading: isLoadingEngagements } = useQuery<{
+ const { data: engagementsData, isLoading: isLoadingEngagements, isError: isErrorEngagements } = useQuery<{
  engagements: AuditorEngagement[];
  }>({
  queryKey: ["/api/auditors/engagements"]});

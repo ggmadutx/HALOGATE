@@ -196,13 +196,13 @@ export default function CustodyOutsourcing() {
  const [isAssessmentDialogOpen, setIsAssessmentDialogOpen] = useState(false);
  const [assessmentToDelete, setAssessmentToDelete] = useState<ConcentrationRiskAssessment | null>(null);
 
- const { data: custodyArrangements, isLoading: custodyLoading } = useQuery<CustodyArrangement[]>({
+ const { data: custodyArrangements, isLoading: custodyLoading, isError: isErrorCustody } = useQuery<CustodyArrangement[]>({
  queryKey: ["/api/custody-arrangements"]});
 
- const { data: outsourcingEntries, isLoading: outsourcingLoading } = useQuery<OutsourcingRegister[]>({
+ const { data: outsourcingEntries, isLoading: outsourcingLoading, isError: isErrorOutsourcing } = useQuery<OutsourcingRegister[]>({
  queryKey: ["/api/outsourcing-register"]});
 
- const { data: riskAssessments, isLoading: assessmentsLoading } = useQuery<ConcentrationRiskAssessment[]>({
+ const { data: riskAssessments, isLoading: assessmentsLoading, isError: isErrorAssessments } = useQuery<ConcentrationRiskAssessment[]>({
  queryKey: ["/api/concentration-risk-assessments"]});
 
  const seedMutation = useMutation({

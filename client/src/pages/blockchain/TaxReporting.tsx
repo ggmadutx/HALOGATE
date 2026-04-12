@@ -51,6 +51,7 @@ import {
   TrendingUp,
   TrendingDown
 } from "lucide-react";
+import { formatCurrencyDollars } from "@/lib/adminUtils";
 import { format, formatDistanceToNow } from "date-fns";
 
 interface TaxReport {
@@ -138,13 +139,6 @@ function getCostBasisBadge(method: TaxUserRecord["costBasisMethod"]) {
  </Badge> );
 }
 
-function formatCurrency(value: number): string {
- if (value >= 1e9) return `$${(value / 1e9).toFixed(2)}B`;
- if (value >= 1e6) return `$${(value / 1e6).toFixed(2)}M`;
- if (value >= 1e3) return `$${(value / 1e3).toFixed(2)}K`;
- return `$${value.toFixed(2)}`;
-}
-
 const JURISDICTIONS = [
  { code: "US", name: "United States" },
  { code: "EU", name: "European Union" },
@@ -169,10 +163,10 @@ export default function TaxReporting() {
  const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
  const { toast } = useToast();
 
- const { data: reportsData, isLoading: reportsLoading } = useQuery<{ reports: TaxReport[]; total: number }>({
+ const { data: reportsData, isLoading: reportsLoading, isError: isErrorReports } = useQuery<{ reports: TaxReport[]; total: number }>({
  queryKey: ["/api/tax/reports"]});
 
- const { data: userRecordsData, isLoading: recordsLoading } = useQuery<{ records: TaxUserRecord[]; total: number }>({
+ const { data: userRecordsData, isLoading: recordsLoading, isError: isErrorRecords } = useQuery<{ records: TaxUserRecord[]; total: number }>({
  queryKey: ["/api/tax/user-records"]});
 
  const form = useForm<ReportFormData>({
@@ -272,7 +266,7 @@ export default function TaxReporting() {
  Generate Report
  </Button> </form> </Form> </DialogContent> </Dialog> </div> <div className="grid gap-4 md:grid-cols-4"> <Card data-testid="stat-reports-generated"> <CardHeader className="flex flex-row items-center justify-between gap-4 space-y-0 pb-2"> <CardTitle className="text-sm font-medium">Reports Generated</CardTitle> <FileText className="h-4 w-4 text-muted-foreground" /> </CardHeader> <CardContent> <div className="text-2xl font-bold" data-testid="value-reports-generated"> {totalReports}
  </div> <p className="text-xs text-muted-foreground">All time</p> </CardContent> </Card> <Card data-testid="stat-users-reported"> <CardHeader className="flex flex-row items-center justify-between gap-4 space-y-0 pb-2"> <CardTitle className="text-sm font-medium">Users Reported</CardTitle> <Users className="h-4 w-4 text-muted-foreground" /> </CardHeader> <CardContent> <div className="text-2xl font-bold" data-testid="value-users-reported"> {totalUsersReported.toLocaleString()}
- </div> <p className="text-xs text-muted-foreground">Across all reports</p> </CardContent> </Card> <Card data-testid="stat-total-proceeds"> <CardHeader className="flex flex-row items-center justify-between gap-4 space-y-0 pb-2"> <CardTitle className="text-sm font-medium">Total Proceeds</CardTitle> <DollarSign className="h-4 w-4 text-muted-foreground" /> </CardHeader> <CardContent> <div className="text-2xl font-bold" data-testid="value-total-proceeds"> {formatCurrency(totalProceeds)}
+ </div> <p className="text-xs text-muted-foreground">Across all reports</p> </CardContent> </Card> <Card data-testid="stat-total-proceeds"> <CardHeader className="flex flex-row items-center justify-between gap-4 space-y-0 pb-2"> <CardTitle className="text-sm font-medium">Total Proceeds</CardTitle> <DollarSign className="h-4 w-4 text-muted-foreground" /> </CardHeader> <CardContent> <div className="text-2xl font-bold" data-testid="value-total-proceeds"> {formatCurrencyDollars(totalProceeds)}
  </div> <p className="text-xs text-muted-foreground">Reported volume</p> </CardContent> </Card> <Card data-testid="stat-upcoming-deadlines"> <CardHeader className="flex flex-row items-center justify-between gap-4 space-y-0 pb-2"> <CardTitle className="text-sm font-medium">Upcoming Deadlines</CardTitle> <Calendar className="h-4 w-4 text-muted-foreground" /> </CardHeader> <CardContent> <div className="text-2xl font-bold text-orange-600 dark:text-orange-400" data-testid="value-upcoming-deadlines"> {upcomingDeadlines.length}
  </div> <p className="text-xs text-muted-foreground">Pending submissions</p> </CardContent> </Card> </div> <div className="grid gap-6 lg:grid-cols-3"> <div className="lg:col-span-2"> <Card> <CardHeader> <CardTitle className="flex items-center gap-2"> <FileText className="h-5 w-5" /> Tax Reports
  </CardTitle> <CardDescription>Generated tax reports for regulatory compliance</CardDescription> </CardHeader> <CardContent> {reportsLoading ? (
@@ -287,7 +281,7 @@ export default function TaxReporting() {
  data-testid={`card-report-${report.id}`}
  > <div className="flex flex-wrap items-start justify-between gap-3 mb-3"> <div className="flex items-center gap-3"> {getReportTypeBadge(report.reportType)}
  <span className="font-medium">Tax Year {report.taxYear}</span> <Badge variant="secondary">{report.jurisdiction}</Badge> </div> {getReportStatusBadge(report.status)}
- </div> <div className="grid grid-cols-3 gap-4 text-sm"> <div> <p className="text-muted-foreground text-xs">Users</p> <p className="font-medium">{report.totalUsers.toLocaleString()}</p> </div> <div> <p className="text-muted-foreground text-xs">Total Proceeds</p> <p className="font-medium">{formatCurrency(report.totalProceeds)}</p> </div> <div> <p className="text-muted-foreground text-xs">Deadline</p> <p className="font-medium text-orange-600 dark:text-orange-400"> {format(new Date(report.submissionDeadline), "MMM d, yyyy")}
+ </div> <div className="grid grid-cols-3 gap-4 text-sm"> <div> <p className="text-muted-foreground text-xs">Users</p> <p className="font-medium">{report.totalUsers.toLocaleString()}</p> </div> <div> <p className="text-muted-foreground text-xs">Total Proceeds</p> <p className="font-medium">{formatCurrencyDollars(report.totalProceeds)}</p> </div> <div> <p className="text-muted-foreground text-xs">Deadline</p> <p className="font-medium text-orange-600 dark:text-orange-400"> {format(new Date(report.submissionDeadline), "MMM d, yyyy")}
  </p> </div> </div> {report.status === "ready" && (
  <div className="flex gap-2 mt-3 pt-3 border-t"> <Button 
  size="sm" 
@@ -344,8 +338,8 @@ export default function TaxReporting() {
  </div> ) : userRecords.length === 0 ? (
  <div className="flex flex-col items-center justify-center py-12 text-muted-foreground"> <Users className="h-12 w-12 mb-3 opacity-40" /> <p className="text-sm font-medium">No user records</p> <p className="text-xs mt-1">Records will appear once reports are generated</p> </div> ) : (
  <div className="overflow-x-auto"> <Table> <TableHeader> <TableRow> <TableHead>User ID</TableHead> <TableHead>Country</TableHead> <TableHead>Total Proceeds</TableHead> <TableHead>Gains</TableHead> <TableHead>Losses</TableHead> <TableHead>Cost Basis</TableHead> <TableHead>Transactions</TableHead> </TableRow> </TableHeader> <TableBody> {userRecords.map((record) => (
- <TableRow key={record.id} data-testid={`row-record-${record.id}`}> <TableCell className="font-mono text-sm">{record.userIdentifier}</TableCell> <TableCell> <Badge variant="secondary">{record.country}</Badge> </TableCell> <TableCell>{formatCurrency(record.totalProceeds)}</TableCell> <TableCell> <span className="text-green-600 dark:text-green-400 flex items-center gap-1"> <TrendingUp className="h-3 w-3" /> {formatCurrency(record.totalGains)}
- </span> </TableCell> <TableCell> <span className="text-red-600 dark:text-red-400 flex items-center gap-1"> <TrendingDown className="h-3 w-3" /> {formatCurrency(record.totalLosses)}
+ <TableRow key={record.id} data-testid={`row-record-${record.id}`}> <TableCell className="font-mono text-sm">{record.userIdentifier}</TableCell> <TableCell> <Badge variant="secondary">{record.country}</Badge> </TableCell> <TableCell>{formatCurrencyDollars(record.totalProceeds)}</TableCell> <TableCell> <span className="text-green-600 dark:text-green-400 flex items-center gap-1"> <TrendingUp className="h-3 w-3" /> {formatCurrencyDollars(record.totalGains)}
+ </span> </TableCell> <TableCell> <span className="text-red-600 dark:text-red-400 flex items-center gap-1"> <TrendingDown className="h-3 w-3" /> {formatCurrencyDollars(record.totalLosses)}
  </span> </TableCell> <TableCell>{getCostBasisBadge(record.costBasisMethod)}</TableCell> <TableCell>{record.transactionCount.toLocaleString()}</TableCell> </TableRow> ))}
  </TableBody> </Table> </div> )}
  </CardContent> </Card> </div> );

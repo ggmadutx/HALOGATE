@@ -109,17 +109,17 @@ export default function GovernanceSignOff() {
  const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
  const { toast } = useToast();
 
- const { data: documentsData, isLoading: docsLoading } = useQuery<{ documents: GovernanceDocument[] }>({
+ const { data: documentsData, isLoading: docsLoading, isError: isErrorDocs } = useQuery<{ documents: GovernanceDocument[] }>({
  queryKey: ["/api/governance-signoffs/required"]});
 
- const { data: summary, isLoading: summaryLoading } = useQuery<GovernanceSummary>({
+ const { data: summary, isLoading: summaryLoading, isError: isErrorSummary } = useQuery<GovernanceSummary>({
  queryKey: ["/api/governance-signoffs/summary"]});
 
  const { data: historyData } = useQuery<{ signoffs: SignoffHistoryEntry[] }>({
  queryKey: ["/api/governance-signoffs/history"],
  enabled: historyExpanded});
 
- const { data: draftData, isLoading: draftLoading } = useQuery<{
+ const { data: draftData, isLoading: draftLoading, isError: isErrorDraft } = useQuery<{
  documentType: string;
  documentTitle: string;
  documentCategory: string;

@@ -164,10 +164,10 @@ export default function ResponsibilityAllocation() {
  const [showDeleteTemplateConfirm, setShowDeleteTemplateConfirm] = useState(false);
  const [expandedClauses, setExpandedClauses] = useState<Set<number>>(new Set());
 
- const { data: matrices, isLoading: matricesLoading } = useQuery<ResponsibilityMatrix[]>({
+ const { data: matrices, isLoading: matricesLoading, isError: isErrorMatrices } = useQuery<ResponsibilityMatrix[]>({
  queryKey: ["/api/responsibility-matrices"]});
 
- const { data: selectedMatrix, isLoading: selectedMatrixLoading } = useQuery<ResponsibilityMatrix & { entries?: ResponsibilityMatrixEntry[] }>({
+ const { data: selectedMatrix, isLoading: selectedMatrixLoading, isError: isErrorSelectedMatrix } = useQuery<ResponsibilityMatrix & { entries?: ResponsibilityMatrixEntry[] }>({
  queryKey: ["/api/responsibility-matrices", selectedMatrixId],
  enabled: !!selectedMatrixId});
 
@@ -175,10 +175,10 @@ export default function ResponsibilityAllocation() {
  queryKey: ["/api/responsibility-matrices", selectedMatrixId, "entries"],
  enabled: !!selectedMatrixId});
 
- const { data: templates, isLoading: templatesLoading } = useQuery<ContractTemplate[]>({
+ const { data: templates, isLoading: templatesLoading, isError: isErrorTemplates } = useQuery<ContractTemplate[]>({
  queryKey: ["/api/contract-templates"]});
 
- const { data: selectedTemplate, isLoading: selectedTemplateLoading } = useQuery<ContractTemplate>({
+ const { data: selectedTemplate, isLoading: selectedTemplateLoading, isError: isErrorSelectedTemplate } = useQuery<ContractTemplate>({
  queryKey: ["/api/contract-templates", selectedTemplateId],
  enabled: !!selectedTemplateId});
 

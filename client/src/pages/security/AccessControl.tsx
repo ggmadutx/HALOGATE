@@ -66,8 +66,8 @@ export default function AccessControl() {
  const [editUser, setEditUser] = useState<User | null>(null);
  const [selectedRole, setSelectedRole] = useState("");
 
- const { data: users, isLoading: usersLoading } = useQuery<User[]>({ queryKey: ["/api/users"] });
- const { data: auditLogsResponse, isLoading: logsLoading } = useQuery<{ data: AuditLog[]; pagination: any }>({ queryKey: ["/api/audit-logs", "linkability"] });
+ const { data: users, isLoading: usersLoading, isError: usersError } = useQuery<User[]>({ queryKey: ["/api/users"] });
+ const { data: auditLogsResponse, isLoading: logsLoading, isError: logsError } = useQuery<{ data: AuditLog[]; pagination: any }>({ queryKey: ["/api/audit-logs", "linkability"] });
  const accessLogs = auditLogsResponse?.data || [];
 
  const changeRoleMutation = useMutation({

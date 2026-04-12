@@ -1,4 +1,5 @@
 import { useState, useMemo } from "react";
+import { formatCurrencyDollars as formatCurrency } from "@/lib/adminUtils";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -114,15 +115,6 @@ export default function PartnerCommissionCalculator() {
  const [avgDealSize, setAvgDealSize] = useState(32000);
  const [selectedTier, setSelectedTier] = useState("silver");
  
- const formatCurrency = (value: number): string => {
- if (value >= 1000000) {
- return `$${(value / 1000000).toFixed(2)}M`;
- } else if (value >= 1000) {
- return `$${(value / 1000).toFixed(1)}K`;
- }
- return `$${value.toFixed(0)}`;
- };
-
  const currentTier = partnerTiers.find(t => t.id === selectedTier) || partnerTiers[0];
  
  const calculations = useMemo(() => {

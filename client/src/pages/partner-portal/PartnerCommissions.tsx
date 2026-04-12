@@ -32,6 +32,7 @@ import {
 } from "lucide-react";
 import { format, addDays } from "date-fns";
 import { useToast } from "@/hooks/use-toast";
+import { formatCurrencyCents as formatCurrency, commissionStatusColors as statusColors } from "@/lib/adminUtils";
 
 interface Commission {
  id: string;
@@ -59,22 +60,9 @@ interface ApiCommission {
  invoiceNumber: string | null;
 }
 
-const statusColors: Record<string, string> = {
- pending: "bg-amber-500/20 text-amber-600 dark:text-amber-400",
- approved: "bg-blue-500/20 text-blue-600 dark:text-blue-400",
- paid: "bg-green-500/20 text-green-600 dark:text-green-400"};
-
 const commissionTypeColors: Record<string, string> = {
  bounty: "bg-purple-500/20 text-purple-600 dark:text-purple-400",
  residual: "bg-blue-500/20 text-blue-600 dark:text-blue-400"};
-
-function formatCurrency(cents: number): string {
- return new Intl.NumberFormat("en-US", {
- style: "currency",
- currency: "USD",
- minimumFractionDigits: 0,
- maximumFractionDigits: 0}).format(cents / 100);
-}
 
 function downloadCSV(data: Commission[]) {
  const headers = ["Client", "Type", "Period Start", "Period End", "Status", "Amount", "Invoice", "Paid At"];
@@ -105,7 +93,7 @@ export default function PartnerCommissions() {
  const [statusFilter, setStatusFilter] = useState<string>("all");
  const [typeFilter, setTypeFilter] = useState<string>("all");
 
- const { data: apiCommissions, isLoading, error } = useQuery<ApiCommission[]>({
+ const { data: apiCommissions, isLoading, isError, error } = useQuery<ApiCommission[]>({
  queryKey: ["/api/my-partner/commissions"]});
 
  const commissions: Commission[] = (apiCommissions || []).map((c) => ({

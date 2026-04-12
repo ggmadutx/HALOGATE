@@ -155,15 +155,7 @@ export default function AdminProfile() {
  return `${diffDays}d ago`;
  };
 
- const getMockAuditLog = (): AuditLogEntry[] => [
- { id: "1", action: "login", resource: "Admin Portal", timestamp: new Date(Date.now() - 1800000).toISOString(), status: "success" },
- { id: "2", action: "update", resource: "Organization Settings", timestamp: new Date(Date.now() - 3600000).toISOString(), details: "Updated billing configuration", status: "success" },
- { id: "3", action: "create", resource: "Staff Member", timestamp: new Date(Date.now() - 7200000).toISOString(), details: "Added new operator", status: "success" },
- { id: "4", action: "view", resource: "Customer Health Dashboard", timestamp: new Date(Date.now() - 10800000).toISOString(), status: "success" },
- { id: "5", action: "update", resource: "Platform Settings", timestamp: new Date(Date.now() - 86400000).toISOString(), details: "Changed rate limits", status: "warning" },
- ];
-
- const recentAuditLog = auditLog || getMockAuditLog();
+ const recentAuditLog = auditLog ?? [];
 
  return (
  <div className="space-y-6" data-testid="admin-profile-page"> <div className="flex items-center gap-4"> <Button variant="ghost" size="icon" aria-label="Back to admin" asChild data-testid="button-back-to-admin"><Link href="/halogate-admin"> <ArrowLeft className="h-4 w-4" /> </Link></Button> <Breadcrumb> <BreadcrumbList> <BreadcrumbItem> <BreadcrumbLink asChild><Link href="/halogate-admin">Admin Portal</Link></BreadcrumbLink> </BreadcrumbItem> <BreadcrumbSeparator /> <BreadcrumbItem> <BreadcrumbPage>Profile</BreadcrumbPage> </BreadcrumbItem> </BreadcrumbList> </Breadcrumb> </div> <div className="flex items-center justify-between gap-4 flex-wrap"> <div> <h1 className="text-2xl font-bold" data-testid="text-page-title">Admin Profile</h1> <p className="text-muted-foreground">Manage your admin account and preferences</p> </div> <Button variant="outline" onClick={() => refetch()} data-testid="button-refresh-profile"> <RefreshCw className="h-4 w-4 mr-2" /> Refresh
@@ -198,7 +190,8 @@ export default function AdminProfile() {
  > <SelectTrigger className="w-36" data-testid="select-alert-frequency"> <SelectValue /> </SelectTrigger> <SelectContent> <SelectItem value="immediate">Immediate</SelectItem> <SelectItem value="hourly">Hourly</SelectItem> <SelectItem value="daily">Daily</SelectItem> </SelectContent> </Select> </div> </CardContent> </Card> <Card data-testid="card-recent-activity"> <CardHeader className="flex flex-row items-center justify-between gap-2"> <div> <CardTitle>Recent Activity</CardTitle> <CardDescription>Your recent admin actions and audit log</CardDescription> </div> <Button variant="outline" size="sm" asChild data-testid="link-view-all-activity"><Link href="/halogate-admin/audit-log">View All</Link></Button> </CardHeader> <CardContent> {auditLoading ? (
  <div className="space-y-3"> {[1, 2, 3, 4, 5].map((i) => (
  <Skeleton key={i} className="h-12 w-full" /> ))}
- </div> ) : (
+ </div> ) : recentAuditLog.length === 0 ? (
+ <div className="text-center py-8 text-muted-foreground" data-testid="empty-audit-log"> <Activity className="h-8 w-8 mx-auto mb-2 opacity-40" /> <p className="text-sm">No recent activity recorded</p> </div> ) : (
  <div className="space-y-3"> {recentAuditLog.slice(0, 5).map((entry) => (
  <div
  key={entry.id}

@@ -178,10 +178,10 @@ export default function PrivacyNoticeManagement() {
  const [knownUserEnabled, setKnownUserEnabled] = useState(true);
  const { toast } = useToast();
 
- const { data: notices, isLoading: noticesLoading } = useQuery<PrivacyNotice[]>({
+ const { data: notices, isLoading: noticesLoading, isError: noticesError } = useQuery<PrivacyNotice[]>({
  queryKey: ["/api/privacy-notices"]});
 
- const { data: properties, isLoading: propertiesLoading } = useQuery<PropertyScan[]>({
+ const { data: properties, isLoading: propertiesLoading, isError: propertiesError } = useQuery<PropertyScan[]>({
  queryKey: ["/api/privacy-notices/properties"]});
 
  const { data: knownUsers } = useQuery<KnownUser[]>({

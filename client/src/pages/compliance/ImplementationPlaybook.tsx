@@ -91,7 +91,7 @@ function PhaseAccordion({
  isExpanded: boolean;
  onToggle: () => void;
 }) {
- const { data: milestones, isLoading } = useQuery<PlaybookMilestone[]>({
+ const { data: milestones, isLoading, isError } = useQuery<PlaybookMilestone[]>({
  queryKey: ["/api/playbook/phases", phase.id, "milestones"],
  queryFn: () => fetch(`/api/playbook/phases/${phase.id}/milestones`).then(r => r.json()),
  enabled: isExpanded});
@@ -116,7 +116,7 @@ function PhaseAccordion({
 function MilestoneCard({ milestone }: { milestone: PlaybookMilestone }) {
  const [isExpanded, setIsExpanded] = useState(false);
  
- const { data: actionItems, isLoading } = useQuery<PlaybookActionItem[]>({
+ const { data: actionItems, isLoading, isError } = useQuery<PlaybookActionItem[]>({
  queryKey: ["/api/playbook/milestones", milestone.id, "action-items"],
  queryFn: () => fetch(`/api/playbook/milestones/${milestone.id}/action-items`).then(r => r.json()),
  enabled: isExpanded});
@@ -287,10 +287,10 @@ export default function ImplementationPlaybook() {
  const [selectedScenarioId, setSelectedScenarioId] = useState<string | null>(null);
  const { toast } = useToast();
 
- const { data: scenarios, isLoading } = useQuery<PlaybookScenario[]>({
+ const { data: scenarios, isLoading, isError } = useQuery<PlaybookScenario[]>({
  queryKey: ["/api/playbook/scenarios"]});
 
- const { data: selectedScenario, isLoading: isLoadingScenario } = useQuery<PlaybookScenario & { phases: PlaybookPhase[] }>({
+ const { data: selectedScenario, isLoading: isLoadingScenario, isError: isErrorScenario } = useQuery<PlaybookScenario & { phases: PlaybookPhase[] }>({
  queryKey: ["/api/playbook/scenarios", selectedScenarioId],
  enabled: !!selectedScenarioId});
 

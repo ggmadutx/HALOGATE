@@ -174,15 +174,15 @@ export default function BlockchainAnalytics({ showHeader = true }: { showHeader?
  const { user } = useAuth();
  const orgProfileId = user?.orgProfileId || "";
 
- const { data: integrations, isLoading: integrationsLoading } = useQuery<BlockchainIntegration[]>({
+ const { data: integrations, isLoading: integrationsLoading, isError: integrationsError } = useQuery<BlockchainIntegration[]>({
  queryKey: ["/api/blockchain/integrations", { orgProfileId }],
  enabled: !!orgProfileId});
 
- const { data: wallets, isLoading: walletsLoading } = useQuery<WalletProfile[]>({
+ const { data: wallets, isLoading: walletsLoading, isError: walletsError } = useQuery<WalletProfile[]>({
  queryKey: ["/api/blockchain/wallets", { orgProfileId }],
  enabled: !!orgProfileId});
 
- const { data: riskEvents, isLoading: eventsLoading } = useQuery<RiskEvent[]>({
+ const { data: riskEvents, isLoading: eventsLoading, isError: eventsError } = useQuery<RiskEvent[]>({
  queryKey: ["/api/blockchain/risk-events", { orgProfileId }],
  enabled: !!orgProfileId});
 

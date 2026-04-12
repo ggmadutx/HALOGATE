@@ -712,17 +712,9 @@ const DOC_TOAST = {
 export default function PartnerDocs() {
  const { toast } = useToast();
  const [searchQuery, setSearchQuery] = useState("");
- const [isLoading] = useState(false);
  const [articleOpen, setArticleOpen] = useState(false);
  const [readingArticle, setReadingArticle] = useState<BestPractice | null>(null);
  const [selectedDocItem, setSelectedDocItem] = useState<string | null>(null);
-
- if (isLoading) {
- return (
- <div className="space-y-6"> <Skeleton className="h-8 w-64" /> <Skeleton className="h-12 w-full" /> <div className="grid grid-cols-1 md:grid-cols-3 gap-4"> {[1, 2, 3].map((i) => (
- <Skeleton key={i} className="h-48" /> ))}
- </div> </div> );
- }
 
  return (
  <div className="space-y-6"> <div className="flex items-center justify-between gap-4 flex-wrap"> <div> <h1 className="text-2xl font-bold tracking-tight" data-testid="text-docs-title"> Product Documentation

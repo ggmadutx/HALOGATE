@@ -210,7 +210,7 @@ export default function VendorManagement() {
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const { toast } = useToast();
 
-  const { data: vendors, isLoading: vendorsLoading } = useQuery<VendorRegistryEntry[]>({
+  const { data: vendors, isLoading: vendorsLoading, isError: isErrorVendors } = useQuery<VendorRegistryEntry[]>({
     queryKey: ["/api/vendors"]
   });
 

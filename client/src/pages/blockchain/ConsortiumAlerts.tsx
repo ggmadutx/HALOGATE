@@ -103,13 +103,13 @@ export default function ConsortiumAlerts() {
    },
  });
 
- const { data: alertsData, isLoading: isLoadingAlerts } = useQuery<{
+ const { data: alertsData, isLoading: isLoadingAlerts, isError: isErrorAlerts } = useQuery<{
  alerts: ConsortiumAlert[];
  stats: AlertStats;
  }>({
  queryKey: ["/api/consortium/alerts"]});
 
- const { data: membersData, isLoading: isLoadingMembers } = useQuery<{
+ const { data: membersData, isLoading: isLoadingMembers, isError: isErrorMembers } = useQuery<{
  members: ConsortiumMember[];
  }>({
  queryKey: ["/api/consortium/members"]});

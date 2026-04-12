@@ -205,24 +205,24 @@ function EvidenceAutomationInner({ showPageChrome = true }: { showPageChrome?: b
  testProcedure: "",
  isActive: true});
 
- const { data: collectorsData, isLoading: isLoadingCollectors } = useQuery<{
+ const { data: collectorsData, isLoading: isLoadingCollectors, isError: isErrorCollectors } = useQuery<{
  collectors: EvidenceCollector[];
  stats: EvidenceStats;
  }>({
  queryKey: ["/api/evidence/collectors"]});
 
- const { data: itemsData, isLoading: isLoadingItems } = useQuery<{
+ const { data: itemsData, isLoading: isLoadingItems, isError: isErrorItems } = useQuery<{
  items: EvidenceItem[];
  }>({
  queryKey: ["/api/evidence/items"]});
 
- const { data: attestationsData, isLoading: isLoadingAttestations } = useQuery<BlockchainAttestation[]>({
+ const { data: attestationsData, isLoading: isLoadingAttestations, isError: isErrorAttestations } = useQuery<BlockchainAttestation[]>({
  queryKey: ["/api/blockchain-attestations"]});
 
  const { data: attestationStatsData } = useQuery<AttestationStats>({
  queryKey: ["/api/blockchain-attestations/stats"]});
 
- const { data: schedulesData, isLoading: isLoadingSchedules } = useQuery<ControlTestSchedule[]>({
+ const { data: schedulesData, isLoading: isLoadingSchedules, isError: isErrorSchedules } = useQuery<ControlTestSchedule[]>({
  queryKey: ["/api/control-test-schedules"]});
 
  const addCollectorMutation = useMutation({

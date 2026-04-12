@@ -3,7 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Shield, Vote, FileText, Percent } from "lucide-react";
+import { Shield, Vote, FileText, Percent, AlertTriangle } from "lucide-react";
 
 interface GovernanceEvent {
  id: number;
@@ -22,7 +22,7 @@ interface GovernanceData {
 }
 
 function GovernanceAttacksContent({ showHeader = true }: { showHeader?: boolean }) {
- const { data, isLoading } = useQuery<GovernanceData>({ queryKey: ['/api/governance-attacks'] });
+ const { data, isLoading, isError } = useQuery<GovernanceData>({ queryKey: ['/api/governance-attacks'] });
 
  const getStatusBadge = (status: string) => {
  switch (status) {
@@ -39,6 +39,15 @@ function GovernanceAttacksContent({ showHeader = true }: { showHeader?: boolean 
  <div className={`${showHeader ? "p-6 " : ""}space-y-6`} data-testid="governance-loading"> {showHeader && <Skeleton className="h-8 w-64" />}
  <div className="grid grid-cols-1 md:grid-cols-4 gap-4"> {[1,2,3,4].map(i => <Skeleton key={i} className="h-32" />)}
  </div> <Skeleton className="h-96" /> </div> );
+ }
+
+ if (isError) {
+  return (
+    <div className="flex items-center justify-center gap-2 py-12 text-destructive" data-testid="error-state">
+      <AlertTriangle className="h-5 w-5" />
+      <span>Failed to load data. Please refresh the page.</span>
+    </div>
+  );
  }
 
  return (

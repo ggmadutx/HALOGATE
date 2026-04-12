@@ -81,13 +81,13 @@ const formatStatus = (status: string): string => {
 export default function RegulatoryKnowledgeGraph() {
  const [activeTab, setActiveTab] = useState("entities");
 
- const { data: entitiesData, isLoading: isLoadingEntities } = useQuery<{
+ const { data: entitiesData, isLoading: isLoadingEntities, isError: isErrorEntities } = useQuery<{
  entities: RegulatoryEntity[];
  stats: KnowledgeStats;
  }>({
  queryKey: ["/api/knowledge/entities"]});
 
- const { data: relationshipsData, isLoading: isLoadingRelationships } = useQuery<{
+ const { data: relationshipsData, isLoading: isLoadingRelationships, isError: isErrorRelationships } = useQuery<{
  relationships: EntityRelationship[];
  }>({
  queryKey: ["/api/knowledge/relationships"]});

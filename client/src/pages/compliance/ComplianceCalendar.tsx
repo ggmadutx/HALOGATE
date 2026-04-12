@@ -220,7 +220,7 @@ export default function ComplianceCalendar() {
  const [reminderDays, setReminderDays] = useState<number>(7);
  const { toast } = useToast();
 
- const { data: events, isLoading: eventsLoading } = useQuery<ComplianceEvent[]>({
+ const { data: events, isLoading: eventsLoading, isError: eventsError } = useQuery<ComplianceEvent[]>({
  queryKey: ["/api/calendar/events"]});
 
  const { data: users } = useQuery<UserType[]>({

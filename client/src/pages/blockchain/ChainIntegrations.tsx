@@ -185,10 +185,10 @@ export default function ChainIntegrations({ showHeader = true }: { showHeader?: 
  const [scanResult, setScanResult] = useState<WalletRiskResult | null>(null);
  const { toast } = useToast();
 
- const { data: connectorsData, isLoading: connectorsLoading } = useQuery<{ connectors: ChainConnector[]; total: number }>({
+ const { data: connectorsData, isLoading: connectorsLoading, isError: connectorsError } = useQuery<{ connectors: ChainConnector[]; total: number }>({
  queryKey: ["/api/chain/connectors"]});
 
- const { data: transactionsData, isLoading: transactionsLoading } = useQuery<{ transactions: MonitoredTransaction[]; total: number }>({
+ const { data: transactionsData, isLoading: transactionsLoading, isError: transactionsError } = useQuery<{ transactions: MonitoredTransaction[]; total: number }>({
  queryKey: ["/api/chain/transactions"]});
 
  const scanWalletMutation = useMutation({

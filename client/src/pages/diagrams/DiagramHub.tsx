@@ -76,7 +76,7 @@ export default function DiagramHub() {
 
  
 
- const { data: diagrams, isLoading } = useQuery<Diagram[]>({
+ const { data: diagrams, isLoading, isError } = useQuery<Diagram[]>({
  queryKey: ["/api/diagrams"],
  queryFn: async () => {
  const res = await fetch("/api/diagrams", { credentials: "include" });

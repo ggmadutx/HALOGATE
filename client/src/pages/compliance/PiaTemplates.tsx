@@ -73,7 +73,7 @@ export default function PiaTemplates() {
  scale: "",
  highRiskIndicators: [] as string[]});
 
- const { data: templatesData, isLoading } = useQuery<TemplatesResponse>({
+ const { data: templatesData, isLoading, isError } = useQuery<TemplatesResponse>({
  queryKey: ['/api/template-library/assessments']});
 
  const { data: categoriesData } = useQuery<Record<string, { count: number; avgTime: number }>>({

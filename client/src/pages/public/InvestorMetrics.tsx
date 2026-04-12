@@ -118,11 +118,11 @@ export default function InvestorMetrics() {
  className="border-primary/60 text-primary bg-primary/15 text-sm px-5 py-2 font-bold shadow-lg shadow-primary/10"
  > Investor Presentation
  </Badge> </div> <h1 className="text-5xl md:text-6xl lg:text-7xl font-extrabold mb-6 bg-gradient-to-r from-white via-primary to-white bg-clip-text text-transparent leading-tight"> Platform Metrics
- </h1> <p className="text-xl md:text-2xl text-slate-200 max-w-3xl mx-auto mb-10 leading-relaxed"> Enterprise blockchain compliance platform with controls library, 
- multi-framework coverage, and crypto-native technology differentiation.
+ </h1> <p className="text-xl md:text-2xl text-slate-200 max-w-3xl mx-auto mb-10 leading-relaxed"> Enterprise compliance platform with multi-framework controls library,
+ privacy, security, and financial regulation in a single platform.
  </p> <div className="flex flex-wrap justify-center gap-4"> <Badge className="bg-primary/25 text-primary border-2 border-primary/40 px-5 py-2.5 font-semibold shadow-lg"> <Shield className="h-5 w-5 mr-2" /> Production Ready
  </Badge> <Badge className="bg-primary/25 text-primary border-2 border-primary/40 px-5 py-2.5 font-semibold shadow-lg"> <Layers className="h-5 w-5 mr-2" /> 21 Frameworks
- </Badge> <Badge className="bg-primary/25 text-primary border-2 border-primary/40 px-5 py-2.5 font-semibold shadow-lg"> <Database className="h-5 w-5 mr-2" /> 2,100+ Controls
+ </Badge> <Badge className="bg-primary/25 text-primary border-2 border-primary/40 px-5 py-2.5 font-semibold shadow-lg"> <Database className="h-5 w-5 mr-2" /> 2,000+ Controls
  </Badge> </div> </div> </div> <div className="max-w-7xl mx-auto px-6 py-16 space-y-20"> <section> <div className="text-center mb-12"> <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">Controls Library Breakdown</h2> <p className="text-slate-400 text-lg">coverage across enterprise and compliance domains</p> </div> <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6"> {controlsBreakdown.map((item) => (
  <Card key={item.label} className="bg-card border-primary/20 text-white overflow-hidden"> <CardContent className="p-6"> <div className="flex flex-col items-center text-center"> <div 
  className="w-24 h-24 rounded-full mb-4 flex items-center justify-center relative"
@@ -145,7 +145,7 @@ export default function InvestorMetrics() {
  className="relative z-10 w-14 h-14 rounded-full flex items-center justify-center shrink-0"
  style={{ backgroundColor: `${component.color}20`, border: `2px solid ${component.color}` }}
  > <component.icon className="h-6 w-6" style={{ color: component.color }} /> </div> <div className="flex-1" /> </div> ))}
- </div> </div> </div> </div> </CardContent> </Card> </section> <section> <div className="text-center mb-12"> <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">Competitive Positioning</h2> <p className="text-slate-400 text-lg">Why blockchain companies choose Halogate</p> </div> <div className="grid grid-cols-1 md:grid-cols-3 gap-6"> {competitivePoints.map((point) => (
+ </div> </div> </div> </div> </CardContent> </Card> </section> <section> <div className="text-center mb-12"> <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">Competitive Positioning</h2> <p className="text-slate-400 text-lg">Why regulated organizations choose Halogate</p> </div> <div className="grid grid-cols-1 md:grid-cols-3 gap-6"> {competitivePoints.map((point) => (
  <Card key={point.title} className="bg-gradient-to-br from-card to-background border-primary/30 text-white"> <CardContent className="p-6"> <div className="flex items-start gap-3 mb-4"> <CheckCircle2 className="h-6 w-6 text-primary shrink-0 mt-1" /> <h3 className="text-lg font-semibold text-primary">{point.title}</h3> </div> <p className="text-slate-300 leading-relaxed">{point.description}</p> </CardContent> </Card> ))}
  </div> </section> <section className="text-center py-12"> <Card className="bg-gradient-to-r from-primary/10 via-[#17B8A6]/10 to-primary/10 border-primary/30"> <CardContent className="p-12"> <h2 className="text-3xl font-bold text-white mb-4">Ready to Learn More?</h2> <p className="text-slate-300 mb-8 max-w-2xl mx-auto"> Schedule a technical deep-dive with our team to explore how Halogate can accelerate your compliance program.
  </p> <div className="flex justify-center gap-4 flex-wrap"> <Button 
@@ -159,6 +159,6 @@ export default function InvestorMetrics() {
  className="border-primary/50 text-primary bg-transparent hover:bg-primary/10"
  asChild
  ><a href="/pricing" data-testid="button-view-pricing"> View Pricing
- </a></Button> </div> </CardContent> </Card> </section> </div> <footer className="border-t border-primary/20 py-8"> <div className="max-w-7xl mx-auto px-6 text-center"> <p className="text-slate-500 text-sm"> Halogate Enterprise Blockchain Compliance Platform
+ </a></Button> </div> </CardContent> </Card> </section> </div> <footer className="border-t border-primary/20 py-8"> <div className="max-w-7xl mx-auto px-6 text-center"> <p className="text-slate-500 text-sm"> Halogate — Enterprise Compliance Platform
  </p> </div> </footer> </div> );
 }

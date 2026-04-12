@@ -272,7 +272,15 @@
       "Bash(node_modules/.bin/tsc --noEmit)",
       "Bash(/home/runner/workspace/node_modules/typescript/bin/tsc --version)",
       "Bash(/home/runner/workspace/node_modules/.bin/drizzle-kit push:*)",
-      "Bash(node_modules/.bin/tsc --noEmit --project client/tsconfig.json)"
+      "Bash(node_modules/.bin/tsc --noEmit --project client/tsconfig.json)",
+      "Bash(NODE_OPTIONS=\"--max-old-space-size=1024\" npx tsc --noEmit)",
+      "Bash(head -5 /home/runner/workspace/client/src/pages/halogate-admin/*.tsx)",
+      "Bash(sort -t: -k2 -rn)",
+      "Bash(sed -n '62,66p' /home/runner/workspace/client/src/pages/partner-portal/PartnerCommissions.tsx)",
+      "Bash(sed -n '98,103p' /home/runner/workspace/client/src/pages/partner-portal/PartnerClients.tsx)",
+      "Bash(sed -n '112,117p' /home/runner/workspace/client/src/pages/partner-portal/PartnerClients.tsx)",
+      "Bash(sed -n '84,88p' /home/runner/workspace/client/src/pages/partner-portal/PartnerPortal.tsx)",
+      "Bash(sed -n '112,116p' /home/runner/workspace/client/src/pages/partner-portal/PartnerTierProgress.tsx)"
     ]
   }
 }

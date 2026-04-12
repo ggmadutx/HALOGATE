@@ -59,7 +59,7 @@ function VerificationBadge({ status }: { status: string }) {
 }
 
 function AnchoringStatusCard() {
- const { data, isLoading } = useQuery<any>({
+ const { data, isLoading, isError } = useQuery<any>({
  queryKey: ["/api/verification/anchor-status"]});
 
  if (isLoading) {
@@ -86,7 +86,7 @@ function AnchoringStatusCard() {
 }
 
 function AnchorHistoryTable() {
- const { data, isLoading } = useQuery<any>({
+ const { data, isLoading, isError } = useQuery<any>({
  queryKey: ["/api/verification/my-anchors"]});
 
  if (isLoading) {
@@ -120,7 +120,7 @@ function AnchorHistoryTable() {
 }
 
 function VerificationPackagesTable() {
- const { data, isLoading } = useQuery<any>({
+ const { data, isLoading, isError } = useQuery<any>({
  queryKey: ["/api/verification/my-packages"]});
 
  const handleDownload = (pkg: any) => {

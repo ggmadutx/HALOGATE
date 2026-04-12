@@ -92,16 +92,16 @@ export default function TrainingAdmin() {
  const { toast } = useToast();
  const [dialogOpen, setDialogOpen] = useState(false);
 
- const { data: stats, isLoading: statsLoading } = useQuery<TrainingStats>({
+ const { data: stats, isLoading: statsLoading, isError: isErrorStats } = useQuery<TrainingStats>({
  queryKey: ["/api/training/stats"]});
 
- const { data: assignments, isLoading: assignmentsLoading } = useQuery<TrainingAssignment[]>({
+ const { data: assignments, isLoading: assignmentsLoading, isError: isErrorAssignments } = useQuery<TrainingAssignment[]>({
  queryKey: ["/api/training/assignments"]});
 
- const { data: modules, isLoading: modulesLoading } = useQuery<TrainingModule[]>({
+ const { data: modules, isLoading: modulesLoading, isError: isErrorModules } = useQuery<TrainingModule[]>({
  queryKey: ["/api/training/modules"]});
 
- const { data: users, isLoading: usersLoading } = useQuery<User[]>({
+ const { data: users, isLoading: usersLoading, isError: isErrorUsers } = useQuery<User[]>({
  queryKey: ["/api/users"]});
 
  const form = useForm<AssignmentFormValues>({

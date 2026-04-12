@@ -502,7 +502,7 @@ export default function BlockchainConnections({ showHeader = true }: { showHeade
  const [deletingConnection, setDeletingConnection] = useState<BlockchainConnection | null>(null);
  const { toast } = useToast();
 
- const { data: connectionsData, isLoading } = useQuery<{ connections: BlockchainConnection[]; total: number }>({
+ const { data: connectionsData, isLoading, isError } = useQuery<{ connections: BlockchainConnection[]; total: number }>({
  queryKey: ["/api/blockchain-connections"]});
 
  const testConnectionMutation = useMutation({

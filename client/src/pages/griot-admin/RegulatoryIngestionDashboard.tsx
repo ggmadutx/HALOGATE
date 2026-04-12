@@ -28,7 +28,7 @@ import { Link } from "wouter";
 
 export default function RegulatoryIngestionDashboard() {
   const { toast } = useToast();
-  const { data: pendingRegulations, isLoading, refetch } = useQuery<RawRegulatoryIngestion[]>({
+  const { data: pendingRegulations, isLoading, isError, refetch } = useQuery<RawRegulatoryIngestion[]>({
     queryKey: ["/api/regulatory-ingestion/pending"],
   });
 

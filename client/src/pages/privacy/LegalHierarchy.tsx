@@ -184,7 +184,7 @@ function LoadingSkeleton() {
 }
 
 export default function LegalHierarchy() {
- const { data: regulations = [], isLoading } = useQuery<RegulatoryHierarchy[]>({
+ const { data: regulations = [], isLoading, isError } = useQuery<RegulatoryHierarchy[]>({
  queryKey: ["/api/enterprise/regulatory-hierarchy"]});
  
  const groupedByLevel = Object.keys(levelConfig).reduce((acc, level) => {

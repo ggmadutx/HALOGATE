@@ -50,7 +50,7 @@ function QueueBadge({ count, urgent = 0, variant = "default" }: { count: number;
 
 // Tickets Tab Content
 function TicketsTabContent() {
- const { data: tickets, isLoading } = useQuery<SupportTicket[]>({
+ const { data: tickets, isLoading, isError } = useQuery<SupportTicket[]>({
  queryKey: ["/api/support/tickets"]});
 
  const openTickets = tickets?.filter(t => t.status !== "resolved" && t.status !== "closed") || [];
@@ -80,6 +80,11 @@ function TicketsTabContent() {
  </div> );
  }
 
+ if (isError) {
+ return (
+ <div className="flex flex-col items-center justify-center py-12 text-muted-foreground" data-testid="tickets-error"> <AlertTriangle className="h-8 w-8 text-amber-500 mb-3" /> <p className="text-sm font-medium">Failed to load support tickets</p> </div> );
+ }
+
  return (
  <div className="space-y-4"> <div className="flex items-center justify-between gap-4"> <div> <h3 className="text-lg font-semibold">Support Tickets</h3> <p className="text-sm text-muted-foreground"> {openTickets.length} open tickets, {urgentTickets.length} urgent
  </p> </div> <Button asChild><Link href="/halogate-admin/helpdesk" data-testid="link-helpdesk"> Full Helpdesk
@@ -97,7 +102,7 @@ function TicketsTabContent() {
 
 // Demo Requests Tab Content
 function DemoRequestsTabContent() {
- const { data: demoRequests, isLoading } = useQuery<DemoRequest[]>({
+ const { data: demoRequests, isLoading, isError } = useQuery<DemoRequest[]>({
  queryKey: ["/api/demo-requests"]});
 
  const pendingDemos = demoRequests?.filter(d => d.status === "new") || [];
@@ -106,6 +111,11 @@ function DemoRequestsTabContent() {
  return (
  <div className="space-y-3"> {[1, 2, 3, 4, 5].map(i => <Skeleton key={i} className="h-20 w-full" />)}
  </div> );
+ }
+
+ if (isError) {
+ return (
+ <div className="flex flex-col items-center justify-center py-12 text-muted-foreground" data-testid="demos-error"> <AlertTriangle className="h-8 w-8 text-amber-500 mb-3" /> <p className="text-sm font-medium">Failed to load demo requests</p> </div> );
  }
 
  return (
@@ -124,7 +134,7 @@ function DemoRequestsTabContent() {
 function CustomerAlertsTabContent() {
  const { toast } = useToast();
  
- const { data: customerSuccessData, isLoading } = useQuery<{ success: boolean; data: CustomerSuccessStats }>({
+ const { data: customerSuccessData, isLoading, isError } = useQuery<{ success: boolean; data: CustomerSuccessStats }>({
  queryKey: ["/api/customer-success/admin/stats"]});
 
  const acknowledgeAlertMutation = useMutation({
@@ -160,6 +170,11 @@ function CustomerAlertsTabContent() {
  return (
  <div className="space-y-3"> {[1, 2, 3, 4, 5].map(i => <Skeleton key={i} className="h-20 w-full" />)}
  </div> );
+ }
+
+ if (isError) {
+ return (
+ <div className="flex flex-col items-center justify-center py-12 text-muted-foreground" data-testid="alerts-error"> <AlertTriangle className="h-8 w-8 text-amber-500 mb-3" /> <p className="text-sm font-medium">Failed to load customer alerts</p> </div> );
  }
 
  return (

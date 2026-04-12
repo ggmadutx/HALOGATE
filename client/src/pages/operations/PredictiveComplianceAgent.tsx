@@ -265,13 +265,13 @@ export default function PredictiveComplianceAgent() {
  const { toast } = useToast();
  const [activeTab, setActiveTab] = useState("alerts");
 
- const { data: alerts, isLoading: alertsLoading } = useQuery<PredictiveAlert[]>({
+ const { data: alerts, isLoading: alertsLoading, isError: alertsError } = useQuery<PredictiveAlert[]>({
  queryKey: ["/api/predictive-agent/alerts"]});
 
- const { data: models, isLoading: modelsLoading } = useQuery<PredictionModel[]>({
+ const { data: models, isLoading: modelsLoading, isError: modelsError } = useQuery<PredictionModel[]>({
  queryKey: ["/api/predictive-agent/models"]});
 
- const { data: stats, isLoading: statsLoading } = useQuery<PredictiveStats>({
+ const { data: stats, isLoading: statsLoading, isError: statsError } = useQuery<PredictiveStats>({
  queryKey: ["/api/predictive-agent/stats"]});
 
  const { data: status } = useQuery<{ isRunning: boolean; lastAnalysis: string | null }>({

@@ -129,15 +129,15 @@ export default function BCDRTesting() {
  const { toast } = useToast();
 
  // Fetch BCDR Plans
- const { data: plans = [], isLoading: plansLoading } = useQuery<BcdrPlan[]>({
+ const { data: plans = [], isLoading: plansLoading, isError: plansError } = useQuery<BcdrPlan[]>({
  queryKey: ["/api/bcdr/plans"]});
 
  // Fetch BCDR Tests
- const { data: tests = [], isLoading: testsLoading } = useQuery<BcdrTest[]>({
+ const { data: tests = [], isLoading: testsLoading, isError: testsError } = useQuery<BcdrTest[]>({
  queryKey: ["/api/bcdr/tests"]});
 
  // Fetch Backup Verifications
- const { data: backupVerifications = [], isLoading: backupsLoading } = useQuery<BackupVerification[]>({
+ const { data: backupVerifications = [], isLoading: backupsLoading, isError: backupsError } = useQuery<BackupVerification[]>({
  queryKey: ["/api/backups/verifications"]});
 
  // Fetch BCDR Dashboard (trend + gaps)

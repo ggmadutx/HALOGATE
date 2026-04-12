@@ -23,6 +23,7 @@ import {
   FileText,
   GitBranch,
   AlertCircle,
+  AlertTriangle,
   CheckCircle,
   Loader2,
   Clock,
@@ -91,17 +92,17 @@ export default function PolicyDraftEditor() {
  const [isAutoSaving, setIsAutoSaving] = useState(false);
 
  // Fetch draft
- const { data: draft, isLoading: draftLoading } = useQuery<PolicyDraft>({
+ const { data: draft, isLoading: draftLoading, isError: draftError } = useQuery<PolicyDraft>({
  queryKey: ["/api/policy-drafts", draftId],
  enabled: !!draftId});
 
  // Fetch original policy if this is a revision draft
- const { data: originalPolicy, isLoading: policyLoading } = useQuery<Policy>({
+ const { data: originalPolicy, isLoading: policyLoading, isError: policyError } = useQuery<Policy>({
  queryKey: ["/api/policies", draft?.policyId],
  enabled: !!draft?.policyId});
 
  // Fetch approvals for this draft
- const { data: approvals = [], isLoading: approvalsLoading } = useQuery<any[]>({
+ const { data: approvals = [], isLoading: approvalsLoading, isError: approvalsError } = useQuery<any[]>({
  queryKey: ["/api/policy-drafts", draftId, "approvals"],
  enabled: !!draftId && (draft?.status === "pending_review" || draft?.status === "approved" || draft?.status === "needs_revision")});
 
@@ -395,10 +396,20 @@ export default function PolicyDraftEditor() {
  };
 
  const isLoading = draftLoading || (draft?.policyId && policyLoading);
+ const isError = draftError || policyError || approvalsError;
 
  if (isLoading) {
  return (
  <div className="space-y-4"> <Skeleton className="h-8 w-64" /> <Skeleton className="h-96 w-full" /> </div> );
+ }
+
+ if (isError) {
+   return (
+     <div className="flex items-center justify-center gap-2 py-12 text-destructive" data-testid="error-state">
+       <AlertTriangle className="h-5 w-5" />
+       <span>Failed to load data. Please refresh the page.</span>
+     </div>
+   );
  }
 
  if (!draft) {

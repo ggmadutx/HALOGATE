@@ -283,7 +283,7 @@ export default function First30Days() {
  const { toast } = useToast();
  const [updatingTaskId, setUpdatingTaskId] = useState<number | null>(null);
  
- const { data, isLoading, error } = useQuery<{ success: boolean; data: PlaybookResponse }>({
+ const { data, isLoading, isError, error } = useQuery<{ success: boolean; data: PlaybookResponse }>({
  queryKey: ["/api/customer-success/my-playbook"]});
 
  const updateTaskMutation = useMutation({

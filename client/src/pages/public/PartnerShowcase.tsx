@@ -146,7 +146,7 @@ export default function PartnerShowcase() {
  className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/30 to-transparent"
  /> <div className="relative z-10 max-w-4xl mx-auto text-center"> <Badge variant="outline" className="mb-4 text-white/80 border-white/30 gap-1.5" data-testid="badge-partner-showcase"> <Handshake className="w-3 h-3" /> Partner Showcase
  </Badge> <h1 className="text-4xl md:text-5xl font-bold tracking-tight mb-4 text-white" data-testid="text-hero-title"> Partner with Halogate
- </h1> <p className="text-lg md:text-xl text-white/80 max-w-2xl mx-auto mb-8" data-testid="text-hero-subtitle"> Unlock recurring revenue streams by helping blockchain companies achieve compliance. 
+ </h1> <p className="text-lg md:text-xl text-white/80 max-w-2xl mx-auto mb-8" data-testid="text-hero-subtitle"> Unlock recurring revenue streams by helping regulated organizations achieve compliance.
  Earn up to 40% partner discounts across four tiers.
  </p> <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-3xl mx-auto mb-8"> {keyMetrics.map((metric, index) => {
  const Icon = metric.icon;
@@ -194,7 +194,7 @@ export default function PartnerShowcase() {
  </p> </div> );
  })}
  </div> </div> </section> <section className="py-16 px-4 bg-primary/5" data-testid="section-cta"> <div className="max-w-3xl mx-auto text-center"> <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-6"> <Send className="w-8 h-8 text-primary" /> </div> <h2 className="text-3xl font-bold mb-4" data-testid="text-cta-title"> Ready to Partner with Halogate?
- </h2> <p className="text-muted-foreground mb-8 max-w-xl mx-auto" data-testid="text-cta-subtitle">Join our growing network of partners and start</p> <div className="flex flex-col sm:flex-row gap-4 justify-center"> <Button size="lg" asChild data-testid="button-apply-cta"><Link href="/partners/apply"> Apply Now
+ </h2> <p className="text-muted-foreground mb-8 max-w-xl mx-auto" data-testid="text-cta-subtitle">Join our growing network of partners and start building recurring revenue for your firm.</p> <div className="flex flex-col sm:flex-row gap-4 justify-center"> <Button size="lg" asChild data-testid="button-apply-cta"><Link href="/partners/apply"> Apply Now
  <ArrowRight className="ml-2 h-4 w-4" /> </Link></Button> <Button size="lg" variant="outline" asChild data-testid="button-learn-more"><Link href="/partner-program"> Learn More About the Program
  </Link></Button> </div> </div> </section> </main> <footer className="border-t py-8 px-4"> <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4"> <div className="flex items-center gap-3"> <img 
  src={halogateLogoUrl} 

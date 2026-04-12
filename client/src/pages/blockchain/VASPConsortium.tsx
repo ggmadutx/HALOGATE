@@ -86,14 +86,14 @@ export default function VASPConsortium() {
  const { toast } = useToast();
  const [activeTab, setActiveTab] = useState("threats");
 
- const { data: membershipData, isLoading: isLoadingMembership } = useQuery<{
+ const { data: membershipData, isLoading: isLoadingMembership, isError: isErrorMembership } = useQuery<{
  membership: ConsortiumMembership;
  stats: ConsortiumStats;
  leaderboard: LeaderboardEntry[];
  }>({
  queryKey: ["/api/consortium/membership"]});
 
- const { data: threatsData, isLoading: isLoadingThreats } = useQuery<{
+ const { data: threatsData, isLoading: isLoadingThreats, isError: isErrorThreats } = useQuery<{
  threats: ThreatIntelligence[];
  }>({
  queryKey: ["/api/consortium/threats"]});

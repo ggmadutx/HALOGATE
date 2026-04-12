@@ -354,18 +354,18 @@ const upcomingRegulations = [
  description: "Cookie and electronic communications reform",
  impact: "high"
  },
- { 
- name: "US Federal Privacy (APRA)", 
- region: "US", 
- expected: "TBD", 
- description: "Proposed federal law",
+ {
+ name: "US Federal Privacy (APRA)",
+ region: "US",
+ expected: "Uncertain",
+ description: "Proposed federal privacy law — stalled in Congress, timeline unclear",
  impact: "critical"
  },
- { 
- name: "UK DPDI Bill", 
- region: "UK", 
- expected: "2025", 
- description: "Post-Brexit data protection reform",
+ {
+ name: "UK Data Use and Access (DUA) Act",
+ region: "UK",
+ expected: "2025",
+ description: "Post-Brexit data protection reform replacing the DPDI Bill",
  impact: "medium"
  },
  { 
@@ -392,18 +392,18 @@ const upcomingRegulations = [
 ];
 
 const halogateCapabilities = [
- { 
- title: "100+ Framework Coverage", 
- description: "Unified compliance",
+ {
+ title: "75+ Framework Coverage",
+ description: "Unified compliance across privacy, security, financial services, and AI governance",
  icon: Shield,
- stat: "100+",
+ stat: "75+",
  statLabel: "Frameworks"
  },
- { 
- title: "2K+ Control Library", 
- description: "Pre-mapped controls with automated evidence collection and gap",
+ {
+ title: "2K+ Control Library",
+ description: "Pre-mapped controls with automated evidence collection and gap analysis",
  icon: ShieldCheck,
- stat: "2,100+",
+ stat: "2,000+",
  statLabel: "Controls"
  },
  { 
@@ -506,7 +506,7 @@ export default function ComplianceGuide() {
  </a></Button> </div> </section> <section className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-16" data-testid="stats-section"> {[
  { value: "€4.5B+", label: "GDPR Fines to Date", icon: Gavel },
  { value: "22", label: "US State Privacy Laws", icon: MapPin },
- { value: "100+", label: "Global Frameworks", icon: Globe },
+ { value: "75+", label: "Global Frameworks", icon: Globe },
  { value: "24h", label: "NIS2 Incident Reporting", icon: Clock },
  ].map((stat, idx) => (
  <Card key={idx} className="text-center p-6 bg-card/50 backdrop-blur-sm border-border/50"> <stat.icon className="h-6 w-6 mx-auto mb-3 text-primary" /> <div className="text-2xl md:text-3xl font-bold text-primary mb-1">{stat.value}</div> <div className="text-xs md:text-sm text-muted-foreground">{stat.label}</div> </Card> ))}

@@ -38,7 +38,7 @@ export default function CookieProfiling() {
  crossBorderTransfer: false});
  const { toast } = useToast();
 
- const { data: consents, isLoading } = useQuery<CookieConsent[]>({
+ const { data: consents, isLoading, isError } = useQuery<CookieConsent[]>({
  queryKey: ["/api/cookie-consents"]});
 
  const saveMutation = useMutation({

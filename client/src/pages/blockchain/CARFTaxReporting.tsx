@@ -39,6 +39,7 @@ import {
   XCircle,
   RefreshCw
 } from "lucide-react";
+import { formatCurrencyDollars } from "@/lib/adminUtils";
 import { differenceInDays, format } from "date-fns";
 
 const CARF_DEADLINE = new Date("2026-01-01T00:00:00Z");
@@ -84,13 +85,6 @@ const CARF_REQUIREMENTS = [
  { title: "Data Retention", description: "Maintain records for minimum 5 years after reporting" },
 ];
 
-function formatCurrency(value: number): string {
- if (value >= 1e9) return `$${(value / 1e9).toFixed(2)}B`;
- if (value >= 1e6) return `$${(value / 1e6).toFixed(2)}M`;
- if (value >= 1e3) return `$${(value / 1e3).toFixed(1)}K`;
- return `$${value.toLocaleString()}`;
-}
-
 function StatusBadge({ status }: { status: AggregatedTransaction["status"] }) {
  const config = {
  complete: { bg: "bg-green-100 dark:bg-green-900/30", text: "text-green-700 dark:text-green-400", icon: CheckCircle, label: "Complete" },
@@ -128,7 +122,7 @@ export default function CARFTaxReporting() {
  const [isTransactionDetailOpen, setIsTransactionDetailOpen] = useState(false);
  const { toast } = useToast();
 
- const { data: carfData, isLoading } = useQuery<{
+ const { data: carfData, isLoading, isError } = useQuery<{
  transactions: AggregatedTransaction[];
  jurisdictions: JurisdictionData[];
  dataCollectionItems: DataCollectionItem[];
@@ -177,13 +171,22 @@ export default function CARFTaxReporting() {
  <div className="space-y-6"> <Skeleton className="h-10 w-64" /> <Skeleton className="h-96 w-full" /> </div> );
  }
 
+ if (isError) {
+   return (
+     <div className="flex items-center justify-center gap-2 py-12 text-destructive" data-testid="error-state">
+       <AlertTriangle className="h-5 w-5" />
+       <span>Failed to load data. Please refresh the page.</span>
+     </div>
+   );
+ }
+
  return (
  <div className="space-y-6"> <div className="flex flex-wrap items-start justify-between gap-4" data-testid="header-carf-reporting"> <div> <h1 className="text-2xl font-semibold" data-testid="title-carf-reporting"> CARF/DAC8 Tax Reporting
  </h1> <p className="text-muted-foreground mt-1" data-testid="description-carf-reporting">EU Crypto-Asset Reporting Framework compliance</p> </div> <div className="flex items-center gap-3"> <Card className={`px-4 py-2 ${deadlineUrgency === "critical" ? "border-red-500 bg-red-50 dark:bg-red-950/20" : deadlineUrgency === "warning" ? "border-yellow-500 bg-yellow-50 dark:bg-yellow-950/20" : ""}`} data-testid="deadline-countdown"> <div className="flex items-center gap-3"> <Calendar className={`h-5 w-5 ${deadlineUrgency === "critical" ? "text-red-600" : deadlineUrgency === "warning" ? "text-yellow-600" : "text-muted-foreground"}`} /> <div> <p className="text-xs text-muted-foreground">CARF Effective Date</p> <p className={`text-lg font-bold ${deadlineUrgency === "critical" ? "text-red-600" : deadlineUrgency === "warning" ? "text-yellow-600" : ""}`} data-testid="days-until-deadline"> {daysUntilDeadline > 0 ? `${daysUntilDeadline} days` : "Effective Now"}
  </p> </div> </div> </Card> <Select value={selectedYear} onValueChange={setSelectedYear}> <SelectTrigger className="w-32" data-testid="select-reporting-year"> <SelectValue /> </SelectTrigger> <SelectContent> <SelectItem value="2026">2026</SelectItem> <SelectItem value="2024">2024</SelectItem> </SelectContent> </Select> </div> </div> <div className="grid gap-4 md:grid-cols-5"> <Card data-testid="stat-total-users"> <CardHeader className="flex flex-row items-center justify-between gap-4 space-y-0 pb-2"> <CardTitle className="text-sm font-medium">Reportable Users</CardTitle> <Users className="h-4 w-4 text-muted-foreground" /> </CardHeader> <CardContent> <div className="text-2xl font-bold" data-testid="value-total-users"> {totalUsers.toLocaleString()}
  </div> <p className="text-xs text-muted-foreground">Across all jurisdictions</p> </CardContent> </Card> <Card data-testid="stat-transactions"> <CardHeader className="flex flex-row items-center justify-between gap-4 space-y-0 pb-2"> <CardTitle className="text-sm font-medium">Reportable Transactions</CardTitle> <TrendingUp className="h-4 w-4 text-muted-foreground" /> </CardHeader> <CardContent> <div className="text-2xl font-bold" data-testid="value-transactions"> {totalTransactions.toLocaleString()}
  </div> <p className="text-xs text-muted-foreground">{selectedYear} tax year</p> </CardContent> </Card> <Card data-testid="stat-jurisdictions"> <CardHeader className="flex flex-row items-center justify-between gap-4 space-y-0 pb-2"> <CardTitle className="text-sm font-medium">Jurisdictions Covered</CardTitle> <Globe className="h-4 w-4 text-muted-foreground" /> </CardHeader> <CardContent> <div className="text-2xl font-bold" data-testid="value-jurisdictions"> {jurisdictionsCount}
- </div> <p className="text-xs text-muted-foreground">EU member states</p> </CardContent> </Card> <Card data-testid="stat-volume"> <CardHeader className="flex flex-row items-center justify-between gap-4 space-y-0 pb-2"> <CardTitle className="text-sm font-medium">Total Volume</CardTitle> <Building2 className="h-4 w-4 text-muted-foreground" /> </CardHeader> <CardContent> <div className="text-2xl font-bold" data-testid="value-volume"> {formatCurrency(totalVolume)}
+ </div> <p className="text-xs text-muted-foreground">EU member states</p> </CardContent> </Card> <Card data-testid="stat-volume"> <CardHeader className="flex flex-row items-center justify-between gap-4 space-y-0 pb-2"> <CardTitle className="text-sm font-medium">Total Volume</CardTitle> <Building2 className="h-4 w-4 text-muted-foreground" /> </CardHeader> <CardContent> <div className="text-2xl font-bold" data-testid="value-volume"> {formatCurrencyDollars(totalVolume)}
  </div> <p className="text-xs text-muted-foreground">Reportable proceeds</p> </CardContent> </Card> <Card data-testid="stat-readiness-score"> <CardHeader className="flex flex-row items-center justify-between gap-4 space-y-0 pb-2"> <CardTitle className="text-sm font-medium">Compliance Readiness</CardTitle> <Shield className="h-4 w-4 text-muted-foreground" /> </CardHeader> <CardContent> <div className={`text-2xl font-bold ${complianceReadinessScore >= 80 ? "text-green-600" : complianceReadinessScore >= 60 ? "text-yellow-600" : "text-red-600"}`} data-testid="value-readiness-score"> {complianceReadinessScore}%
  </div> <Progress value={complianceReadinessScore} className="mt-2 h-1.5" /> </CardContent> </Card> </div> <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4"> <TabsList data-testid="tabs-carf"> <TabsTrigger value="overview" data-testid="tab-overview">Overview</TabsTrigger> <TabsTrigger value="transactions" data-testid="tab-transactions">User Transactions</TabsTrigger> <TabsTrigger value="jurisdictions" data-testid="tab-jurisdictions">Jurisdictions</TabsTrigger> <TabsTrigger value="data-collection" data-testid="tab-data-collection">Data Collection</TabsTrigger> <TabsTrigger value="templates" data-testid="tab-templates">Submission Templates</TabsTrigger> </TabsList> <TabsContent value="overview" className="space-y-6"> <div className="grid gap-6 lg:grid-cols-2"> <Card> <CardHeader> <CardTitle className="flex items-center gap-2"> <Info className="h-5 w-5" /> CARF Requirements Overview
  </CardTitle> <CardDescription>Key obligations under the Crypto-Asset Reporting</CardDescription> </CardHeader> <CardContent> <div className="space-y-4"> {CARF_REQUIREMENTS.map((req, index) => (
@@ -195,12 +198,12 @@ export default function CARFTaxReporting() {
  </CardTitle> <CardDescription> Aggregated transaction data per user for {selectedYear} reporting period
  </CardDescription> </CardHeader> <CardContent> <Table> <TableHeader> <TableRow> <TableHead>User ID</TableHead> <TableHead>Country</TableHead> <TableHead>TIN</TableHead> <TableHead className="text-right">Total Proceeds</TableHead> <TableHead className="text-right">Cost Basis</TableHead> <TableHead className="text-right">Transactions</TableHead> <TableHead>Assets</TableHead> <TableHead>Status</TableHead> <TableHead></TableHead> </TableRow> </TableHeader> <TableBody> {transactions.map((tx) => (
  <TableRow key={tx.id} data-testid={`row-transaction-${tx.id}`}> <TableCell className="font-medium">{tx.userId}</TableCell> <TableCell> <Badge variant="outline">{tx.userCountry}</Badge> </TableCell> <TableCell className="font-mono text-xs"> {tx.userTIN || <span className="text-muted-foreground">Not provided</span>}
- </TableCell> <TableCell className="text-right font-medium">{formatCurrency(tx.totalProceeds)}</TableCell> <TableCell className="text-right">{formatCurrency(tx.totalCostBasis)}</TableCell> <TableCell className="text-right">{tx.transactionCount}</TableCell> <TableCell> <div className="flex flex-wrap gap-1"> {tx.assetTypes.map((asset) => (
+ </TableCell> <TableCell className="text-right font-medium">{formatCurrencyDollars(tx.totalProceeds)}</TableCell> <TableCell className="text-right">{formatCurrencyDollars(tx.totalCostBasis)}</TableCell> <TableCell className="text-right">{tx.transactionCount}</TableCell> <TableCell> <div className="flex flex-wrap gap-1"> {tx.assetTypes.map((asset) => (
  <Badge key={asset} variant="secondary" className="text-xs">{asset}</Badge> ))}
  </div> </TableCell> <TableCell> <StatusBadge status={tx.status} /> </TableCell> <TableCell> <Button size="sm" variant="ghost" data-testid={`button-view-${tx.id}`} onClick={() => { setSelectedTransaction(tx); setIsTransactionDetailOpen(true); }}> <ArrowRight className="h-4 w-4" /> </Button> </TableCell> </TableRow> ))}
  </TableBody> </Table> </CardContent> </Card> </TabsContent> <TabsContent value="jurisdictions" className="space-y-4"> <Card> <CardHeader> <CardTitle className="flex items-center gap-2"> <Globe className="h-5 w-5" /> Cross-Jurisdictional Reporting Matrix
  </CardTitle> <CardDescription>Reporting requirements and status by EU</CardDescription> </CardHeader> <CardContent> <Table> <TableHeader> <TableRow> <TableHead>Jurisdiction</TableHead> <TableHead className="text-right">Users</TableHead> <TableHead className="text-right">Transactions</TableHead> <TableHead className="text-right">Volume</TableHead> <TableHead>Template Status</TableHead> <TableHead>Submission Deadline</TableHead> <TableHead></TableHead> </TableRow> </TableHeader> <TableBody> {jurisdictions.map((jurisdiction) => (
- <TableRow key={jurisdiction.code} data-testid={`row-jurisdiction-${jurisdiction.code}`}> <TableCell> <div className="flex items-center gap-2"> <Badge variant="outline" className="font-mono">{jurisdiction.code}</Badge> <span className="font-medium">{jurisdiction.name}</span> </div> </TableCell> <TableCell className="text-right">{jurisdiction.usersCount.toLocaleString()}</TableCell> <TableCell className="text-right">{jurisdiction.transactionsCount.toLocaleString()}</TableCell> <TableCell className="text-right font-medium">{formatCurrency(jurisdiction.totalVolume)}</TableCell> <TableCell> <TemplateStatusBadge status={jurisdiction.templateStatus} /> </TableCell> <TableCell>{format(new Date(jurisdiction.submissionDeadline), "MMM d, yyyy")}</TableCell> <TableCell> <Button size="sm" variant="outline" disabled={jurisdiction.templateStatus !== "ready"} data-testid={`button-generate-${jurisdiction.code}`}> <Download className="h-4 w-4 mr-1" /> Generate
+ <TableRow key={jurisdiction.code} data-testid={`row-jurisdiction-${jurisdiction.code}`}> <TableCell> <div className="flex items-center gap-2"> <Badge variant="outline" className="font-mono">{jurisdiction.code}</Badge> <span className="font-medium">{jurisdiction.name}</span> </div> </TableCell> <TableCell className="text-right">{jurisdiction.usersCount.toLocaleString()}</TableCell> <TableCell className="text-right">{jurisdiction.transactionsCount.toLocaleString()}</TableCell> <TableCell className="text-right font-medium">{formatCurrencyDollars(jurisdiction.totalVolume)}</TableCell> <TableCell> <TemplateStatusBadge status={jurisdiction.templateStatus} /> </TableCell> <TableCell>{format(new Date(jurisdiction.submissionDeadline), "MMM d, yyyy")}</TableCell> <TableCell> <Button size="sm" variant="outline" disabled={jurisdiction.templateStatus !== "ready"} data-testid={`button-generate-${jurisdiction.code}`}> <Download className="h-4 w-4 mr-1" /> Generate
  </Button> </TableCell> </TableRow> ))}
  </TableBody> </Table> </CardContent> </Card> </TabsContent> <TabsContent value="data-collection" className="space-y-4"> <Card> <CardHeader> <CardTitle className="flex items-center gap-2"> <Checkbox className="h-5 w-5" /> Data Collection Status Checklist
  </CardTitle> <CardDescription> Required data points for CARF/DAC8 compliance (Overall: {dataCollectionScore}%)

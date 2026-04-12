@@ -11,7 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, FileCheck, Download, FileDown, Eye, Trash2, Shield, Key } from "lucide-react";
+import { Plus, FileCheck, Download, FileDown, Eye, Trash2, Shield, Key, AlertTriangle } from "lucide-react";
 import { format } from "date-fns";
 
 interface DestructionCertificate {
@@ -84,7 +84,7 @@ export default function DestructionCertificates() {
  notes: ""});
  const [newCategory, setNewCategory] = useState("");
 
- const { data: certificates, isLoading } = useQuery<DestructionCertificate[]>({
+ const { data: certificates, isLoading, isError } = useQuery<DestructionCertificate[]>({
  queryKey: ["/api/destruction-certificates"]});
 
  const createMutation = useMutation({
@@ -201,6 +201,15 @@ export default function DestructionCertificates() {
  <div className="space-y-6" data-testid="loading-certificates"> <Skeleton className="h-8 w-64" /> <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3"> {[1, 2, 3].map(i => (
  <Skeleton key={i} className="h-48" /> ))}
  </div> </div> );
+ }
+
+ if (isError) {
+   return (
+     <div className="flex items-center justify-center gap-2 py-12 text-destructive" data-testid="error-state">
+       <AlertTriangle className="h-5 w-5" />
+       <span>Failed to load data. Please refresh the page.</span>
+     </div>
+   );
  }
 
  return (

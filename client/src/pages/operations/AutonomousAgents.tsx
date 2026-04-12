@@ -215,13 +215,13 @@ export default function AutonomousAgents() {
  const [togglingAgents, setTogglingAgents] = useState<Set<string>>(new Set());
  const [pendingAlerts, setPendingAlerts] = useState<Set<string>>(new Set());
 
- const { data: agentsData, isLoading: agentsLoading } = useQuery<{ success: boolean; data: ComplianceAgent[] }>({
+ const { data: agentsData, isLoading: agentsLoading, isError: agentsError } = useQuery<{ success: boolean; data: ComplianceAgent[] }>({
  queryKey: ['/api/agents']});
 
- const { data: alertsData, isLoading: alertsLoading } = useQuery<{ success: boolean; data: AgentAlert[] }>({
+ const { data: alertsData, isLoading: alertsLoading, isError: alertsError } = useQuery<{ success: boolean; data: AgentAlert[] }>({
  queryKey: ['/api/agents/alerts/all']});
 
- const { data: metricsData, isLoading: metricsLoading } = useQuery<{ success: boolean; data: AggregateMetrics }>({
+ const { data: metricsData, isLoading: metricsLoading, isError: metricsError } = useQuery<{ success: boolean; data: AggregateMetrics }>({
  queryKey: ['/api/agents/metrics/aggregate']});
 
  const { data: llmStatsData } = useQuery<{ success: boolean; data: {

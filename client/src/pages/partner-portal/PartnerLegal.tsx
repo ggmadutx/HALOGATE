@@ -308,7 +308,7 @@ export default function PartnerLegal() {
  const [esignModalOpen, setEsignModalOpen] = useState(false);
  const [activeTab, setActiveTab] = useState("documents");
 
- const { data: esignRequests = [], isLoading: loadingRequests } = useQuery<EsignRequest[]>({
+ const { data: esignRequests = [], isLoading: loadingRequests, isError: esignError } = useQuery<EsignRequest[]>({
  queryKey: ["/api/esign/requests"]});
 
  const signedCount = legalDocuments.filter((d) => d.status === "signed").length;
@@ -401,7 +401,8 @@ export default function PartnerLegal() {
  </CardTitle> <CardDescription>View all electronic signature requests</CardDescription> </CardHeader> <CardContent> {loadingRequests ? (
  <div className="space-y-3"> {[1, 2, 3].map((i) => (
  <Skeleton key={i} className="h-16 w-full" /> ))}
- </div> ) : esignRequests.length === 0 ? (
+ </div> ) : esignError ? (
+ <div className="flex items-center justify-center gap-2 py-8 text-destructive" data-testid="error-esign-requests"> <AlertCircle className="h-5 w-5 shrink-0" /> <span className="text-sm">Failed to load signature history. Please try again.</span> </div> ) : esignRequests.length === 0 ? (
  <div className="text-center py-8 text-muted-foreground"> <PenTool className="h-12 w-12 mx-auto mb-3 opacity-50" /> <p>No signature requests yet</p> <p className="text-sm">Sign a pending document to see your history</p> </div> ) : (
  <div className="space-y-3"> {esignRequests.map((request) => (
  <div

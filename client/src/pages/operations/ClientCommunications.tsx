@@ -201,19 +201,19 @@ export default function ClientCommunications() {
  const [newQBRDialogOpen, setNewQBRDialogOpen] = useState(false);
  const [newQBRClient, setNewQBRClient] = useState({ clientId: "", clientName: "" });
 
- const { data: stats, isLoading: statsLoading } = useQuery<CommStats>({
+ const { data: stats, isLoading: statsLoading, isError: statsError } = useQuery<CommStats>({
  queryKey: ["/api/platform/communications/stats"]});
 
- const { data: qbrs = [], isLoading: qbrsLoading } = useQuery<QBRReport[]>({
+ const { data: qbrs = [], isLoading: qbrsLoading, isError: qbrsError } = useQuery<QBRReport[]>({
  queryKey: ["/api/platform/communications/qbrs"]});
 
- const { data: surveys = [], isLoading: surveysLoading } = useQuery<PostOnboardingSurvey[]>({
+ const { data: surveys = [], isLoading: surveysLoading, isError: surveysError } = useQuery<PostOnboardingSurvey[]>({
  queryKey: ["/api/platform/communications/surveys"]});
 
- const { data: reminders = [], isLoading: remindersLoading } = useQuery<CommunicationReminder[]>({
+ const { data: reminders = [], isLoading: remindersLoading, isError: remindersError } = useQuery<CommunicationReminder[]>({
  queryKey: ["/api/platform/communications/reminders"]});
 
- const { data: tickets = [], isLoading: ticketsLoading } = useQuery<AutomationTicket[]>({
+ const { data: tickets = [], isLoading: ticketsLoading, isError: ticketsError } = useQuery<AutomationTicket[]>({
  queryKey: ["/api/platform/communications/tickets"]});
 
  const generateQBRMutation = useMutation({

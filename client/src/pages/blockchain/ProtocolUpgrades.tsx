@@ -25,7 +25,7 @@ const auditStatusColors: Record<string, string> = {
  pending: "bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-300"};
 
 function ProtocolUpgradesContent({ showHeader = true }: { showHeader?: boolean }) {
- const { data, isLoading } = useQuery<any>({
+ const { data, isLoading, isError } = useQuery<any>({
  queryKey: ["/api/protocol-upgrades"]});
 
  const stats = data?.stats ?? {

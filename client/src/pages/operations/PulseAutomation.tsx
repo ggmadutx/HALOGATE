@@ -130,19 +130,19 @@ function getTenantStatusBadge(status: "healthy" | "warning" | "critical") {
 export function MorningPulseContent() {
  const { toast } = useToast();
 
- const { data: latestReport, isLoading: reportLoading } = useQuery<PulseReport>({
+ const { data: latestReport, isLoading: reportLoading, isError: reportError } = useQuery<PulseReport>({
  queryKey: ["/api/platform/pulse/latest"]});
 
- const { data: stats, isLoading: statsLoading } = useQuery<PulseStats>({
+ const { data: stats, isLoading: statsLoading, isError: statsError } = useQuery<PulseStats>({
  queryKey: ["/api/platform/pulse/stats"]});
 
- const { data: history, isLoading: historyLoading } = useQuery<PulseReport[]>({
+ const { data: history, isLoading: historyLoading, isError: historyError } = useQuery<PulseReport[]>({
  queryKey: ["/api/platform/pulse/history"]});
 
- const { data: alerts, isLoading: alertsLoading } = useQuery<PulseAlert[]>({
+ const { data: alerts, isLoading: alertsLoading, isError: alertsError } = useQuery<PulseAlert[]>({
  queryKey: ["/api/platform/pulse/alerts"]});
 
- const { data: config, isLoading: configLoading } = useQuery<PulseConfig>({
+ const { data: config, isLoading: configLoading, isError: configError } = useQuery<PulseConfig>({
  queryKey: ["/api/platform/pulse/config"]});
 
  const triggerPulseMutation = useMutation({

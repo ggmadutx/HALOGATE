@@ -97,13 +97,13 @@ export default function PrivacyOps() {
  const [isDataLabelDialogOpen, setIsDataLabelDialogOpen] = useState(false);
  const { toast } = useToast();
 
- const { data: dataLabels, isLoading: labelsLoading } = useQuery<DataLabel[]>({
+ const { data: dataLabels, isLoading: labelsLoading, isError: labelsError } = useQuery<DataLabel[]>({
  queryKey: ["/api/data-labels"]});
 
- const { data: permissionAudits, isLoading: auditsLoading } = useQuery<PermissionAudit[]>({
+ const { data: permissionAudits, isLoading: auditsLoading, isError: auditsError } = useQuery<PermissionAudit[]>({
  queryKey: ["/api/permission-audits"]});
 
- const { data: architectureComponents, isLoading: archLoading } = useQuery<PrivacyArchitecture[]>({
+ const { data: architectureComponents, isLoading: archLoading, isError: archError } = useQuery<PrivacyArchitecture[]>({
  queryKey: ["/api/privacy-architecture"]});
 
  const seedArchitectureMutation = useMutation({

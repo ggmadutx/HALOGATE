@@ -34,13 +34,13 @@ type ConsentPreference = {
 export default function ConsentOrchestration() {
  const [, setLocation] = useLocation();
 
- const { data: categories, isLoading: categoriesLoading } = useQuery<CookieCategory[]>({
+ const { data: categories, isLoading: categoriesLoading, isError: categoriesError } = useQuery<CookieCategory[]>({
  queryKey: ["/api/cookie-categories"]});
 
- const { data: records, isLoading: recordsLoading } = useQuery<ConsentRecord[]>({
+ const { data: records, isLoading: recordsLoading, isError: recordsError } = useQuery<ConsentRecord[]>({
  queryKey: ["/api/consent-records"]});
 
- const { data: preferences, isLoading: preferencesLoading } = useQuery<ConsentPreference[]>({
+ const { data: preferences, isLoading: preferencesLoading, isError: preferencesError } = useQuery<ConsentPreference[]>({
  queryKey: ["/api/consent-preferences"]});
 
  const stats = {

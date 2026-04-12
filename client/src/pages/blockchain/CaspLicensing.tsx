@@ -199,7 +199,7 @@ function UsRegistrationTab() {
    notes: string;
  }
 
- const { data, isLoading } = useQuery<{ registrations: UsRegistration[]; stats: { total: number; cftc_active: number; sec_active: number; provisional: number; days_remaining: number } }>({
+ const { data, isLoading, isError } = useQuery<{ registrations: UsRegistration[]; stats: { total: number; cftc_active: number; sec_active: number; provisional: number; days_remaining: number } }>({
    queryKey: ["/api/casp/us-registration"],
  });
 
@@ -440,7 +440,7 @@ function UsRegistrationTab() {
 
 function EsmaOrderBookTab() {
  const { toast } = useToast();
- const { data: records, isLoading } = useQuery<OrderBookRecord[]>({ queryKey: ["/api/casp-esma/order-book"] });
+ const { data: records, isLoading, isError } = useQuery<OrderBookRecord[]>({ queryKey: ["/api/casp-esma/order-book"] });
  const { data: stats } = useQuery<OrderBookStats>({ queryKey: ["/api/casp-esma/order-book/stats"] });
 
  const validateMutation = useMutation({
@@ -531,10 +531,10 @@ export default function CaspLicensing() {
  const [editLicense, setEditLicense] = useState<License | null>(null);
  const [formData, setFormData] = useState({ jurisdiction: "", countryCode: "", licenseType: "CASP Authorization", status: "pending", capitalCompliance: "0", passportingStatus: "not_applicable" });
 
- const { data: licensesData, isLoading: licensesLoading } = useQuery<{ licenses: License[]; total: number }>({
+ const { data: licensesData, isLoading: licensesLoading, isError: licensesError } = useQuery<{ licenses: License[]; total: number }>({
  queryKey: ["/api/casp/licenses"]});
 
- const { data: fitProperData, isLoading: fitProperLoading } = useQuery<{ assessments: FitProperAssessment[]; total: number }>({
+ const { data: fitProperData, isLoading: fitProperLoading, isError: fitProperError } = useQuery<{ assessments: FitProperAssessment[]; total: number }>({
  queryKey: ["/api/casp/fit-proper"]});
 
  const createMutation = useMutation({
@@ -570,11 +570,11 @@ export default function CaspLicensing() {
  }
  }
 
- const { data: esmaData, isLoading: esmaLoading } = useQuery<any>({
+ const { data: esmaData, isLoading: esmaLoading, isError: esmaError } = useQuery<any>({
  queryKey: ["/api/casp-esma/esma-register"]});
- const { data: travelRuleData, isLoading: travelRuleLoading } = useQuery<any>({
+ const { data: travelRuleData, isLoading: travelRuleLoading, isError: travelRuleError } = useQuery<any>({
  queryKey: ["/api/casp-esma/travel-rule"]});
- const { data: deadlinesData, isLoading: deadlinesLoading } = useQuery<any>({
+ const { data: deadlinesData, isLoading: deadlinesLoading, isError: deadlinesError } = useQuery<any>({
  queryKey: ["/api/casp-esma/transitional-deadlines"]});
 
  const licenses = licensesData?.licenses || [];

@@ -181,7 +181,7 @@ export default function ComplianceNetwork() {
  const [selectedFramework, setSelectedFramework] = useState("soc2");
  const [selectedSegment, setSelectedSegment] = useState("exchange");
 
- const { data: vaspData, isLoading: vaspLoading } = useQuery<{ members: VASPNetworkMember[]; total: number }>({
+ const { data: vaspData, isLoading: vaspLoading, isError: vaspError } = useQuery<{ members: VASPNetworkMember[]; total: number }>({
  queryKey: ["/api/network/vasp", selectedJurisdiction],
  queryFn: async () => {
  const params = new URLSearchParams();
@@ -193,7 +193,7 @@ export default function ComplianceNetwork() {
  return response.json();
  }});
 
- const { data: benchmarkData, isLoading: benchmarkLoading } = useQuery<{ benchmarks: ComplianceBenchmark[]; total: number }>({
+ const { data: benchmarkData, isLoading: benchmarkLoading, isError: benchmarkError } = useQuery<{ benchmarks: ComplianceBenchmark[]; total: number }>({
  queryKey: ["/api/network/benchmarks"],
  queryFn: async () => {
  const response = await fetch("/api/network/benchmarks", { credentials: "include" });
@@ -201,7 +201,7 @@ export default function ComplianceNetwork() {
  return response.json();
  }});
 
- const { data: threatData, isLoading: threatLoading } = useQuery<{ threats: ThreatIntelligence[]; total: number }>({
+ const { data: threatData, isLoading: threatLoading, isError: threatError } = useQuery<{ threats: ThreatIntelligence[]; total: number }>({
  queryKey: ["/api/network/threats"],
  queryFn: async () => {
  const response = await fetch("/api/network/threats", { credentials: "include" });

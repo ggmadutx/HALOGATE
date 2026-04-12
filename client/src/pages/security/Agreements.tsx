@@ -124,7 +124,7 @@ export default function Agreements() {
  const queryClient = useQueryClient();
  const [isSendDialogOpen, setIsSendDialogOpen] = useState(false);
 
- const { data, isLoading } = useQuery<AgreementsResponse>({
+ const { data, isLoading, isError } = useQuery<AgreementsResponse>({
  queryKey: ["/api/esign/signnow/requests"]});
 
  const requests = data?.requests ?? [];

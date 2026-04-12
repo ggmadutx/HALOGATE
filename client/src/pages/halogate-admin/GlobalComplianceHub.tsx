@@ -34,15 +34,15 @@ import { format } from "date-fns";
 import { Link } from "wouter";
 
 export default function GlobalComplianceHub() {
-  const { data: stats, isLoading: statsLoading } = useQuery({
+  const { data: stats, isLoading: statsLoading, isError: statsError } = useQuery({
     queryKey: ["/api/admin/compliance/global-stats"],
   });
 
-  const { data: gapTrends, isLoading: trendsLoading } = useQuery({
+  const { data: gapTrends, isLoading: trendsLoading, isError: trendsError } = useQuery({
     queryKey: ["/api/admin/compliance/gap-trends"],
   });
 
-  const { data: benchmarks, isLoading: benchmarksLoading } = useQuery({
+  const { data: benchmarks, isLoading: benchmarksLoading, isError: benchmarksError } = useQuery({
     queryKey: ["/api/admin/compliance/tenant-benchmarks"],
   });
 
@@ -78,15 +78,22 @@ export default function GlobalComplianceHub() {
           <CardContent>
             {statsLoading ? (
               <Skeleton className="h-8 w-16" />
+            ) : statsError ? (
+              <div className="text-2xl font-bold text-muted-foreground">—</div>
             ) : (
               <>
-                <div className="text-2xl font-bold">{stats?.averageReadiness}%</div>
-                <p className="text-xs text-muted-foreground flex items-center gap-1 mt-1">
-                  <span className="text-green-500 flex items-center">
-                    <ArrowUpRight className="h-3 w-3" /> +2.4%
-                  </span>{" "}
-                  from last month
-                </p>
+                <div className="text-2xl font-bold">{stats?.averageReadiness ?? "—"}%</div>
+                {stats?.readinessDelta != null && (
+                  <p className="text-xs text-muted-foreground flex items-center gap-1 mt-1">
+                    <span className={`flex items-center ${stats.readinessDelta >= 0 ? "text-green-500" : "text-destructive"}`}>
+                      {stats.readinessDelta >= 0
+                        ? <ArrowUpRight className="h-3 w-3" />
+                        : <ArrowDownRight className="h-3 w-3" />}
+                      {stats.readinessDelta >= 0 ? "+" : ""}{stats.readinessDelta}%
+                    </span>{" "}
+                    from last month
+                  </p>
+                )}
               </>
             )}
           </CardContent>
@@ -100,11 +107,13 @@ export default function GlobalComplianceHub() {
           <CardContent>
             {statsLoading ? (
               <Skeleton className="h-8 w-16" />
+            ) : statsError ? (
+              <div className="text-2xl font-bold text-muted-foreground">—</div>
             ) : (
               <>
-                <div className="text-2xl font-bold">{stats?.totalGapsIdentified}</div>
+                <div className="text-2xl font-bold">{stats?.totalGapsIdentified ?? "—"}</div>
                 <p className="text-xs text-muted-foreground mt-1">
-                  Across {stats?.totalAssessments} active organizations
+                  Across {stats?.totalAssessments ?? "—"} active organizations
                 </p>
               </>
             )}
@@ -119,9 +128,11 @@ export default function GlobalComplianceHub() {
           <CardContent>
             {statsLoading ? (
               <Skeleton className="h-8 w-16" />
+            ) : statsError ? (
+              <div className="text-2xl font-bold text-muted-foreground">—</div>
             ) : (
               <>
-                <div className="text-2xl font-bold">142</div>
+                <div className="text-2xl font-bold">{stats?.archivalThroughput ?? "—"}</div>
                 <p className="text-xs text-muted-foreground mt-1 text-blue-500 font-medium">
                   Heritage reports parsed (AI)
                 </p>
@@ -138,15 +149,22 @@ export default function GlobalComplianceHub() {
           <CardContent>
             {statsLoading ? (
               <Skeleton className="h-8 w-16" />
+            ) : statsError ? (
+              <div className="text-2xl font-bold text-muted-foreground">—</div>
             ) : (
               <>
-                <div className="text-2xl font-bold">{stats?.criticalFindingsTrend}</div>
-                <p className="text-xs text-muted-foreground flex items-center gap-1 mt-1">
-                  <span className="text-destructive flex items-center font-medium">
-                    <TrendingUp className="h-3 w-3" /> +4
-                  </span>{" "}
-                  requires immediate attention
-                </p>
+                <div className="text-2xl font-bold">{stats?.criticalFindingsCount ?? "—"}</div>
+                {stats?.criticalFindingsDelta != null && (
+                  <p className="text-xs text-muted-foreground flex items-center gap-1 mt-1">
+                    <span className={`flex items-center font-medium ${stats.criticalFindingsDelta > 0 ? "text-destructive" : "text-green-500"}`}>
+                      {stats.criticalFindingsDelta > 0
+                        ? <TrendingUp className="h-3 w-3" />
+                        : <ArrowDownRight className="h-3 w-3" />}
+                      {stats.criticalFindingsDelta > 0 ? "+" : ""}{stats.criticalFindingsDelta}
+                    </span>{" "}
+                    requires immediate attention
+                  </p>
+                )}
               </>
             )}
           </CardContent>
@@ -166,6 +184,15 @@ export default function GlobalComplianceHub() {
             <div className="space-y-4">
               {trendsLoading ? (
                 Array(5).fill(0).map((_, i) => <Skeleton key={i} className="h-12 w-full" />)
+              ) : trendsError ? (
+                <div className="flex flex-col items-center justify-center py-8 text-muted-foreground">
+                  <AlertTriangle className="h-8 w-8 mb-2 text-amber-500" />
+                  <p className="text-sm">Failed to load gap trends. Please refresh.</p>
+                </div>
+              ) : !gapTrends?.length ? (
+                <div className="flex flex-col items-center justify-center py-8 text-muted-foreground">
+                  <p className="text-sm">No systemic gaps detected across active tenants.</p>
+                </div>
               ) : (
                 gapTrends?.map((trend: any) => (
                   <div key={trend.controlId} className="flex items-center justify-between p-3 rounded-lg border bg-card/50 hover:bg-card transition-colors">
@@ -219,6 +246,21 @@ export default function GlobalComplianceHub() {
                       <TableCell className="text-right"><Skeleton className="h-4 w-12 ml-auto" /></TableCell>
                     </TableRow>
                   ))
+                ) : benchmarksError ? (
+                  <TableRow>
+                    <TableCell colSpan={2} className="text-center py-6 text-muted-foreground">
+                      <div className="flex flex-col items-center gap-1">
+                        <AlertTriangle className="h-5 w-5 text-amber-500" />
+                        <span className="text-sm">Failed to load tenant data</span>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ) : !benchmarks?.length ? (
+                  <TableRow>
+                    <TableCell colSpan={2} className="text-center py-6 text-muted-foreground text-sm">
+                      No tenant data available
+                    </TableCell>
+                  </TableRow>
                 ) : (
                   benchmarks?.map((tenant: any) => (
                     <TableRow key={tenant.orgId} className="group cursor-pointer">
@@ -250,27 +292,37 @@ export default function GlobalComplianceHub() {
         </Card>
       </div>
 
-      {/* AI Platform Suggestion */}
-      <Card className="border-none bg-primary/5 shadow-inner">
-        <CardContent className="p-6">
-          <div className="flex items-start gap-4">
-            <div className="mt-1 p-2 bg-primary/10 rounded-full">
-              <TrendingUp className="h-5 w-5 text-primary" />
-            </div>
-            <div className="space-y-1">
-              <h4 className="font-semibold text-primary">AI Strategy Suggestion</h4>
-              <p className="text-sm text-muted-foreground">
-                We've noticed a significant spike in <span className="font-bold text-foreground">Access Control (AC-2)</span> gaps across the new batch of TISAX tenants. 
-                I recommend triggering a platform-wide remediation template update for this control to assist these customers automatically.
-              </p>
-              <div className="pt-2 flex gap-2">
-                <Button size="sm" variant="outline" className="text-xs h-8">Ignore</Button>
-                <Button size="sm" className="text-xs h-8">Generate Platform Template</Button>
+      {/* AI Platform Suggestion — derived from top gap trend */}
+      {!trendsLoading && !trendsError && gapTrends?.length > 0 && (() => {
+        const topGap = gapTrends[0];
+        return (
+          <Card className="border-none bg-primary/5 shadow-inner">
+            <CardContent className="p-6">
+              <div className="flex items-start gap-4">
+                <div className="mt-1 p-2 bg-primary/10 rounded-full">
+                  <TrendingUp className="h-5 w-5 text-primary" />
+                </div>
+                <div className="space-y-1">
+                  <h4 className="font-semibold text-primary">AI Strategy Suggestion</h4>
+                  <p className="text-sm text-muted-foreground">
+                    Systemic gap detected in{" "}
+                    <span className="font-bold text-foreground font-mono">{topGap.controlId}</span>
+                    {" "}— affecting {topGap.occurrenceCount} tenant{topGap.occurrenceCount !== 1 ? "s" : ""}.{" "}
+                    {topGap.sampleReasoning
+                      ? `${topGap.sampleReasoning} `
+                      : ""}
+                    Consider triggering a platform-wide remediation template update for this control.
+                  </p>
+                  <div className="pt-2 flex gap-2">
+                    <Button size="sm" variant="outline" className="text-xs h-8">Dismiss</Button>
+                    <Button size="sm" className="text-xs h-8">Generate Platform Template</Button>
+                  </div>
+                </div>
               </div>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+            </CardContent>
+          </Card>
+        );
+      })()}
     </div>
   );
 }

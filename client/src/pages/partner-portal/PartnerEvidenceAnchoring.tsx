@@ -42,7 +42,7 @@ interface PartnerAnchorSummaryResponse {
 }
 
 export default function PartnerEvidenceAnchoring() {
- const { data, isLoading, refetch, isRefetching } = useQuery<PartnerAnchorSummaryResponse>({
+ const { data, isLoading, isError, refetch, isRefetching } = useQuery<PartnerAnchorSummaryResponse>({
  queryKey: ["/api/verification/partner/anchor-summary"]});
 
  const statusBadge = (status: string) => {
@@ -67,7 +67,8 @@ export default function PartnerEvidenceAnchoring() {
  </Button> </div> {isLoading ? (
  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4"> {[1, 2, 3, 4].map((i) => (
  <Card key={i}> <CardHeader className="pb-2"> <Skeleton className="h-4 w-24" /> </CardHeader> <CardContent> <Skeleton className="h-8 w-16" /> </CardContent> </Card> ))}
- </div> ) : (
+ </div> ) : isError ? (
+ <div className="flex items-center justify-center gap-2 py-12 text-destructive" data-testid="error-anchor-data"> <AlertCircle className="h-5 w-5 shrink-0" /> <span className="text-sm">Failed to load anchoring data. Please try again.</span> </div> ) : (
  <> <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4"> <Card> <CardHeader className="flex flex-row items-center justify-between gap-2 pb-2 space-y-0"> <CardTitle className="text-sm font-medium">Active Clients</CardTitle> <Users className="h-4 w-4 text-muted-foreground" /> </CardHeader> <CardContent> <div className="text-2xl font-bold" data-testid="text-active-clients"> {data?.clientsWithActiveAnchoring ?? 0}
  </div> <p className="text-xs text-muted-foreground mt-1"> of {data?.totalClients ?? 0} total clients
  </p> </CardContent> </Card> <Card> <CardHeader className="flex flex-row items-center justify-between gap-2 pb-2 space-y-0"> <CardTitle className="text-sm font-medium">Evidence Items</CardTitle> <FileCheck className="h-4 w-4 text-muted-foreground" /> </CardHeader> <CardContent> <div className="text-2xl font-bold" data-testid="text-total-evidence"> {data?.totalEvidenceItems ?? 0}

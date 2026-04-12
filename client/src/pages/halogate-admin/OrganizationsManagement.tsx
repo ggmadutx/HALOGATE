@@ -84,15 +84,15 @@ const SUBSCRIPTION_TIERS = [
 ];
 
 const INDUSTRIES = [
-  { value: "defi", label: "DeFi" },
-  { value: "nft", label: "NFT" },
-  { value: "exchange", label: "Crypto Exchange" },
-  { value: "wallet", label: "Wallet Provider" },
-  { value: "blockchain_infrastructure", label: "Infrastructure" },
   { value: "fintech", label: "Fintech" },
+  { value: "digital_assets", label: "Digital Assets" },
+  { value: "exchange", label: "Financial Exchange" },
+  { value: "banking", label: "Banking & Payments" },
   { value: "healthcare", label: "Healthcare" },
   { value: "ecommerce", label: "E-Commerce" },
   { value: "saas", label: "SaaS" },
+  { value: "insurance", label: "Insurance" },
+  { value: "infrastructure", label: "Infrastructure" },
 ];
 
 interface CreateOrgFormData {
@@ -139,8 +139,6 @@ export default function OrganizationsManagement() {
         ...data,
         jurisdictions: ["united_states"],
         regulations: ["gdpr", "ccpa"],
-        blockchainTypes: ["public"],
-        primaryChains: ["ethereum"]
       });
     },
     onSuccess: () => {
@@ -300,9 +298,11 @@ export default function OrganizationsManagement() {
                     <span className="text-[10px] font-bold text-muted-foreground/50 uppercase tracking-widest flex items-center gap-1.5">
                       <ShieldAlert className="h-3 w-3" /> Risk Exposure
                     </span>
-                    <span className="text-xs font-mono font-bold text-foreground">42%</span>
+                    <span className="text-xs font-mono font-bold text-foreground">
+                      {org.riskScore != null ? `${org.riskScore}%` : "—"}
+                    </span>
                   </div>
-                  <GlassyProgress value={42} size="sm" color={42 > 50 ? "hsl(var(--destructive))" : undefined} />
+                  <GlassyProgress value={org.riskScore ?? 0} size="sm" color={(org.riskScore ?? 0) > 50 ? "hsl(var(--destructive))" : undefined} />
                 </div>
 
                 <div className="flex items-center justify-between text-[10px] text-muted-foreground/50 font-medium">

@@ -61,10 +61,10 @@ export default function MicaWhitePaper() {
  const [selectedPaper, setSelectedPaper] = useState<MicaWhitePaper | null>(null);
  const [isDetailsOpen, setIsDetailsOpen] = useState(false);
 
- const { data: whitePapersData, isLoading: isLoadingWhitePapers } = useQuery<{ papers: MicaWhitePaper[]; total: number }>({
+ const { data: whitePapersData, isLoading: isLoadingWhitePapers, isError: isErrorWhitePapers } = useQuery<{ papers: MicaWhitePaper[]; total: number }>({
  queryKey: ['/api/mica/white-papers']});
 
- const { data: marketingReviewsData, isLoading: isLoadingReviews } = useQuery<{ reviews: MicaMarketingReview[]; total: number }>({
+ const { data: marketingReviewsData, isLoading: isLoadingReviews, isError: isErrorReviews } = useQuery<{ reviews: MicaMarketingReview[]; total: number }>({
  queryKey: ['/api/mica/marketing-reviews']});
  
  // Ensure data is always an array

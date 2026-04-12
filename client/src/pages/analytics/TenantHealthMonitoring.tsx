@@ -74,15 +74,15 @@ export default function TenantHealthMonitoring() {
  const { toast } = useToast();
  const queryClient = useQueryClient();
 
- const { data: healthResponse, isLoading: healthLoading } = useQuery<{ data: TenantHealth[]; pagination: any }>({
+ const { data: healthResponse, isLoading: healthLoading, isError: healthError } = useQuery<{ data: TenantHealth[]; pagination: any }>({
  queryKey: ["/api/platform/tenants/health-quick"]});
  
  const healthData = healthResponse?.data || [];
 
- const { data: anomalies, isLoading: anomaliesLoading } = useQuery<Anomaly[]>({
+ const { data: anomalies, isLoading: anomaliesLoading, isError: anomaliesError } = useQuery<Anomaly[]>({
  queryKey: ["/api/platform/tenants/anomalies"]});
 
- const { data: isolationChecks, isLoading: isolationLoading } = useQuery<IsolationCheck[]>({
+ const { data: isolationChecks, isLoading: isolationLoading, isError: isolationError } = useQuery<IsolationCheck[]>({
  queryKey: ["/api/platform/tenants/isolation-checks"]});
 
  const throttleMutation = useMutation({

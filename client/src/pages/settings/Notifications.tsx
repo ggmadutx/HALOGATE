@@ -94,13 +94,13 @@ export default function Notifications() {
  const [selectedNotification, setSelectedNotification] = useState<CombinedNotification | null>(null);
 
  // Fetch all three notification types
- const { data: notificationsRaw, isLoading } = useQuery<any>({
+ const { data: notificationsRaw, isLoading, isError: isErrorNotifications } = useQuery<any>({
  queryKey: ["/api/notifications"]});
 
- const { data: crossPortalData, isLoading: crossPortalLoading } = useQuery<{ notifications: CrossPortalNotification[] }>({
+ const { data: crossPortalData, isLoading: crossPortalLoading, isError: isErrorCrossPortal } = useQuery<{ notifications: CrossPortalNotification[] }>({
  queryKey: ["/api/cross-portal-notifications"]});
 
- const { data: alertsData, isLoading: alertsLoading } = useQuery<{ alerts: RegulatoryAlert[] }>({
+ const { data: alertsData, isLoading: alertsLoading, isError: isErrorAlerts } = useQuery<{ alerts: RegulatoryAlert[] }>({
  queryKey: ["/api/regulatory-alerts"]});
 
  // Standard notification mutations

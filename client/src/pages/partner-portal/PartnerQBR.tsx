@@ -108,7 +108,7 @@ function formatDuration(minutes: number): string {
  return mins > 0 ? `${hours}h ${mins}m` : `${hours}h`;
 }
 
-export default function PartnerQBR() {
+export default function PartnerQBR({ partnerInfo }: { partnerInfo: PartnerInfo | undefined }) {
  const [activeTab, setActiveTab] = useState<string>("sessions");
  const [statusFilter, setStatusFilter] = useState<string>("all");
  const [selectedSession, setSelectedSession] = useState<ApiQbrSession | null>(null);
@@ -116,12 +116,9 @@ export default function PartnerQBR() {
  const [requestNotes, setRequestNotes] = useState("");
  const { toast } = useToast();
 
- const { data: partnerInfo } = useQuery<PartnerInfo>({
- queryKey: ["/api/my-partner/info"]});
-
  const isGoldOrHigher = partnerInfo?.tier?.toLowerCase() === "gold" || partnerInfo?.tier?.toLowerCase() === "platinum";
 
- const { data: apiSessions, isLoading, error } = useQuery<ApiQbrSession[]>({
+ const { data: apiSessions, isLoading, isError, error } = useQuery<ApiQbrSession[]>({
  queryKey: ["/api/partner/qbr-sessions", partnerInfo?.partnerId],
  enabled: !!partnerInfo?.partnerId && isGoldOrHigher});
 

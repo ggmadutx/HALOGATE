@@ -438,7 +438,7 @@ export default function ClientOnboarding() {
  const { data: phases } = useQuery<OnboardingPhase[]>({
  queryKey: ["/api/platform/onboarding/phases"]});
 
- const { data: onboardings, isLoading } = useQuery<ClientOnboarding[]>({
+ const { data: onboardings, isLoading, isError } = useQuery<ClientOnboarding[]>({
  queryKey: ["/api/platform/onboarding/clients"]});
 
  const { data: slaTiers } = useQuery<Record<string, any>>({
@@ -447,7 +447,7 @@ export default function ClientOnboarding() {
  const { data: regions } = useQuery<Record<string, any>>({
  queryKey: ["/api/platform/onboarding/regions"]});
 
- const { data: invitations, isLoading: invitationsLoading } = useQuery<ClientInvitation[]>({
+ const { data: invitations, isLoading: invitationsLoading, isError: invitationsError } = useQuery<ClientInvitation[]>({
  queryKey: ["/api/invitations"],
  enabled: activeTab === "invitations"});
 
@@ -459,19 +459,19 @@ export default function ClientOnboarding() {
  queryKey: ["/api/platform/communications/stats"],
  enabled: activeTab === "qbr-reports" || activeTab === "surveys" || activeTab === "reminders"});
 
- const { data: qbrs = [], isLoading: qbrsLoading } = useQuery<QBRReport[]>({
+ const { data: qbrs = [], isLoading: qbrsLoading, isError: qbrsError } = useQuery<QBRReport[]>({
  queryKey: ["/api/platform/communications/qbrs"],
  enabled: activeTab === "qbr-reports"});
 
- const { data: surveys = [], isLoading: surveysLoading } = useQuery<PostOnboardingSurvey[]>({
+ const { data: surveys = [], isLoading: surveysLoading, isError: surveysError } = useQuery<PostOnboardingSurvey[]>({
  queryKey: ["/api/platform/communications/surveys"],
  enabled: activeTab === "surveys"});
 
- const { data: reminders = [], isLoading: remindersLoading } = useQuery<CommunicationReminder[]>({
+ const { data: reminders = [], isLoading: remindersLoading, isError: remindersError } = useQuery<CommunicationReminder[]>({
  queryKey: ["/api/platform/communications/reminders"],
  enabled: activeTab === "reminders"});
 
- const { data: tickets = [], isLoading: ticketsLoading } = useQuery<AutomationTicket[]>({
+ const { data: tickets = [], isLoading: ticketsLoading, isError: ticketsError } = useQuery<AutomationTicket[]>({
  queryKey: ["/api/platform/communications/tickets"],
  enabled: activeTab === "reminders"});
 

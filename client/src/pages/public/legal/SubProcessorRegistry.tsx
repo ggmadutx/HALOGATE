@@ -141,7 +141,7 @@ export default function SubProcessorRegistry() {
  </Badge> <div className="flex items-center gap-4 mb-4"> <Button variant="ghost" size="icon" data-testid="button-back" asChild aria-label="Go back"><Link href="/"> <ArrowLeft className="h-5 w-5" /> </Link></Button> <h1 className="text-4xl font-bold text-[#E8EEF2]"> Sub-Processor Registry
  </h1> </div> <p className="text-lg text-[#A0B1C0] mb-4"> Public registry of data sub-processors in accordance with GDPR Article 28(2) requirements.
  All sub-processors are contractually bound to protect your data and maintain appropriate security measures.
- </p> <p className="text-sm text-[#A0B1C0]"> <strong className="text-[#E8EEF2]">Last Updated:</strong> March 2026 | <strong className="text-[#E8EEF2]">Total Sub-Processors:</strong> {subProcessors.length}
+ </p> <p className="text-sm text-[#A0B1C0]"> <strong className="text-[#E8EEF2]">Last Updated:</strong> April 2026 | <strong className="text-[#E8EEF2]">Total Sub-Processors:</strong> {subProcessors.length}
  </p> </div> </section> <section className="py-12 px-4 sm:px-6 border-t border-[#2D3F54]"> <div className="max-w-6xl mx-auto"> <Alert className="mb-8 bg-amber-500/10 border-amber-500/30"> <AlertCircle className="h-4 w-4 text-amber-400" /> <AlertTitle className="text-amber-400">30-Day Advance Notice</AlertTitle> <AlertDescription className="text-[#A0B1C0]"> You will receive 30 days advance notice before we engage any new sub-processor,
  with a 14-day objection period. You may object based on data protection concerns.
  </AlertDescription> </Alert> <Card className="mb-8 bg-[#1A2332] border-[#2D3F54]"> <CardHeader> <CardTitle className="flex items-center gap-2 text-[#E8EEF2]"> <Mail className="h-5 w-5 text-[#64FFDA]" /> Subscribe to Change Notifications

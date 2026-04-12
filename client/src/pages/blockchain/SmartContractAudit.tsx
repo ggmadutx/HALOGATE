@@ -59,7 +59,7 @@ export default function SmartContractAuditPage() {
  const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
  const { toast } = useToast();
 
- const { data: audits, isLoading } = useQuery<SmartContractAudit[]>({
+ const { data: audits, isLoading, isError } = useQuery<SmartContractAudit[]>({
  queryKey: ["/api/smart-contract-audits"]});
 
  const form = useForm<InsertSmartContractAudit>({

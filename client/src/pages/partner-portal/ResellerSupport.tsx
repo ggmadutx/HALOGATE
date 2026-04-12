@@ -99,7 +99,7 @@ export default function ResellerSupport() {
  const [clientFilter, setClientFilter] = useState<string>("all");
  const { toast } = useToast();
 
- const { data: tickets, isLoading } = useQuery<(SupportTicket & { orgName?: string })[]>({
+ const { data: tickets, isLoading, isError } = useQuery<(SupportTicket & { orgName?: string })[]>({
  queryKey: ["/api/support/tickets"]});
 
  const { data: ticketStats } = useQuery<{
@@ -237,7 +237,8 @@ export default function ResellerSupport() {
  </SelectContent> </Select> </div> </div> </CardHeader> <CardContent className="space-y-4"> <Tabs value={statusFilter} onValueChange={setStatusFilter}> <TabsList data-testid="tabs-status-filter"> <TabsTrigger value="all" data-testid="tab-all">All</TabsTrigger> <TabsTrigger value="open" data-testid="tab-open">Open</TabsTrigger> <TabsTrigger value="in_progress" data-testid="tab-in-progress">In Progress</TabsTrigger> <TabsTrigger value="resolved" data-testid="tab-resolved">Resolved</TabsTrigger> </TabsList> </Tabs> {isLoading ? (
  <div className="space-y-4"> {[1, 2, 3].map((i) => (
  <Skeleton key={i} className="h-24 w-full" /> ))}
- </div> ) : filteredTickets.length > 0 ? (
+ </div> ) : isError ? (
+ <div className="flex items-center justify-center gap-2 py-8 text-destructive" data-testid="error-tickets"> <AlertTriangle className="h-5 w-5 shrink-0" /> <span className="text-sm">Failed to load support tickets. Please try again.</span> </div> ) : filteredTickets.length > 0 ? (
  <div className="space-y-3"> {filteredTickets.map((ticket) => {
  const slaIndicator = getSlaIndicator(ticket.slaResponseDeadline, ticket.slaBreached);
  return (

@@ -316,12 +316,21 @@ function BulkAssignDialog({ open, onOpenChange, programs }: { open: boolean; onO
 function TrainingProgramsTab() {
  const [addOpen, setAddOpen] = useState(false);
 
- const { data, isLoading } = useQuery<ApiResponse<TrainingProgram[]>>({
+ const { data, isLoading, isError } = useQuery<ApiResponse<TrainingProgram[]>>({
  queryKey: ["/api/security-training/programs"]});
 
  const programs = data?.data || [];
 
  if (isLoading) return <LoadingSkeleton />;
+
+ if (isError) {
+   return (
+     <div className="flex items-center justify-center gap-2 py-12 text-destructive" data-testid="error-state">
+       <AlertTriangle className="h-5 w-5" />
+       <span>Failed to load data. Please refresh the page.</span>
+     </div>
+   );
+ };
 
  return (
  <div className="space-y-4" data-testid="tab-training-programs"> <Card> <CardHeader className="flex flex-row items-center justify-between gap-2 flex-wrap"> <CardTitle className="text-lg" data-testid="text-programs-title">Training Programs</CardTitle> <Button onClick={() => setAddOpen(true)} data-testid="button-add-program"> <Plus className="h-4 w-4 mr-2" /> Add Program
@@ -346,7 +355,7 @@ function CompletionsTab() {
  const [recordOpen, setRecordOpen] = useState(false);
  const [assignOpen, setAssignOpen] = useState(false);
 
- const { data: completionsData, isLoading: completionsLoading } = useQuery<ApiResponse<TrainingCompletion[]>>({
+ const { data: completionsData, isLoading: completionsLoading, isError: completionsError } = useQuery<ApiResponse<TrainingCompletion[]>>({
  queryKey: ["/api/security-training/completions"]});
 
  const { data: programsData } = useQuery<ApiResponse<TrainingProgram[]>>({
@@ -356,6 +365,15 @@ function CompletionsTab() {
  const programs = programsData?.data || [];
 
  if (completionsLoading) return <LoadingSkeleton />;
+
+ if (completionsError) {
+   return (
+     <div className="flex items-center justify-center gap-2 py-12 text-destructive" data-testid="error-state">
+       <AlertTriangle className="h-5 w-5" />
+       <span>Failed to load data. Please refresh the page.</span>
+     </div>
+   );
+ };
 
  const sortedCompletions = [...completions].sort((a, b) => {
  if (a.status === "overdue" && b.status !== "overdue") return -1;
@@ -428,16 +446,25 @@ function CompletionsTab() {
 }
 
 function EffectivenessTab() {
- const { data: summaryData, isLoading: summaryLoading } = useQuery<ApiResponse<TrainingSummary>>({
+ const { data: summaryData, isLoading: summaryLoading, isError: summaryError } = useQuery<ApiResponse<TrainingSummary>>({
  queryKey: ["/api/security-training/summary"]});
 
- const { data: programsData, isLoading: programsLoading } = useQuery<ApiResponse<TrainingProgram[]>>({
+ const { data: programsData, isLoading: programsLoading, isError: programsError } = useQuery<ApiResponse<TrainingProgram[]>>({
  queryKey: ["/api/security-training/programs"]});
 
- const { data: completionsData, isLoading: completionsLoading } = useQuery<ApiResponse<TrainingCompletion[]>>({
+ const { data: completionsData, isLoading: completionsLoading, isError: completionsError } = useQuery<ApiResponse<TrainingCompletion[]>>({
  queryKey: ["/api/security-training/completions"]});
 
  if (summaryLoading || programsLoading || completionsLoading) return <LoadingSkeleton />;
+
+ if (summaryError || programsError || completionsError) {
+   return (
+     <div className="flex items-center justify-center gap-2 py-12 text-destructive" data-testid="error-state">
+       <AlertTriangle className="h-5 w-5" />
+       <span>Failed to load data. Please refresh the page.</span>
+     </div>
+   );
+ };
 
  const summary = summaryData?.data || { totalPrograms: 0, totalAssigned: 0, totalCompleted: 0, completionRate: 0, overdueCount: 0 };
  const programs = programsData?.data || [];
@@ -465,7 +492,7 @@ function EffectivenessTab() {
 }
 
 export default function SecurityTraining() {
- const { data: summaryData, isLoading } = useQuery<ApiResponse<TrainingSummary>>({
+ const { data: summaryData, isLoading, isError } = useQuery<ApiResponse<TrainingSummary>>({
  queryKey: ["/api/security-training/summary"]});
 
  const summary = summaryData?.data || { totalPrograms: 0, totalAssigned: 0, totalCompleted: 0, completionRate: 0, overdueCount: 0 };

@@ -30,7 +30,8 @@ import {
   RefreshCw,
   Rocket,
   Target,
-  TrendingUp
+  TrendingUp,
+  AlertTriangle
 } from "lucide-react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import type { AchievementDefinition } from "@shared/schema";
@@ -160,7 +161,7 @@ function CategoryProgress({ achievements, category }: { achievements: Achievemen
 export default function Achievements() {
  const [activeTab, setActiveTab] = useState("all");
 
- const { data, isLoading } = useQuery<AchievementsResponse>({
+ const { data, isLoading, isError } = useQuery<AchievementsResponse>({
  queryKey: ["/api/achievements"]});
 
  const checkMutation = useMutation({
@@ -183,6 +184,15 @@ export default function Achievements() {
  <div className="space-y-6"> <Skeleton className="h-32 w-full" /> <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4"> {[1, 2, 3, 4].map(i => <Skeleton key={i} className="h-24" />)}
  </div> <div className="grid grid-cols-1 md:grid-cols-2 gap-4"> {[1, 2, 3, 4, 5, 6].map(i => <Skeleton key={i} className="h-32" />)}
  </div> </div> );
+ }
+
+ if (isError) {
+   return (
+     <div className="flex items-center justify-center gap-2 py-12 text-destructive" data-testid="error-state">
+       <AlertTriangle className="h-5 w-5" />
+       <span>Failed to load data. Please refresh the page.</span>
+     </div>
+   );
  }
 
  return (

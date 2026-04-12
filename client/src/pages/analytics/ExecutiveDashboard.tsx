@@ -319,16 +319,16 @@ export default function ExecutiveDashboard() {
  const [selectedFramework, setSelectedFramework] = useState<ComplianceScore | null>(null);
  const [breakdownOpen, setBreakdownOpen] = useState(false);
 
- const { data: metrics, isLoading: metricsLoading } = useQuery<ExecutiveMetrics>({
+ const { data: metrics, isLoading: metricsLoading, isError: metricsError } = useQuery<ExecutiveMetrics>({
  queryKey: ["/api/executive-dashboard", "metrics"]});
 
- const { data: complianceScores, isLoading: scoresLoading } = useQuery<ComplianceScore[]>({
+ const { data: complianceScores, isLoading: scoresLoading, isError: scoresError } = useQuery<ComplianceScore[]>({
  queryKey: ["/api/executive-dashboard", "scores"]});
 
- const { data: riskAreas, isLoading: risksLoading } = useQuery<RiskArea[]>({
+ const { data: riskAreas, isLoading: risksLoading, isError: risksError } = useQuery<RiskArea[]>({
  queryKey: ["/api/executive-dashboard", "risks"]});
 
- const { data: trendData, isLoading: trendsLoading } = useQuery<TrendDataPoint[]>({
+ const { data: trendData, isLoading: trendsLoading, isError: trendsError } = useQuery<TrendDataPoint[]>({
  queryKey: ["/api/executive-dashboard", "trends"]});
 
  const exportMutation = useMutation({

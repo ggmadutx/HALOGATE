@@ -15,7 +15,8 @@ import {
   Download,
   BarChart3,
   CheckCircle2,
-  Clock
+  Clock,
+  AlertTriangle
 } from "lucide-react";
 import type { SecurityQuestionnaire } from "@shared/schema";
 
@@ -50,7 +51,7 @@ const maturityColor = (level: string | null) => {
 };
 
 export default function QuestionnaireManagement() {
- const { data: questionnaires = [], isLoading } = useQuery<SecurityQuestionnaire[]>({
+ const { data: questionnaires = [], isLoading, isError } = useQuery<SecurityQuestionnaire[]>({
  queryKey: ["/api/security-questionnaires"]});
 
  const totalCount = questionnaires.length;
@@ -67,7 +68,9 @@ export default function QuestionnaireManagement() {
 
  return (
  <div className="space-y-6" data-testid="questionnaire-management-page"> <div> <h1 className="text-2xl font-semibold flex items-center gap-2" data-testid="text-page-title"> <ClipboardList className="h-6 w-6" /> Questionnaire Management
- </h1> <p className="text-muted-foreground" data-testid="text-page-subtitle">Security questionnaires across all tenants</p> </div> <div className="grid gap-4 md:grid-cols-3"> <Card data-testid="card-total-questionnaires"> <CardHeader className="flex flex-row items-center justify-between gap-4 pb-2"> <CardTitle className="text-sm font-medium">Total Questionnaires</CardTitle> <ClipboardList className="h-4 w-4 text-muted-foreground" /> </CardHeader> <CardContent> <div className="text-2xl font-bold" data-testid="text-total-count">{totalCount}</div> <p className="text-xs text-muted-foreground mt-1">{completedCount} completed</p> </CardContent> </Card> <Card data-testid="card-avg-score"> <CardHeader className="flex flex-row items-center justify-between gap-4 pb-2"> <CardTitle className="text-sm font-medium">Average Score</CardTitle> <BarChart3 className="h-4 w-4 text-muted-foreground" /> </CardHeader> <CardContent> <div className="text-2xl font-bold" data-testid="text-avg-score">{avgScore}%</div> <p className="text-xs text-muted-foreground mt-1">Across all submissions</p> </CardContent> </Card> <Card data-testid="card-completion-rate"> <CardHeader className="flex flex-row items-center justify-between gap-4 pb-2"> <CardTitle className="text-sm font-medium">Completion Rate</CardTitle> <CheckCircle2 className="h-4 w-4 text-muted-foreground" /> </CardHeader> <CardContent> <div className="text-2xl font-bold" data-testid="text-completion-rate">{completionRate}%</div> <p className="text-xs text-muted-foreground mt-1">{completedCount} of {totalCount} completed</p> </CardContent> </Card> </div> <Card data-testid="card-questionnaires-table"> <CardHeader> <CardTitle>All Questionnaires</CardTitle> </CardHeader> <CardContent> {questionnaires.length === 0 ? (
+ </h1> <p className="text-muted-foreground" data-testid="text-page-subtitle">Security questionnaires across all tenants</p> </div> <div className="grid gap-4 md:grid-cols-3"> <Card data-testid="card-total-questionnaires"> <CardHeader className="flex flex-row items-center justify-between gap-4 pb-2"> <CardTitle className="text-sm font-medium">Total Questionnaires</CardTitle> <ClipboardList className="h-4 w-4 text-muted-foreground" /> </CardHeader> <CardContent> <div className="text-2xl font-bold" data-testid="text-total-count">{totalCount}</div> <p className="text-xs text-muted-foreground mt-1">{completedCount} completed</p> </CardContent> </Card> <Card data-testid="card-avg-score"> <CardHeader className="flex flex-row items-center justify-between gap-4 pb-2"> <CardTitle className="text-sm font-medium">Average Score</CardTitle> <BarChart3 className="h-4 w-4 text-muted-foreground" /> </CardHeader> <CardContent> <div className="text-2xl font-bold" data-testid="text-avg-score">{avgScore}%</div> <p className="text-xs text-muted-foreground mt-1">Across all submissions</p> </CardContent> </Card> <Card data-testid="card-completion-rate"> <CardHeader className="flex flex-row items-center justify-between gap-4 pb-2"> <CardTitle className="text-sm font-medium">Completion Rate</CardTitle> <CheckCircle2 className="h-4 w-4 text-muted-foreground" /> </CardHeader> <CardContent> <div className="text-2xl font-bold" data-testid="text-completion-rate">{completionRate}%</div> <p className="text-xs text-muted-foreground mt-1">{completedCount} of {totalCount} completed</p> </CardContent> </Card> </div> <Card data-testid="card-questionnaires-table"> <CardHeader> <CardTitle>All Questionnaires</CardTitle> </CardHeader> <CardContent> {isLoading ? (
+ <div className="space-y-3"> {[1, 2, 3].map((i) => <Skeleton key={i} className="h-12 w-full" />)} </div> ) : isError ? (
+ <div className="flex flex-col items-center justify-center py-12 text-center"> <AlertTriangle className="h-10 w-10 text-amber-500 mb-3" /> <p className="text-sm font-medium">Failed to load questionnaires</p> </div> ) : questionnaires.length === 0 ? (
  <div className="flex flex-col items-center justify-center py-12 text-center"> <ClipboardList className="h-10 w-10 text-muted-foreground mb-3" /> <p className="text-muted-foreground">No questionnaires submitted yet</p> </div> ) : (
  <Table> <TableHeader> <TableRow> <TableHead>Company Name</TableHead> <TableHead>Industry</TableHead> <TableHead>Overall Score</TableHead> <TableHead>Maturity Level</TableHead> <TableHead>Status</TableHead> <TableHead>Date</TableHead> <TableHead className="text-right">Actions</TableHead> </TableRow> </TableHeader> <TableBody> {questionnaires.map((q) => (
  <TableRow key={q.id} data-testid={`row-questionnaire-${q.id}`}> <TableCell className="font-medium" data-testid={`text-company-${q.id}`}> {q.companyName || "—"}

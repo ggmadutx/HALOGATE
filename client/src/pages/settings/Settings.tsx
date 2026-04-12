@@ -117,13 +117,13 @@ function TeamManagement() {
  const [removingMember, setRemovingMember] = useState<TeamMember | null>(null);
  const [showRemoveDialog, setShowRemoveDialog] = useState(false);
 
- const { data: teamMembers, isLoading: loadingMembers } = useQuery<TeamMember[]>({
+ const { data: teamMembers, isLoading: loadingMembers, isError: errorMembers } = useQuery<TeamMember[]>({
  queryKey: ["/api/team"]});
 
- const { data: invitations, isLoading: loadingInvitations } = useQuery<TeamInvitation[]>({
+ const { data: invitations, isLoading: loadingInvitations, isError: errorInvitations } = useQuery<TeamInvitation[]>({
  queryKey: ["/api/team/invitations"]});
 
- const { data: seatUsage, isLoading: loadingSeatUsage } = useQuery<SeatUsage>({
+ const { data: seatUsage, isLoading: loadingSeatUsage, isError: errorSeatUsage } = useQuery<SeatUsage>({
  queryKey: ["/api/team/seat-usage"]});
 
  const createInviteMutation = useMutation({
@@ -477,7 +477,7 @@ function TimeZoneSettings() {
  const { toast } = useToast();
  const [currentTime, setCurrentTime] = useState<string>("");
  
- const { data: orgProfile, isLoading } = useQuery<{ timezone?: string }>({
+ const { data: orgProfile, isLoading, isError } = useQuery<{ timezone?: string }>({
  queryKey: ["/api/org-profile"]});
  
  const updateTimezoneMutation = useMutation({
@@ -605,7 +605,7 @@ const complianceBadgeColors: Record<string, string> = {
 function DataResidency() {
  const { toast } = useToast();
  
- const { data: orgProfile, isLoading } = useQuery<{ dataRegion?: string }>({
+ const { data: orgProfile, isLoading, isError } = useQuery<{ dataRegion?: string }>({
  queryKey: ["/api/org-profile"]});
  
  const updateRegionMutation = useMutation({

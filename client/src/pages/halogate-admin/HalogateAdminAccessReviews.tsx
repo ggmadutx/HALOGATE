@@ -395,7 +395,7 @@ export default function HalogateAdminAccessReviews() {
  const [activeTab, setActiveTab] = useState("campaigns");
  const { toast } = useToast();
 
- const { data: stats, isLoading: statsLoading } = useQuery<AccessReviewStats>({
+ const { data: stats, isLoading: statsLoading, isError: statsError } = useQuery<AccessReviewStats>({
  queryKey: ["/api/access-reviews/stats", { adminPortal: true }],
  queryFn: async () => {
  const res = await fetch("/api/access-reviews/stats?adminPortal=true", {
@@ -404,7 +404,7 @@ export default function HalogateAdminAccessReviews() {
  return res.json();
  }});
 
- const { data: campaigns, isLoading: campaignsLoading, refetch: refetchCampaigns } = useQuery<AccessReviewCampaign[]>({
+ const { data: campaigns, isLoading: campaignsLoading, isError: campaignsError, refetch: refetchCampaigns } = useQuery<AccessReviewCampaign[]>({
  queryKey: ["/api/access-reviews/campaigns", { adminPortal: true }],
  queryFn: async () => {
  const res = await fetch("/api/access-reviews/campaigns?adminPortal=true", {
@@ -413,7 +413,7 @@ export default function HalogateAdminAccessReviews() {
  return res.json();
  }});
 
- const { data: inactiveStaff, isLoading: inactiveLoading } = useQuery<InactiveStaff[]>({
+ const { data: inactiveStaff, isLoading: inactiveLoading, isError: inactiveError } = useQuery<InactiveStaff[]>({
  queryKey: ["/api/access-reviews/inactive-users", { adminPortal: true }],
  queryFn: async () => {
  const res = await fetch("/api/access-reviews/inactive-users?adminPortal=true", {
@@ -483,7 +483,8 @@ export default function HalogateAdminAccessReviews() {
  </TabsTrigger> </TabsList> <TabsContent value="campaigns" className="space-y-4"> <Card data-testid="card-staff-campaigns-list"> <CardHeader> <CardTitle>Staff Review Campaigns</CardTitle> <CardDescription>Manage access review campaigns</CardDescription> </CardHeader> <CardContent> {campaignsLoading ? (
  <div className="space-y-4"> {[1, 2, 3].map((i) => (
  <Skeleton key={i} className="h-16 w-full" /> ))}
- </div> ) : campaigns && campaigns.length > 0 ? (
+ </div> ) : campaignsError ? (
+ <div className="text-center py-8 text-muted-foreground"> <AlertTriangle className="h-8 w-8 mx-auto mb-2 text-amber-500" /> <p className="text-sm font-medium">Failed to load campaigns</p> <Button variant="outline" size="sm" className="mt-3" onClick={() => refetchCampaigns()}><RefreshCw className="h-3 w-3 mr-1" /> Retry</Button> </div> ) : campaigns && campaigns.length > 0 ? (
  <Table> <TableHeader> <TableRow> <TableHead>Campaign Name</TableHead> <TableHead>Status</TableHead> <TableHead>Duration</TableHead> <TableHead>Progress</TableHead> <TableHead className="text-right">Actions</TableHead> </TableRow> </TableHeader> <TableBody> {campaigns.map((campaign) => {
  const total = (campaign.certifiedCount || 0) + (campaign.revokedCount || 0) + (campaign.pendingCount || 0);
  const completed = (campaign.certifiedCount || 0) + (campaign.revokedCount || 0);
@@ -517,7 +518,8 @@ export default function HalogateAdminAccessReviews() {
  </CardTitle> <CardDescription>Halogate staff who haven't logged in recently</CardDescription> </CardHeader> <CardContent> {inactiveLoading ? (
  <div className="space-y-4"> {[1, 2, 3].map((i) => (
  <Skeleton key={i} className="h-16 w-full" /> ))}
- </div> ) : inactiveStaff && inactiveStaff.length > 0 ? (
+ </div> ) : inactiveError ? (
+ <div className="text-center py-8 text-muted-foreground"> <AlertTriangle className="h-8 w-8 mx-auto mb-2 text-amber-500" /> <p className="text-sm font-medium">Failed to load inactive staff data</p> </div> ) : inactiveStaff && inactiveStaff.length > 0 ? (
  <Table> <TableHeader> <TableRow> <TableHead>Staff Member</TableHead> <TableHead>Role</TableHead> <TableHead>Status</TableHead> <TableHead>Days Inactive</TableHead> <TableHead>Last Login</TableHead> </TableRow> </TableHeader> <TableBody> {inactiveStaff.map((staff) => (
  <TableRow key={staff.id} data-testid={`row-inactive-staff-${staff.id}`}> <TableCell> <div> <div className="font-medium">{staff.firstName} {staff.lastName}</div> <div className="text-sm text-muted-foreground">{staff.email}</div> </div> </TableCell> <TableCell> <div className="flex items-center gap-2"> {roleIcons[staff.role || "readonly"]}
  <Badge variant="outline" className={roleColors[staff.role || "readonly"] || roleColors.readonly}> {formatStatus(staff.role || "readonly")}
