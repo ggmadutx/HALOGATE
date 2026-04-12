@@ -1,1 +1,9 @@
+# Import common profile variables if missing (fixes GUI Git client issues)
+export PATH="$PATH:/usr/local/bin:/opt/homebrew/bin"
+
+if ! command -v npm &> /dev/null; then
+  echo "npm could not be found. Please ensure Node.js is installed."
+  exit 1
+fi
+
 npm test

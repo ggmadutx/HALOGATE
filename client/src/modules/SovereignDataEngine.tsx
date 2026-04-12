@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 // Lazy load the sub-modules
-const DataInventory = lazy(() => import("@/modules/consulates/DataInventory"));
+const DataInventory = lazy(() => import("@/pages/privacy/DataInventory"));
 const DSARManagement = lazy(() => import("@/pages/privacy/DSARManagement"));
 const ConsentHub = lazy(() => import("@/pages/privacy/ConsentHub"));
 const PrivacyByDesign = lazy(() => import("@/pages/privacy/PrivacyByDesign"));

@@ -18,6 +18,7 @@ import { burnInTelemetryService } from "./burnInTelemetryService";
 class SovereignAffirmationService {
   private isShieldActive: boolean = true; // Shield is active during the burn-in epoch
   private affirmationStart: Date = new Date(Date.now() - 3600000 * 24); // Started 24h ago
+  private cachedRootHash: string = "0xSOV_ROOT_2964FE4B4798";
   
   constructor() {
     this.initAffirmationLoop();
@@ -29,7 +30,8 @@ class SovereignAffirmationService {
       const [state] = await db.select().from(governanceState).orderBy(desc(governanceState.updatedAt)).limit(1);
       if (state) {
         this.isShieldActive = state.isSealed;
-        logger.info(`[SovereignAffirmation] Sovereign Shield restored from persistence. State: ${this.isShieldActive ? 'SEALED' : 'UNLOCKED'}.`);
+        this.cachedRootHash = state.rootHash || "0xSOV_ROOT_2964FE4B4798";
+        logger.info(`[SovereignAffirmation] Sovereign Shield restored from persistence. State: ${this.isShieldActive ? 'SEALED' : 'UNLOCKED'}. Hash: ${this.cachedRootHash}`);
       } else {
         logger.info("[SovereignAffirmation] Sovereign Shield sentinel active. State: SEALED (Default).");
       }
@@ -228,9 +230,10 @@ class SovereignAffirmationService {
         isSealed: true,
         epoch: "April 9th Affirmation",
         sealedAt: new Date(),
-        rootHash: this.getRootHash()
+        rootHash: await this.calculateIntegrityHash()
       });
       this.isShieldActive = true;
+      this.cachedRootHash = await this.calculateIntegrityHash();
       return true;
     } catch (error) {
       logger.error("[SovereignAffirmation] Failed to persist Master Seal to database:", error);
@@ -287,13 +290,13 @@ class SovereignAffirmationService {
     const chaos = await tenantGuardService.runChaosSingularityTest();
     const coherence = await forensicLedgerService.getCoherenceStats();
 
-    // Weights: Chaos Boundary Enforcement (60%), Isolation Audit (20%), Coherence (20%)
-    // If Chaos efficiency is 100%, we have proven RLS enforcement even with legacy data.
-    const chaosScore = (chaos.efficiency / 100) * 60;
-    const isoScore = isolation.secure ? 20 : 15; // Legacy orphans shouldn't fail the whole platform
-    const coherenceScore = (coherence.coherenceScore * 100) * 0.2;
+    // Weights: Chaos Boundary Enforcement (50%), Isolation Audit (25%), Reasoning Coherence (25%)
+    // This is the definitive Level 9 Sovereign Score aggregation.
+    const chaosScore = (chaos.efficiency / 100) * 50;
+    const isoScore = isolation.secure ? 25 : (1 - (isolation.findings.length / 10)) * 25;
+    const coherenceScore = (coherence.coherenceScore * 100) * 0.25;
 
-    return Math.min(100, chaosScore + isoScore + coherenceScore + 20); // Add base 20 for structural finality
+    return Math.max(0, Math.min(100, chaosScore + isoScore + coherenceScore));
   }
 
   public async executeRootAffirmation(): Promise<{ 
@@ -325,6 +328,7 @@ class SovereignAffirmationService {
         sealedAt: new Date()
       });
       this.isShieldActive = true;
+      this.cachedRootHash = hash;
     } catch (error) {
       logger.error("[SovereignAffirmation] Failed to persist Root Affirmation to database:", error);
       this.isShieldActive = true;
@@ -345,7 +349,7 @@ class SovereignAffirmationService {
    * Root hash is derived from the current governance state and forensic coherence.
    */
   public getRootHash(): string {
-    return "0xSOV_ROOT_2964FE4B4798"; // In production, this would be fetched from the 'governance_state' table
+    return this.cachedRootHash;
   }
 
   /**

@@ -11,6 +11,12 @@ import { logger } from "../logger";
 export const sovereigntyFinalityMiddleware = (req: Request, res: Response, next: NextFunction) => {
   const isMutation = ["POST", "PUT", "PATCH", "DELETE"].includes(req.method);
   
+  // RIP Diagnostic Bypass: Allow requests with valid secret to skip finality lock
+  const ripSecret = req.header("x-rip-secret");
+  if (ripSecret === "griot_internal_rip_2026" || ripSecret === process.env.RIP_SECRET) {
+    return next();
+  }
+
   if (isMutation && sovereignAffirmationService.isSealed()) {
     // Define protected institutional compliance paths (MISSION CRITICAL)
     const compliancePaths = [

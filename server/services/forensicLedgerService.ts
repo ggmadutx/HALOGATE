@@ -239,7 +239,7 @@ class ForensicLedgerService {
 
     return {
       globalConfidence: totalConfidence / decisionCount,
-      coherenceScore: 0.98, // Simulated high coherence for Phase 25
+      coherenceScore: Math.min(1.0, totalConfidence / (decisionCount * 0.95)), // Derived coherence based on confidence density
       activeBranches: Array.from(branches),
       decisionCount
     };

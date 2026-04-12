@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import type { Express, Request, Response, RequestHandler } from "express";
 import { storage } from "../storage";
 import { isAuthenticated } from "./shared/middleware";
@@ -776,7 +777,7 @@ export function registerResellerPipelineRoutes(app: Express): void {
       ));
 
       const auditPackage = {
-        packageId: `audit-pack-${Date.now()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`,
+        packageId: `audit-pack-${Date.now()}-${randomUUID().slice(0, 4).toUpperCase()}`,
         generatedAt: new Date().toISOString(),
         contractName,
         language,
@@ -801,7 +802,7 @@ export function registerResellerPipelineRoutes(app: Express): void {
           manifest: `sha256:${require('crypto').createHash('sha256').update(`manifest-${sessionId}`).digest('hex')}`,
         },
         certificate: {
-          id: `HALOGATE-SCA-${Date.now()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`,
+          id: `HALOGATE-SCA-${Date.now()}-${randomUUID().slice(0, 4).toUpperCase()}`,
           issuer: "Halogate Smart Contract Audit System",
           validUntil: new Date(Date.now() + 90 * 24 * 60 * 60 * 1000).toISOString(),
           status: readinessScore >= 70 ? "Audit Ready" : readinessScore >= 40 ? "Needs Remediation" : "Not Ready",
@@ -826,7 +827,7 @@ export function registerResellerPipelineRoutes(app: Express): void {
   app.post("/api/mica-readiness-demo/start", asyncHandler(async (req: Request, res: Response) => {
     try {
       const { entityType } = req.body;
-      const sessionId = `mica-demo-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+      const sessionId = `mica-demo-${Date.now()}-${randomUUID().slice(0, 6)}`;
 
       const entityDetails = {
         CASP: {
@@ -1284,7 +1285,7 @@ export function registerResellerPipelineRoutes(app: Express): void {
     try {
       const { entityType, eligibility, gapAnalysis, capitalCheck, custodyAssessment, submissionPackage } = req.body;
 
-      const certificateNumber = `MICA-CERT-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
+      const certificateNumber = `MICA-CERT-${Date.now().toString(36).toUpperCase()}-${randomUUID().slice(0, 4).toUpperCase()}`;
 
       const overallScore = Math.round(
         (eligibility?.fitAndProperChecks?.overallStatus === "ELIGIBLE" ? 25 : 0) +

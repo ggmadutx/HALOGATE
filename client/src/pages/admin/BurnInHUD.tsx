@@ -81,6 +81,47 @@ export default function BurnInHUD() {
     }
   });
 
+  // 3b. MiCA July Countdown Mutation
+  const micaMutation = useMutation({
+    mutationFn: async () => {
+      const res = await apiRequest("POST", "/api/admin/forge/run-mica-test");
+      if (!res.ok) throw new Error("MiCA Stress Test failed");
+      return res.json();
+    },
+    onSuccess: (data) => {
+      toast({
+        title: "MiCA Stress Test Successful",
+        description: `Triggered ${data.eventCount} regulatory events. System reasoning: NOMINAL.`,
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/forge/burn-in-status"] });
+    },
+    onError: (err: any) => {
+      toast({
+        variant: "destructive",
+        title: "MiCA Execution Error",
+        description: err.message
+      });
+    }
+  });
+
+  // MiCA Countdown logic
+  const [micaTimeLeft, setMicaTimeLeft] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
+  useEffect(() => {
+    const deadline = new Date("2026-07-01T00:00:00");
+    const timer = setInterval(() => {
+      const diff = deadline.getTime() - new Date().getTime();
+      if (diff > 0) {
+        setMicaTimeLeft({
+          days: Math.floor(diff / (1000 * 60 * 60 * 24)),
+          hours: Math.floor((diff / (1000 * 60 * 60)) % 24),
+          minutes: Math.floor((diff / 1000 / 60) % 60),
+          seconds: Math.floor((diff / 1000) % 60),
+        });
+      }
+    }, 1000);
+    return () => clearInterval(timer);
+  }, []);
+
   const downloadCertificateMutation = useMutation({
     mutationFn: async () => {
       const res = await fetch("/api/compliance-enforcement/generate-certificate");
@@ -177,6 +218,23 @@ export default function BurnInHUD() {
             </CardContent>
           </Card>
 
+          <Card className="border-cyan-500/20 bg-muted/20">
+            <CardHeader className="pb-2">
+              <CardDescription className="text-[10px] uppercase font-bold tracking-[0.2em]">MiCA July Countdown</CardDescription>
+              <CardTitle className="text-2xl font-black text-cyan-500 font-mono">
+                {micaTimeLeft.days}d {micaTimeLeft.hours}h {micaTimeLeft.minutes}m
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="flex gap-1">
+                {Array.from({ length: 12 }).map((_, i) => (
+                  <div key={i} className={cn("h-1 flex-1 rounded-full", i < 4 ? "bg-cyan-500" : "bg-slate-800")} />
+                ))}
+              </div>
+              <p className="text-[10px] text-muted-foreground mt-3 uppercase font-medium italic">Final 2026 Regulatory Convergence deadline.</p>
+            </CardContent>
+          </Card>
+
           <Card>
             <CardHeader className="pb-2">
               <CardDescription className="text-[10px] uppercase font-bold tracking-[0.2em]">Shield Status</CardDescription>
@@ -229,14 +287,25 @@ export default function BurnInHUD() {
               </TabsList>
 
               {activeTab === "chaos" && (
-                <Button 
-                  onClick={() => chaosMutation.mutate()}
-                  disabled={chaosMutation.isPending}
-                  className="bg-red-500 hover:bg-red-600 text-white font-bold uppercase tracking-widest text-[10px] py-1 h-8"
-                >
-                  <Activity className="h-3 w-3 mr-2" />
-                  {chaosMutation.isPending ? "Probing..." : "Deploy Chaos Wave"}
-                </Button>
+                <div className="flex gap-2">
+                  <Button 
+                    onClick={() => micaMutation.mutate()}
+                    disabled={micaMutation.isPending}
+                    variant="outline"
+                    className="border-cyan-500/30 hover:bg-cyan-500/5 text-cyan-500 font-bold uppercase tracking-widest text-[10px] py-1 h-8"
+                  >
+                    <Zap className="h-3 w-3 mr-2" />
+                    {micaMutation.isPending ? "Simulating..." : "Trigger MiCA Stress"}
+                  </Button>
+                  <Button 
+                    onClick={() => chaosMutation.mutate()}
+                    disabled={chaosMutation.isPending}
+                    className="bg-red-500 hover:bg-red-600 text-white font-bold uppercase tracking-widest text-[10px] py-1 h-8"
+                  >
+                    <Activity className="h-3 w-3 mr-2" />
+                    {chaosMutation.isPending ? "Probing..." : "Deploy Chaos Wave"}
+                  </Button>
+                </div>
               )}
             </div>
 

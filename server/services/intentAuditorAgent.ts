@@ -12,6 +12,8 @@ class IntentAuditorAgent {
     this.initialize();
   }
 
+  private lastKillSwitchTriggers: Map<string, number> = new Map();
+
   private initialize() {
     logger.info("[IntentAuditor] Behavioral Zero Trust active.");
   }
@@ -30,7 +32,16 @@ class IntentAuditorAgent {
     const isAuthorized = secopsAgent.verifyPrivilege(agentId as any, this.mapTopicToAction(topic));
 
     if (!isAuthorized) {
+      const lastTrigger = this.lastKillSwitchTriggers.get(agentId) || 0;
+      const now = Date.now();
+      
+      if (now - lastTrigger < 30000) {
+        logger.warn(`[IntentAuditor] Cool-down active for Agent [${agentId}]. Suppressing redundant kill-switch.`);
+        return false;
+      }
+
       logger.error(`[IntentAuditor] BLOCKED unauthorized intent: Agent [${agentId}] attempted to publish [${topic}]`);
+      this.lastKillSwitchTriggers.set(agentId, now);
       this.triggerKillSwitch(agentId, topic);
       return false;
     }

@@ -22,7 +22,7 @@
 import crypto from 'crypto';
 import { db } from '../db';
 import { bitcoinAnchors, evidenceVerificationPackages, merkleTrees, merkleProofs } from '@shared/schema';
-import { evidenceChainEntries } from '@shared/schema-audit-phase4';
+import { evidenceChainEntries, evidenceIntegrityVerifications } from '@shared/schema-audit-phase4';
 import { eq, desc, sql, and, inArray } from 'drizzle-orm';
 import { logger } from '../logger';
 import { BitcoinTransactionBuilder } from './bitcoinTransactionBuilder';
@@ -198,9 +198,10 @@ class BitcoinAnchoringService {
       blockHeight = 890000 + crypto.randomInt(0, 10000);
       blockHash = crypto.createHash('sha256').update(`block:${blockHeight}:${metaRoot}`).digest('hex');
       feeSpent = 1500 + crypto.randomInt(0, 3000);
-      status = 'confirmed'; // simulated anchors are "instantly confirmed"
+      status = 'pending'; // Changed for operational fidelity: requires one poller pass
+      confirmations = 0;
       signingMode = 'simulation';
-      logger.info(`[BitcoinAnchoring] Simulation mode — no real tx broadcast (set BTC_KMS_KEY_ID or BTC_WALLET_WIF to enable)`);
+      logger.info(`[BitcoinAnchoring] Simulation mode — no real tx broadcast. Status set to PENDING for poller verification.`);
     }
 
     const [inserted] = await db.insert(bitcoinAnchors).values({
@@ -208,18 +209,18 @@ class BitcoinAnchoringService {
       merkleRoot: metaRoot,
       metaMerkleRoot: metaRoot,
       bitcoinTxId: txId,
-      bitcoinBlockHeight: blockHeight || null,
-      bitcoinBlockHash: blockHash || null,
+      bitcoinBlockHeight: isSimulated ? (890000 + crypto.randomInt(0, 10000)) : (blockHeight || null),
+      bitcoinBlockHash: isSimulated ? crypto.createHash('sha256').update(`block:${Date.now()}`).digest('hex') : (blockHash || null),
       bitcoinBlockTimestamp: isSimulated ? new Date() : null,
       opReturnData,
       anchorCadence: cadence,
       leafCount: tenantRoots.length,
       status,
-      confirmations: isSimulated ? 6 : 0,
+      confirmations: 0,
       feeSpentSats: feeSpent,
       isSimulated,
       signingMode,
-      confirmedAt: isSimulated ? new Date() : null,
+      confirmedAt: null,
     }).returning({ id: bitcoinAnchors.id });
 
     logger.info(
@@ -384,25 +385,32 @@ class BitcoinAnchoringService {
       .from(bitcoinAnchors)
       .where(and(
         eq(bitcoinAnchors.status, 'pending'),
-        eq(bitcoinAnchors.isSimulated, false),
         eq(bitcoinAnchors.anchorType, 'meta_root'),
       ));
 
     if (pending.length === 0) return;
 
-    const builder = BitcoinTransactionBuilder.isConfigured()
-      ? BitcoinTransactionBuilder.fromEnv()
-      : null;
-
     if (!builder) {
-      logger.warn('[BitcoinAnchoring] pollPendingAnchors: neither BTC_KMS_KEY_ID nor BTC_WALLET_WIF configured, skipping');
-      return;
+      logger.debug('[BitcoinAnchoring] pollPendingAnchors: processing simulated anchors only (neither BTC_KMS_KEY_ID nor BTC_WALLET_WIF configured)');
     }
 
     for (const anchor of pending) {
-      if (!anchor.bitcoinTxId) continue;
       try {
-        const status = await builder.getConfirmationStatus(anchor.bitcoinTxId);
+        let status: { confirmations: number; blockHeight?: number; blockHash?: string; blockTimestamp?: Date };
+
+        if (anchor.isSimulated) {
+          // Simulation: instantly reach MIN_CONFIRMATIONS on the first poller pass
+          status = {
+            confirmations: MIN_CONFIRMATIONS,
+            blockHeight: anchor.bitcoinBlockHeight || 895000,
+            blockHash: anchor.bitcoinBlockHash || 'sim-hash',
+            blockTimestamp: anchor.bitcoinBlockTimestamp || new Date(),
+          };
+          logger.info(`[BitcoinAnchoring] Simulation Poller: Confirming anchor ${anchor.id}`);
+        } else {
+          if (!anchor.bitcoinTxId || !builder) continue;
+          status = await builder.getConfirmationStatus(anchor.bitcoinTxId);
+        }
 
         if (status.confirmations >= MIN_CONFIRMATIONS) {
           await db.update(bitcoinAnchors)
@@ -494,6 +502,68 @@ class BitcoinAnchoringService {
       } catch (err: any) {
         logger.warn(`[BitcoinAnchoring] Failed to poll anchor ${anchor.id}: ${err.message}`);
       }
+    }
+  }
+
+  // ─── Verification Heartbeat ──────────────────────────────────────────────────
+
+  /**
+   * Periodically validates the integrity of the evidenceChainEntries per org.
+   * Recalculates chain hashes and compares them to detected values to identify tampering.
+   */
+  async verifyEvidenceChainIntegrity(): Promise<void> {
+    const orgs = await db.execute(sql`SELECT DISTINCT org_profile_id FROM evidence_chain_entries`);
+    const orgRows = Array.isArray(orgs) ? orgs : (orgs as any).rows || [];
+    
+    for (const org of orgRows) {
+      const orgId = org.org_profile_id;
+      if (!orgId) continue;
+
+      const entries = await db.select()
+        .from(evidenceChainEntries)
+        .where(eq(evidenceChainEntries.orgProfileId, orgId))
+        .orderBy(evidenceChainEntries.sequenceNumber);
+
+      if (entries.length === 0) continue;
+
+      let chainIntact = true;
+      let brokenAtSequence: number | null = null;
+      let previousHash: string | null = null;
+
+      for (const entry of entries) {
+        // Content hash walk
+        const computedChainHash = previousHash
+          ? crypto.createHash('sha256').update(previousHash + entry.contentHash).digest('hex')
+          : entry.contentHash;
+
+        if (computedChainHash !== entry.chainHash || entry.previousHash !== previousHash) {
+          chainIntact = false;
+          brokenAtSequence = entry.sequenceNumber;
+          logger.error(`[IntegrityHeartbeat] Chain broken for org ${orgId} at sequence ${entry.sequenceNumber}`);
+          
+          emitPlatformEvent(PLATFORM_EVENTS.BITCOIN_ANCHOR_STALLED, orgId, {
+            type: 'INTEGRITY_VIOLATION',
+            sequenceNumber: entry.sequenceNumber,
+            detail: 'Chain hash mismatch detected'
+          });
+          break;
+        }
+        previousHash = entry.chainHash;
+      }
+
+      const verificationId = `HEARTBEAT-${orgId}-${Date.now()}`;
+      await db.insert(evidenceIntegrityVerifications).values({
+        orgProfileId: orgId,
+        chainId: 'compliance-events',
+        verificationId,
+        entriesVerified: entries.length,
+        chainIntact,
+        brokenAtSequence,
+        verifiedBy: 'system-heartbeat',
+        verificationMethod: 'sequential-hash-walk'
+      });
+
+      logger.info(`[IntegrityHeartbeat] Verification complete for org ${orgId}: ${chainIntact ? 'INTACT' : 'BROKEN'}`);
     }
   }
 

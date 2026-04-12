@@ -30,7 +30,7 @@ const AWS_REGIONS = [
 const CONFIG_VARS: ConfigVar[] = [
   { name: 'DATABASE_URL', category: 'Core', required: true },
   { name: 'SESSION_SECRET', category: 'Core', required: true },
-  { name: 'REDIS_URL', category: 'Core', required: true },
+  { name: 'REDIS_URL', category: 'Core', required: false },
 
   { name: 'AWS_ACCESS_KEY_ID', category: 'AWS', required: true },
   { name: 'AWS_SECRET_ACCESS_KEY', category: 'AWS', required: true },

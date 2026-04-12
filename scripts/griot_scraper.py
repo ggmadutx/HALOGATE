@@ -8,7 +8,7 @@ from datetime import datetime
 # GRIOT REGULATORY INGESTION PIPELINE (RIP)
 # Target: Global Registries (EU MiCA, US SEC, Federal Register)
 
-API_ENDPOINT = "http://localhost:6060/api/regulatory-ingestion/ingest"
+API_ENDPOINT = "http://localhost:5050/api/regulatory-ingestion/ingest"
 API_AUTH_TOKEN = "system-scraper-alpha-7" # In a production environment, use a real API key
 
 def ingest_regulation(data):

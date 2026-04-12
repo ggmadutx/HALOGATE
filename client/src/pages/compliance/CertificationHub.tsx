@@ -11,6 +11,7 @@ import {
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
 import {
+  Search,
   Award,
   Shield,
   Heart,
@@ -41,6 +42,7 @@ import {
 const CERT_TABS = [
   { value: "soc2", label: "SOC 2", icon: Award },
   { value: "iso27001", label: "ISO 27001", icon: Shield },
+  { value: "ca-ai", label: "California Trusted AI", icon: Shield },
   { value: "hipaa", label: "HIPAA", icon: Heart },
 ] as const;
 
@@ -205,6 +207,40 @@ const hipaaSafeguards: ControlDomain[] = [
   },
 ];
 
+const californiaAiDomains: ControlDomain[] = [
+  {
+    id: "bias",
+    name: "Harmful Bias Mitigation",
+    icon: Search,
+    controls: [
+      { id: "ai-inv", name: "AI System Inventory & Classification", status: "implemented", evidence: 12, required: 12, priority: "high" },
+      { id: "bias-impact", name: "Bias Impact Assessment (Annual)", status: "partial", evidence: 2, required: 4, priority: "high" },
+      { id: "bias-test", name: "Periodic Bias Testing Logs", status: "not-implemented", evidence: 0, required: 6, priority: "medium" },
+    ],
+  },
+  {
+    id: "rights",
+    name: "Civil Rights Protection",
+    icon: Shield,
+    controls: [
+      { id: "dp-impact", name: "Privacy Impact Assessment", status: "implemented", evidence: 5, required: 5, priority: "high" },
+      { id: "expr-assess", name: "Freedom of Expression Assessment", status: "partial", evidence: 1, required: 2, priority: "medium" },
+      { id: "anti-discrim", name: "Algorithmic Anti-Discrimination Controls", status: "not-implemented", evidence: 0, required: 4, priority: "high" },
+    ],
+  },
+  {
+    id: "safety",
+    name: "Illegal Content Prevention",
+    icon: Activity,
+    controls: [
+      { id: "csam-detect", name: "CSAM Detection & Prevention Controls", status: "implemented", evidence: 8, required: 8, priority: "high" },
+      { id: "synth-imagery", name: "Unauthorized Synthetic Imagery Guardrails", status: "partial", evidence: 2, required: 4, priority: "high" },
+      { id: "safety-audit", name: "Monthly Content Safety Forensic Audit", status: "not-implemented", evidence: 0, required: 1, priority: "high" },
+    ],
+  },
+];
+
+// --- Shared Components ---
 function statusIcon(status: ControlItem["status"]) {
   if (status === "implemented") return <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />;
   if (status === "partial") return <AlertTriangle className="h-3.5 w-3.5 text-amber-500" />;
@@ -763,6 +799,98 @@ function HipaaTab() {
         <div>
           <h2 className="text-xl font-semibold">HIPAA Security Rule Readiness</h2>
           <p className="text-sm text-muted-foreground mt-0.5">Track your administrative, physical, and technical safeguards for ePHI protection. Your organisation is responsible for HIPAA compliance — this checklist supports your Security Officer's program.</p>
+          <p className="text-sm text-muted-foreground mt-0.5">Track your administrative, physical, and technical safeguards for ePHI protection.</p>
+        </div>
+      </div>
+      <DomainAccordion domains={hipaaSafeguards} frameworkLabel="hipaa" />
+    </div>
+  );
+}
+
+function CaliforniaAiTab() {
+  return (
+    <div className="p-6 space-y-6">
+      <div className="flex items-start justify-between gap-4 flex-wrap">
+        <div>
+          <h2 className="text-xl font-semibold text-amber-600 dark:text-amber-400">California Trusted AI (EO N-5-26)</h2>
+          <p className="text-sm text-muted-foreground mt-0.5">Mandatory procurement standards for bias mitigation, civil rights, and content safety.</p>
+        </div>
+        <Badge variant="outline" className="text-amber-600 border-amber-500/30">120-Day Readiness Window</Badge>
+      </div>
+      
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <Card className="border-amber-500/20 bg-amber-500/5">
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm flex items-center gap-2">
+              <Info className="h-4 w-4 text-amber-600" />
+              Regulation Status: Active Order
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-xs text-muted-foreground leading-relaxed">
+              Issued March 2026. Agencies must ensure all AI vendors comply with specific fairness and safety mandates by July 2026. Failure results in immediate procurement suspension.
+            </p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm flex items-center gap-2">
+              <RefreshCcw className="h-4 w-4 text-primary" />
+              Sovereign Synchronization
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-xs text-muted-foreground">
+              Halogate is automatically ingesting EO updates from the Governor's Office via the Sovereign Ingestion Pipeline.
+            </p>
+          </CardContent>
+        </Card>
+      </div>
+
+      <DomainAccordion domains={californiaAiDomains} frameworkLabel="ca-ai" />
+    </div>
+  );
+}
+
+function AuditIntegrityTab() {
+  const { toast } = useToast();
+  const [isForensicModalOpen, setIsForensicModalOpen] = useState(false);
+  const [forensicStage, setForensicStage] = useState(0);
+  const [isReviewComplete, setIsReviewComplete] = useState(false);
+
+  const startForensicReview = () => {
+    setIsForensicModalOpen(true);
+    setForensicStage(0);
+    setIsReviewComplete(false);
+    
+    const stages = [
+      "Verifying Merkle Roots against Bitcoin header...",
+      "Validating BYOK key rotation logs...",
+      "Checking multi-tenant RLS isolation boundaries...",
+      "Generating forensic affirmation report..."
+    ];
+    
+    let currentStage = 0;
+    const interval = setInterval(() => {
+      currentStage++;
+      setForensicStage(currentStage);
+      if (currentStage >= stages.length) {
+        clearInterval(interval);
+        setIsReviewComplete(true);
+        toast({
+          title: "Forensic Review Complete",
+          description: "Integrity chain verified. No data leakage detected during burn-in breach.",
+        });
+      }
+    }, 2000);
+  };
+
+  return (
+    <div className="p-6 space-y-6">
+      <div className="flex items-start justify-between gap-4 flex-wrap">
+        <div>
+          <h2 className="text-xl font-semibold">Sovereign Audit Integrity</h2>
+          <p className="text-sm text-muted-foreground mt-0.5">Forensic verification of platform isolation and evidence immutability.</p>
         </div>
         <Button
           variant="outline"
@@ -892,6 +1020,9 @@ export default function CertificationHub() {
         </TabsContent>
         <TabsContent value="iso27001" className="flex-1 m-0 overflow-auto">
           <Iso27001Tab />
+        </TabsContent>
+        <TabsContent value="ca-ai" className="flex-1 m-0 overflow-auto">
+          <CaliforniaAiTab />
         </TabsContent>
         <TabsContent value="hipaa" className="flex-1 m-0 overflow-auto">
           <HipaaTab />

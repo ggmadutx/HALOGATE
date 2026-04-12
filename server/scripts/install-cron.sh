@@ -99,7 +99,7 @@ echo
 
 # Define the cron job
 CRON_SCHEDULE="0 2 * * *"  # 2am UTC daily
-CRON_COMMAND="cd ${PROJECT_DIR} && npx tsx server/scripts/run-daily-quality-check.ts >> ${LOG_FILE} 2>&1"
+CRON_COMMAND="cd ${PROJECT_DIR} && export PATH=\$PATH:/usr/local/bin:/opt/homebrew/bin && /usr/bin/env node node_modules/.bin/tsx server/scripts/run-daily-quality-check.ts >> ${LOG_FILE} 2>&1"
 CRON_ENTRY="${CRON_SCHEDULE} ${CRON_COMMAND}"
 
 echo -e "${BLUE}📅 Installing cron job...${NC}"

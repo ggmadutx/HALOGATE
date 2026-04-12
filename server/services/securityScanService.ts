@@ -120,7 +120,7 @@ export async function runHeadersScan(): Promise<ScanResult> {
   const startTime = Date.now();
   const appUrl = process.env.REPL_SLUG ? 
     `https://${process.env.REPL_SLUG}.${process.env.REPL_OWNER?.toLowerCase()}.repl.co` :
-    "http://localhost:5000";
+    "http://localhost:5050";
   
   const requiredHeaders = [
     { name: "Strict-Transport-Security", key: "hsts" },

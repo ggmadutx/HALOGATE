@@ -31,7 +31,7 @@ class SecOpsAgent {
     // Default system agent roles
     this.assignRole("sentinel", "AUDIT_ONLY");
     this.assignRole("diplomat", "READ_WRITE");
-    this.assignRole("ghost_auditor", "AUDIT_ONLY");
+    this.assignRole("ghost_auditor", "READ_WRITE");
     this.assignRole("growth_forecaster", "METADATA_ONLY");
 
     // 2026 Expansion: Lifecycle & Governance Agents

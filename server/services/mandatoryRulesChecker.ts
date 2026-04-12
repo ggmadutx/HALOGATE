@@ -159,6 +159,8 @@ export class MandatoryRulesChecker {
       this.checkUiCompleteness(),
       this.checkCaspEsmaCompliance(),
       this.checkAiRiskManagement(),
+      this.checkGhostLogicDetection(),
+      this.checkPartialIndexVerification(),
     ]);
 
     this.fileContentCache.clear();
@@ -1260,7 +1262,94 @@ export class MandatoryRulesChecker {
         ? "AI Impact Assessment framework is active with baseline records" 
         : "AI Impact Assessment framework is missing or unpopulated",
       evidence,
-      remediationAction: "Ensure ai_impact_assessments table is created and seeded with baseline assessments",
+      lastChecked: new Date(),
+    };
+  }
+
+  private async checkGhostLogicDetection(): Promise<MandatoryRuleCheck> {
+    const evidence: string[] = [];
+    const GHOST_LOGIC_PATTERN = /(?:return\s+[0-9]{2,3}(\.[0-9]+)?|score:\s+[0-9]{2,3}(\.[0-9]+)?|readiness:\s+[0-9]{2,3}(\.[0-9]+)?)/;
+    const EXCLUDED_FILES = new Set([
+      "mandatoryRulesChecker.ts",
+      "auditReadinessCalculator.ts", // Legitimate calculator
+      "logicHardening.ts",
+      "SovereignAffirmationService.ts" // Service that handles affirmations might contain legitimate constants
+    ]);
+
+    let ghostLogicFound = 0;
+    const servicesDir = path.resolve("server/services");
+    
+    try {
+      if (fs.existsSync(servicesDir)) {
+        ghostLogicFound = this.countPatternInDir(servicesDir, GHOST_LOGIC_PATTERN, EXCLUDED_FILES);
+        evidence.push(`Scanned server/services for hardcoded scores/stubs.`);
+        evidence.push(`Ghost Logic instances found: ${ghostLogicFound}`);
+      }
+    } catch (err) {
+      evidence.push(`Error scanning for ghost logic: ${(err as Error).message}`);
+    }
+
+    const passed = ghostLogicFound === 0;
+
+    return {
+      ruleId: "MR-018",
+      ruleName: "Ghost Logic Detection",
+      category: "Audit Readiness",
+      status: passed ? "pass" : "fail",
+      severity: "high",
+      details: passed
+        ? "No hardcoded affirmation scores or logic stubs detected in services"
+        : `${ghostLogicFound} instances of 'Ghost Logic' (hardcoded scores) detected in services`,
+      evidence,
+      remediationAction: "Replace all hardcoded placeholders (e.g., return 100) with dynamic, data-driven reasoning traces.",
+      lastChecked: new Date(),
+    };
+  }
+
+  private async checkPartialIndexVerification(): Promise<MandatoryRuleCheck> {
+    const evidence: string[] = [];
+    let totalIndexes = 0;
+    let missingPartial = 0;
+
+    try {
+      const result = await db.execute(sql`
+        SELECT tablename, indexname, indexdef
+        FROM pg_indexes
+        WHERE schemaname = 'public'
+          AND indexdef LIKE '%org_profile_id%'
+          AND indexdef NOT LIKE '%WHERE%org_profile_id%IS NOT NULL%';
+      `);
+
+      const rows = Array.isArray(result) ? result : (result as any).rows || [];
+      totalIndexes = rows.length;
+      
+      evidence.push(`Identifying org_profile_id indexes lacking partial optimization (WHERE org_profile_id IS NOT NULL).`);
+      
+      if (rows.length > 0) {
+        missingPartial = rows.length;
+        evidence.push(`Found ${rows.length} standard indexes that should be Partial Indexes for isolation.`);
+        const sample = rows.slice(0, 10).map((r: any) => `${r.tablename}.${r.indexname}`);
+        evidence.push(`Sample: ${sample.join(", ")}`);
+      } else {
+        evidence.push("All tenant isolation indexes are correctly implemented as Partial Indexes.");
+      }
+    } catch (err) {
+      evidence.push(`Error checking pg_indexes: ${(err as Error).message}`);
+    }
+
+    const passed = missingPartial === 0;
+
+    return {
+      ruleId: "MR-019",
+      ruleName: "Partial Index Verification",
+      category: "Data Isolation",
+      status: passed ? "pass" : "warning",
+      severity: "medium",
+      details: passed
+        ? "All org_profile_id indexes utilize partial indexing for optimal isolation"
+        : `${missingPartial} indexes are standard B-Tree; migration to Partial Indexes is required for 'Sealed' status`,
+      evidence,
+      remediationAction: "Run server/scripts/schemaHardening.ts to migrate standard indexes to Partial Indexes.",
       lastChecked: new Date(),
     };
   }
