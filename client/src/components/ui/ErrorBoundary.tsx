@@ -44,17 +44,25 @@ export class ErrorBoundary extends Component<Props, State> {
     console.error("ErrorBoundary caught an error:", error, errorInfo);
 
     try {
-      fetch("/api/client-error", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          source: "ErrorBoundary",
-          message: error?.message || String(error),
-          name: error?.name,
-          stack: error?.stack?.substring(0, 2000),
-          componentStack: errorInfo?.componentStack?.substring(0, 2000),
-        }),
-      }).catch(() => {});
+      const reportKey = "halogate_error_report_last";
+      const lastReport = sessionStorage.getItem(reportKey);
+      const now = Date.now();
+      
+      // Throttle reports to once every 10 seconds to prevent DDoS loops
+      if (!lastReport || now - parseInt(lastReport, 10) > 10000) {
+        sessionStorage.setItem(reportKey, now.toString());
+        fetch("/api/client-error", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            source: "ErrorBoundary",
+            message: error?.message || String(error),
+            name: error?.name,
+            stack: error?.stack?.substring(0, 2000),
+            componentStack: errorInfo?.componentStack?.substring(0, 2000),
+          }),
+        }).catch(() => {});
+      }
     } catch (_) {}
 
     const isChunkError =

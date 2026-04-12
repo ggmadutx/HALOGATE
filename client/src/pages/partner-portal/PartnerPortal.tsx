@@ -1615,7 +1615,6 @@ export default function PartnerPortal() {
 
  if (isAdmin && !selectedPartnerId) {
   return (
-      <div className="min-h-screen atlas-mesh-gradient p-4 md:p-8">
         <div className="max-w-7xl mx-auto space-y-8 animate-in fade-in-0 slide-in-from-bottom-4 duration-700">
           <div className="flex items-center justify-between gap-4 flex-wrap">
             <div className="flex items-center gap-4">
@@ -1723,10 +1722,9 @@ export default function PartnerPortal() {
                       </div>
                     </PremiumCardContent>
                   </PremiumCard>
-                </div>
-              </div>
-            );
-          }
+        </div>
+      );
+    }
 
  if (partnerError && !isAdmin) {
  const errorMessage = (partnerError as Error)?.message || "";
@@ -1777,8 +1775,7 @@ export default function PartnerPortal() {
  const tierProgress = getNextTierProgress();
 
  return (
-    <div className="min-h-screen atlas-mesh-gradient p-4 md:p-8">
-      <div className="max-w-7xl mx-auto space-y-8 animate-in fade-in-0 slide-in-from-bottom-4 duration-700">
+    <div className="max-w-7xl mx-auto space-y-8 animate-in fade-in-0 slide-in-from-bottom-4 duration-700">
         <div className="flex items-center justify-between gap-4 flex-wrap">
           <div className="flex items-center gap-4">
             <div className="relative group">
@@ -2033,6 +2030,5 @@ export default function PartnerPortal() {
  <TabsContent value="branding"> <PartnerBrandingSettings /> </TabsContent> )}
           </Tabs>
         </div>
-      </div>
     );
 }

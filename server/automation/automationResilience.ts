@@ -1027,15 +1027,17 @@ function startHealthProbing(): void {
   runHealthProbes();
   
   healthProbeInterval = setInterval(() => {
-    runHealthProbes();
-  }, 60000);
+    runHealthProbes().catch(err => logger.error('[Resilience] Staggered probe failure:', err));
+  }, 5 * 60 * 1000);
   
-  logger.info('[Resilience] Health probing started (60s interval)');
+  logger.info('[Resilience] Health probing started (5m interval, 100ms stagger)');
 }
 
-function runHealthProbes(): void {
+async function runHealthProbes(): Promise<void> {
   for (const connector of CONNECTOR_REGISTRY) {
-    probeConnectorHealth(connector.id, connector.name);
+    await probeConnectorHealth(connector.id, connector.name);
+    // STAGGER: Wait 100ms between each connector to avoid bursts
+    await new Promise(resolve => setTimeout(resolve, 100));
   }
 }
 

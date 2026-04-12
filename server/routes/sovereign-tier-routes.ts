@@ -16,6 +16,7 @@ import { reserveMonitoringService } from "../services/reserveMonitoringService";
 import { burnInTelemetryService } from "../services/burnInTelemetryService";
 import { merkleTreeService } from "../services/merkleTreeService";
 import { zkAttestationService } from "../services/zkAttestationService";
+import { burnInTelemetryService } from "../services/burnInTelemetryService";
 
 const router = Router();
 

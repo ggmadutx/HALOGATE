@@ -12,6 +12,7 @@ import { sovereignAuditService } from "../services/SovereignAuditService";
 import { sovereignReportPdfService } from "../services/SovereignReportPdfService";
 import { sovereignAffirmationService } from "../services/SovereignAffirmationService";
 import { testnetAnchorService } from "../services/testnetAnchor";
+import { micaStressTestService } from "../services/micaStressTestService";
 
 const router = Router();
 
@@ -92,6 +93,13 @@ router.get("/agent-analysis", isAuthenticated, requireRole("admin", "halogate_ad
 router.get("/reserve-health", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
   const health = await reserveMonitoringService.getHealthStatus();
   res.json(health);
+}));
+
+// POST /api/admin/forge/run-mica-test
+router.post("/run-mica-test", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
+  const user = req.user as any;
+  const results = await micaStressTestService.runStressTest(user.orgProfileId);
+  res.json(results);
 }));
 
 export default router;

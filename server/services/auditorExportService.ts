@@ -330,7 +330,7 @@ const AUDITOR_TEMPLATES: Record<AuditorId, AuditorTemplate> = {
 const activeJobs = new Map<string, ExportPackageJob>();
 
 function generateJobId(): string {
-  return `exp_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
+  return `exp_${Date.now()}_${crypto.randomUUID().slice(0, 8)}`;
 }
 
 class AuditorExportService {

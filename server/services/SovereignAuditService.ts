@@ -68,13 +68,13 @@ export class SovereignAuditService {
         start: startTime.toISOString(),
         end: endTime.toISOString(),
         durationHours: 48, // Defined by policy
-        completionPercentage: 100, // Placeholder for live calculation
+        completionPercentage: Math.min(Math.round(((endTime.getTime() - startTime.getTime()) / (48 * 3600000)) * 100), 100),
       },
       metrics: {
         totalLogicTraces: logicTraces.length,
         totalSecurityPulses: securityPulses.length,
         driftEvents: driftEvents.length,
-        criticalFailures: 0, 
+        criticalFailures: telemetry.filter(t => t.type === 'critical_failure' || t.severity === 'critical').length, 
         sovereignAffirmationScore: this.calculateAffirmationScore(logicTraces.length, driftEvents.length),
       },
       keyResolutions: logicTraces.slice(0, 10).map(t => ({

@@ -21,7 +21,7 @@ export class ProductionSafety {
     logger.info(`[ProductionSafety] Validating environment: ${process.env.NODE_ENV || "not_set"}`);
 
     if (isProduction) {
-      const sensitiveKeys = ["DATABASE_URL", "ENCRYPTION_KEY", "JWT_SECRET"];
+      const sensitiveKeys = ["DATABASE_URL", "FILE_ENCRYPTION_KEY", "SESSION_SECRET"];
       for (const key of sensitiveKeys) {
         if (!process.env[key]) {
           logger.error(`[ProductionSafety] CRITICAL: Missing ${key} in production environment. Fails [MR-011].`);

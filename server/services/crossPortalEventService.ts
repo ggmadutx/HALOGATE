@@ -64,6 +64,7 @@ interface SSEClient {
 class CrossPortalEventService {
   private sseClients: Map<string, SSEClient> = new Map();
   private inMemorySubscribers: Map<string, ((payload: any) => Promise<void>)[]> = new Map();
+  private isPublishing = false;
   private demoDataSeeded: boolean = false;
 
   async publishEvent(
@@ -76,8 +77,16 @@ class CrossPortalEventService {
       correlationId?: string;
       causationId?: string;
     } = {}
-  ): Promise<PlatformEvent> {
-    const agentId = options.sourceUserId?.startsWith("AGENT:") 
+  ): Promise<PlatformEvent | null> {
+    // RE-ENTRANCY GUARD: Prevent infinite loops during event lifecycle
+    if (this.isPublishing && (topic.includes("alert") || topic.includes("flagged"))) {
+      logger.warn(`[CrossPortalEventService] Suppressing recursive signal: ${topic}`);
+      return null;
+    }
+
+    this.isPublishing = true;
+    try {
+      const agentId = options.sourceUserId?.startsWith("AGENT:") 
       ? options.sourceUserId.replace("AGENT:", "") 
       : "system";
 
@@ -135,7 +144,10 @@ class CrossPortalEventService {
       options.sourceOrgId
     );
 
-    return event;
+      return event;
+    } finally {
+      this.isPublishing = false;
+    }
   }
 
   /**

@@ -10,6 +10,7 @@ import {
 } from "@shared/schema";
 import { analyzeRegulatoryContent } from "./agentLLMService";
 import { logger } from "../logger";
+import { AuditLogService } from "./auditLogService";
 
 export class RegulatoryIngestionService {
   /**
@@ -22,6 +23,21 @@ export class RegulatoryIngestionService {
       .values(data)
       .returning();
     
+    // Create audit log for ingestion
+    await AuditLogService.log({
+      userId: 'SYSTEM_SCRAPER',
+      action: "REGULATORY_INGESTION",
+      resourceType: "regulatory_ingestion",
+      resourceId: inserted.id,
+      resourceName: inserted.sourceName,
+      details: {
+        jurisdiction: inserted.jurisdiction,
+        isDraft: inserted.isDraft,
+        sourceUrl: inserted.sourceUrl
+      },
+      severity: 'info'
+    });
+
     // Automatically trigger AI analysis
     await this.processWithGriot(inserted.id);
     
@@ -112,6 +128,23 @@ export class RegulatoryIngestionService {
       .where(eq(rawRegulatoryIngestion.id, id))
       .returning();
 
+    if (updated) {
+      // Create a formal audit log entry for this sovereign approval
+      await AuditLogService.log({
+        userId: reviewerId,
+        action: "REGULATORY_APPROVAL",
+        resourceType: "regulatory_ingestion",
+        resourceId: updated.id,
+        resourceName: updated.sourceName,
+        details: {
+          jurisdiction: updated.jurisdiction,
+          approvedAt: updated.approvedAt,
+          driftScore: updated.driftForecastScore
+        },
+        severity: 'info'
+      });
+    }
+
     // After approval, marks alerts as ENACTED if they exist
     await db
       .update(griotPredictiveAlerts)
@@ -119,6 +152,18 @@ export class RegulatoryIngestionService {
       .where(eq(griotPredictiveAlerts.regulationId, id));
 
     return updated;
+  }
+
+  /**
+   * Get all approved regulations for the audit history tab
+   */
+  async getApprovedHistory(): Promise<RawRegulatoryIngestion[]> {
+    return db
+      .select()
+      .from(rawRegulatoryIngestion)
+      .where(eq(rawRegulatoryIngestion.processingStatus, "APPROVED"))
+      .orderBy(desc(rawRegulatoryIngestion.approvedAt))
+      .limit(50);
   }
 
   /**

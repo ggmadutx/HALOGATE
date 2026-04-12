@@ -1,7 +1,9 @@
 import { db } from "../db";
 import { burnInTelemetry, burnInState } from "@shared/schema/enterprise-platform";
 import { logger } from "../logger";
-import { sql, eq, and, gt } from "drizzle-orm";
+import { sql, eq, and, gt, desc } from "drizzle-orm";
+import { auditLogs, incidents } from "@shared/schema";
+import { emitPlatformEvent, PLATFORM_EVENTS } from "../events/events";
 
 /**
  * Burn-in Telemetry Service
@@ -29,6 +31,36 @@ class BurnInTelemetryService {
       logger.info(`[BURN-IN] Recorded ${params.type}: ${params.event}`);
     } catch (error) {
       logger.error(`[BURN-IN] Failed to record telemetry: ${error}`);
+    }
+  }
+
+  /**
+   * API-facing telemetry logging method
+   * Used by burnInRoutes.ts to record external telemetry events.
+   */
+  public async logTelemetry(
+    orgProfileId: string,
+    type: string,
+    payload: any,
+    severity?: string
+  ): Promise<any> {
+    try {
+      const eventName = typeof payload === 'string' ? payload : `Event: ${type}`;
+      const metadata = typeof payload === 'object' ? { ...payload, severity } : { originalPayload: payload, severity };
+      
+      const [entry] = await db.insert(burnInTelemetry).values({
+        orgProfileId,
+        type,
+        event: eventName,
+        metadata,
+        timestamp: new Date(),
+      }).returning();
+      
+      logger.info(`[BURN-IN] Recorded ${type}: ${eventName} (${severity || 'info'})`);
+      return entry;
+    } catch (error) {
+      logger.error(`[BURN-IN] logTelemetry failed: ${error}`);
+      throw error;
     }
   }
 
@@ -105,9 +137,28 @@ class BurnInTelemetryService {
 
   /**
    * Enforce Sovereign Affirmation Lock
-   * Throws if an action is attempted during burn-in without bypass
+   * Throws if an action is attempted during burn-in without bypass for standard users.
+   * Super Admins (halogate_admin/owner) are permitted but audit-logged.
    */
-  public async enforceLock(orgProfileId: string, actionName: string): Promise<void> {
+  public async enforceLock(orgProfileId: string, actionName: string, user?: any): Promise<void> {
+    // Super Admin Bypass
+    if (user && (user.role === 'halogate_admin' || user.platformStaffRole === 'owner')) {
+      logger.info(`[BURN-IN] Administrative Bypass: ${user.email || user.id} permitted for '${actionName}'`);
+      await this.logEvent({
+        orgProfileId,
+        type: 'security_pulse',
+        event: 'ADMIN_BYPASS',
+        metadata: {
+          action: actionName,
+          user: user.email || user.id,
+          role: user.role,
+          staffRole: user.platformStaffRole,
+          source: 'direct_enforcement'
+        }
+      });
+      return;
+    }
+
     if (await this.isBurnInActive(orgProfileId)) {
       throw new Error(`[BURN-IN ERROR] Sovereign Affirmation Lock: Manual modification of '${actionName}' is disabled during the 48-hour autonomous burn-in.`);
     }
@@ -115,14 +166,36 @@ class BurnInTelemetryService {
 
   /**
    * Sovereign Lock Middleware
-   * Protects sensitive mutation routes from manual interference during burn-in.
+   * Protects sensitive mutation routes. Permits Super Admin/Owner actions with audit logging.
    */
   public sovereignLockMiddleware(actionName: string) {
     return async (req: any, res: any, next: any) => {
       try {
-        const orgProfileId = req.user?.orgProfileId;
+        const user = req.user;
+        const orgProfileId = user?.orgProfileId;
+        
         if (!orgProfileId) {
           return next(); // Skip if no orgProfileId (should be handled by auth middleware)
+        }
+
+        // Super Admin / Owner Bypass Logic
+        if (user && (user.role === 'halogate_admin' || user.platformStaffRole === 'owner')) {
+          logger.info(`[BURN-IN] Middleware Bypass: ${user.email || user.id} permitted for '${actionName}'`);
+          // Record the bypass event asynchronously to ensure the audit log is captured
+          this.logEvent({
+            orgProfileId,
+            type: 'security_pulse',
+            event: 'ADMIN_BYPASS',
+            metadata: {
+              action: actionName,
+              user: user.email || user.id,
+              role: user.role,
+              staffRole: user.platformStaffRole,
+              source: 'middleware'
+            }
+          }).catch(err => logger.error(`[BURN-IN] Failed to log middleware bypass: ${err}`));
+          
+          return next();
         }
 
         if (await this.isBurnInActive(orgProfileId)) {
@@ -158,6 +231,110 @@ class BurnInTelemetryService {
       .from(burnInTelemetry)
       .orderBy(sql`${burnInTelemetry.timestamp} DESC`)
       .limit(limit);
+  }
+
+  /**
+   * Derive telemetry events from real system activity (Audit Logs & Incidents)
+   * This replaces legacy randomized chaos traces with high-fidelity operational data.
+   */
+  public async syncRealTimeTelemetry(orgProfileId: string): Promise<void> {
+    try {
+      // 1. Sync Critical Audit Logs as Logic Traces
+      const recentAudit = await db.select()
+        .from(auditLogs)
+        .where(and(
+          eq(auditLogs.orgProfileId, orgProfileId),
+          sql`${auditLogs.createdAt} > NOW() - INTERVAL '1 hour'`,
+          sql`${auditLogs.severity} IN ('critical', 'high')`
+        ))
+        .limit(5);
+
+      for (const log of recentAudit) {
+        await this.logEvent({
+          orgProfileId,
+          type: 'logic_trace',
+          event: `Audit Vigilance: ${log.action}`,
+          metadata: {
+            actor: log.actorId,
+            resource: log.targetResource,
+            status: log.status,
+            source: 'audit_log_sync'
+          }
+        });
+      }
+
+      // 2. Sync Incidents as Security Pulses
+      const recentIncidents = await db.select()
+        .from(incidents)
+        .where(and(
+          eq(incidents.orgProfileId, orgProfileId),
+          sql`${incidents.createdAt} > NOW() - INTERVAL '24 hours'`
+        ))
+        .limit(5);
+
+      for (const incident of recentIncidents) {
+        await this.logEvent({
+          orgProfileId,
+          type: 'security_pulse',
+          event: `Incident Pulse: ${incident.title}`,
+          metadata: {
+            severity: incident.severity,
+            status: incident.status,
+            source: 'incident_sync'
+          }
+        });
+      }
+    } catch (error) {
+      logger.error(`[BURN-IN] Failed to sync real-time telemetry: ${error}`);
+    }
+  }
+
+  /**
+   * Sovereign Integrity Check
+   * Detects patterns that suggest a bypass of multi-tenant isolation or unauthorized access.
+   */
+  public async performSovereignIntegrityCheck(orgProfileId: string): Promise<void> {
+    try {
+      // Logic: Search for audit logs with missing orgProfileId or mismatched context
+      // This is a high-level heuristic check for 'The Sealed State'
+      const violations = await db.select()
+        .from(auditLogs)
+        .where(and(
+          sql`${auditLogs.orgProfileId} IS NULL`,
+          sql`${auditLogs.createdAt} > NOW() - INTERVAL '1 hour'`
+        ))
+        .limit(10);
+
+      if (violations.length > 0) {
+        await this.logEvent({
+          orgProfileId,
+          type: 'security_pulse',
+          event: 'ISOLATION_ANOMALY_DETECTED',
+          metadata: {
+            violationCount: violations.length,
+            sampleActions: violations.map(v => v.action),
+            severity: 'critical'
+          }
+        });
+
+        emitPlatformEvent(PLATFORM_EVENTS.BITCOIN_ANCHOR_STALLED, orgProfileId, {
+          type: 'SOVEREIGN_INTEGRITY_VIOLATION',
+          detail: 'Null orgProfileId detected in recent audit logs'
+        });
+      } else {
+        await this.logEvent({
+          orgProfileId,
+          type: 'security_pulse',
+          event: 'SOVEREIGN_INTEGRITY_VERIFIED',
+          metadata: {
+            status: 'intact',
+            checkedAt: new Date()
+          }
+        });
+      }
+    } catch (error) {
+      logger.error(`[BURN-IN] Sovereign integrity check failed: ${error}`);
+    }
   }
 }
 

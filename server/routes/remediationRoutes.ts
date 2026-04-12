@@ -6,7 +6,7 @@ import {
   remediationTasks 
 } from "@shared/schema";
 import { eq, and, desc } from "drizzle-orm";
-import { isAuthenticated, requireRole } from "./shared/middleware";
+import { isAuthenticated, requireRole, type AuthenticatedRequest } from "./shared/middleware";
 import { logger } from "../logger";
 import { crossPortalEventService } from "../services/crossPortalEventService";
 
@@ -26,7 +26,8 @@ export function registerRemediationRoutes(app: Express): void {
     requireRole(...READ_ROLES),
     async (req: Request, res: Response) => {
       try {
-        const orgProfileId = (req as any).user?.orgProfileId;
+        const authReq = req as AuthenticatedRequest;
+        const orgProfileId = authReq.user?.orgProfileId;
         if (!orgProfileId) return res.status(403).json({ error: "Org context required" });
 
         const plans = await db.select()
@@ -52,7 +53,8 @@ export function registerRemediationRoutes(app: Express): void {
     requireRole(...WRITE_ROLES),
     async (req: Request, res: Response) => {
       try {
-        const orgProfileId = (req as any).user?.orgProfileId;
+        const authReq = req as AuthenticatedRequest;
+        const orgProfileId = authReq.user?.orgProfileId;
         const planId = req.params.id;
 
         const [plan] = await db.select()
@@ -75,7 +77,7 @@ export function registerRemediationRoutes(app: Express): void {
           planId: plan.id,
           title: plan.title,
           sourceControl: plan.sourceControlId
-        }, { sourceUserId: (req as any).user.id });
+        }, { sourceUserId: authReq.user.id });
 
         res.json({ success: true, status: "active" });
       } catch (error) {
@@ -95,7 +97,8 @@ export function registerRemediationRoutes(app: Express): void {
     requireRole(...WRITE_ROLES),
     async (req: Request, res: Response) => {
       try {
-        const orgProfileId = (req as any).user?.orgProfileId;
+        const authReq = req as AuthenticatedRequest;
+        const orgProfileId = authReq.user?.orgProfileId;
         const planId = req.params.id;
 
         const [plan] = await db.select()
@@ -138,7 +141,8 @@ export function registerRemediationRoutes(app: Express): void {
     requireRole(...READ_ROLES),
     async (req: Request, res: Response) => {
       try {
-        const orgProfileId = (req as any).user?.orgProfileId;
+        const authReq = req as AuthenticatedRequest;
+        const orgProfileId = authReq.user?.orgProfileId;
         const tasks = await db.select()
           .from(remediationTasks)
           .where(eq(remediationTasks.orgProfileId, orgProfileId))
