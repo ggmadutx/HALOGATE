@@ -36,6 +36,32 @@ import { regulatoryIntelligenceService } from "./services/regulatoryIntelligence
 import { runAllSeeds, getSeedStatus, seedManager } from "./seedOrchestrator";
 import { logger } from "./logger";
 import { validateEnvironment } from "./config/envValidation";
+import fs from "fs";
+import path from "path";
+
+// Manual .env loader for resiliency
+function loadEnvFile() {
+  try {
+    const envPath = path.resolve(process.cwd(), ".env");
+    if (fs.existsSync(envPath)) {
+      const content = fs.readFileSync(envPath, "utf-8");
+      content.split("\n").forEach(line => {
+        const trimmed = line.trim();
+        if (trimmed && !trimmed.startsWith("#") && trimmed.includes("=")) {
+          const [key, ...valueParts] = trimmed.split("=");
+          const value = valueParts.join("=");
+          if (key && value && !process.env[key]) {
+            process.env[key] = value.replace(/^['"]|['"]$/g, "");
+          }
+        }
+      });
+    }
+  } catch (err) {
+    // Silent fail for loader
+  }
+}
+
+loadEnvFile();
 import { requestIdMiddleware, requestLoggingMiddleware, errorLoggingMiddleware } from "./logging/loggingMiddleware";
 import { syntheticMonitor } from "./monitoring/synthetic-transactions";
 import { initSentry, sentryRequestHandler, sentryTracingHandler, sentryErrorHandler } from "./lib/sentry";
@@ -97,6 +123,18 @@ const envValidation = validateEnvironment();
 if (!envValidation.valid) {
   logger.error('[STARTUP] Environment validation failed - missing required variables');
 }
+
+// Log status of critical AI/Regulatory variables
+const criticalVars = ["ANTHROPIC_API_KEY", "GOOGLE_PROJECT_ID", "RIP_SECRET"];
+criticalVars.forEach(v => {
+  const val = process.env[v];
+  if (val) {
+    const masked = val.length > 8 ? `${val.slice(0, 4)}...${val.slice(-4)}` : "****";
+    logger.info(`[STARTUP] Environment check: ${v} is set (${masked})`);
+  } else {
+    logger.warn(`[STARTUP] Environment check: ${v} is MISSING`);
+  }
+});
 
 // Validate production configuration
 validateProductionConfig();

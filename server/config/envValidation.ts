@@ -21,10 +21,15 @@ const ENV_VARS: EnvVar[] = [
   
   // AI Services
   { name: "OPENAI_API_KEY", required: false, description: "OpenAI API key for AI features" },
+  { name: "ANTHROPIC_API_KEY", required: true, description: "Anthropic API key for primary reasoning" },
+  { name: "GOOGLE_PROJECT_ID", required: false, description: "Google Cloud Project ID for Vertex AI" },
+  { name: "GOOGLE_LOCATION", required: false, description: "Google Cloud Project Location (default: us-central1)" },
+  { name: "GOOGLE_PROJECT_NUMBER", required: false, description: "Google Cloud Project Number" },
   
   // Security
   { name: "FILE_ENCRYPTION_KEY", required: false, description: "File encryption key" },
   { name: "SESSION_SECRET", required: false, description: "Session secret key" },
+  { name: "RIP_SECRET", required: true, description: "Regulatory Ingestion Pipeline secret key" },
   
   // E-Signature
   { name: "SIGNNOW_CLIENT_ID", required: false, description: "signNow client ID" },
