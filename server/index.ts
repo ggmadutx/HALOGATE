@@ -1,3 +1,4 @@
+import "./config/envLoader";
 // Global error handlers to prevent crashes in production
 process.on('unhandledRejection', (reason, promise) => {
   (async () => {
@@ -36,32 +37,6 @@ import { regulatoryIntelligenceService } from "./services/regulatoryIntelligence
 import { runAllSeeds, getSeedStatus, seedManager } from "./seedOrchestrator";
 import { logger } from "./logger";
 import { validateEnvironment } from "./config/envValidation";
-import fs from "fs";
-import path from "path";
-
-// Manual .env loader for resiliency
-function loadEnvFile() {
-  try {
-    const envPath = path.resolve(process.cwd(), ".env");
-    if (fs.existsSync(envPath)) {
-      const content = fs.readFileSync(envPath, "utf-8");
-      content.split("\n").forEach(line => {
-        const trimmed = line.trim();
-        if (trimmed && !trimmed.startsWith("#") && trimmed.includes("=")) {
-          const [key, ...valueParts] = trimmed.split("=");
-          const value = valueParts.join("=");
-          if (key && value && !process.env[key]) {
-            process.env[key] = value.replace(/^['"]|['"]$/g, "");
-          }
-        }
-      });
-    }
-  } catch (err) {
-    // Silent fail for loader
-  }
-}
-
-loadEnvFile();
 import { requestIdMiddleware, requestLoggingMiddleware, errorLoggingMiddleware } from "./logging/loggingMiddleware";
 import { syntheticMonitor } from "./monitoring/synthetic-transactions";
 import { initSentry, sentryRequestHandler, sentryTracingHandler, sentryErrorHandler } from "./lib/sentry";
