@@ -1,4 +1,4 @@
-@import "../../../node_modules/@tailwindcss/vite/node_modules/tailwindcss/index.css";
+@import "tailwindcss";
 
 @custom-variant dark (&:is(.dark *));
 
