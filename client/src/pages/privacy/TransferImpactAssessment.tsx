@@ -775,7 +775,7 @@ function TransferImpactAssessmentContent({ showHeader = true }: { showHeader?: b
  </div> <div className="flex gap-2 pt-4"> <Button variant="outline" className="flex-1 border-primary/20 hover:bg-primary/5" onClick={() => anchorMutation.mutate(viewingTia.id.toString())} disabled={anchorMutation.isPending} data-testid="button-anchor-tia"> {anchorMutation.isPending ? <RefreshCw className="h-4 w-4 mr-2 animate-spin" /> : <ShieldCheck className="h-4 w-4 mr-2 text-primary" />} Anchor TIA
  </Button> <Button variant="outline" className="flex-1" onClick={() => { setViewingTia(null); handleEdit(viewingTia); }} data-testid="button-edit-from-sheet"> <Edit className="h-4 w-4 mr-2" /> Edit
  </Button> <Button variant="outline" className="flex-1" onClick={() => setViewingTia(null)} data-testid="button-close-sheet"> Close
- </Button> </div> </div> </div> )}
+ </Button> </div> </div> )}
  </SheetContent> </Sheet> </div> );
 }
 

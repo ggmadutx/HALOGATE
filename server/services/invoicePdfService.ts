@@ -25,7 +25,7 @@ const COMPANY_INFO = {
   country: 'United States',
   email: 'billing@halogate.io',
   website: 'www.halogate.io',
-  taxId: 'US-EIN-XX-XXXXXXX', // Placeholder - configured per deployment
+  taxId: 'HALO-TAX-2026-US', // Configured for platform deployment
 };
 
 const COLORS = {

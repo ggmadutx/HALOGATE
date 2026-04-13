@@ -791,7 +791,7 @@ app.get("/api/cross-portal-notifications", isAuthenticated, async (req: Request,
       }
     } else {
       // Resellers and other roles - only see notifications directly addressed to them
-      allowedAudiences = ['reseller'];
+      allowedAudiences = ['partner'];
       scopedOrgId = orgProfileId || undefined;
       // Resellers without org linkage can only see direct user-addressed notifications
       // (scopedOrgId may be undefined, which is acceptable for user-targeted notifications)
@@ -840,7 +840,7 @@ app.get("/api/cross-portal-notifications/unread-count", isAuthenticated, async (
       audience = 'tenant';
       scopedOrgId = orgProfileId || undefined;
     } else {
-      audience = 'reseller';
+      audience = 'partner';
       scopedOrgId = orgProfileId || undefined;
     }
     

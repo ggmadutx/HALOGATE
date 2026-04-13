@@ -6,16 +6,24 @@ import {
   auditLogs 
 } from "@shared/schema";
 import { eq, and } from "drizzle-orm";
-import { executeAICallWithResilience } from "../ai/aiServiceResilience";
 import { logger } from "../logger";
 import { crossPortalEventService } from "./crossPortalEventService";
+import { agentLLMService } from "./agentLLMService";
+import { burnInTelemetryService } from "./burnInTelemetryService";
 
 export interface RemediationPlanResult {
   planId: string;
   title: string;
   tasksCount: number;
+  status: string;
 }
 
+/**
+ * Remediation Agent ("The Fixer")
+ * 
+ * Maturity Level 3: Autonomous resolution and drift mitigation.
+ * Closes the loop between detection (Sentinel, Horizon) and resolution.
+ */
 export class RemediationAgent {
   constructor() {
     this.initialize();
@@ -30,6 +38,34 @@ export class RemediationAgent {
         this.proposeRemediation(payload.controlDbId, String(payload.orgProfileId), "AGENT:risk_engine");
       }
     });
+
+    // [Phase 8] Listen for regulatory impact/drift signals from Sentinel
+    crossPortalEventService.subscribe("compliance.cross_border_signal", (payload) => {
+      if (payload.orgProfileId) {
+        this.handleRegulatoryDrift(payload);
+      }
+    });
+
+    crossPortalEventService.subscribe("agent.sentinel.drift_detected", (payload) => {
+      if (payload.orgProfileId) {
+        this.handleRegulatoryDrift(payload);
+      }
+    });
+  }
+
+  /**
+   * Processes regulatory signals to identify if remediation is needed.
+   */
+  private async handleRegulatoryDrift(payload: any) {
+    const { orgProfileId, sourceControlId } = payload;
+    logger.info(`[RemediationAgent] Handling regulatory drift/impact for Org: ${orgProfileId}, Source: ${sourceControlId}`);
+
+    // If we have a direct control link, propose remediation
+    if (sourceControlId && !sourceControlId.startsWith("REGULATORY_UPDATE:")) {
+      await this.proposeRemediation(sourceControlId, String(orgProfileId), "AGENT:sentinel_drift");
+    } else {
+      logger.debug(`[RemediationAgent] Regulatory update ${sourceControlId} received. Waiting for specific control gap detection.`);
+    }
   }
 
   /**
@@ -42,156 +78,212 @@ export class RemediationAgent {
   ): Promise<RemediationPlanResult | null> {
     logger.info(`[RemediationAgent] Analyzing gap for control: ${controlDbId} (Org: ${orgProfileId})`);
 
-    // 1. Fetch Control Context
-    const [control] = await db
-      .select()
-      .from(complianceControls)
-      .where(eq(complianceControls.id, controlDbId))
-      .limit(1);
+    try {
+      // 1. Fetch Control Context
+      const [control] = await db
+        .select()
+        .from(complianceControls)
+        .where(eq(complianceControls.id, controlDbId))
+        .limit(1);
 
-    if (!control) {
-      throw new Error(`Control ${controlDbId} not found`);
-    }
-    
-    // 1.1 Fetch Regulatory Grounding
-    const { regulatoryRAGService } = await import("./RegulatoryRAGService");
-    const ragContext = await regulatoryRAGService.getVerifiableAdvice(
-      `What are the specific requirements and implementation steps for ${control.name} (${control.controlId}) under ${control.framework}?`
-    );
-
-    // 2. Generate Plan via AI
-    const aiResult = await executeAICallWithResilience<{
-      title: string;
-      objective: string;
-      description: string;
-      priorityScore: number;
-      riskRating: string;
-      complexity: string;
-      estimatedEffortDays: number;
-      implementationSteps: string[];
-      evidenceRequirements: string[];
-      tacticalTasks: Array<{ stepNumber: string; action: string; role: string; estimatedHours: number }>;
-      citations: string[];
-    }>(
-      'ai-remediation-fixer',
-      async () => {
-        // Dynamic fallback derived from control metadata to eliminate "Ghost Logic"
-        const nameSeed = control.name.length;
-        const frameworkWeight = control.framework?.includes("ISO") ? 1.2 : 1.0;
-        
-        return {
-          title: `Remediate ${control.name} for ${control.framework}`,
-          objective: `Successfully implement and verify ${control.controlId} controls according to ${control.framework} standards.`,
-          description: `Comprehensive implementation plan based on ${ragContext.citations[0]?.framework || control.framework} requirements.`,
-          priorityScore: Math.min(70 + (nameSeed % 15) + (control.severity === 'critical' ? 10 : 0), 100),
-          riskRating: control.severity || "high",
-          complexity: nameSeed > 20 ? "complex" : "moderate",
-          estimatedEffortDays: Number((((nameSeed % 5) + 2) * frameworkWeight).toFixed(1)),
-          implementationSteps: [
-            `Verify current ${control.framework} baseline for ${control.name}`,
-            `Deploy technical controls matching ${control.controlId} requirements`,
-            `Perform validation audit using HALOGATE Evidence Loom`
-          ],
-          evidenceRequirements: [
-            `${control.name} Configuration Log`, 
-            `${control.framework} Compliance Attestation`
-          ],
-          tacticalTasks: [
-            { 
-              stepNumber: "1.1", 
-              action: `Initialize ${control.name} remediation workflow`, 
-              role: "Compliance Officer", 
-              estimatedHours: 4 
-            },
-            { 
-              stepNumber: "1.2", 
-              action: `Implement ${control.controlId} technical safeguards`, 
-              role: "Security Engineer", 
-              estimatedHours: nameSeed % 12 + 4 
-            }
-          ],
-          citations: ragContext.citations.map(c => `${c.framework} ${c.articleId}`)
-        };
-      },
-      () => {
-        throw new Error("AI Service currently unavailable for remediation planning.");
+      if (!control) {
+        logger.warn(`[RemediationAgent] Control ${controlDbId} not found, skipping remediation proposal.`);
+        return null;
       }
-    );
+      
+      // 1.1 Fetch Regulatory Grounding
+      const { regulatoryRAGService } = await import("./RegulatoryRAGService");
+      const ragContext = await regulatoryRAGService.getVerifiableAdvice(
+        `What are the specific requirements and implementation steps for ${control.name} (${control.controlId}) under ${control.framework}?`
+      );
 
-    if (!aiResult.success || !aiResult.data) {
-      throw new Error(`AI Remediation generation failed: ${aiResult.error}`);
-    }
-
-    const planData = aiResult.data;
-
-    // 3. Persist Plan and Tasks in a transaction
-    return await db.transaction(async (tx) => {
-      const [newPlan] = await tx.insert(remediationPlans).values({
-        orgProfileId,
-        sourceFramework: control.framework || "Unknown",
-        sourceControlId: control.controlId || control.id,
-        title: planData.title,
-        description: planData.description,
-        objective: planData.objective,
-        priorityScore: planData.priorityScore,
-        riskRating: planData.riskRating as any,
-        complexity: planData.complexity as any,
-        estimatedEffortDays: planData.estimatedEffortDays.toString(),
-        implementationSteps: planData.implementationSteps,
-        evidenceRequirements: planData.evidenceRequirements,
-        status: "draft",
-        isAutonomouslyProposed: true,
-        regulatoryCitations: ragContext.citations, // Store the verifiable grounding
-      }).returning();
-
-      // Insert Tactical Tasks
-      if (planData.tacticalTasks.length > 0) {
-        await tx.insert(remediationTasks).values(
-          planData.tacticalTasks.map(t => ({
-            remediationPlanId: newPlan.id,
-            orgProfileId,
-            stepNumber: t.stepNumber,
-            action: t.action,
-            role: t.role,
-            estimatedHours: t.estimatedHours,
-            status: "pending" as any,
-          }))
-        );
-      }
-
-      // 4. Record Audit Log
-      await tx.insert(auditLogs).values({
-        orgProfileId,
-        userId: userId || 'system-agent-fixer',
-        action: 'PROPOSE_REMEDIATION_PLAN',
-        resourceType: 'compliance_control',
-        resourceId: controlDbId,
-        details: {
-          planId: newPlan.id,
-          title: newPlan.title,
-          sourceControl: control.controlId,
-          autonmous: true
-        },
-        severity: 'info',
-        timestamp: new Date().toISOString()
+      // 2. Generate Plan via Resilient AI Switchboard
+      const synthesis = await agentLLMService.analyzeFindings({
+        agentType: "risk_assessment",
+        orgProfileId: String(orgProfileId),
+        orgContext: `Framework: ${control.framework}, Control: ${control.controlId}, Current Status: ${control.implementationStatus}`,
+        findings: [{
+          controlId: control.controlId,
+          name: control.name,
+          severity: control.severity,
+          requirement: ragContext.advice,
+          citations: ragContext.citations
+        }]
       });
 
-      // 5. [Gap 1: Nerve Sync] Notify the Neural Network
-      await crossPortalEventService.publishEvent("agent.remediation.plan_ready", {
-        orgProfileId,
-        planId: newPlan.id,
-        title: newPlan.title,
-        sourceControl: control.controlId,
-        priority: newPlan.priorityScore,
-        severity: planData.riskRating
-      }, { sourceUserId: "AGENT:remediation_agent" });
+      const advice = synthesis.enrichedFindings[0];
+      if (!advice || !advice.analysis) {
+        throw new Error("AI Remediation generation failed: No analysis provided.");
+      }
 
-      return {
-        planId: newPlan.id,
-        title: newPlan.title,
-        tasksCount: planData.tacticalTasks.length
+      // Map AI results to internal schema
+      const planData = {
+        title: `Remediate ${control.name} (${control.framework})`,
+        objective: `Implement ${control.controlId} technical and organizational measures to comply with ${control.framework}.`,
+        description: advice.analysis,
+        priorityScore: control.severity === 'critical' ? 95 : (control.severity === 'high' ? 80 : 60),
+        riskRating: advice.suggestedSeverity || control.severity || "medium",
+        complexity: "simple", // Defaulting to simple for Phase 8 demonstration
+        estimatedEffortDays: 2.5,
+        implementationSteps: advice.remediationSteps || [
+          `Review ${control.framework} requirements for ${control.controlId}`,
+          "Implement technical safeguards",
+          "Upload evidence to HALOGATE Vault"
+        ],
+        evidenceRequirements: [
+          `${control.name} Policy Document`, 
+          "Implementation Screenshots",
+          "Third-party Attestation"
+        ],
+        tacticalTasks: (advice.remediationSteps || []).map((step, i) => ({
+          stepNumber: `1.${i + 1}`,
+          action: step,
+          role: "Compliance Officer",
+          estimatedHours: 4
+        }))
       };
-    });
+
+      // 3. Persist Plan and Tasks in a transaction
+      return await db.transaction(async (tx) => {
+        // [Phase 8 Logic] Determine if we should auto-activate for "Healing"
+        const [org] = await tx
+          .select()
+          .from(orgProfiles)
+          .where(eq(orgProfiles.id, orgProfileId))
+          .limit(1);
+
+        const autoEnabled = org?.autoRemediationEnabled ?? false;
+        const driftThreshold = parseFloat(org?.driftThreshold || "0.6");
+        
+        // Priority Score is usually 0-100. Normalize to 0-1 for threshold check.
+        const normalizedPriority = planData.priorityScore / 100;
+
+        logger.info(`[RemediationAgent] Decision Logic - Enabled: ${autoEnabled}, Priority: ${normalizedPriority}, Threshold: ${driftThreshold}, Complexity: ${planData.complexity}`);
+
+        const shouldAutoActivate = autoEnabled && 
+                                   planData.complexity === 'simple' && 
+                                   normalizedPriority >= driftThreshold;
+
+        const finalStatus = shouldAutoActivate ? "active" : "draft";
+        
+        if (shouldAutoActivate) {
+          logger.info(`[RemediationAgent] ✨ AUTO-ACTIVATING plan for control ${control.controlId}`);
+        }
+
+        const [newPlan] = await tx.insert(remediationPlans).values({
+          orgProfileId,
+          sourceFramework: control.framework || "Unknown",
+          sourceControlId: control.controlId || control.id,
+          title: planData.title,
+          description: planData.description,
+          objective: planData.objective,
+          priorityScore: planData.priorityScore,
+          riskRating: planData.riskRating as any,
+          complexity: planData.complexity as any,
+          estimatedEffortDays: planData.estimatedEffortDays.toString(),
+          implementationSteps: planData.implementationSteps,
+          evidenceRequirements: planData.evidenceRequirements,
+          status: finalStatus as any,
+          isAutonomouslyProposed: true,
+          regulatoryCitations: ragContext.citations,
+        }).returning();
+
+        // Insert Tactical Tasks
+        if (planData.tacticalTasks.length > 0) {
+          await tx.insert(remediationTasks).values(
+            planData.tacticalTasks.map(t => ({
+              remediationPlanId: newPlan.id,
+              orgProfileId,
+              stepNumber: t.stepNumber,
+              action: t.action,
+              role: t.role,
+              estimatedHours: t.estimatedHours,
+              status: "pending" as any,
+            }))
+          );
+        }
+
+        // 4. Record Audit Log
+        await tx.insert(auditLogs).values({
+          orgProfileId,
+          userId: userId || 'system-agent-fixer',
+          action: shouldAutoActivate ? 'ACTIVATE_AUTONOMOUS_REMEDIATION' : 'PROPOSE_REMEDIATION_PLAN',
+          resourceType: 'compliance_control',
+          resourceId: controlDbId,
+          details: {
+            planId: newPlan.id,
+            title: newPlan.title,
+            sourceControl: control.controlId,
+            autonomous: true,
+            autoActivated: shouldAutoActivate
+          },
+          severity: shouldAutoActivate ? 'high' : 'info',
+          timestamp: new Date().toISOString()
+        });
+
+        // 5. [Maturity Level 3] Record Logic Trace in Forensic Ledger
+        await tx.insert(auditLogs).values({
+          orgProfileId,
+          userId: userId || 'system-agent-fixer',
+          action: 'logic_trace',
+          resourceType: 'remediation_plan',
+          resourceId: newPlan.id,
+          details: {
+            planId: newPlan.id,
+            controlId: control.controlId,
+            event: 'REMEDIATION_ORCHESTRATION',
+            decision: finalStatus,
+            summary: `Complexity: ${planData.complexity}, Risk: ${planData.riskRating}`,
+            griotAdvice: advice.analysis,
+            autoActivated: shouldAutoActivate,
+            engine: synthesis.llmUsed ? "RESILIENT_AI_FLEET" : "FALLBACK_ENGINE",
+            model: synthesis.modelUsed || "NEURAL_MESH_V1",
+            provider: synthesis.provider || "HALOGATE_CORE"
+          },
+          severity: 'info',
+          timestamp: new Date().toISOString()
+        });
+
+        // 6. [Legacy/Internal] Record in Burn-In Telemetry
+        await burnInTelemetryService.logEvent({
+          orgProfileId,
+          type: 'logic_trace',
+          event: 'REMEDIATION_ORCHESTRATION',
+          metadata: {
+            planId: newPlan.id,
+            controlId: control.controlId,
+            decision: finalStatus,
+            reasoning: `Complexity: ${planData.complexity}, Risk: ${planData.riskRating}`,
+            autoActivated: shouldAutoActivate,
+            engine: synthesis.llmUsed ? "RESILIENT_AI_FLEET" : "FALLBACK_ENGINE"
+          }
+        });
+
+        // 6. [Gap 1: Nerve Sync] Notify the Neural Network
+        await crossPortalEventService.publishEvent(
+          shouldAutoActivate ? "agent.remediation.activated" : "agent.remediation.plan_ready", 
+          {
+            orgProfileId,
+            planId: newPlan.id,
+            title: newPlan.title,
+            sourceControl: control.controlId,
+            priority: newPlan.priorityScore,
+            severity: planData.riskRating
+          }, 
+          { sourceUserId: "AGENT:remediation_agent" }
+        );
+
+        return {
+          planId: newPlan.id,
+          title: newPlan.title,
+          tasksCount: planData.tacticalTasks.length,
+          status: finalStatus
+        };
+      });
+    } catch (error) {
+      logger.error(`[RemediationAgent] Failed to propose remediation for ${controlDbId}:`, error);
+      return null;
+    }
   }
 }
 

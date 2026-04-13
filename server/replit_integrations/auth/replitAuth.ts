@@ -212,7 +212,11 @@ export async function setupAuth(app: Express) {
 export const isAuthenticated: RequestHandler = async (req, res, next) => {
   // RIP Diagnostic Bypass: Allow requests with valid secret to skip authentication
   const ripSecret = req.header("x-rip-secret");
-  if (ripSecret === "griot_internal_rip_2026" || ripSecret === process.env.RIP_SECRET) {
+  const envRipSecret = process.env.RIP_SECRET;
+  if (
+    (ripSecret && ripSecret === "griot_internal_rip_2026") || 
+    (ripSecret && envRipSecret && ripSecret === envRipSecret)
+  ) {
     if (!(req as any).user) {
       (req as any).user = {
         id: "burn-in-ghost-admin",
@@ -226,7 +230,7 @@ export const isAuthenticated: RequestHandler = async (req, res, next) => {
     return next();
   }
 
-  if (process.env.NODE_ENV !== "production" && process.env.DEV_AUTH_BYPASS === "true") {
+  if (process.env.NODE_ENV === "development" && process.env.DEV_AUTH_BYPASS === "true") {
     if (req.cookies?.dev_logged_out === "1") {
       return res.status(401).json({ message: "Unauthorized" });
     }

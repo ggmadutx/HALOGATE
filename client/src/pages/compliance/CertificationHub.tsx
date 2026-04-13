@@ -36,6 +36,7 @@ import {
   Anchor,
   Cpu,
   RefreshCw,
+  RefreshCcw,
   X,
 } from "lucide-react";
 
@@ -799,7 +800,6 @@ function HipaaTab() {
         <div>
           <h2 className="text-xl font-semibold">HIPAA Security Rule Readiness</h2>
           <p className="text-sm text-muted-foreground mt-0.5">Track your administrative, physical, and technical safeguards for ePHI protection. Your organisation is responsible for HIPAA compliance — this checklist supports your Security Officer's program.</p>
-          <p className="text-sm text-muted-foreground mt-0.5">Track your administrative, physical, and technical safeguards for ePHI protection.</p>
         </div>
       </div>
       <DomainAccordion domains={hipaaSafeguards} frameworkLabel="hipaa" />

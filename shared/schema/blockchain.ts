@@ -995,17 +995,17 @@ export const reserveAttestations = pgTable("reserve_attestations", {
  * Stores the structure and root of liability trees
  */
 export const reserveMerkleTrees = pgTable("merkle_trees", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  id: serial("id").primaryKey(),
   orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id),
   treeType: varchar("tree_type").default("liability"),
-  rootHash: varchar("root_hash", { length: 128 }).notNull(),
-  treeHeight: integer("tree_height").notNull(),
+  merkleRoot: varchar("merkle_root", { length: 128 }).notNull(),
+  treeDepth: integer("tree_depth").notNull(),
   leafCount: integer("leaf_count").notNull(),
   context: jsonb("context"), // e.g. snapshots for a specific audit period
   createdAt: timestamp("created_at").defaultNow(),
 }, (table) => ({
   orgProfileIdIdx: index("merkle_tree_org_idx").on(table.orgProfileId),
-  rootIdx: index("merkle_tree_root_idx").on(table.rootHash),
+  rootIdx: index("merkle_tree_root_idx").on(table.merkleRoot),
 }));
 
 /**
@@ -1013,13 +1013,18 @@ export const reserveMerkleTrees = pgTable("merkle_trees", {
  * Individual proof paths for users/accounts to verify balance inclusion in PoR audits.
  */
 export const reserveMerkleProofs = pgTable("merkle_proofs", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  treeId: varchar("tree_id").references(() => reserveMerkleTrees.id, { onDelete: "cascade" }),
+  id: serial("id").primaryKey(),
+  treeId: integer("tree_id").notNull().references(() => reserveMerkleTrees.id, { onDelete: "cascade" }),
   orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id),
-  accountId: varchar("account_id").notNull(),
-  leafHash: varchar("leaf_hash", { length: 128 }).notNull(),
+  accountId: varchar("account_id"),
+  leafIndex: integer("leaf_index"),
+  leafHash: varchar("leaf_hash", { length: 128 }),
+  documentHash: varchar("document_hash", { length: 128 }),
+  documentTitle: varchar("document_title", { length: 512 }),
+  documentType: varchar("document_type", { length: 128 }),
   proofPath: jsonb("proof_path").notNull(), // Array of siblings and indices
-  balanceSnapshot: numeric("balance_snapshot").notNull(),
+  balanceSnapshot: numeric("balance_snapshot"),
+  verified: boolean("verified").default(false),
   createdAt: timestamp("created_at").defaultNow(),
 }, (table) => ({
   treeIdIdx: index("merkle_proof_tree_idx").on(table.treeId),

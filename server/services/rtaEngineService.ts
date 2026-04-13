@@ -82,7 +82,7 @@ class RtaEngineService {
   private async testSecretAccess(): Promise<{ name: string; status: "passed" | "failed"; details?: string }> {
     // This is a logic check - ensure we are using the vault for encryption
     const testSecret = "RTA-CHAOS-TOKEN-2026";
-    const encrypted = secretsVaultService.encrypt(testSecret);
+    const encrypted = await secretsVaultService.seal("system", testSecret);
     
     if (encrypted.includes(testSecret)) {
       await this.reportIncident({
@@ -93,8 +93,8 @@ class RtaEngineService {
       });
       return { name: "Sealed Secrets", status: "failed", details: "Plain-text visible in encrypted payload." };
     }
-
-    const decrypted = secretsVaultService.decrypt(encrypted);
+    
+    const decrypted = await secretsVaultService.unseal(encrypted);
     if (decrypted !== testSecret) {
       return { name: "Sealed Secrets", status: "failed", details: "Decryption integrity failed." };
     }

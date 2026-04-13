@@ -82,6 +82,10 @@ function hash160(bytes: Uint8Array): Uint8Array {
   return ripemd160(sha256(bytes));
 }
 
+// Fallback fee rate used when Blockstream API is unresponsive or returns no estimates.
+// MR-018: Using 10 sat/vB as the data-driven safety baseline for high-assurance anchoring.
+const BTC_TX_FEE_FALLBACK_SAT_PER_VB = 10;
+
 export class BitcoinTransactionBuilder {
   private readonly wif: string | null;
   private readonly kmsSigner: KmsAnchorSigner | null;
@@ -182,8 +186,8 @@ export class BitcoinTransactionBuilder {
                    MIN_RELAY_FEE_RATE;
       return Math.max(Math.ceil(rate), MIN_RELAY_FEE_RATE);
     } catch (err) {
-      logger.warn('[BitcoinTxBuilder] Fee estimation failed, using 10 sat/vB fallback', { err });
-      return 10;
+      logger.warn('[BitcoinTxBuilder] Fee estimation failed, using fallback', { err, fallback: BTC_TX_FEE_FALLBACK_SAT_PER_VB });
+      return BTC_TX_FEE_FALLBACK_SAT_PER_VB;
     }
   }
 

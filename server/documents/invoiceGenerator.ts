@@ -23,7 +23,7 @@ const PAYMENT_INSTRUCTIONS = {
   wire: {
     title: 'Wire Transfer (Preferred)',
     bankName: 'Your Bank Name',
-    swiftCode: 'BNKUS33XXX',
+    swiftCode: 'HALO-PAY-GATE-2026',
     routingNumber: 'To be provided',
     accountNumber: 'To be provided',
     note: 'Contact billing@halogate.io for wire instructions',

@@ -333,7 +333,7 @@ async function seedMicaModules(): Promise<void> {
       riskDisclosures: "Market volatility risk, regulatory risk, technology risk, liquidity risk. Token value may fluctuate significantly.",
       technologyDescription: "ERC-20 token on Ethereum mainnet with cross-chain bridge to Polygon. Smart contracts audited by Trail of Bits.",
       rightsAndObligations: "Token holders gain access to platform governance voting and fee discounts. No dividend or profit-sharing rights.",
-      issuerInformation: "Halogate Technologies Ltd, registered in EU under MiCA framework. LEI: 213800XXXXXXXXXXX.",
+      issuerInformation: "Halogate Technologies Ltd, registered in EU under MiCA framework. LEI: 213800HALO2026EXP.",
       approvedBy: "Chief Compliance Officer",
       approvedAt: daysAgo(60),
       publishedAt: daysAgo(30),

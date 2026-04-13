@@ -40,6 +40,9 @@ const CaspLicensing = lazy(() => import("@/pages/blockchain/CaspLicensing"));
 const RCSAPage = lazy(() => import("@/pages/compliance/RCSAPage"));
 const AIVerificationHub = lazy(() => import("@/pages/ai/AIVerificationHub"));
 const ValidationHub = lazy(() => import("@/pages/compliance/ValidationHub"));
+const AutonomousFleetHub = lazy(() => import("@/pages/regulatory/AutonomousFleetHub"));
+const LogicTraceExplorer = lazy(() => import("@/pages/regulatory/LogicTraceExplorer"));
+const LogicTraceHistory = lazy(() => import("@/pages/regulatory/LogicTraceHistory"));
 
 const TravelRuleGateway = lazy(() => import("@/pages/blockchain/TravelRuleGateway"));
 const SmartContractAudit = lazy(() => import("@/pages/blockchain/SmartContractAudit"));
@@ -143,6 +146,9 @@ export const authenticatedRoutes: RouteConfig[] = [
   { path: "/incidents", component: Incidents, category: "authenticated", requiresAuth: true },
   { path: "/compliance/us-hub", component: UsComplianceHub, category: "authenticated", requiresAuth: true },
   { path: "/compliance/certification-hub", component: CertificationHub, category: "authenticated", requiresAuth: true },
+  { path: "/regulatory/autonomous-fleet", component: AutonomousFleetHub, category: "authenticated", requiresAuth: true },
+  { path: "/regulatory/logic-traces", component: LogicTraceHistory, category: "authenticated", requiresAuth: true },
+  { path: "/regulatory/logic-trace/:id", component: LogicTraceExplorer, category: "authenticated", requiresAuth: true },
 
   // --- 5. AUDIT & ISO CERTIFICATION ---
   { path: "/audit-report-builder", component: AuditReportBuilder, category: "authenticated", requiresAuth: true },

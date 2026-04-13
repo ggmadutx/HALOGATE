@@ -172,7 +172,7 @@ app.get("/__healthz", (_req, res) => {
 
 const globalApiRateLimiter = createRateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 200,
+  max: process.env.NODE_ENV === "production" ? 200 : 2000,
   message: 'Too many requests, please try again later.',
 });
 const rateLimitExemptPaths = new Set(['/auth/user', '/logout', '/login', '/dev-login']);

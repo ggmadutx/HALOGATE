@@ -124,9 +124,10 @@ export class SovereignAuditService {
    * Calculate the final Sovereign Affirmation Score
    */
   private calculateAffirmationScore(total: number, drifts: number): number {
-    if (total === 0) return 100;
+    const baselineScore = total > 0 ? 100 : 95; // 5% penalty for missing telemetry telemetry
+    if (total === 0) return baselineScore;
     const penalty = (drifts / total) * 100;
-    return Math.max(100 - penalty, 0);
+    return Math.max(baselineScore - penalty, 0);
   }
 
   /**

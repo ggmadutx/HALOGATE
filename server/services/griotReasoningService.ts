@@ -12,6 +12,8 @@ import {
 import { eq, and, or, inArray, sql } from "drizzle-orm";
 import { logger } from "../logger";
 import { burnInTelemetryService } from "./burnInTelemetryService";
+import { agentLLMService } from "./agentLLMService";
+import crypto from "crypto";
 
 export interface JurisdictionalImpact {
   originJurisdiction: string;
@@ -45,6 +47,18 @@ class GriotReasoningService {
   ): Promise<JurisdictionalImpact> {
     try {
       logger.info(`[GriotReasoning] Mapping impact for ${originJurisdictionCode} (Org: ${orgProfileId})`);
+
+      // Verify origin node exists
+      const [originNode] = await db.select().from(jurisdictionNodes).where(eq(jurisdictionNodes.code, originJurisdictionCode));
+      if (!originNode) {
+        logger.warn(`[GriotReasoning] Origin jurisdiction ${originJurisdictionCode} not found in Mesh Nodes. Proceeding with empty impact.`);
+        return {
+          originJurisdiction: originJurisdictionCode,
+          impactedJurisdictions: [],
+          dependencyChain: [originJurisdictionCode],
+          affectedObjects: []
+        };
+      }
 
       // Hop 1: Find direct edges from origin
       const directEdges = await db
@@ -156,7 +170,8 @@ class GriotReasoningService {
    */
   async generateReasoning(
     orgProfileId: string,
-    event: { type: string; jurisdiction: string; impactLevel: string }
+    event: { type: string; jurisdiction: string; impactLevel: string },
+    customContext?: string
   ): Promise<ReasoningResult> {
     const impact = await this.mapJurisdictionalImpact(orgProfileId, event.jurisdiction);
     
@@ -166,21 +181,30 @@ class GriotReasoningService {
       daysToDeadline: 30 // Default for simulation
     });
 
-    let reasoning = "";
-    const primaryBridge = impact.impactedJurisdictions.length > 0 ? `${event.jurisdiction} -> ${impact.impactedJurisdictions[0]}` : "Local";
-    
-    if (impact.impactedJurisdictions.length > 0) {
-      const alignmentDrift = Math.round((us * 0.3) * 100); // Simulated drift percentage
-      reasoning = `ALERT: Critical shift in ${event.jurisdiction} has created a cross-border dependency vector. `;
-      reasoning += `Global reasoning engine detects that the '${primaryBridge}' connectivity has introduced a ${alignmentDrift}% alignment drift in ${impact.affectedObjects.length} downstream business objects. `;
-      reasoning += `Risk Pulse: Secondary impact detected in ${impact.impactedJurisdictions.slice(0, 2).join(" & ")} via 2-hop traversal.`;
-    } else {
-      reasoning = `Information: Localized regulatory change in ${event.jurisdiction}. No transitive dependencies detected across Sovereign Mesh bridges.`;
-    }
+    const combinedContext = customContext 
+      ? `${customContext} | Context: ${event.type} in ${event.jurisdiction}. Mesh: ${impact.dependencyChain.join(" -> ")}.`
+      : `Event: ${event.type} in ${event.jurisdiction}. Impact Level: ${event.impactLevel}. Utility Score: ${us}. Jurisdictional Mesh: ${impact.dependencyChain.join(" -> ")}.`;
 
+    // Use LLM for high-context reasoning narrative
+    const llmResult = await agentLLMService.analyzeFindings({
+      agentType: "regulatory_griot",
+      orgProfileId,
+      orgContext: combinedContext,
+      findings: impact.affectedObjects.map(obj => ({
+        id: obj.id,
+        type: obj.type,
+        name: obj.name,
+        impactScore: obj.impactScore
+      }))
+    });
+
+    const enriched = llmResult.enrichedFindings[0];
+    const reasoning = enriched?.analysis || `ALERT: Critical shift in ${event.jurisdiction} has created a cross-border dependency vector. Alignment drift detected in ${impact.affectedObjects.length} business objects.`;
+    
+    const primaryBridge = impact.impactedJurisdictions.length > 0 ? `${event.jurisdiction} -> ${impact.impactedJurisdictions[0]}` : "Local";
     const recommendedAction = us > 0.6 
       ? `HEAL: Trigger autonomous realignment for ${primaryBridge} vector.` 
-      : "MONITOR: Log to Sovereign Audit Trail";
+      : (enriched?.remediationSteps?.[0] || "MONITOR: Log to Sovereign Audit Trail");
 
     // Record to Burn-in Telemetry (Black Box)
     await burnInTelemetryService.logEvent({
@@ -192,7 +216,8 @@ class GriotReasoningService {
         reasoning,
         recommendedAction,
         impactedJurisdictions: impact.impactedJurisdictions,
-        engine: 'GriotReasoning_v1'
+        llmUsed: llmResult.llmUsed,
+        engine: 'GriotReasoning_v2_AI'
       }
     });
 
@@ -201,7 +226,8 @@ class GriotReasoningService {
       utilityScore: us,
       reasoning,
       impactMap: impact,
-      recommendedAction
+      recommendedAction,
+      auditJustification: enriched?.analysis
     };
   }
 }

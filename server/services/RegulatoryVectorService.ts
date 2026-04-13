@@ -5,9 +5,15 @@ import { cosineDistance, desc, and, eq } from "drizzle-orm";
 import OpenAI from "openai";
 import { logger } from "../logger";
 
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY || process.env.AI_INTEGRATIONS_OPENAI_API_KEY,
-});
+// Late-bind OpenAI to prevent crashes when API key is missing during non-AI testing
+let openai: OpenAI | null = null;
+function getOpenAI(): OpenAI {
+  if (!openai) {
+    const apiKey = process.env.OPENAI_API_KEY || process.env.AI_INTEGRATIONS_OPENAI_API_KEY || "mock-key-for-initialization";
+    openai = new OpenAI({ apiKey });
+  }
+  return openai;
+}
 
 const EMBEDDING_MODEL = "text-embedding-3-small"; // 1536 dimensions
 
@@ -23,7 +29,7 @@ class RegulatoryVectorService {
    */
   public async generateEmbedding(text: string): Promise<number[]> {
     try {
-      const response = await openai.embeddings.create({
+      const response = await getOpenAI().embeddings.create({
         model: EMBEDDING_MODEL,
         input: text.replace(/\n/g, " "), // Recommended cleanup
       });

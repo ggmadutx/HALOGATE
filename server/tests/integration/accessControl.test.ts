@@ -16,8 +16,8 @@ import type { Express } from 'express';
 import request from 'supertest';
 import { db } from '../../db';
 import { users, accessReviewCampaigns, accessReviewCertifications, auditLogs, orgProfiles } from '@shared/schema';
-import { sodConflicts, privilegedAccessRequests } from '@shared/schema/enterprise-platform';
-import { eq, and, desc, sql } from 'drizzle-orm';
+import { sodConflicts, privilegedAccessRequests, privilegedSessionLogs } from '@shared/schema/enterprise-platform';
+import { eq, and, or, desc, sql } from 'drizzle-orm';
 import { createTestApp, mockUser } from '../helpers/testApp';
 
 // Standard auth header — runs as admin in test org
@@ -28,11 +28,11 @@ describe('Access Control & Identity Management', () => {
   // Use same orgProfileId as mockUser so routes see matching tenant
   const testOrgId = mockUser.orgProfileId;
 
-  // Auth headers with org context for each role
-  const asAdmin = { ...AUTH, 'x-test-org-id': testOrgId };
-  const asViewer = { ...AUTH, 'x-test-role': 'viewer', 'x-test-org-id': testOrgId };
-  const asAuditor = { ...AUTH, 'x-test-role': 'auditor', 'x-test-org-id': testOrgId };
-  const asComplianceOfficer = { ...AUTH, 'x-test-role': 'compliance_officer', 'x-test-org-id': testOrgId };
+  // Auth headers with org context and unique user IDs for each role to prevent ID collisions
+  const asAdmin = { ...AUTH, 'x-test-user-id': 'ac-test-admin', 'x-test-role': 'admin', 'x-test-org-id': testOrgId };
+  const asViewer = { ...AUTH, 'x-test-user-id': 'ac-test-viewer', 'x-test-role': 'viewer', 'x-test-org-id': testOrgId };
+  const asAuditor = { ...AUTH, 'x-test-user-id': 'ac-test-auditor', 'x-test-role': 'auditor', 'x-test-org-id': testOrgId };
+  const asComplianceOfficer = { ...AUTH, 'x-test-user-id': 'ac-test-co', 'x-test-role': 'compliance_officer', 'x-test-org-id': testOrgId };
 
   beforeAll(async () => {
     process.env.NODE_ENV = 'test';
@@ -45,18 +45,50 @@ describe('Access Control & Identity Management', () => {
       industry: 'technology',
       size: 'startup',
     }).onConflictDoNothing();
-  }, 30000);
+
+    // Seed specific users for role testing
+    const testUsers = [
+      { id: 'ac-test-admin', email: 'admin@ac-test.com', role: 'admin' },
+      { id: 'ac-test-viewer', email: 'viewer@ac-test.com', role: 'viewer' },
+      { id: 'ac-test-auditor', email: 'auditor@ac-test.com', role: 'auditor' },
+      { id: 'ac-test-co', email: 'co@ac-test.com', role: 'compliance_officer' },
+    ];
+
+    for (const u of testUsers) {
+      await db.insert(users).values({
+        id: u.id,
+        email: u.email,
+        role: u.role as any,
+        orgProfileId: testOrgId,
+        firstName: 'Test',
+        lastName: u.role,
+        status: 'active',
+      }).onConflictDoUpdate({
+        target: users.id,
+        set: { role: u.role as any, orgProfileId: testOrgId }
+      });
+    }
+  }, 60000);
 
   afterAll(async () => {
     // Cleanup in FK order
+    await db.delete(privilegedSessionLogs).where(
+      sql`user_id IN (SELECT id FROM users WHERE email LIKE '%@ac-test.com' OR id LIKE 'ac-test-%')`
+    );
     await db.delete(privilegedAccessRequests).where(eq(privilegedAccessRequests.orgProfileId, testOrgId));
     await db.delete(sodConflicts).where(eq(sodConflicts.orgProfileId, testOrgId));
     await db.delete(accessReviewCertifications).where(
-      sql`campaign_id IN (SELECT id FROM access_review_campaigns WHERE org_profile_id = ${testOrgId})`
+      or(
+        sql`campaign_id IN (SELECT id FROM access_review_campaigns WHERE org_profile_id = ${testOrgId})`,
+        sql`user_id IN (SELECT id FROM users WHERE email LIKE '%@ac-test.com' OR id LIKE 'ac-test-%')`
+      )
     );
     await db.delete(accessReviewCampaigns).where(eq(accessReviewCampaigns.orgProfileId, testOrgId));
     await db.delete(users).where(
-      and(eq(users.orgProfileId, testOrgId), sql`email LIKE '%@ac-test.com'`)
+      or(
+        sql`email LIKE '%@ac-test.com'`,
+        sql`id LIKE 'ac-test-%'`
+      )
     );
   });
 
@@ -438,6 +470,7 @@ describe('Access Control & Identity Management', () => {
     let inactiveUserId: string;
 
     beforeEach(async () => {
+      // Ensure the user exists and is reset to 'active' status with 95 days inactivity
       const [user] = await db.insert(users).values({
         email: 'inactive@ac-test.com',
         role: 'viewer',
@@ -446,14 +479,17 @@ describe('Access Control & Identity Management', () => {
         lastName: 'User',
         status: 'active',
         lastLoginAt: new Date(Date.now() - 95 * 86400000), // 95 days ago
-      }).onConflictDoNothing().returning();
+      }).onConflictDoUpdate({
+        target: users.email,
+        set: {
+          status: 'active',
+          lastLoginAt: new Date(Date.now() - 95 * 86400000),
+          deactivatedAt: null,
+          orgProfileId: testOrgId
+        }
+      }).returning();
 
-      if (user) {
-        inactiveUserId = user.id;
-      } else {
-        const [existing] = await db.select().from(users).where(eq(users.email, 'inactive@ac-test.com'));
-        inactiveUserId = existing.id;
-      }
+      inactiveUserId = user!.id;
     });
 
     it('should identify users inactive for > 90 days', async () => {
@@ -601,8 +637,9 @@ describe('Access Control & Identity Management', () => {
         createdById: mockUser.id,
       }).returning();
 
+      const testEmail = `auditlog-user-${Date.now()}@ac-test.com`;
       const [testUser] = await db.insert(users).values({
-        email: 'auditlog-user@ac-test.com',
+        email: testEmail,
         role: 'viewer',
         orgProfileId: testOrgId,
         firstName: 'AuditLog',
@@ -611,12 +648,12 @@ describe('Access Control & Identity Management', () => {
         lastLoginAt: new Date(),
       }).onConflictDoNothing().returning();
 
-      const userId = testUser?.id || (await db.select().from(users).where(eq(users.email, 'auditlog-user@ac-test.com')))[0].id;
+      const userId = testUser?.id || (await db.select().from(users).where(eq(users.email, testEmail)))[0].id;
 
       const [cert] = await db.insert(accessReviewCertifications).values({
         campaignId: campaign.id,
         userId,
-        userEmail: 'auditlog-user@ac-test.com',
+        userEmail: testEmail,
         userName: 'AuditLog TestUser',
         currentRole: 'viewer',
         decision: 'pending',
@@ -657,10 +694,12 @@ describe('Access Control & Identity Management', () => {
   // ============================================
 
   describe('7. Identity Lifecycle', () => {
+    const lifecycleEmail = `lifecycle-new-${Date.now()}@ac-test.com`;
+
     describe('Onboarding', () => {
       it('should create new user with appropriate role and invited status', async () => {
         const [newUser] = await db.insert(users).values({
-          email: 'lifecycle-new@ac-test.com',
+          email: lifecycleEmail,
           role: 'viewer',
           orgProfileId: testOrgId,
           firstName: 'New',
@@ -678,7 +717,7 @@ describe('Access Control & Identity Management', () => {
       it('should allow admin to promote users', async () => {
         const [promoted] = await db.update(users)
           .set({ role: 'compliance_officer' })
-          .where(eq(users.email, 'lifecycle-new@ac-test.com'))
+          .where(eq(users.email, lifecycleEmail))
           .returning();
 
         expect(promoted.role).toBe('compliance_officer');
@@ -689,7 +728,7 @@ describe('Access Control & Identity Management', () => {
       it('should deactivate user and record timestamp', async () => {
         const [offboarded] = await db.update(users)
           .set({ status: 'deactivated', deactivatedAt: new Date() })
-          .where(eq(users.email, 'lifecycle-new@ac-test.com'))
+          .where(eq(users.email, lifecycleEmail))
           .returning();
 
         expect(offboarded.status).toBe('deactivated');
@@ -698,7 +737,7 @@ describe('Access Control & Identity Management', () => {
 
       it('should return 401/403 when deactivated user attempts access', async () => {
         const [deactivated] = await db.select().from(users)
-          .where(eq(users.email, 'lifecycle-new@ac-test.com'))
+          .where(eq(users.email, lifecycleEmail))
           .limit(1);
 
         expect(deactivated.status).toBe('deactivated');

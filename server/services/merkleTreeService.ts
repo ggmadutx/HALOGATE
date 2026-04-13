@@ -158,9 +158,10 @@ class MerkleTreeService {
   /**
    * Persists proofs for the leaves of a Merkle tree
    */
-  async persistProofs(treeId: number, leaves: any[], hashes: string[]): Promise<void> {
+  async persistProofs(treeId: number, orgProfileId: string, leaves: any[], hashes: string[]): Promise<void> {
     const proofEntries = leaves.map((leaf, index) => ({
       treeId,
+      orgProfileId,
       leafIndex: index,
       documentHash: leaf.hash,
       documentTitle: leaf.title || null,
@@ -200,7 +201,7 @@ class MerkleTreeService {
       treeDepth: treeResult.depth
     });
 
-    await this.persistProofs(treeId, leafData, leafData.map(l => l.hash));
+    await this.persistProofs(treeId, orgId, leafData, leafData.map(l => l.hash));
 
     logger.info(`[MerkleTree] Successfully persisted liability tree id=${treeId} root=${treeResult.root.slice(0, 16)}...`);
     return treeId;

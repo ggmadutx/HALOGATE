@@ -186,6 +186,7 @@ export function AuthenticatedRouter() {
         <Suspense fallback={<PageLoader />}>
           <Switch>
             {authenticatedRoutes.map(renderRoute)}
+            <Route path="/compliance">{() => <Redirect to="/certifications" />}</Route>
             <Route path="/training-center">{() => <Redirect to="/training" />}</Route>
             <Route component={NotFound} />
           </Switch>

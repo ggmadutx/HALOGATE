@@ -3,8 +3,8 @@ import { reserveMonitoringService } from "../services/reserveMonitoringService";
 import { zkAttestationService } from "../services/zkAttestationService";
 import { merkleTreeService } from "../services/merkleTreeService";
 import { db } from "../db";
-import { reserveMonitors, merkleTrees, zkProofs, reserveAttestations, orgProfiles } from "@shared/schema";
-import { eq, and } from "drizzle-orm";
+import { reserveMonitors, reserveMerkleTrees as merkleTrees, zkProofs, reserveAttestations, orgProfiles, reserveMerkleProofs as merkleProofs } from "@shared/schema";
+import { eq, and, sql, inArray } from "drizzle-orm";
 
 describe("Sovereign Solvency Verification Loop", () => {
   const testOrgId = "test-org-sovereign-123";
@@ -22,9 +22,18 @@ describe("Sovereign Solvency Verification Loop", () => {
       });
     }
 
-    // Cleanup previous test data
+    // Cleanup previous test data - delete in specific order to satisfy FK constraints
     await db.delete(reserveAttestations).where(eq(reserveAttestations.orgProfileId, testOrgId));
     await db.delete(reserveMonitors).where(eq(reserveMonitors.orgProfileId, testOrgId));
+    
+    // Find all tree IDs for this org and delete their proofs first (handles legacy proofs without orgProfileId)
+    const orgTrees = await db.select({ id: merkleTrees.id }).from(merkleTrees).where(eq(merkleTrees.orgProfileId, testOrgId));
+    if (orgTrees.length > 0) {
+      const treeIds = orgTrees.map(t => t.id);
+      await db.delete(merkleProofs).where(inArray(merkleProofs.treeId, treeIds));
+    }
+    
+    await db.delete(merkleProofs).where(eq(merkleProofs.orgProfileId, testOrgId));
     await db.delete(merkleTrees).where(eq(merkleTrees.orgProfileId, testOrgId));
   });
 

@@ -15,17 +15,19 @@ import { mockUser } from './testApp';
 export function testAuthMiddleware(req: Request, res: Response, next: NextFunction) {
   // Only bypass auth if we're in test mode AND have the test auth header
   if (process.env.NODE_ENV === 'test' && req.headers['x-test-auth'] === 'enabled') {
-    // Allow per-request role and org override for role-based access tests
+    // Allow per-request role, user ID, and org override for role-based access tests
     const roleOverride = req.headers['x-test-role'] as string | undefined;
+    const userIdOverride = req.headers['x-test-user-id'] as string | undefined;
     const orgOverride = req.headers['x-test-org-id'] as string | undefined;
 
     // Inject mock authenticated user with passport-compatible structure
     const testUser = {
       ...mockUser,
+      id: userIdOverride || mockUser.id,
       role: roleOverride || mockUser.role,
       orgProfileId: orgOverride || mockUser.orgProfileId,
       claims: {
-        sub: mockUser.id,
+        sub: userIdOverride || mockUser.id,
         email: mockUser.email,
         first_name: mockUser.firstName,
         last_name: mockUser.lastName,
@@ -36,6 +38,14 @@ export function testAuthMiddleware(req: Request, res: Response, next: NextFuncti
     };
 
     (req as any).user = testUser;
+
+    // Populate tenant context for security middleware (MR-001)
+    (req as any).tenantContext = {
+      userId: testUser.id,
+      orgProfileId: testUser.orgProfileId,
+      role: testUser.role,
+      isPlatformAdmin: testUser.role === "halogate_admin" || testUser.role === "halogate_support"
+    };
 
     // Override isAuthenticated to return true
     const originalIsAuthenticated = req.isAuthenticated?.bind(req);

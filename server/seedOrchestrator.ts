@@ -107,6 +107,7 @@ import { seedHalogateOrgComplete } from "./seeds/halogateOrgCompleteSeed";
 import { seedHealthcareGovernance } from "./seeds/healthcareGovernanceSeed";
 import { seedJurisdictionMesh } from "./seeds/jurisdictionMeshSeed";
 import { seedCrossMappings } from "./seeds/crossMappingsSeed";
+import { seedTexasDrill } from "./seeds/texasDrillSeed";
 import { seedManager, type SeedTask } from "./lib/seedManager";
 import { logger } from "./logger";
 
@@ -371,6 +372,11 @@ export async function runAllSeeds(): Promise<void> {
       { name: "MandatoryRulesBaseline",     fn: seedMandatoryRulesBaseline },
     ];
 
+    // Batch 37 — Forensic Drills & Governance Simulation
+    const batch37: SeedTask[] = [
+      { name: "TexasTcdpaDrill",            fn: seedTexasDrill },
+    ];
+
     await runSeedBatchManaged(batch1, "Core (1/36)");
     await runSeedBatchManaged(batch2, "Regulatory (2/35)");
     await runSeedBatchManaged(batch3, "Frameworks (3/35)");
@@ -407,6 +413,7 @@ export async function runAllSeeds(): Promise<void> {
     await runSeedBatchManaged(batch34, "Auditor Workspace (34/36)");
     await runSeedBatchManaged(batch35, "Jurisdiction Mesh & Cross-Mappings (35/36)");
     await runSeedBatchManaged(batch36, "Platform Persistence (36/36)");
+    await runSeedBatchManaged(batch37, "Forensic Drills (37/37)");
 
     seedManager.setSeedsCompleted(true);
     const duration = ((Date.now() - startTime) / 1000).toFixed(1);

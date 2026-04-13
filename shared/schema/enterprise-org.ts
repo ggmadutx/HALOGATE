@@ -161,6 +161,10 @@ export const orgProfiles = pgTable("org_profiles", {
   bqLocation: varchar("bq_location").default("US"),
   bqEnabled: boolean("bq_enabled").default(false),
 
+  // [Phase 8] Autonomous Healing Settings
+  autoRemediationEnabled: boolean("auto_remediation_enabled").default(false),
+  driftThreshold: numeric("drift_threshold").default("0.6"), // Threshold for auto-activation (0-1)
+
   createdBy: varchar("created_by").references(() => users.id),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),

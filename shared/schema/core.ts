@@ -320,8 +320,8 @@ function getTierLevel(tier: SubscriptionTier): number {
 export function isConnectorAvailableForTier(connectorId: string, tier: SubscriptionTier): boolean {
   const config = CONNECTOR_TIER_CONFIG[connectorId];
   if (!config) {
-    // Unknown connectors default to global_sov tier requirement
-    return getTierLevel(tier) >= getTierLevel("global_sov");
+    // Unknown connectors are denied by default for security
+    return false;
   }
   return getTierLevel(tier) >= getTierLevel(config.minimumTier);
 }

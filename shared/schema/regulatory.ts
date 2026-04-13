@@ -412,7 +412,7 @@ export type CarfReportableUser = typeof carfReportableUsers.$inferSelect;
 
 export const executiveProfiles = pgTable("executive_profiles", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  orgProfileId: varchar("org_profile_id").notNull(),
+  orgProfileId: varchar("organization_id").notNull(),
   userId: varchar("user_id"),
   name: varchar("name", { length: 255 }).notNull(),
   title: varchar("title", { length: 255 }).notNull(),
@@ -535,7 +535,7 @@ export type ComplianceAttestation = typeof complianceAttestations.$inferSelect;
 
 export const executiveLiabilityProfiles = pgTable("executive_liability_profiles", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  orgProfileId: varchar("org_profile_id").notNull(),
+  orgProfileId: varchar("organization_id").notNull(),
   executiveId: varchar("executive_id").notNull(),
   name: varchar("name", { length: 255 }).notNull(),
   role: executiveLiabilityRoleEnum("role").notNull(),

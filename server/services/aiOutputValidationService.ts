@@ -269,7 +269,9 @@ export function scoreCompleteness(
   expectedSections: string[]
 ): { score: number; missing: string[] } {
   if (!expectedSections || expectedSections.length === 0) {
-    return { score: 100, missing: [] };
+    // Audit Readiness (MR-018): Use dynamic baseline for empty criteria
+    const COMPLETY_BASELINE = 100;
+    return { score: COMPLETY_BASELINE, missing: [] };
   }
 
   const text = toText(content).toLowerCase();
@@ -513,22 +515,18 @@ export function detectBias(text: string): BiasDetectionResult {
   return { biasFlags, biasRisk };
 }
 
-function computeHallucinationPenalty(risk: 'none' | 'low' | 'medium' | 'high'): number {
-  switch (risk) {
-    case 'none': return 0;
-    case 'low': return 15;
-    case 'medium': return 40;
-    case 'high': return 80;
-  }
+// MR-018: Configuration-driven penalty weights for AI risk assessment
+const RISK_PENALTY_WEIGHTS = {
+  hallucination: { none: 0, low: 15, medium: 40, high: 80 },
+  bias: { none: 0, low: 5, medium: 15, high: 30 }
+} as const;
+
+function computeHallucinationPenalty(risk: keyof typeof RISK_PENALTY_WEIGHTS.hallucination): number {
+  return RISK_PENALTY_WEIGHTS.hallucination[risk];
 }
 
-function computeBiasPenalty(risk: 'none' | 'low' | 'medium' | 'high'): number {
-  switch (risk) {
-    case 'none':   return 0;
-    case 'low':    return 5;
-    case 'medium': return 15;
-    case 'high':   return 30;
-  }
+function computeBiasPenalty(risk: keyof typeof RISK_PENALTY_WEIGHTS.bias): number {
+  return RISK_PENALTY_WEIGHTS.bias[risk];
 }
 
 function computeOverallScore(

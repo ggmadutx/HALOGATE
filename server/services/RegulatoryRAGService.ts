@@ -39,7 +39,7 @@ class RegulatoryRAGService {
 
       // 3. Return advice with citation metadata
       return {
-        advice: (response as any).griot_advice || "No advice generated.",
+        advice: (response as any)?.griot_advice || "No advice generated. Proceed with standard remediation protocols.",
         citations: contextArticles.map(a => ({
           reference: a.reference,
           regulation: a.regulationCode,

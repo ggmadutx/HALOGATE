@@ -13,7 +13,7 @@ import { getSecureOrgProfileId } from "../lib/secureOrgProfile";
 import { logger } from "../logger";
 import { HistoricalAnalysisService } from "../services/HistoricalAnalysisService";
 import { sovereignPulseService } from "../services/sovereignPulseService";
-import { auditLogs } from "@shared/schema/compliance";
+import { auditLogs, orgProfiles } from "@shared/schema";
 
 /**
  * Autonomous Oversight Hub Routes
@@ -316,6 +316,114 @@ export function registerAutonomousOversightRoutes(app: Express) {
     } catch (error) {
       logger.error("[OversightHub] Remediation plan creation failed:", error);
       res.status(500).json({ error: "Failed to create remediation plan" });
+    }
+  });
+  /**
+   * GET /api/org-profile/fleet-settings
+   * Fetches autonomous remediation settings for the tenant.
+   */
+  app.get("/api/org-profile/fleet-settings", isAuthenticated, async (req: Request, res: Response) => {
+    try {
+      const orgProfileId = getSecureOrgProfileId(req);
+      if (!orgProfileId) return res.status(403).json({ error: "Organization context required" });
+
+      const [profile] = await db.select({
+        autoRemediationEnabled: orgProfiles.autoRemediationEnabled,
+        driftThreshold: orgProfiles.driftThreshold
+      })
+      .from(orgProfiles)
+      .where(eq(orgProfiles.id, orgProfileId))
+      .limit(1);
+
+      if (!profile) return res.status(404).json({ error: "Organization profile not found" });
+      res.json(profile);
+    } catch (error) {
+      logger.error("[OversightHub] Failed to fetch fleet settings:", error);
+      res.status(500).json({ error: "Failed to fetch fleet settings" });
+    }
+  });
+
+  /**
+   * PATCH /api/org-profile/fleet-settings
+   * Updates autonomous remediation settings for the tenant.
+   */
+  app.patch("/api/org-profile/fleet-settings", isAuthenticated, async (req: Request, res: Response) => {
+    try {
+      const orgProfileId = getSecureOrgProfileId(req);
+      const { autoRemediationEnabled, driftThreshold } = req.body;
+
+      if (!orgProfileId) return res.status(403).json({ error: "Organization context required" });
+
+      const [updated] = await db.update(orgProfiles)
+        .set({
+          autoRemediationEnabled,
+          driftThreshold: driftThreshold ? parseFloat(driftThreshold).toString() : undefined,
+          updatedAt: new Date()
+        })
+        .where(eq(orgProfiles.id, orgProfileId))
+        .returning();
+
+      logger.info(`[OversightHub] Fleet settings updated for tenant ${orgProfileId}: auto=${autoRemediationEnabled}, threshold=${driftThreshold}`);
+      res.json(updated);
+    } catch (error) {
+      logger.error("[OversightHub] Failed to update fleet settings:", error);
+      res.status(500).json({ error: "Failed to update fleet settings" });
+    }
+  });
+
+  /**
+   * GET /api/compliance/logic-traces
+   * Fetches AI logic traces (reasoning chains) for the tenant.
+   */
+  app.get("/api/compliance/logic-traces", isAuthenticated, async (req: Request, res: Response) => {
+    try {
+      const orgProfileId = getSecureOrgProfileId(req);
+      if (!orgProfileId) return res.status(403).json({ error: "Organization context required" });
+
+      const traces = await db.select()
+        .from(auditLogs)
+        .where(
+          and(
+            eq(auditLogs.orgProfileId, orgProfileId),
+            eq(auditLogs.action, "logic_trace")
+          )
+        )
+        .orderBy(desc(auditLogs.createdAt))
+        .limit(50);
+
+      res.json(traces);
+    } catch (error) {
+      logger.error("[OversightHub] Failed to fetch logic traces:", error);
+      res.status(500).json({ error: "Failed to fetch logic traces" });
+    }
+  });
+  /**
+   * GET /api/compliance/logic-traces/:id
+   * Fetches a specific AI logic trace for deep-dive exploration.
+   */
+  app.get("/api/compliance/logic-traces/:id", isAuthenticated, async (req: Request, res: Response) => {
+    try {
+      const orgProfileId = getSecureOrgProfileId(req);
+      const { id } = req.params;
+
+      if (!orgProfileId) return res.status(403).json({ error: "Organization context required" });
+
+      const [trace] = await db.select()
+        .from(auditLogs)
+        .where(
+          and(
+            eq(auditLogs.id, id),
+            eq(auditLogs.orgProfileId, orgProfileId),
+            eq(auditLogs.action, "logic_trace")
+          )
+        )
+        .limit(1);
+
+      if (!trace) return res.status(404).json({ error: "Logic trace not found or unauthorized" });
+      res.json(trace);
+    } catch (error) {
+      logger.error("[OversightHub] Failed to fetch logic trace:", error);
+      res.status(500).json({ error: "Failed to fetch logic trace" });
     }
   });
 }

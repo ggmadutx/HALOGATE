@@ -107,10 +107,11 @@ class CrossPortalEventService {
     if (options.sourceOrgId && topic !== "compliance.cross_border_signal") {
       // In production, we'd fetch the org profile to determine jurisdiction
       const jurisdiction = sovereigntyPulseAgent.mapOrgToJurisdiction({ headquartersCountry: "NG" }); 
-      const isCompliant = await sovereigntyPulseAgent.verifySovereignty(options.sourceOrgId, jurisdiction, process.env.COMPUTE_NODE_ID || "US-EAST-01", !!payload.isDrill);
-      if (!isCompliant && !payload.isDrill) {
-        throw new Error(`Data residency violation: Cannot process [${jurisdiction}] data on current node.`);
-      } else if (!isCompliant && payload.isDrill) {
+      const result = await sovereigntyPulseAgent.verifySovereignty(options.sourceOrgId, jurisdiction, process.env.COMPUTE_NODE_ID || "US-EAST-01", !!payload.isDrill);
+      
+      if (!result.compliant && !payload.isDrill) {
+        throw new Error(`Data residency violation: Cannot process [${jurisdiction}] data on current node. ${result.healedNode ? `Recommended node: ${result.healedNode}` : ""}`);
+      } else if (!result.compliant && payload.isDrill) {
         logger.warn(`[Drill] Data residency violation detected but permitted for scenario: ${payload.scenario || "unnamed"}`);
       }
     }
@@ -254,9 +255,16 @@ class CrossPortalEventService {
     const topicSubscribers = this.inMemorySubscribers.get(event.topic);
     if (topicSubscribers) {
       for (const callback of topicSubscribers) {
-        callback(event.payload).catch(err => {
-          logger.error(`[CrossPortalEventService] In-memory subscriber failed for topic ${event.topic}:`, err);
-        });
+        try {
+          const result = callback(event.payload);
+          if (result instanceof Promise) {
+            result.catch(err => {
+              logger.error(`[CrossPortalEventService] Async in-memory subscriber failed for topic ${event.topic}:`, err);
+            });
+          }
+        } catch (err) {
+          logger.error(`[CrossPortalEventService] Sync in-memory subscriber failed for topic ${event.topic}:`, err);
+        }
       }
     }
   }

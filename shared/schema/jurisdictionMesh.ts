@@ -80,6 +80,8 @@ export const jurisdictionNodes = pgTable("jurisdiction_nodes", {
   strategicValue: text("strategic_value"),
   /** string[] — compliance framework IDs applicable to this jurisdiction */
   frameworks: jsonb("frameworks").$type<string[]>().default([]),
+  /** string[] — Compliant compute/storage node identifiers for this jurisdiction */
+  computeNodes: jsonb("compute_nodes").$type<string[]>().default([]),
   gdprAdequacy: boolean("gdpr_adequacy").default(false),
   /** clean | grey_list | black_list */
   fatfStatus: varchar("fatf_status", { length: 20 }).default("clean"),

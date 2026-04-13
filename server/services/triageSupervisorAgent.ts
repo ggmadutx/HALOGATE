@@ -63,6 +63,18 @@ class TriageSupervisorAgent {
         routedTo = ["growth_forecaster"];
         break;
 
+      case "sentinel.impact_detected":
+        priority = "P2" as any;
+        actionRequired = true;
+        routedTo = ["remediation_agent"];
+        break;
+
+      case "agent.sentinel.drift_detected":
+        priority = "P1";
+        actionRequired = true;
+        routedTo = ["remediation_agent", "horizon_scanner"];
+        break;
+
       case "prospect.compliance_forecast":
         priority = "P4";
         isNoise = payload.confidence < 0.5;
