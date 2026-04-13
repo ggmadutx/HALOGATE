@@ -1,4 +1,4 @@
-import { DistributedMeshService } from "./DistributedMeshService";
+import { distributedMeshService } from "./DistributedMeshService";
 import { db } from "../db";
 import { remediationPlans, remediationTasks, complianceControls } from "@shared/schema";
 import { eq, and } from "drizzle-orm";
@@ -37,7 +37,7 @@ export class MeshEventSignalService {
 
   private async processMeshPulse() {
     try {
-      const pulse = await DistributedMeshService.getMeshPulse();
+      const pulse = await distributedMeshService.getMeshPulse();
       const highSeveritySignals = pulse.activeSignals.filter(s => s.severity === "critical" || s.severity === "high");
 
       for (const signal of highSeveritySignals) {
@@ -86,7 +86,7 @@ export class MeshEventSignalService {
    * Returns a list of actionable events derived from the Mesh.
    */
   public async getActionableEvents(orgProfileId: string) {
-    const pulse = await DistributedMeshService.getMeshPulse();
+    const pulse = await distributedMeshService.getMeshPulse();
     return pulse.activeSignals.map(s => ({
       ...s,
       actionUri: this.deriveActionUri(s.type),

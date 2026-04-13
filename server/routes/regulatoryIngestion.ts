@@ -17,7 +17,7 @@ export function registerRegulatoryIngestionRoutes(app: Express): void {
    */
   const ripAuthBypass = (req: Request, res: Response, next: any) => {
     const ripSecret = req.header("x-rip-secret");
-    if (ripSecret === "griot_internal_rip_2026" || ripSecret === process.env.RIP_SECRET) {
+    if (ripSecret === process.env.RIP_SECRET) {
       (req as any).user = {
         id: "burn-in-ghost-admin",
         role: "griot_admin",
@@ -40,7 +40,7 @@ export function registerRegulatoryIngestionRoutes(app: Express): void {
     "/api/regulatory-ingestion/ingest",
     (req, res, next) => {
       const ripSecret = req.header("x-rip-secret");
-      if (ripSecret === process.env.RIP_SECRET || ripSecret === "griot_internal_rip_2026") {
+      if (ripSecret === process.env.RIP_SECRET) {
         return next();
       }
       return isAuthenticated(req, res, next);
