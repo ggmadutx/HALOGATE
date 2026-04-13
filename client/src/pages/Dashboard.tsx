@@ -129,7 +129,7 @@ const journeyPhases = [
  { id: "operationalization", label: "Anchor Evidence", icon: Database },
  { id: "testing", label: "Audit Ready", icon: FileCheck },
  { id: "verification", label: "Expand", icon: CheckCircle2 },
-];
+ ];
 
 function ConfidenceBadge({ lastUpdated, framework = "default" }: { lastUpdated: string | Date; framework?: string }) {
   const { score, label, color } = getTruthConfidence(lastUpdated, framework);
@@ -724,18 +724,35 @@ function MissionControlCard() {
 }
 
 function AutomatedFeedCard() {
-  const feedItems = [
-    { id: "f1", agent: "Griot", action: "mapped 8 of your NDPA controls to equivalent MiCA requirements — 6 transfer directly, 2 need remediation", time: "2m ago", status: "pending" as const, cta: "View Gap Report", href: "/cross-border-bridge" },
-    { id: "f2", agent: "Policy Engine", action: "detected new MiCA requirement for Stablecoin asset", time: "18m ago", status: "pending" as const, cta: "View Auto-Drafted Whitepaper", href: "/policies" },
-    { id: "f3", agent: "Drift Scanner", action: "flagged NDPA §43 data localization conflict with EU SCC", time: "1h ago", status: "resolved" as const, cta: "View Resolution", href: "/cross-border-bridge" },
-    { id: "f4", agent: "Evidence Bot", action: "auto-generated encryption audit report for ISO 27001 A.8.24", time: "3h ago", status: "anchored" as const, cta: "View on Chain", href: "/evidence-hub" },
-  ];
+  const { data: meshEvents, isLoading } = useQuery<any[]>({
+    queryKey: ["/api/compliance/mesh-events"],
+    refetchInterval: 10000,
+  });
 
-  const statusStyles = {
+  const statusStyles: Record<string, string> = {
     pending: "bg-amber-500/10 text-amber-600 border-amber-500/20",
     resolved: "bg-emerald-500/10 text-emerald-600 border-emerald-500/20",
     anchored: "bg-blue-500/10 text-blue-600 border-blue-500/20",
+    critical: "bg-red-500/10 text-red-600 border-red-500/20",
+    high: "bg-orange-500/10 text-orange-600 border-orange-500/20",
   };
+
+  const feedItems = useMemo(() => {
+    if (!meshEvents || meshEvents.length === 0) {
+      return [
+        { id: "f1", agent: "Griot", action: "analyzing global mesh synchrony... no active drift detected in mapped corridors", time: "just now", status: "anchored" as const, cta: "View Status", href: "/market/mesh" },
+      ];
+    }
+    return meshEvents.slice(0, 5).map((e, idx) => ({
+      id: e.id || `mesh-${idx}`,
+      agent: e.type || "Distributed Mesh",
+      action: e.description || e.label,
+      time: "Live signal",
+      status: (e.severity === "critical" || e.severity === "high") ? e.severity : "pending",
+      cta: "Resolve Drift",
+      href: e.actionUri || "/roadmap"
+    }));
+  }, [meshEvents]);
 
   return (
     <Card data-testid="card-automated-feed">
@@ -743,38 +760,43 @@ function AutomatedFeedCard() {
         <div className="flex items-center justify-between">
           <CardTitle className="text-base font-semibold flex items-center gap-2">
             <Bot className="w-4 h-4 text-primary" />
-            Automated Feed
+            Sovereignty Signal Feed
           </CardTitle>
-          <Badge variant="outline" className="text-xs tabular-nums">{feedItems.filter(f => f.status === "pending").length} pending</Badge>
+          <Badge variant="outline" className="text-xs tabular-nums">{feedItems.length} active</Badge>
         </div>
       </CardHeader>
       <CardContent className="space-y-1.5">
-        {feedItems.map((item) => (
-          <Link href={item.href} key={item.id}>
-            <div className="flex items-start gap-3 p-2.5 rounded-lg hover:bg-accent/50 transition-all group" data-testid={`feed-item-${item.id}`}>
-              <div className="flex items-center justify-center w-7 h-7 rounded-full bg-primary/10 shrink-0 mt-0.5">
-                <Bot className="w-3.5 h-3.5 text-primary" />
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className="text-xs">
-                  <span className="font-semibold text-primary">{item.agent}</span>
-                  {" "}{item.action}.
-                </p>
-                <div className="flex items-center gap-2 mt-1">
-                  <span className="text-[10px] text-muted-foreground">{item.time}</span>
-                  <span className={cn("text-[10px] px-1.5 py-0.5 rounded-full border font-medium capitalize", statusStyles[item.status])}>
-                    {item.status}
-                  </span>
+        {isLoading ? (
+          <div className="space-y-2">
+            <Skeleton className="h-12 w-full" />
+            <Skeleton className="h-12 w-full" />
+          </div>
+        ) : (
+          feedItems.map((item) => (
+            <Link href={item.href} key={item.id}>
+              <div className="flex items-start gap-3 p-2.5 rounded-lg hover:bg-accent/50 transition-all group" data-testid={`feed-item-${item.id}`}>
+                <div className="flex items-center justify-center w-7 h-7 rounded-full bg-primary/10 shrink-0 mt-0.5">
+                  <Activity className="w-3.5 h-3.5 text-primary" />
                 </div>
-              </div>
-              {item.status === "pending" && (
+                <div className="flex-1 min-w-0">
+                  <p className="text-xs">
+                    <span className="font-semibold text-primary">{item.agent}</span>
+                    {" "}{item.action}.
+                  </p>
+                  <div className="flex items-center gap-2 mt-1">
+                    <span className="text-[10px] text-muted-foreground">{item.time}</span>
+                    <span className={cn("text-[10px] px-1.5 py-0.5 rounded-full border font-medium capitalize", statusStyles[item.status] || statusStyles.pending)}>
+                      {item.status}
+                    </span>
+                  </div>
+                </div>
                 <Button variant="outline" size="sm" className="text-[10px] h-6 px-2 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity" data-testid={`button-feed-action-${item.id}`}>
                   {item.cta}
                 </Button>
-              )}
-            </div>
-          </Link>
-        ))}
+              </div>
+            </Link>
+          ))
+        )}
       </CardContent>
     </Card>
   );
@@ -1149,7 +1171,7 @@ export default function Dashboard() {
 
       <div className="grid gap-4 lg:grid-cols-5">
         <div className="lg:col-span-3">
-          <MeshHealthWidget />
+          <AutomatedFeedCard />
         </div>
         <div className="lg:col-span-2">
           <MissionControlCard />
@@ -1178,6 +1200,7 @@ export default function Dashboard() {
       <div className="grid gap-4 lg:grid-cols-5" data-tour-step="dashboard-actions">
         <div className="lg:col-span-3 space-y-4">
           <SmartRecommendations />
+          <MeshHealthWidget />
         </div>
         <div className="lg:col-span-2 space-y-4">
           <ProgressMilestone
@@ -1196,4 +1219,3 @@ export default function Dashboard() {
     </div>
   );
 }
-

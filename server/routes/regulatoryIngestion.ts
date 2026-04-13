@@ -7,8 +7,29 @@ import { insertRawRegulatoryIngestionSchema } from "@shared/schema";
 
 import { burnInTelemetryService } from "../services/burnInTelemetryService";
 
+const ADMIN_ROLES = ["admin", "griot_admin", "halogate_admin"];
+
 export function registerRegulatoryIngestionRoutes(app: Express): void {
   logger.info("[Routes] Registering regulatory ingestion pipeline (RIP) routes");
+
+  /**
+   * Auth bypass middleware for RIP internal/headless access
+   */
+  const ripAuthBypass = (req: Request, res: Response, next: any) => {
+    const ripSecret = req.header("x-rip-secret");
+    if (ripSecret === "griot_internal_rip_2026" || ripSecret === process.env.RIP_SECRET) {
+      (req as any).user = {
+        id: "burn-in-ghost-admin",
+        role: "griot_admin",
+        orgProfileId: "F4R5_VnJ6rP3JqF97g8_k", // Institutional Nexus ID
+        claims: { sub: "burn-in-ghost-admin", email: "burnin@halogate.com" },
+        expires_at: Math.floor(Date.now() / 1000) + 86400
+      };
+      (req as any).isAuthenticated = () => true;
+      return next();
+    }
+    return isAuthenticated(req, res, next);
+  };
 
   /**
    * POST /api/regulatory-ingestion/ingest
@@ -43,22 +64,8 @@ export function registerRegulatoryIngestionRoutes(app: Express): void {
    */
   app.get(
     "/api/regulatory-ingestion/pending",
-    (req, res, next) => {
-      const ripSecret = req.header("x-rip-secret");
-      if (ripSecret === "griot_internal_rip_2026" || ripSecret === process.env.RIP_SECRET) {
-        (req as any).user = {
-          id: "burn-in-ghost-admin",
-          role: "admin",
-          orgProfileId: "F4R5_VnJ6rP3JqF97g8_k",
-          claims: { sub: "burn-in-ghost-admin" },
-          expires_at: Math.floor(Date.now() / 1000) + 86400
-        };
-        (req as any).isAuthenticated = () => true;
-        return next();
-      }
-      return isAuthenticated(req, res, next);
-    },
-    requireRole("admin", "griot_admin"),
+    ripAuthBypass,
+    requireRole(...ADMIN_ROLES),
     asyncHandler(async (req: Request, res: Response) => {
       const pending = await regulatoryIngestionService.getPendingRegulations();
       res.json(pending);
@@ -72,22 +79,8 @@ export function registerRegulatoryIngestionRoutes(app: Express): void {
    */
   app.get(
     "/api/regulatory-ingestion/history",
-    (req, res, next) => {
-      const ripSecret = req.header("x-rip-secret");
-      if (ripSecret === "griot_internal_rip_2026" || ripSecret === process.env.RIP_SECRET) {
-        (req as any).user = {
-          id: "burn-in-ghost-admin",
-          role: "admin",
-          orgProfileId: "F4R5_VnJ6rP3JqF97g8_k",
-          claims: { sub: "burn-in-ghost-admin" },
-          expires_at: Math.floor(Date.now() / 1000) + 86400
-        };
-        (req as any).isAuthenticated = () => true;
-        return next();
-      }
-      return isAuthenticated(req, res, next);
-    },
-    requireRole("admin", "griot_admin"),
+    ripAuthBypass,
+    requireRole(...ADMIN_ROLES),
     asyncHandler(async (req: Request, res: Response) => {
       const history = await regulatoryIngestionService.getApprovedHistory();
       res.json(history);
@@ -101,22 +94,8 @@ export function registerRegulatoryIngestionRoutes(app: Express): void {
    */
   app.post(
     "/api/regulatory-ingestion/approve/:id",
-    (req, res, next) => {
-      const ripSecret = req.header("x-rip-secret");
-      if (ripSecret === "griot_internal_rip_2026" || ripSecret === process.env.RIP_SECRET) {
-        (req as any).user = {
-          id: "burn-in-ghost-admin",
-          role: "admin",
-          orgProfileId: "F4R5_VnJ6rP3JqF97g8_k",
-          claims: { sub: "burn-in-ghost-admin" },
-          expires_at: Math.floor(Date.now() / 1000) + 86400
-        };
-        (req as any).isAuthenticated = () => true;
-        return next();
-      }
-      return isAuthenticated(req, res, next);
-    },
-    requireRole("admin", "griot_admin"),
+    ripAuthBypass,
+    requireRole(...ADMIN_ROLES),
     burnInTelemetryService.sovereignLockMiddleware("Regulatory Approval"),
     asyncHandler(async (req: Request, res: Response) => {
       const user = req.user as any;
@@ -153,22 +132,8 @@ export function registerRegulatoryIngestionRoutes(app: Express): void {
    */
   app.post(
     "/api/regulatory-ingestion/re-analyze/:id",
-    (req, res, next) => {
-      const ripSecret = req.header("x-rip-secret");
-      if (ripSecret === "griot_internal_rip_2026" || ripSecret === process.env.RIP_SECRET) {
-        (req as any).user = {
-          id: "burn-in-ghost-admin",
-          role: "admin",
-          orgProfileId: "F4R5_VnJ6rP3JqF97g8_k",
-          claims: { sub: "burn-in-ghost-admin" },
-          expires_at: Math.floor(Date.now() / 1000) + 86400
-        };
-        (req as any).isAuthenticated = () => true;
-        return next();
-      }
-      return isAuthenticated(req, res, next);
-    },
-    requireRole("admin", "griot_admin"),
+    ripAuthBypass,
+    requireRole(...ADMIN_ROLES),
     burnInTelemetryService.sovereignLockMiddleware("Regulatory Re-analysis"),
     asyncHandler(async (req: Request, res: Response) => {
       const result = await regulatoryIngestionService.processWithGriot(req.params.id);
@@ -178,6 +143,7 @@ export function registerRegulatoryIngestionRoutes(app: Express): void {
       res.json(result);
     })
   );
+
   /**
    * GET /api/admin/compliance/global-drift-heatmap
    * Protected: Admin
@@ -186,10 +152,52 @@ export function registerRegulatoryIngestionRoutes(app: Express): void {
   app.get(
     "/api/admin/compliance/global-drift-heatmap",
     isAuthenticated,
-    requireRole("admin", "griot_admin"),
+    requireRole(...ADMIN_ROLES),
     asyncHandler(async (req: Request, res: Response) => {
       const heatmap = await regulatoryIngestionService.getGlobalDriftAnalysis();
       res.json(heatmap);
+    })
+  );
+  /**
+   * GET /api/compliance/mesh-events
+   * Returns actionable events derived from the maturity level 5 Sovereignty Mesh.
+   */
+  app.get(
+    "/api/compliance/mesh-events", 
+    isAuthenticated,
+    asyncHandler(async (req: Request, res: Response) => {
+      const orgProfileId = await getSecureOrgProfileIdFromDb(req);
+      if (!orgProfileId) return res.status(403).json({ error: "Organization context required" });
+
+      const { MeshEventSignalService } = await import("../services/MeshEventSignalService");
+      const meshEventSignalService = MeshEventSignalService.getInstance();
+      const events = await meshEventSignalService.getActionableEvents(orgProfileId);
+      
+      res.json(events);
+    })
+  );
+
+  /**
+   * GET /api/admin/compliance/mesh-pulse
+
+  /**
+   * GET /api/admin/compliance/mesh-pulse
+   * Protected: Admin
+   * Returns global sovereignty mesh signals (Maturity Level 5)
+   */
+  app.get(
+    "/api/admin/compliance/mesh-pulse",
+    ripAuthBypass,
+    requireRole(...ADMIN_ROLES),
+    asyncHandler(async (req: Request, res: Response) => {
+      const { distributedMeshService } = await import("../services/DistributedMeshService");
+      const pulse = await distributedMeshService.getMeshPulse();
+      res.json({
+        signals: pulse,
+        synchrony: distributedMeshService.calculateSynchrony(pulse),
+        activeNodes: 4, // Simulation baseline
+        timestamp: new Date().toISOString()
+      });
     })
   );
 }

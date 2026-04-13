@@ -112,4 +112,97 @@ router.post("/generate-audit-pack", async (req: any, res) => {
   }
 });
 
+const generateDraftSchema = z.object({
+  policyTitle: z.string(),
+  context: z.string(),
+  frameworks: z.array(z.string())
+});
+
+router.post("/generate-draft", async (req: any, res) => {
+  try {
+    const orgProfileId = getSecureOrgProfileId(req);
+    if (!orgProfileId) {
+      return res.status(400).json({ error: "Organization Profile ID is required" });
+    }
+    const validated = generateDraftSchema.parse(req.body);
+    const result = await governanceService.generatePolicyDraft({
+      ...validated,
+      orgProfileId
+    });
+    res.json(result);
+  } catch (error: any) {
+    logger.error(`[GovernanceRoute] AI Drafting failed: ${error.message}`);
+    res.status(400).json({ error: error.message });
+  }
+});
+
+const bulkRemediateSchema = z.object({
+  gaps: z.array(z.object({
+    category: z.string(),
+    issue: z.string(),
+    recommendation: z.string(),
+    priority: z.string()
+  }))
+});
+
+router.post("/bulk-remediate", async (req: any, res) => {
+  try {
+    const orgProfileId = getSecureOrgProfileId(req);
+    if (!orgProfileId) {
+      return res.status(400).json({ error: "Organization Profile ID is required" });
+    }
+    const { gaps } = bulkRemediateSchema.parse(req.body);
+    const result = await governanceService.bulkRemediateGaps({
+      orgProfileId,
+      gaps
+    });
+    res.json(result);
+  } catch (error: any) {
+    logger.error(`[GovernanceRoute] Bulk remediation failed: ${error.message}`);
+    res.status(400).json({ error: error.message });
+  }
+});
+
+router.get("/tasks", async (req: any, res) => {
+  try {
+    const orgProfileId = getSecureOrgProfileId(req);
+    if (!orgProfileId) {
+      return res.status(400).json({ error: "Organization Profile ID is required" });
+    }
+    const tasks = await governanceService.getRoadmapTasks(orgProfileId);
+    res.json(tasks);
+  } catch (error: any) {
+    logger.error(`[GovernanceRoute] Fetch tasks failed: ${error.message}`);
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+router.get("/policies", async (req: any, res) => {
+  try {
+    const orgProfileId = getSecureOrgProfileId(req);
+    if (!orgProfileId) {
+      return res.status(400).json({ error: "Organization Profile ID is required" });
+    }
+    const policies = await governanceService.getPolicies(orgProfileId);
+    res.json(policies);
+  } catch (error: any) {
+    logger.error(`[GovernanceRoute] Fetch policies failed: ${error.message}`);
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+router.get("/resilience-mesh", async (req: any, res) => {
+  try {
+    const orgProfileId = getSecureOrgProfileId(req);
+    if (!orgProfileId) {
+      return res.status(400).json({ error: "Organization Profile ID is required" });
+    }
+    const meshData = await governanceService.getResilienceMesh(orgProfileId);
+    res.json(meshData);
+  } catch (error: any) {
+    logger.error(`[GovernanceRoute] Fetch resilience mesh failed: ${error.message}`);
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
 export default router;

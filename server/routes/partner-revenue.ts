@@ -82,4 +82,36 @@ router.post("/webhook", asyncHandler(async (req, res) => {
   }
 }));
 
+/**
+ * GET /api/partner/revenue/analytics
+ * High-level revenue and commission metrics
+ */
+router.get("/analytics", isAuthenticated, asyncHandler(async (req, res) => {
+  const partnerId = req.user?.partnerId;
+  const { partnerRevenueService } = await import("../services/partnerRevenueService");
+
+  if (!partnerId) {
+    return res.status(403).json({ error: "Partner identification required" });
+  }
+
+  const analytics = await partnerRevenueService.getPartnerAnalytics(partnerId);
+  res.json(analytics);
+}));
+
+/**
+ * GET /api/partner/revenue/commissions
+ * Detailed list of all commission transactions
+ */
+router.get("/commissions", isAuthenticated, asyncHandler(async (req, res) => {
+  const partnerId = req.user?.partnerId;
+  const { partnerRevenueService } = await import("../services/partnerRevenueService");
+
+  if (!partnerId) {
+    return res.status(403).json({ error: "Partner identification required" });
+  }
+
+  const analytics = await partnerRevenueService.getPartnerAnalytics(partnerId);
+  res.json(analytics.commissions);
+}));
+
 export default router;

@@ -162,6 +162,20 @@ export class RegulatoryIngestionService {
       .set({ status: "ENACTED" })
       .where(eq(griotPredictiveAlerts.regulationId, id));
 
+    // Maturity Level 5: Broadcast to Global Sovereignty Mesh
+    try {
+      const { distributedMeshService } = await import("./DistributedMeshService");
+      await distributedMeshService.broadcastDriftSignal({
+        jurisdiction: updated.jurisdiction || "Global",
+        category: (updated.griotSummary as any)?.target_segment || "General Compliance",
+        driftScore: updated.driftForecastScore || 0,
+        summary: (updated.griotSummary as any)?.summary || "Regulatory update approved.",
+        rawEvidence: updated.griotSummary
+      });
+    } catch (err) {
+      logger.error("[RIP] Failed to broadcast to sovereignty mesh", err);
+    }
+
     return updated;
   }
 

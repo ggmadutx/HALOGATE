@@ -133,6 +133,8 @@ interface AnalyzedRegulatoryItem {
   impactLevel: "low" | "medium" | "high" | "critical";
   effectiveDate: Date | null;
   sourceUrl: string;
+  affectedArticles?: string[]; // Article/Clause level mapping
+  remappedControls?: string[]; // Links to internal controls that may need revision
 }
 
 interface FetchResult {
@@ -1018,7 +1020,7 @@ Source: ${rawContent.source}
 Published: ${rawContent.pubDate || "Unknown"}
 URL: ${rawContent.link}
 
-Respond with a JSON object containing:
+ Respond with a JSON object containing:
 1. "regulation": The most relevant regulation type. Must be one of: "gdpr", "ccpa", "soc2", "mica", "dora", "privacy", "data_protection", "security", "financial", "healthcare". If it's general privacy news, use "privacy". If it's about data protection but not specific to a regulation, use "data_protection".
 
 2. "title": A clear, concise title (max 200 characters) describing the regulatory update.
@@ -1035,6 +1037,10 @@ Respond with a JSON object containing:
    - "low": Informational updates, minor clarifications, general news
 
 5. "effectiveDate": If mentioned, the effective date in ISO 8601 format (YYYY-MM-DD). If not mentioned, return null.
+
+6. "affectedArticles": A list of specific Articles, Clauses, or Sections mentioned (e.g., ["Art. 32", "Art. 35", "Section 4"]). Be precise to assist with governance application.
+
+7. "remappedControls": A list of internal control categories that this update might impact (e.g., ["Identity Management", "Incident Response", "Data Encryption", "Vendor Risk"]).
 
 Respond ONLY with the JSON object, no additional text.`;
 
@@ -1088,6 +1094,8 @@ Respond ONLY with the JSON object, no additional text.`;
           impactLevel,
           effectiveDate,
           sourceUrl: rawContent.link,
+          affectedArticles: Array.isArray(parsed.affectedArticles) ? parsed.affectedArticles : [],
+          remappedControls: Array.isArray(parsed.remappedControls) ? parsed.remappedControls : [],
         };
       },
       () => this.fallbackAnalysis(rawContent)
@@ -1194,6 +1202,8 @@ Respond ONLY with the JSON object, no additional text.`;
         impactLevel: alert.impactLevel,
         effectiveDate: alert.effectiveDate,
         sourceUrl: alert.sourceUrl || null,
+        affectedArticles: alert.affectedArticles || [],
+        remappedControls: alert.remappedControls || [],
       };
 
       await db.insert(regulatoryAlerts).values(insertData);
@@ -1206,7 +1216,9 @@ Respond ONLY with the JSON object, no additional text.`;
           impactLevel: insertData.impactLevel,
           title: insertData.title,
           summary: insertData.summary,
-          sourceUrl: insertData.sourceUrl
+          sourceUrl: insertData.sourceUrl,
+          affectedArticles: insertData.affectedArticles,
+          remappedControls: insertData.remappedControls
         });
         logger.info(`[RegulatoryIntelligence] Published regulatory.alert_published event for: ${alert.title.substring(0, 50)}...`);
       } catch (err) {

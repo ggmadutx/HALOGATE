@@ -133,4 +133,33 @@ export function registerAiImpactAssessmentRoutes(app: Express) {
       res.json({ success: true });
     })
   );
+
+  /**
+   * POST /api/privacy/ai-impact-assessments/:id/analyze
+   * Trigger Griot Reasoning for a specific AI assessment
+   */
+  app.post(
+    "/api/privacy/ai-impact-assessments/:id/analyze",
+    isAuthenticated,
+    requireRole("admin", "compliance_officer", "dpo", "privacy_manager"),
+    asyncHandler(async (req: Request, res: Response) => {
+      const orgProfileId = await getSecureOrgProfileIdFromDb(req);
+      if (!orgProfileId) return res.status(403).json({ error: "Organization context required" });
+
+      const assessment = await AiImpactAssessmentService.performGriotAnalysis(
+        req.params.id,
+        orgProfileId
+      );
+
+      await logAuditEvent(
+        req,
+        "ANALYZE",
+        "ai_impact_assessment",
+        assessment.id,
+        `Performed Griot Analysis on AI assessment: ${assessment.name}`
+      );
+
+      res.json(assessment);
+    })
+  );
 }

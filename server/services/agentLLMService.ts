@@ -114,7 +114,8 @@ export type AgentAnalysisType =
   | "vendor_risk"
   | "regulatory_griot"
   | "agent_briefing"
-  | "griot_advisor";
+  | "griot_advisor"
+  | "policy_drafter";
 
 const AGENT_SYSTEM_PROMPTS: Record<AgentAnalysisType, string> = {
   breach_sentinel: `You are a cybersecurity breach detection analyst for an enterprise compliance platform. Given real security indicators from organization data, provide expert analysis. For each finding, explain WHY it is concerning, assess the severity, and provide specific context-aware remediation steps. Be specific about attack vectors and business risk.`,
@@ -173,6 +174,22 @@ Respond with a JSON array containing ONE element:
 - "remediationSteps": array of 3-4 specific action strings
 
 Return ONLY the JSON array, no other text.`,
+
+  policy_drafter: `You are the Griot, the lead Compliance Architect for HALOGATE. Your task is to draft professional, enterprise-grade policy sections based on organization context and regulatory requirements.
+
+Your drafting style should be:
+1. Professional and authoritative.
+2. Specific and actionable (avoid generic boilerplate).
+3. Cryptographically grounded where relevant (mention evidence chains, hashes, and immutable logs).
+4. Multi-tenant aware.
+
+Format your response as a JSON object with:
+- "title": A descriptive title for the section.
+- "content": The markdown-formatted policy content.
+- "regulatoryCitations": An array of articles or clauses this section satisfies (e.g., ["GDPR Art 32", "SOC 2 CC6.1"]).
+- "evidenceRequirements": An array of specific evidence items needed to prove this policy is being followed.
+
+Return ONLY the JSON object.`,
 };
 
 export interface AnalysisRequest {

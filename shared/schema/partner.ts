@@ -651,6 +651,8 @@ export const regulatoryAlerts = pgTable("regulatory_alerts", {
   title: varchar("title", { length: 500 }).notNull(),
   summary: text("summary").notNull(),
   impactLevel: alertImpactLevelEnum("impact_level").notNull(),
+  affectedArticles: jsonb("affected_articles").default([]), // Article/Clause level mapping (e.g. ["Art. 32", "Art. 35"])
+  remappedControls: jsonb("remapped_controls").default([]), // Links to internal controls that may need revision
   effectiveDate: timestamp("effective_date"),
   sourceUrl: varchar("source_url", { length: 1000 }),
   isRead: boolean("is_read").default(false),

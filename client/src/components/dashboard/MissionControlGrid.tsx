@@ -66,6 +66,7 @@ import {
 } from "@/hooks/useMissionControlData";
 import { ComplianceCalendar } from "@/components/dashboard/ComplianceCalendar";
 import { MeshHealthWidget } from "@/components/dashboard/MeshHealthWidget";
+import { ResilienceRadar } from "@/components/dashboard/ResilienceRadar";
 import { useTour, tourConfigs } from "@/hooks/use-tour";
 
 interface DomainZoneItemProps {
@@ -384,6 +385,11 @@ export function MissionControlGrid() {
           <ArchetypeQuickActions />
         </>
       )}
+
+      {/* ── Section: Resilience Mesh Radar ── */}
+      <div>
+        <ResilienceRadar />
+      </div>
 
       {/* ── Section: Today's Focus ── */}
       <div>

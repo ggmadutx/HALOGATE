@@ -1,13 +1,23 @@
 import { db, withTenantRLS } from "../db";
-import { eq, and, sql } from "drizzle-orm";
+import { eq, and, sql, desc } from "drizzle-orm";
 import { 
   documentVersions, 
   evidenceVault, 
   platformAuditTrails, 
   notifications,
   users,
-  documentAcceptances
+  documentAcceptances,
+  policyDrafts,
+  policies,
+  orgProfiles,
+  roadmapTasks,
+  regulatoryAlerts
 } from "@shared/schema";
+import { getSecureOrgProfileId } from "../lib/secureOrgProfile";
+import { logger } from "../logger";
+import { burnInTelemetryService } from "./burnInTelemetryService";
+import { auditReadinessCalculator } from "./auditReadinessCalculator";
+import { agentLLMService } from "./agentLLMService";
 import { hashingService } from "./hashingService";
 import { emitPlatformEvent, PLATFORM_EVENTS } from "../events/events";
 import { logger } from "../logger";
@@ -17,6 +27,23 @@ import { logger } from "../logger";
  * Manages the 'Governance Lockdown' phase and policy lifecycle.
  * Implements 'Sovereign Sign' and 'Immutable Evidence Chain' orchestration.
  */
+export interface DraftingRequest {
+  orgProfileId: string;
+  policyTitle: string;
+  context: string;
+  frameworks: string[];
+}
+
+export interface BulkRemediationRequest {
+  orgProfileId: string;
+  gaps: {
+    category: string;
+    issue: string;
+    recommendation: string;
+    priority: string;
+  }[];
+}
+
 export class GovernanceService {
   /**
    * Performs a 'Sovereign Sign' on a policy version.
@@ -289,6 +316,136 @@ export class GovernanceService {
 
       return { success: true, packId: pack.id, fingerprint };
     });
+  }
+
+  /**
+   * Generates a policy section draft using Griot AI
+   */
+  public async generatePolicyDraft(request: DraftingRequest) {
+    const [profile] = await db.select().from(orgProfiles).where(eq(orgProfiles.id, request.orgProfileId));
+    
+    const prompt = `
+      Draft a policy section for: ${request.policyTitle}
+      Organization Region: ${profile?.regionScope || "Global"}
+      Target Frameworks: ${request.frameworks.join(", ")}
+      Context: ${request.context}
+    `;
+
+    const result = await agentLLMService.analyzeFindings({
+      agentType: "policy_drafter",
+      orgProfileId: request.orgProfileId,
+      orgContext: prompt,
+      findings: [{ title: request.policyTitle, context: request.context }]
+    });
+
+    if (!result.llmUsed) {
+      throw new Error("AI drafting service is currently unavailable");
+    }
+
+    return result.enrichedFindings[0];
+  }
+
+  /**
+   * Performs bulk remediation of compliance gaps
+   */
+  public async bulkRemediateGaps(request: BulkRemediationRequest) {
+    const results = [];
+    
+    for (const gap of request.gaps) {
+      try {
+        // 1. Create a Roadmap Task
+        const [task] = await db.insert(roadmapTasks).values({
+          orgProfileId: request.orgProfileId,
+          phase: "remediation",
+          title: `Remediate Gap: ${gap.category}`,
+          description: gap.issue,
+          deliverable: "Update Policy / Map Control",
+          isCompleted: false,
+          priority: gap.priority === "critical" ? "high" : "medium"
+        } as any).returning();
+
+        // 2. Create a Policy Draft placeholder
+        const [draft] = await db.insert(policyDrafts).values({
+          orgProfileId: request.orgProfileId,
+          title: `${gap.category} Remediation Draft`,
+          type: "privacy_policy",
+          content: `# ${gap.category} Remediation\n\n**Issue:** ${gap.issue}\n\n**Recommendation:** ${gap.recommendation}`,
+          author: "Griot AI (Bulk Remediation)",
+          status: "in_progress",
+          completionPercent: 10
+        }).returning();
+
+        results.push({ gap: gap.category, taskId: task.id, draftId: draft.id });
+      } catch (err) {
+        logger.error(`Failed to remediate gap ${gap.category}:`, err);
+      }
+    }
+
+    return results;
+  }
+
+  /**
+   * Calculate and set the next review date for a policy
+   */
+  public calculateNextReviewDate(frequencyMonths: number = 12): Date {
+    const date = new Date();
+    date.setMonth(date.getMonth() + frequencyMonths);
+    return date;
+  }
+
+  async getRoadmapTasks(orgProfileId: string) {
+    return db.select()
+      .from(roadmapTasks)
+      .where(eq(roadmapTasks.orgProfileId, orgProfileId))
+      .orderBy(roadmapTasks.order);
+  }
+
+  async getPolicies(orgProfileId: string) {
+    return db.select()
+      .from(policies)
+      .where(eq(policies.orgProfileId, orgProfileId))
+      .orderBy(desc(policies.updatedAt));
+  }
+
+  /**
+   * Aggregates a unified view of organizational resilience
+   */
+  async getResilienceMesh(orgProfileId: string) {
+    logger.info(`[GovernanceService] Aggregating Resilience Mesh for Org: ${orgProfileId}`);
+
+    // 1. Fetch latest regulatory alerts (Shared Intelligence)
+    const latestAlerts = await db.select()
+      .from(regulatoryAlerts)
+      .orderBy(desc(regulatoryAlerts.createdAt))
+      .limit(5);
+
+    // 2. Fetch policy alignment status (Internal Governance)
+    const policies = await db.select()
+      .from(policiesTable)
+      .where(eq(policiesTable.orgProfileId, orgProfileId))
+      .orderBy(desc(policiesTable.updatedAt))
+      .limit(10);
+
+    // 3. Calculate Audit Readiness (Evidence Integrity)
+    const readiness = await auditReadinessCalculator.calculateAuditReadiness(orgProfileId);
+
+    return {
+      signals: latestAlerts.map(a => ({
+        id: a.id,
+        title: a.title,
+        impact: a.impactLevel,
+        articles: a.affectedArticles,
+        summary: a.summary
+      })),
+      policies: policies.map(p => ({
+        id: p.id,
+        title: p.title,
+        status: p.status,
+        version: p.version
+      })),
+      readiness: readiness.score,
+      lastCalculated: new Date()
+    };
   }
 }
 

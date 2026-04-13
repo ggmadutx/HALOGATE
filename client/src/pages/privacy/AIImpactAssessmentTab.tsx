@@ -3,7 +3,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Plus, Brain, ShieldCheck, AlertTriangle, Info, CheckCircle2, Clock, Loader2 } from "lucide-react";
+import { Plus, Brain, ShieldCheck, AlertTriangle, Info, CheckCircle2, Clock, Loader2, Zap, Sparkles } from "lucide-react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -30,6 +30,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
+import { cn } from "@/lib/utils";
 
 const aiImpactSchema = z.object({
   name: z.string().min(3, "Name must be at least 3 characters"),
@@ -66,6 +67,29 @@ export function AIImpactAssessmentTab() {
       transparencyMeasures: "",
       incidentResponsePlan: "",
     },
+  });
+
+  const analyzeMutation = useMutation({
+    mutationFn: async (id: number) => {
+      const response = await apiRequest("POST", `/api/privacy/ai-impact-assessments/${id}/analyze`);
+      return await response.json();
+    },
+    onSuccess: (updated) => {
+      queryClient.setQueryData(["/api/privacy/ai-impact-assessments"], (old: any[]) => 
+        old.map(a => a.id === updated.id ? updated : a)
+      );
+      toast({
+        title: "Griot Analysis Complete",
+        description: `Regulatory reasoning finished for ${updated.name}.`,
+      });
+    },
+    onError: (err: any) => {
+      toast({
+        title: "Analysis Failed",
+        description: err.message,
+        variant: "destructive",
+      });
+    }
   });
 
   const anchorMutation = useMutation({
@@ -251,23 +275,6 @@ export function AIImpactAssessmentTab() {
                   )}
                 />
 
-                <FormField
-                  control={form.control}
-                  name="biasMitigationMeasures"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Bias Mitigation</FormLabel>
-                      <FormControl>
-                        <Textarea 
-                          placeholder="Techniques used to detect and reduce algorithmic bias..." 
-                          {...field} 
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
                 <DialogFooter>
                   <Button type="submit" data-testid="btn-save-ai-assessment">Save Assessment</Button>
                 </DialogFooter>
@@ -277,7 +284,7 @@ export function AIImpactAssessmentTab() {
         </Dialog>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         {isLoading ? (
           Array(3).fill(0).map((_, i) => (
             <Card key={i} className="animate-pulse">
@@ -293,38 +300,82 @@ export function AIImpactAssessmentTab() {
           </div>
         ) : (
           assessments?.map((assessment) => (
-            <Card key={assessment.id} className="overflow-hidden transition-all hover:shadow-md border-l-4" style={{ 
-              borderLeftColor: assessment.riskLevel === 'high' ? '#f97316' : 
+            <Card key={assessment.id} className="group overflow-hidden transition-all hover:shadow-lg border-t-2" style={{ 
+              borderTopColor: assessment.riskLevel === 'high' ? '#f97316' : 
                                assessment.riskLevel === 'unacceptable' ? '#ef4444' : 
                                assessment.riskLevel === 'limited' ? '#eab308' : '#22c55e'
-            }}>
-              <CardHeader className="pb-2">
+            }} data-testid={`card-ai-assessment-${assessment.id}`}>
+              <CardHeader className="pb-3">
                 <div className="flex justify-between items-start">
                   {getRiskBadge(assessment.riskLevel)}
-                  <div className="flex items-center gap-1 text-xs text-muted-foreground capitalize">
+                  <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                     {getStatusIcon(assessment.status)} {assessment.status.replace('_', ' ')}
                   </div>
                 </div>
-                <CardTitle className="mt-2 line-clamp-1">{assessment.name}</CardTitle>
-                <CardDescription className="line-clamp-2">{assessment.intendedPurpose}</CardDescription>
+                <CardTitle className="mt-3 text-lg">{assessment.name}</CardTitle>
+                <CardDescription className="line-clamp-2 text-xs">{assessment.intendedPurpose}</CardDescription>
               </CardHeader>
-              <CardContent className="pt-0">
-                <div className="flex items-center gap-4 mt-4 py-2 border-t text-xs text-muted-foreground">
+              <CardContent className="space-y-4">
+                {assessment.griotFindings && assessment.griotFindings.length > 0 && (
+                  <div className="p-3 rounded-lg bg-red-500/5 border border-red-500/10 space-y-2">
+                    <div className="flex items-center gap-2 text-xs font-bold text-red-600 dark:text-red-400">
+                      <Zap className="h-3 w-3" /> Griot Analysis Findings
+                    </div>
+                    <ul className="list-disc list-inside text-[11px] text-muted-foreground space-y-1">
+                      {assessment.griotFindings.map((f: string, i: number) => (
+                        <li key={i}>{f}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                {assessment.remediationPlan && assessment.remediationPlan.length > 0 && (
+                  <div className="p-3 rounded-lg bg-blue-500/5 border border-blue-500/10 space-y-2">
+                    <div className="flex items-center gap-2 text-xs font-bold text-blue-600 dark:text-blue-400">
+                      <Sparkles className="h-3 w-3" /> Recommended Actions
+                    </div>
+                    <ul className="list-disc list-inside text-[11px] text-muted-foreground space-y-1">
+                      {assessment.remediationPlan.map((p: string, i: number) => (
+                        <li key={i}>{p}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                <div className="flex items-center gap-4 py-2 border-t text-[10px] text-muted-foreground">
                   <div className="flex items-center gap-1">
                     <ShieldCheck className="h-3 w-3" />
-                    {assessment.status === 'approved' ? 'Compliance Verified' : 'Compliance Pending'}
+                    {assessment.status === 'approved' ? 'Verified' : 'Pending'}
                   </div>
                   <div className="flex items-center gap-1">
                     <Clock className="h-3 w-3" />
-                    {new Date(assessment.lastAssessmentDate).toLocaleDateString()}
+                    {new Date(assessment.lastAssessmentDate || assessment.createdAt).toLocaleDateString()}
                   </div>
                 </div>
-                <div className="mt-4 flex gap-2">
-                  <Button variant="outline" size="sm" className="w-full" onClick={() => anchorMutation.mutate(assessment.id)} disabled={anchorMutation.isPending}>
-                    {anchorMutation.isPending ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : null}
-                    Anchor Assmt
+                
+                <div className="grid grid-cols-2 gap-2">
+                  <Button 
+                    variant="ghost" 
+                    size="sm" 
+                    className="h-8 text-[11px] hover:bg-primary/10 hover:text-primary gap-2"
+                    onClick={() => analyzeMutation.mutate(assessment.id)}
+                    disabled={analyzeMutation.isPending}
+                    data-testid={`btn-ai-analyze-${assessment.id}`}
+                  >
+                    {analyzeMutation.isPending ? <Loader2 className="h-3 w-3 animate-spin" /> : <Brain className="h-3 w-3" />}
+                    Griot Review
                   </Button>
-                  <Button variant="outline" size="sm" className="w-full">View Details</Button>
+                  <Button 
+                    variant="ghost" 
+                    size="sm" 
+                    className="h-8 text-[11px] hover:bg-blue-500/10 hover:text-blue-600 gap-2"
+                    onClick={() => anchorMutation.mutate(assessment.id)}
+                    disabled={anchorMutation.isPending}
+                    data-testid={`btn-ai-anchor-${assessment.id}`}
+                  >
+                    {anchorMutation.isPending ? <Loader2 className="h-3 w-3 animate-spin" /> : <Lock className="h-3 w-3" />}
+                    Anchor
+                  </Button>
                 </div>
               </CardContent>
             </Card>
@@ -332,17 +383,18 @@ export function AIImpactAssessmentTab() {
         )}
       </div>
 
-      <div className="rounded-lg bg-muted/30 p-6 border">
-        <div className="flex items-start gap-4">
-          <div className="rounded-full bg-primary/10 p-2">
-            <Info className="h-5 w-5 text-primary" />
+      <div className="rounded-xl bg-gradient-to-br from-primary/5 via-transparent to-primary/10 p-6 border border-primary/20 shadow-sm relative overflow-hidden group">
+        <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+          <Brain className="h-24 w-24" />
+        </div>
+        <div className="flex items-start gap-4 relative z-10">
+          <div className="rounded-full bg-primary/10 p-2.5">
+            <Info className="h-6 w-6 text-primary" />
           </div>
           <div>
-            <h4 className="text-sm font-semibold">Regulatory Context</h4>
-            <p className="mt-1 text-sm text-muted-foreground leading-relaxed">
-              AI Impact Assessments (AIIA) are fundamental to the **EU AI Act** and **NIST AI RMF 1.0**. 
-              HALOGATE automates the collection of evidence for transparency, accountability, and risk mitigation 
-              to ensure your AI systems remain compliant across jurisdictions.
+            <h4 className="text-base font-bold text-foreground">Operational AI Governance</h4>
+            <p className="mt-2 text-sm text-muted-foreground leading-relaxed max-w-2xl">
+              HALOGATE transforms manual assessments into actionable compliance work. Use <span className="text-primary font-semibold">Griot Review</span> to identify architectural gaps, then anchor your results to the blockchain for immutable proof of compliance with the **EU AI Act** and **NIST AI RMF**.
             </p>
           </div>
         </div>

@@ -26,7 +26,8 @@ class NeuralBriefingService {
       "agent.risk.gap_detected",
       "agent.remediation.plan_ready",
       "agent.remediation.activated",
-      "agent.sentinel.drift_detected"
+      "agent.sentinel.drift_detected",
+      "regulatory.alert_published"
     ];
 
     for (const topic of agentTopics) {
@@ -57,8 +58,12 @@ class NeuralBriefingService {
       // Dynamic Check: If high severity, trigger immediate "Knock on the Door" synthesis
       if (
         payload.severity === "critical" || 
+        payload.impactLevel === "high" ||
+        payload.impactLevel === "critical" ||
         topic === "agent.horizon.regulation_detected" ||
-        topic === "agent.remediation.plan_ready"
+        topic === "agent.remediation.plan_ready" ||
+        topic === "agent.remediation.activated" ||
+        topic === "regulatory.alert_published"
       ) {
         logger.info(`[NeuralBriefing] High-impact event detected [${topic}]. Triggering dynamic briefing.`);
         await this.generateBriefing(orgProfileId, "alert_synthesis");

@@ -72,6 +72,63 @@ export class AiImpactAssessmentService implements PredictiveObserver {
   }
 
   /**
+   * performGriotAnalysis
+   * Triggers the Griot reasoning engine to evaluate the AI Impact Assessment.
+   * Fuses manual input with automated regulatory intelligence.
+   */
+  static async performGriotAnalysis(id: string, orgProfileId: string) {
+    const assessment = await this.getAssessmentById(id, orgProfileId);
+    if (!assessment) throw new Error("Assessment not found");
+
+    logger.info(`[AiImpactAssessmentService] Running Griot Reasoning for: ${assessment.name}`);
+
+    // Call the Resilient AI Switchboard for Deep Reasoning
+    const synthesis = await agentLLMService.analyzeFindings({
+      agentType: "risk_assessment",
+      orgProfileId,
+      orgContext: `AI System: ${assessment.name}, Purpose: ${assessment.purpose}, Industry: ${assessment.industry}, Target Jurisdictions: ${(assessment.jurisdictions as string[] || []).join(", ")}`,
+      findings: [
+        {
+          id: "CORE_ASSESSMENT",
+          name: assessment.name,
+          riskLevel: assessment.riskLevel,
+          purpose: assessment.purpose,
+          dataTypes: assessment.dataTypesProcessed,
+          humanOversight: assessment.humanOversightMeasures,
+          technicalMeasures: assessment.technicalSafeguards
+        }
+      ]
+    });
+
+    const advice = synthesis.enrichedFindings[0];
+    if (!advice) throw new Error("AI analysis failed to generate findings");
+
+    const findings = [advice.analysis];
+    const remediationSteps = advice.remediationSteps || [];
+
+    // Update assessment with AI findings
+    const updated = await this.updateAssessment(id, orgProfileId, {
+      status: (advice.suggestedSeverity === "critical" || advice.suggestedSeverity === "high") ? "rejected" : "approved",
+      griotFindings: findings,
+      remediationPlan: remediationSteps,
+      lastAssessmentDate: new Date()
+    });
+
+    // If there are significant findings, publish a remediation event
+    if (findings.length > 0) {
+      await crossPortalEventService.publishEvent("ai.assessment.remediation_required", {
+        assessmentId: assessment.id,
+        name: assessment.name,
+        findings,
+        remediationSteps,
+        severity: advice.suggestedSeverity || "medium"
+      }, { targetOrgId: orgProfileId });
+    }
+
+    return updated;
+  }
+
+  /**
    * PredictiveObserver Implementation: Emit cross-border signals
    * Every 'Write' in the AI suite triggers a Shadow Audit.
    */

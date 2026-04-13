@@ -39,8 +39,9 @@ import {
   AlertCircle,
   Coins,
   Calculator,
-  Wand2,
-  Save
+  Save,
+  Rocket,
+  Plus
 } from "lucide-react";
 const halogateLogoUrl = "/images/halogate-logo.jpg";
 import { CrossFeatureLinks, FEATURE_LINKS } from "@/components/compliance/CrossFeatureLinks";
@@ -604,13 +605,54 @@ function ComplianceGapAssessmentContent({ showHeader = true }: { showHeader?: bo
  const criticalGaps = gaps.filter(g => g.priority === "critical").length;
  const highGaps = gaps.filter(g => g.priority === "high").length;
  
+ const bulkRemediateMutation = useMutation({
+   mutationFn: async (gapsToRemediate: any[]) => {
+     return apiRequest("POST", "/api/governance/bulk-remediate", { gaps: gapsToRemediate });
+   },
+   onSuccess: () => {
+     toast({
+       title: "Bulk Remediation Initiated",
+       description: "Roadmap tasks and draft policies have been generated for all identified gaps."
+     });
+   },
+   onError: (error: any) => {
+     toast({
+       title: "Remediation Failed",
+       description: error?.message || "Could not initiate bulk remediation.",
+       variant: "destructive"
+     });
+   }
+ });
+
+ const singleRemediateMutation = useMutation({
+   mutationFn: async (gap: any) => {
+     return apiRequest("POST", "/api/governance/bulk-remediate", { gaps: [gap] });
+   },
+   onSuccess: () => {
+     toast({
+       title: "Remediation Task Created",
+       description: "A draft policy and roadmap task have been assigned."
+     });
+   }
+ });
+
  return (
  <div className="space-y-8"> <div className="text-center mb-8"> <h2 className="text-3xl font-bold mb-2">Compliance Gap Assessment Results</h2> <p className="text-muted-foreground">For {answers.companyName}</p> </div> <div className="grid md:grid-cols-3 gap-6"> <Card className={gapScore < 50 ? "border-red-500/50" : gapScore < 75 ? "border-yellow-500/50" : "border-green-500/50"} data-testid="card-compliance-score"> <CardHeader className="pb-2"> <CardTitle className="text-sm font-medium text-muted-foreground">Compliance Score</CardTitle> </CardHeader> <CardContent> <div className="flex items-end gap-2"> <span className={`text-4xl font-bold ${gapScore < 50 ? "text-red-500" : gapScore < 75 ? "text-yellow-500" : "text-green-500"}`} data-testid="value-compliance-score"> {gapScore}%
  </span> {gapScore < 75 && <TrendingDown className="h-5 w-5 text-red-500 mb-1" />}
  </div> <Progress value={gapScore} className="mt-3" /> <p className="text-sm text-muted-foreground mt-2"> {gapScore < 50 ? "Critical gaps identified" : gapScore < 75 ? "Needs improvement" : "Good standing"}
  </p> </CardContent> </Card> <Card className="border-red-500/50" data-testid="card-risk-exposure"> <CardHeader className="pb-2"> <CardTitle className="text-sm font-medium text-muted-foreground">Risk Exposure</CardTitle> </CardHeader> <CardContent> <div className="flex items-end gap-2"> <span className="text-4xl font-bold text-red-500" data-testid="value-risk-score">{riskScore}%</span> <AlertCircle className="h-5 w-5 text-red-500 mb-1" /> </div> <Progress value={riskScore} className="mt-3" /> <p className="text-sm text-muted-foreground mt-2"> {riskScore > 70 ? "High regulatory risk" : riskScore > 40 ? "Moderate risk" : "Lower risk"}
  </p> </CardContent> </Card> <Card className="border-orange-500/50" data-testid="card-potential-penalty"> <CardHeader className="pb-2"> <CardTitle className="text-sm font-medium text-muted-foreground">Potential Penalty</CardTitle> </CardHeader> <CardContent> <div className="flex items-start gap-2"> <AlertTriangle className="h-5 w-5 text-orange-500 mt-1 flex-shrink-0" /> <span className="text-lg font-semibold" data-testid="value-potential-penalty">{calculatePotentialPenalty()}</span> </div> <p className="text-sm text-muted-foreground mt-3">Based on selected regulations</p> </CardContent> </Card> </div> <Card> <CardHeader> <div className="flex items-center justify-between gap-4 flex-wrap"> <div> <CardTitle>Identified Compliance Gaps</CardTitle> <CardDescription> {criticalGaps} critical, {highGaps} high priority issues found
- </CardDescription> </div> <div className="flex gap-2 flex-wrap"> <Badge variant="destructive">{criticalGaps} Critical</Badge> <Badge variant="outline" className="bg-orange-500/10 text-orange-600 dark:text-orange-400">{highGaps} High</Badge> </div> </div> </CardHeader> <CardContent> <div className="space-y-4"> {gaps.map((gap, index) => (
+ </CardDescription> </div> <div className="flex gap-4 items-center flex-wrap"> <div className="flex gap-2 mr-2"> <Badge variant="destructive">{criticalGaps} Critical</Badge> <Badge variant="outline" className="bg-orange-500/10 text-orange-600 dark:text-orange-400">{highGaps} High</Badge> </div> <Button 
+    size="sm" 
+    variant="secondary" 
+    className="bg-primary/10 text-primary hover:bg-primary/20"
+    onClick={() => bulkRemediateMutation.mutate(gaps)}
+    disabled={bulkRemediateMutation.isPending || gaps.length === 0}
+    data-testid="button-remediate-all"
+  >
+    <Rocket className="h-4 w-4 mr-2" />
+    Remediate All
+  </Button> </div> </div> </CardHeader> <CardContent> <div className="space-y-4"> {gaps.map((gap, index) => (
  <div 
  key={index} 
  className={`p-4 rounded-md border ${
@@ -621,8 +663,20 @@ function ComplianceGapAssessmentContent({ showHeader = true }: { showHeader?: bo
  > <div className="flex items-start gap-4"> <div className={`p-2 rounded-md ${
  gap.status === "gap" ? "bg-red-500/10 text-red-500" :
  "bg-yellow-500/10 text-yellow-500"
- }`}> <gap.icon className="h-5 w-5" /> </div> <div className="flex-1"> <div className="flex items-center gap-2 flex-wrap mb-1"> <h4 className="font-semibold">{gap.category}</h4> <Badge variant={gap.priority === "critical" ? "destructive" : "outline"} className="text-xs"> {gap.priority}
- </Badge> <Badge variant="outline" className="text-xs">{gap.estimatedEffort}</Badge> </div> <p className="text-sm text-muted-foreground mb-2">{gap.issue}</p> <div className="flex items-start gap-2"> <CheckCircle2 className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" /> <p className="text-sm">{gap.recommendation}</p> </div> </div> </div> </div> ))}
+ }`}> <gap.icon className="h-5 w-5" /> </div> <div className="flex-1"> <div className="flex items-center justify-between gap-2 flex-wrap mb-1"> <div className="flex items-center gap-2"> <h4 className="font-semibold">{gap.category}</h4> <Badge variant={gap.priority === "critical" ? "destructive" : "outline"} className="text-xs"> {gap.priority}
+ </Badge> <Badge variant="outline" className="text-xs">{gap.estimatedEffort}</Badge> </div> <div className="flex gap-2"> <Button 
+      size="sm" 
+      variant="outline" 
+      className="h-7 text-[10px]"
+      onClick={() => singleRemediateMutation.mutate(gap)}
+      disabled={singleRemediateMutation.isPending}
+    > <FileText className="h-3 w-3 mr-1" /> Draft Policy </Button> <Button 
+      size="sm" 
+      variant="outline" 
+      className="h-7 text-[10px]"
+      onClick={() => singleRemediateMutation.mutate(gap)}
+      disabled={singleRemediateMutation.isPending}
+    > <Plus className="h-3 w-3 mr-1" /> Assign Task </Button> </div> </div> <p className="text-sm text-muted-foreground mb-2">{gap.issue}</p> <div className="flex items-start gap-2"> <CheckCircle2 className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" /> <p className="text-sm">{gap.recommendation}</p> </div> </div> </div> </div> ))}
  </div> </CardContent> </Card> <Card className="border-primary/20 bg-primary/5"> <CardContent className="p-6"> <div className="flex items-center gap-4"> <div className="flex h-12 w-12 items-center justify-center rounded-md bg-primary/10"> <Wand2 className="h-6 w-6 text-primary" /> </div> <div className="flex-1"> <h3 className="font-semibold">Run AI-Powered Deep Analysis</h3> <p className="text-sm text-muted-foreground">Get detailed article-level gaps, evidence requirements</p> </div> <Link href={`/compliance-copilot?tab=gap-analysis&frameworks=${answers.regulations.join(',')}`}> <Button data-testid="button-run-deep-analysis"> <Wand2 className="h-4 w-4 mr-2" /> Deep Analysis
  </Button> </Link> </div> </CardContent> </Card> {(answers.regulations.includes("mica") || answers.regulations.includes("dora")) && (
  <Card className="border-red-500/50 bg-red-500/5"> <CardHeader> <div className="flex items-center gap-3"> <Clock className="h-6 w-6 text-red-500" /> <div> <CardTitle className="text-red-500">Urgent: Regulatory Deadlines Approaching</CardTitle> <CardDescription>Non-compliance could result in significant penalties</CardDescription> </div> </div> </CardHeader> <CardContent> <div className="grid md:grid-cols-2 gap-4"> {answers.regulations.includes("dora") && (

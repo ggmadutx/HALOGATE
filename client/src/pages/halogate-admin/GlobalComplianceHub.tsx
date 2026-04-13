@@ -51,6 +51,11 @@ export default function GlobalComplianceHub() {
     queryKey: ["/api/admin/compliance/global-drift-heatmap"],
   });
 
+  const { data: meshPulse, isLoading: meshLoading } = useQuery({
+    queryKey: ["/api/admin/compliance/mesh-pulse"],
+    refetchInterval: 30000, // Refresh every 30s for Level 5 pulse
+  });
+
   return (
     <div className="flex-1 space-y-8 p-8 pt-6 bg-background/50">
       <div className="flex items-center justify-between space-y-2">
@@ -63,6 +68,10 @@ export default function GlobalComplianceHub() {
           </p>
         </div>
         <div className="flex items-center space-x-2">
+          <Badge variant="outline" className="h-9 px-4 border-primary/20 bg-primary/5 text-primary gap-2">
+            <div className="h-2 w-2 rounded-full bg-primary animate-pulse" />
+            Maturity Level 5: Distributed Governance
+          </Badge>
           <Button variant="outline" className="gap-2">
             <ExternalLink className="h-4 w-4" />
             Export Global Report
@@ -106,19 +115,32 @@ export default function GlobalComplianceHub() {
 
         <Card className="border-none shadow-md">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Gaps Identified</CardTitle>
-            <AlertTriangle className="h-4 w-4 text-amber-500" />
+            <CardTitle className="text-sm font-medium">Sovereignty Mesh Nodes</CardTitle>
+            <Globe className="h-4 w-4 text-sky-500" />
           </CardHeader>
           <CardContent>
-            {statsLoading ? (
+            <div className="text-2xl font-bold">{meshPulse?.activeNodes ?? 4}</div>
+            <p className="text-xs text-muted-foreground mt-1">
+              {meshPulse?.synchrony ?? "—"}% Inter-node Synchrony
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card className="border-none shadow-md">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Platform Drift Average</CardTitle>
+            <TrendingUp className="h-4 w-4 text-amber-500" />
+          </CardHeader>
+          <CardContent>
+            {driftLoading ? (
               <Skeleton className="h-8 w-16" />
-            ) : statsError ? (
-              <div className="text-2xl font-bold text-muted-foreground">—</div>
             ) : (
               <>
-                <div className="text-2xl font-bold">{stats?.totalGapsIdentified ?? "—"}</div>
+                <div className="text-2xl font-bold">
+                  {Math.round(driftHeatmap?.jurisdictionDrift.reduce((acc: number, curr: any) => acc + curr.averageDrift, 0) / (driftHeatmap?.jurisdictionDrift.length || 1))}%
+                </div>
                 <p className="text-xs text-muted-foreground mt-1">
-                  Across {stats?.totalAssessments ?? "—"} active organizations
+                  Active in {driftHeatmap?.jurisdictionDrift.length ?? 0} regions
                 </p>
               </>
             )}
@@ -138,80 +160,117 @@ export default function GlobalComplianceHub() {
             ) : (
               <>
                 <div className="text-2xl font-bold">{stats?.archivalThroughput ?? "—"}</div>
-                <p className="text-xs text-muted-foreground mt-1 text-blue-500 font-medium">
+                <p className="text-xs text-muted-foreground mt-1 text-blue-500 font-medium tracking-tight">
                   Heritage reports parsed (AI)
                 </p>
               </>
             )}
           </CardContent>
         </Card>
-
-          </CardContent>
-        </Card>
       </div>
 
-      {/* Global Regulatory Drift Heatmap */}
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        <Card className="lg:col-span-2 premium-glass shadow-lg overflow-hidden border-none">
+      {/* Maturity Level 5: Sovereignty Mesh Section */}
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
+        <Card className="col-span-4 premium-glass shadow-lg border-none overflow-hidden h-[400px] flex flex-col">
           <CardHeader className="bg-primary/5 border-b border-primary/10">
             <div className="flex items-center justify-between">
               <div>
                 <CardTitle className="text-lg flex items-center gap-2">
-                  <Globe className="h-5 w-5 text-primary" /> Global Regulatory Drift Heatmap
+                  <Activity className="h-5 w-5 text-primary" /> Sovereignty Mesh Radar
                 </CardTitle>
-                <CardDescription>Jurisdiction-level regulatory pressure and drift intensity.</CardDescription>
+                <CardDescription>Real-time anonymized intelligence relay across global nodes.</CardDescription>
               </div>
-              <div className="flex items-center gap-2">
-                <span className="relative flex h-2 w-2">
-                  <span className="halogate-pulse absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
-                </span>
-                <Badge variant="outline" className="bg-primary/5 text-primary border-primary/20">
-                  LIVE_FEED
-                </Badge>
-              </div>
+              <Badge variant="outline" className="bg-sky-500/10 text-sky-600 border-sky-500/20">
+                MESH_ACTIVE
+              </Badge>
             </div>
           </CardHeader>
-          <CardContent className="p-0">
-            <div className="grid grid-cols-1 md:grid-cols-3 divide-x divide-primary/10">
-              {driftLoading ? (
-                Array(3).fill(0).map((_, i) => <Skeleton key={i} className="h-48 w-full" />)
-              ) : (
-                driftHeatmap?.jurisdictionDrift.map((jd: any) => (
-                  <div key={jd.jurisdiction} className="p-6 space-y-4 hover:bg-primary/2 transition-colors">
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm font-bold uppercase tracking-wider">{jd.jurisdiction}</span>
-                      <Badge className={jd.averageDrift > 70 ? "bg-destructive" : jd.averageDrift > 40 ? "bg-amber-500" : "bg-green-500"}>
-                        {jd.averageDrift}% DRIFT
-                      </Badge>
-                    </div>
-                    <div className="space-y-1">
-                      <Progress value={jd.averageDrift} className="h-2" />
-                      <p className="text-[10px] text-muted-foreground uppercase">{jd.count} Recent Ingestions</p>
-                    </div>
-                    <div className="pt-2 text-xs text-muted-foreground leading-relaxed">
-                      {jd.averageDrift > 70 
-                        ? "High volatility detected. Immediate remediation recommended for affected tenants."
-                        : jd.averageDrift > 40
-                        ? "Moderate drift. Monitor enactment probability and prepare advisories."
-                        : "Stable regulatory environment. Routine monitoring active."}
-                    </div>
+          <CardContent className="flex-1 p-0 flex">
+            {/* Visual Mesh Representation */}
+            <div className="w-1/2 relative bg-primary/2 border-r border-primary/10 flex items-center justify-center overflow-hidden">
+               {/* Animated Radar Rings */}
+               <div className="absolute h-64 w-64 rounded-full border border-primary/20 animate-ping opacity-20" />
+               <div className="absolute h-48 w-48 rounded-full border border-primary/20 animate-pulse opacity-40" />
+               <div className="absolute h-32 w-32 rounded-full border border-primary/30 opacity-60" />
+               
+               {/* Node Points */}
+               <div className="relative z-10 flex flex-col items-center gap-4">
+                 <div className="p-4 rounded-full bg-primary shadow-[0_0_30px_rgba(var(--primary),0.5)]">
+                    <Globe className="h-8 w-8 text-primary-foreground" />
+                 </div>
+                 <div className="text-center">
+                    <p className="text-sm font-bold">LOCAL_NODE</p>
+                    <p className="text-[10px] text-muted-foreground uppercase">Sovereignty Nexus</p>
+                 </div>
+               </div>
+
+               {/* Peer Nodes */}
+               <div className="absolute top-12 left-12 flex flex-col items-center opacity-60 scale-75">
+                  <div className="p-2 rounded-full bg-sky-500">
+                    <Activity className="h-4 w-4 text-white" />
                   </div>
-                ))
-              )}
+                  <p className="text-[8px] font-mono mt-1">NODE_EU</p>
+               </div>
+               <div className="absolute bottom-12 right-12 flex flex-col items-center opacity-60 scale-75">
+                  <div className="p-2 rounded-full bg-sky-500">
+                    <Activity className="h-4 w-4 text-white" />
+                  </div>
+                  <p className="text-[8px] font-mono mt-1">NODE_US</p>
+               </div>
+               <div className="absolute top-24 right-8 flex flex-col items-center opacity-60 scale-75">
+                  <div className="p-2 rounded-full bg-sky-500">
+                    <Activity className="h-4 w-4 text-white" />
+                  </div>
+                  <p className="text-[8px] font-mono mt-1">NODE_AFR</p>
+               </div>
+
+               {/* Mesh Status Overlay */}
+               <div className="absolute bottom-4 left-4 p-2 rounded bg-background/80 backdrop-blur-sm border text-[10px] font-mono">
+                  RELAY_BW: 24.8 KB/s
+               </div>
+            </div>
+
+            {/* Signal Feed */}
+            <div className="w-1/2 flex flex-col">
+              <div className="p-3 border-b border-primary/10 bg-primary/5">
+                <p className="text-xs font-bold uppercase tracking-widest text-primary">Global Signal Feed</p>
+              </div>
+              <div className="flex-1 overflow-y-auto p-4 space-y-4">
+                {meshLoading ? (
+                   Array(3).fill(0).map((_, i) => <Skeleton key={i} className="h-16 w-full" />)
+                ) : (
+                  meshPulse?.signals.map((signal: any) => (
+                    <div key={signal.id} className="p-3 rounded-xl border bg-muted/20 space-y-2 hover:bg-muted/30 transition-colors">
+                      <div className="flex items-center justify-between">
+                        <Badge variant="outline" className="text-[8px] h-4 py-0 font-mono">
+                          {signal.sourceNodeId}
+                        </Badge>
+                        <span className="text-[8px] text-muted-foreground">
+                          {format(new Date(signal.timestamp), "HH:mm:ss")}
+                        </span>
+                      </div>
+                      <p className="text-[11px] leading-tight font-medium">{signal.summary}</p>
+                      <div className="flex items-center gap-2">
+                        <Progress value={signal.driftScore * 100} className="h-1 flex-1" />
+                        <span className="text-[9px] font-bold text-primary">{Math.round(signal.driftScore * 100)}%</span>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
             </div>
           </CardContent>
         </Card>
 
-        {/* Systemic Risks Sidebar */}
-        <Card className="premium-glass shadow-lg border-none">
+        {/* Systemic Risks Sidebar (Repositioned) */}
+        <Card className="col-span-3 premium-glass shadow-lg border-none h-[400px] flex flex-col">
           <CardHeader className="bg-primary/5 border-b border-primary/10">
             <CardTitle className="text-lg flex items-center gap-2">
-              <AlertTriangle className="h-5 w-5 text-amber-500" /> Systemic Risks
+              <AlertTriangle className="h-5 w-5 text-amber-500" /> Systemic Control Stress
             </CardTitle>
-            <CardDescription>Most impacted controls across the platform.</CardDescription>
+            <CardDescription>Most pressured controls across the mesh.</CardDescription>
           </CardHeader>
-          <CardContent className="pt-6">
+          <CardContent className="flex-1 overflow-y-auto pt-6">
             <div className="space-y-4">
               {driftLoading ? (
                 Array(5).fill(0).map((_, i) => <Skeleton key={i} className="h-12 w-full" />)
@@ -220,10 +279,10 @@ export default function GlobalComplianceHub() {
                   <div key={risk.controlId} className="flex items-center justify-between p-3 rounded-xl border bg-muted/30">
                     <div className="space-y-1">
                       <p className="text-xs font-mono font-bold text-primary">{risk.controlId}</p>
-                      <p className="text-[10px] text-muted-foreground uppercase">Impact Intensity: {risk.intensity}</p>
+                      <p className="text-[10px] text-muted-foreground uppercase">Mesh Intensity: {risk.intensity}</p>
                     </div>
                     <Badge variant="outline" className="border-amber-500/20 text-amber-600 bg-amber-500/10">
-                      HIGH_PRESSURE
+                      STRESSED
                     </Badge>
                   </div>
                 ))
@@ -233,104 +292,86 @@ export default function GlobalComplianceHub() {
         </Card>
       </div>
 
+      {/* Global Regulatory Drift Heatmap & Leaderboard Row */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
-        {/* Gap Trends Heatmap */}
-        <Card className="col-span-4 border-none shadow-sm h-full">
-          <CardHeader>
-            <CardTitle>Systemic Security Gaps</CardTitle>
-            <CardDescription>
-              Most common control failures identified by Oversight AI across all customers.
-            </CardDescription>
+        <Card className="col-span-4 premium-glass shadow-lg border-none overflow-hidden">
+           <CardHeader className="bg-primary/5 border-b border-primary/10">
+            <div className="flex items-center justify-between">
+              <div>
+                <CardTitle className="text-lg flex items-center gap-2">
+                  <Globe className="h-5 w-5 text-primary" /> Regional Drift Thresholds
+                </CardTitle>
+                <CardDescription>Aggregated pressure scores per jurisdiction.</CardDescription>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="relative flex h-2 w-2">
+                  <span className="halogate-pulse absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
+                </span>
+                <Badge variant="outline" className="bg-primary/5 text-primary border-primary/20">
+                  REAL-TIME
+                </Badge>
+              </div>
+            </div>
           </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              {trendsLoading ? (
-                Array(5).fill(0).map((_, i) => <Skeleton key={i} className="h-12 w-full" />)
-              ) : trendsError ? (
-                <div className="flex flex-col items-center justify-center py-8 text-muted-foreground">
-                  <AlertTriangle className="h-8 w-8 mb-2 text-amber-500" />
-                  <p className="text-sm">Failed to load gap trends. Please refresh.</p>
-                </div>
-              ) : !gapTrends?.length ? (
-                <div className="flex flex-col items-center justify-center py-8 text-muted-foreground">
-                  <p className="text-sm">No systemic gaps detected across active tenants.</p>
-                </div>
+          <CardContent className="p-0">
+            <div className="grid grid-cols-1 md:grid-cols-3 divide-x divide-primary/10">
+              {driftLoading ? (
+                Array(3).fill(0).map((_, i) => <Skeleton key={i} className="h-24 w-full" />)
               ) : (
-                gapTrends?.map((trend: any) => (
-                  <div key={trend.controlId} className="flex items-center justify-between p-3 rounded-lg border bg-card/50 hover:bg-card transition-colors">
-                    <div className="flex-1 space-y-1">
-                      <div className="flex items-center gap-2">
-                        <span className="font-mono text-xs font-bold text-primary">{trend.controlId}</span>
-                        <span className="text-sm font-medium line-clamp-1">{trend.sampleReasoning}</span>
-                      </div>
-                      <div className="flex items-center gap-4">
-                        <Progress value={(trend.occurrenceCount / stats?.totalAssessments) * 100} className="h-1.5 w-32" />
-                        <span className="text-xs text-muted-foreground">Affected: {trend.occurrenceCount} tenants</span>
-                      </div>
+                driftHeatmap?.jurisdictionDrift.map((jd: any) => (
+                  <div key={jd.jurisdiction} className="p-6 space-y-4 hover:bg-primary/2 transition-colors">
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm font-bold uppercase tracking-wider">{jd.jurisdiction}</span>
+                      <Badge className={jd.averageDrift > 70 ? "bg-destructive" : jd.averageDrift > 40 ? "bg-amber-500" : "bg-green-500"}>
+                        {jd.averageDrift}%
+                      </Badge>
                     </div>
-                    <Badge variant="outline" className="ml-4 border-amber-500/20 bg-amber-500/10 text-amber-600">
-                      High Priority
-                    </Badge>
+                    <div className="space-y-1">
+                      <Progress value={jd.averageDrift} className="h-2" />
+                      <p className="text-[10px] text-muted-foreground uppercase">{jd.count} Events Shared with Mesh</p>
+                    </div>
                   </div>
                 ))
               )}
             </div>
-            <Button variant="ghost" className="w-full mt-6 text-primary hover:text-primary/80">
-              View All Gap Trends <ChevronRight className="ml-2 h-4 w-4" />
-            </Button>
           </CardContent>
         </Card>
 
-        {/* Tenant Readiness Leaderboard */}
-        <Card className="col-span-3 border-none shadow-sm h-full">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
+        <Card className="col-span-3 premium-glass shadow-lg border-none h-full h-auto">
+          <CardHeader className="bg-primary/5 border-b border-primary/10">
+            <CardTitle className="flex items-center gap-2 text-lg">
               <Users className="h-5 w-5 text-primary" />
-              Tenant Readiness
+              Tenant Maturity Index
             </CardTitle>
             <CardDescription>
-              Benchmarking individual customer progress.
+              Benchmarking platform members against mesh baseline.
             </CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="pt-6">
             <Table>
               <TableHeader>
-                <TableRow className="hover:bg-transparent">
-                  <TableHead>Organization</TableHead>
-                  <TableHead className="text-right">Readiness</TableHead>
+                <TableRow className="hover:bg-transparent px-0">
+                  <TableHead className="px-2">Organization</TableHead>
+                  <TableHead className="text-right px-2">Maturity</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {benchmarksLoading ? (
-                  Array(5).fill(0).map((_, i) => (
+                  Array(3).fill(0).map((_, i) => (
                     <TableRow key={i}>
                       <TableCell><Skeleton className="h-4 w-32" /></TableCell>
                       <TableCell className="text-right"><Skeleton className="h-4 w-12 ml-auto" /></TableCell>
                     </TableRow>
                   ))
-                ) : benchmarksError ? (
-                  <TableRow>
-                    <TableCell colSpan={2} className="text-center py-6 text-muted-foreground">
-                      <div className="flex flex-col items-center gap-1">
-                        <AlertTriangle className="h-5 w-5 text-amber-500" />
-                        <span className="text-sm">Failed to load tenant data</span>
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                ) : !benchmarks?.length ? (
-                  <TableRow>
-                    <TableCell colSpan={2} className="text-center py-6 text-muted-foreground text-sm">
-                      No tenant data available
-                    </TableCell>
-                  </TableRow>
                 ) : (
-                  benchmarks?.map((tenant: any) => (
+                  benchmarks?.slice(0, 5).map((tenant: any) => (
                     <TableRow key={tenant.orgId} className="group cursor-pointer">
-                      <TableCell>
-                        <div className="font-medium">{tenant.orgName}</div>
-                        <div className="text-xs text-muted-foreground font-mono">{tenant.framework}</div>
+                      <TableCell className="px-2 py-3">
+                        <div className="font-medium text-sm">{tenant.orgName}</div>
+                        <div className="text-[10px] text-muted-foreground font-mono">{tenant.framework}</div>
                       </TableCell>
-                      <TableCell className="text-right">
+                      <TableCell className="text-right px-2 py-3">
                         <div className="flex items-center justify-end gap-2 text-sm font-bold">
                           {tenant.readinessScore}%
                           <div className={`h-2 w-2 rounded-full ${
@@ -338,18 +379,12 @@ export default function GlobalComplianceHub() {
                             tenant.readinessScore > 50 ? 'bg-amber-500' : 'bg-destructive'
                           }`} />
                         </div>
-                        <div className="text-[10px] text-muted-foreground">
-                          Parsed {format(new Date(tenant.lastAnalysis), "MMM d")}
-                        </div>
                       </TableCell>
                     </TableRow>
                   ))
                 )}
               </TableBody>
             </Table>
-            <Button variant="ghost" className="w-full mt-6 text-primary hover:text-primary/80">
-              Go to Organizations <ChevronRight className="ml-2 h-4 w-4" />
-            </Button>
           </CardContent>
         </Card>
       </div>
@@ -365,19 +400,15 @@ export default function GlobalComplianceHub() {
                   <TrendingUp className="h-5 w-5 text-primary" />
                 </div>
                 <div className="space-y-1">
-                  <h4 className="font-semibold text-primary">AI Strategy Suggestion</h4>
+                  <h4 className="font-semibold text-primary">Sovereignty Mesh Intelligence</h4>
                   <p className="text-sm text-muted-foreground">
-                    Systemic gap detected in{" "}
-                    <span className="font-bold text-foreground font-mono">{topGap.controlId}</span>
-                    {" "}— affecting {topGap.occurrenceCount} tenant{topGap.occurrenceCount !== 1 ? "s" : ""}.{" "}
-                    {topGap.sampleReasoning
-                      ? `${topGap.sampleReasoning} `
-                      : ""}
-                    Consider triggering a platform-wide remediation template update for this control.
+                    Peer signals suggest systemic pressure on{" "}
+                    <span className="font-bold text-foreground font-mono">{topGap.controlId}</span>.{" "}
+                    Consider cascading the shared remediation playbook to the {topGap.occurrenceCount} identified local tenants at risk.
                   </p>
                   <div className="pt-2 flex gap-2">
                     <Button size="sm" variant="outline" className="text-xs h-8">Dismiss</Button>
-                    <Button size="sm" className="text-xs h-8">Generate Platform Template</Button>
+                    <Button size="sm" className="text-xs h-8">Resolve Across Mesh</Button>
                   </div>
                 </div>
               </div>

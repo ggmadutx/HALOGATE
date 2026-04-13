@@ -169,15 +169,37 @@ export const globalTenantIsolationMiddleware: RequestHandler = async (
           error: "Tenant context required",
           code: "TENANT_CONTEXT_REQUIRED",
         });
-      } else {
-        logger.debug("[TenantIsolation] Authenticated request with valid tenant context", {
+      }
+
+      // [Initiative 3] Auditor Verification Mode: Global Read-Only Enforcement
+      const isAuditor = ctx.role === "auditor";
+      const isMutation = !["GET", "HEAD", "OPTIONS"].includes(method);
+
+      if (isAuditor && isMutation) {
+        logger.warn("[TenantIsolation] BLOCKED: Auditor attempted mutation", {
           ...accessLog,
+          method,
+          path,
+          severity: "MEDIUM",
         });
 
-        res.setHeader("X-Tenant-Isolation", "enforced");
-        res.setHeader("X-Tenant-RLS", "active");
-        res.setHeader("X-Data-Residency", ctx.orgProfileId ? "scoped" : "unscoped");
-        res.setHeader("X-Encryption-Envelope", "AES-256-GCM");
+        return res.status(403).json({
+          error: "Auditor Verification Mode: Only read-only access is permitted.",
+          code: "AUDITOR_READ_ONLY_VIOLATION",
+        });
+      }
+
+      logger.debug("[TenantIsolation] Authenticated request with valid tenant context", {
+        ...accessLog,
+      });
+
+      res.setHeader("X-Tenant-Isolation", "enforced");
+      res.setHeader("X-Tenant-RLS", "active");
+      res.setHeader("X-Data-Residency", ctx.orgProfileId ? "scoped" : "unscoped");
+      res.setHeader("X-Encryption-Envelope", "AES-256-GCM");
+      
+      if (isAuditor) {
+        res.setHeader("X-Auditor-Mode", "read-only");
       }
     }
 

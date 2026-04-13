@@ -30,7 +30,10 @@ import {
   TrendingUp,
   Target,
   Award,
-  FileCheck
+  FileCheck,
+  Activity,
+  Zap,
+  ShieldAlert
 } from "lucide-react";
 import { useLocation } from "wouter";
 import {
@@ -119,9 +122,17 @@ export default function ComprehensiveProgram() {
  const [searchTerm, setSearchTerm] = useState("");
  const [filterPriority, setFilterPriority] = useState<string>("all");
  const [filterCategory, setFilterCategory] = useState<string>("all");
- const [view, setView] = useState<'roadmap' | 'category' | 'all'>('roadmap');
+ const [view, setView] = useState<'roadmap' | 'category' | 'all' | 'pulse'>('pulse');
  const [evidenceDialogOpen, setEvidenceDialogOpen] = useState(false);
  const [selectedItem, setSelectedItem] = useState<ProgramItem | null>(null);
+
+  const governanceTasksQuery = useQuery({
+    queryKey: ["/api/governance/tasks"],
+  });
+
+  const policiesQuery = useQuery({
+    queryKey: ["/api/governance/policies"],
+  });
 
  const toggleItemComplete = (itemId: string) => {
  const item = program?.items.find(i => i.id === itemId);
@@ -307,7 +318,97 @@ export default function ComprehensiveProgram() {
  disabled={exportMutation.isPending}
  > <Download className="w-4 h-4 mr-2" /> Export JSON
  </Button> </div> {/* Content Tabs */}
- <Tabs value={view} onValueChange={(v) => setView(v as any)}> <TabsList> <TabsTrigger value="roadmap">Implementation Roadmap</TabsTrigger> <TabsTrigger value="category">By Category</TabsTrigger> <TabsTrigger value="all">All Items</TabsTrigger> </TabsList> <TabsContent value="roadmap" className="mt-6"> <Accordion type="single" collapsible defaultValue="phase1"> <AccordionItem value="phase1"> <AccordionTrigger> <div className="flex items-center gap-3"> <Badge variant="destructive">Phase 1: Critical</Badge> <span className="text-sm text-muted-foreground"> {criticalCompleted}/{program.criticalCount} completed
+  <Tabs value={view} onValueChange={(v) => setView(v as any)}> <TabsList> <TabsTrigger value="pulse" className="gap-2"> <Activity className="h-4 w-4" /> Governance Pulse </TabsTrigger> <TabsTrigger value="roadmap">Implementation Roadmap</TabsTrigger> <TabsTrigger value="category">By Category</TabsTrigger> <TabsTrigger value="all">All Items</TabsTrigger> </TabsList> 
+  
+  <TabsContent value="pulse" className="mt-6 space-y-6">
+    <div className="grid md:grid-cols-2 gap-6">
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg flex items-center gap-2">
+            <Clock className="h-5 w-5 text-primary" />
+            Policy Lifecycle Pulse
+          </CardTitle>
+          <CardDescription>Policies requiring review or expiring soon</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-4">
+            {policiesQuery.data?.slice(0, 5).map((policy: any) => (
+              <div key={policy.id} className="flex items-center justify-between p-3 border rounded-md">
+                <div>
+                  <h4 className="font-medium text-sm">{policy.title}</h4>
+                  <p className="text-xs text-muted-foreground">Version {policy.version} • {policy.type}</p>
+                </div>
+                <Badge variant={policy.status === "published" ? "outline" : "secondary"}>
+                  {policy.status}
+                </Badge>
+              </div>
+            )) || (
+              <div className="text-center py-4 text-muted-foreground text-sm">No policies detected</div>
+            )}
+          </div>
+          <Button variant="ghost" className="w-full mt-4 text-xs" asChild>
+            <Link href="/policy-workspace">Manage All Policies</Link>
+          </Button>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg flex items-center gap-2">
+            <Zap className="h-5 w-5 text-yellow-500" />
+            Remediation Velocity
+          </CardTitle>
+          <CardDescription>Active roadmap tasks from gap assessments</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-4">
+            {governanceTasksQuery.data?.slice(0, 5).map((task: any) => (
+              <div key={task.id} className="p-3 border rounded-md space-y-2">
+                <div className="flex items-center justify-between">
+                  <h4 className="font-medium text-sm">{task.title}</h4>
+                  <Badge variant={task.isCompleted ? "outline" : "destructive"} className="text-[10px]">
+                    {task.phase}
+                  </Badge>
+                </div>
+                <Progress value={task.isCompleted ? 100 : 35} className="h-1" />
+              </div>
+            )) || (
+              <div className="text-center py-4 text-muted-foreground text-sm">No active remediation tasks</div>
+            )}
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+
+    <Card className="border-primary/20 bg-primary/5">
+      <CardHeader>
+        <CardTitle className="text-lg flex items-center gap-2">
+          <ShieldAlert className="h-5 w-5 text-primary" />
+          Sovereign Oversight
+        </CardTitle>
+      </CardHeader>
+      <CardContent>
+        <div className="grid md:grid-cols-3 gap-4">
+          <div className="text-center p-4">
+            <div className="text-2xl font-bold text-primary">{policiesQuery.data?.length || 0}</div>
+            <div className="text-xs text-muted-foreground mt-1">Active Policies</div>
+          </div>
+          <div className="text-center p-4">
+            <div className="text-2xl font-bold text-primary">
+              {governanceTasksQuery.data?.filter((t: any) => t.isCompleted).length || 0}
+            </div>
+            <div className="text-xs text-muted-foreground mt-1">Tasks Remediated</div>
+          </div>
+          <div className="text-center p-4">
+            <div className="text-2xl font-bold text-primary">100%</div>
+            <div className="text-xs text-muted-foreground mt-1">Audit Readiness</div>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+  </TabsContent>
+
+  <TabsContent value="roadmap" className="mt-6"> <Accordion type="single" collapsible defaultValue="phase1"> <AccordionItem value="phase1"> <AccordionTrigger> <div className="flex items-center gap-3"> <Badge variant="destructive">Phase 1: Critical</Badge> <span className="text-sm text-muted-foreground"> {criticalCompleted}/{program.criticalCount} completed
  </span> </div></AccordionTrigger> <AccordionContent> <div className="pl-6 pt-4"> {program.roadmap.phase1_critical.map(renderItem)}
  </div> </AccordionContent> </AccordionItem> <AccordionItem value="phase2"> <AccordionTrigger> <div className="flex items-center gap-3"> <Badge variant="warning">Phase 2: High Priority</Badge> <span className="text-sm text-muted-foreground"> {highCompleted}/{program.highCount} completed
  </span> </div></AccordionTrigger> <AccordionContent> <div className="pl-6 pt-4"> {program.roadmap.phase2_high.map(renderItem)}

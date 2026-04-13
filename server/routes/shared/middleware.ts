@@ -36,6 +36,10 @@ export function requireRole(...roles: string[]): RequestHandler {
     }
     const user = req.user;
     if (!user?.role || !roles.includes(user.role)) {
+      logger.warn(`[Middleware] Access denied - required one of [${roles.join(',')}], found [${user?.role}]`, { 
+        userId: user?.id,
+        path: req.path 
+      });
       return res.status(403).json({ message: "Insufficient permissions" });
     }
     next();
