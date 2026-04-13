@@ -13,7 +13,7 @@ import { getSecureOrgProfileId } from "../lib/secureOrgProfile";
 import { logger } from "../logger";
 import { HistoricalAnalysisService } from "../services/HistoricalAnalysisService";
 import { sovereignPulseService } from "../services/sovereignPulseService";
-import { auditLogs, orgProfiles } from "@shared/schema";
+import { auditLogs, orgProfiles, evidenceChainEntries, bitcoinAnchors } from "@shared/schema";
 
 /**
  * Autonomous Oversight Hub Routes
@@ -373,23 +373,34 @@ export function registerAutonomousOversightRoutes(app: Express) {
 
   /**
    * GET /api/compliance/logic-traces
-   * Fetches AI logic traces (reasoning chains) for the tenant.
+   * Fetches AI logic traces (reasoning chains) for the tenant, with anchoring status.
    */
   app.get("/api/compliance/logic-traces", isAuthenticated, async (req: Request, res: Response) => {
     try {
       const orgProfileId = getSecureOrgProfileId(req);
       if (!orgProfileId) return res.status(403).json({ error: "Organization context required" });
 
-      const traces = await db.select()
-        .from(auditLogs)
-        .where(
-          and(
-            eq(auditLogs.orgProfileId, orgProfileId),
-            eq(auditLogs.action, "logic_trace")
-          )
+      const traces = await db.select({
+        id: auditLogs.id,
+        action: auditLogs.action,
+        details: auditLogs.details,
+        createdAt: auditLogs.createdAt,
+        anchorTxId: evidenceChainEntries.blockchainTxHash,
+        isAnchored: evidenceChainEntries.anchoredToBlockchain,
+      })
+      .from(auditLogs)
+      .leftJoin(evidenceChainEntries, and(
+        eq(evidenceChainEntries.sourceId, auditLogs.id),
+        eq(evidenceChainEntries.evidenceType, "logic_trace")
+      ))
+      .where(
+        and(
+          eq(auditLogs.orgProfileId, orgProfileId),
+          eq(auditLogs.action, "logic_trace")
         )
-        .orderBy(desc(auditLogs.createdAt))
-        .limit(50);
+      )
+      .orderBy(desc(auditLogs.createdAt))
+      .limit(50);
 
       res.json(traces);
     } catch (error) {
@@ -397,9 +408,10 @@ export function registerAutonomousOversightRoutes(app: Express) {
       res.status(500).json({ error: "Failed to fetch logic traces" });
     }
   });
+
   /**
    * GET /api/compliance/logic-traces/:id
-   * Fetches a specific AI logic trace for deep-dive exploration.
+   * Fetches a specific AI logic trace for deep-dive exploration, enriched with anchoring proof.
    */
   app.get("/api/compliance/logic-traces/:id", isAuthenticated, async (req: Request, res: Response) => {
     try {
@@ -408,19 +420,41 @@ export function registerAutonomousOversightRoutes(app: Express) {
 
       if (!orgProfileId) return res.status(403).json({ error: "Organization context required" });
 
-      const [trace] = await db.select()
-        .from(auditLogs)
-        .where(
-          and(
-            eq(auditLogs.id, id),
-            eq(auditLogs.orgProfileId, orgProfileId),
-            eq(auditLogs.action, "logic_trace")
-          )
+      const [traceWithAnchor] = await db.select({
+        id: auditLogs.id,
+        action: auditLogs.action,
+        details: auditLogs.details,
+        createdAt: auditLogs.createdAt,
+        anchorTxId: evidenceChainEntries.blockchainTxHash,
+        isAnchored: evidenceChainEntries.anchoredToBlockchain,
+      })
+      .from(auditLogs)
+      .leftJoin(evidenceChainEntries, and(
+        eq(evidenceChainEntries.sourceId, auditLogs.id),
+        eq(evidenceChainEntries.evidenceType, "logic_trace")
+      ))
+      .where(
+        and(
+          eq(auditLogs.id, id),
+          eq(auditLogs.orgProfileId, orgProfileId),
+          eq(auditLogs.action, "logic_trace")
         )
-        .limit(1);
+      )
+      .limit(1);
 
-      if (!trace) return res.status(404).json({ error: "Logic trace not found or unauthorized" });
-      res.json(trace);
+      if (!traceWithAnchor) return res.status(404).json({ error: "Logic trace not found or unauthorized" });
+
+      // Enrich details with anchor data for the frontend
+      const enrichedTrace = {
+        ...traceWithAnchor,
+        details: {
+          ...(traceWithAnchor.details as any),
+          anchorTxId: traceWithAnchor.anchorTxId || null,
+          isAnchored: traceWithAnchor.isAnchored || false
+        }
+      };
+
+      res.json(enrichedTrace);
     } catch (error) {
       logger.error("[OversightHub] Failed to fetch logic trace:", error);
       res.status(500).json({ error: "Failed to fetch logic trace" });

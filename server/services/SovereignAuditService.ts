@@ -3,6 +3,7 @@ import { burnInTelemetry } from "@shared/schema";
 import { desc, eq, and, sql } from "drizzle-orm";
 import { logger } from "../logger";
 import { forensicLedgerService } from "./forensicLedgerService";
+import { auditLogs as auditLogsTable, evidenceChainEntries, bitcoinAnchors } from "@shared/schema";
 
 export interface AuditReport {
   id: string;
@@ -20,7 +21,7 @@ export interface AuditReport {
     criticalFailures: number;
     sovereignAffirmationScore: number; // 0-100%
   };
-  keyResolutions: any[];
+  keyResolutions: (any & { anchorTxId?: string; isAnchored?: boolean })[];
   integrityHash: string;
 }
 
@@ -77,12 +78,29 @@ export class SovereignAuditService {
         criticalFailures: telemetry.filter(t => t.type === 'critical_failure' || t.severity === 'critical').length, 
         sovereignAffirmationScore: this.calculateAffirmationScore(logicTraces.length, driftEvents.length),
       },
-      keyResolutions: logicTraces.slice(0, 10).map(t => ({
-        timestamp: t.timestamp,
-        event: t.event,
-        resolution: (t.metadata as any)?.resolution || "Standard Mapping",
-        jurisdiction: (t.metadata as any)?.jurisdictions,
-        driftScore: this.calculateDriftScore(t.metadata as any)
+      keyResolutions: await Promise.all(logicTraces.slice(0, 10).map(async (t) => {
+        // Find if this specific trace has an anchor
+        const [anchor] = await db.select({
+          txHash: evidenceChainEntries.blockchainTxHash,
+          isAnchored: evidenceChainEntries.anchoredToBlockchain
+        })
+        .from(evidenceChainEntries)
+        .where(and(
+          eq(evidenceChainEntries.sourceId, t.id),
+          eq(evidenceChainEntries.evidenceType, "logic_trace")
+        ))
+        .limit(1);
+
+        return {
+          id: t.id,
+          timestamp: t.timestamp,
+          event: t.event,
+          resolution: (t.metadata as any)?.resolution || "Standard Mapping",
+          jurisdiction: (t.metadata as any)?.jurisdictions,
+          driftScore: this.calculateDriftScore(t.metadata as any),
+          anchorTxId: anchor?.txHash || null,
+          isAnchored: anchor?.isAnchored || false
+        };
       })),
       integrityHash
     };

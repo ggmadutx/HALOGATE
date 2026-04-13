@@ -1,4 +1,5 @@
 import PDFDocument from "pdfkit";
+import { format } from "date-fns";
 import { logger } from "../logger";
 
 /**
@@ -57,22 +58,42 @@ class SovereignReportPdfService {
 
         // Forensic Ledger Section
         doc.fontSize(14).fillColor("#000000").text("FORENSIC LEDGER VERIFICATION", { underline: true });
-        doc.moveDown(1);
-        doc.fontSize(10).fillColor("#333333")
-           .text(`Chain Status: ${data.forensicVerification.chainIntegrity}`);
-        doc.text(`Genesis Block: ${data.forensicVerification.genesisBlock}`);
-        doc.text(`Verified Agent Decisions: ${data.forensicVerification.verifiedBlocks}`);
+        doc.moveDown(0.5);
+        doc.fontSize(9).fillColor("#333333")
+           .text(`Chain Status: ${data.forensicVerification.chainIntegrity} | Genesis Block: ${data.forensicVerification.genesisBlock}`);
         
-        doc.moveDown(2);
+        doc.moveDown(1);
+        
+        // Institutional Logic Traces (Anchored)
+        doc.fontSize(12).fillColor("#000000").text("VERIFIABLE REASONING TRACES (INSTITUTIONAL)");
+        doc.moveDown(0.5);
+        
+        if (data.keyResolutions && data.keyResolutions.length > 0) {
+          data.keyResolutions.forEach((trace: any) => {
+            const dateStr = format(new Date(trace.timestamp), "MMM d HH:mm");
+            doc.fontSize(8).fillColor("#000000").font("Helvetica-Bold").text(`${dateStr} - ${trace.event}`, { continued: true });
+            doc.font("Helvetica").fillColor("#666666").text(` [Drift: ${trace.driftScore}%]`);
+            
+            if (trace.anchorTxId) {
+              doc.fillColor("#10b981").font("Courier").text(`  TXID: ${trace.anchorTxId}`, { indent: 10 });
+            } else {
+              doc.fillColor("#999999").font("Helvetica-Oblique").text("  Status: Pending Blockchain Anchoring", { indent: 10 });
+            }
+            doc.moveDown(0.2);
+          });
+        }
+        
+        doc.moveDown(1);
         
         // Cryptographic Anchor
         doc.rect(50, doc.y, doc.page.width - 100, 40).fill("#f9fafb");
-        doc.fillColor("#666666").fontSize(8).text("CRYPTOGRAPHIC ANCHOR (SHA-256)", 60, doc.y - 35);
-        doc.fillColor("#111827").font("Courier").text(data.id, 60, doc.y - 20);
+        const anchorY = doc.y - 35;
+        doc.fillColor("#666666").fontSize(8).text("SOVEREIGN CONSOLIDATED ROOT (SHA-256)", 60, anchorY);
+        doc.fillColor("#111827").font("Courier").text(data.integrityHash || data.id, 60, anchorY + 15);
 
         // Footer
         doc.font("Helvetica").fontSize(8).fillColor("#999999")
-           .text("HALOGATE Sovereign Mesh Framework (v4.2.0) - Issued April 9, 2026", 50, doc.page.height - 50);
+           .text("HALOGATE Sovereign Mesh Framework (v4.2.0) - Issued April 13, 2026", 50, doc.page.height - 50);
 
         doc.end();
       } catch (err) {

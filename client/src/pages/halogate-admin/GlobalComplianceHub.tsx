@@ -16,7 +16,8 @@ import {
   ArrowDownRight,
   ChevronRight,
   ExternalLink,
-  Target
+  Target,
+  Globe
 } from "lucide-react";
 import { 
   Table, 
@@ -44,6 +45,10 @@ export default function GlobalComplianceHub() {
 
   const { data: benchmarks, isLoading: benchmarksLoading, isError: benchmarksError } = useQuery({
     queryKey: ["/api/admin/compliance/tenant-benchmarks"],
+  });
+
+  const { data: driftHeatmap, isLoading: driftLoading } = useQuery({
+    queryKey: ["/api/admin/compliance/global-drift-heatmap"],
   });
 
   return (
@@ -141,32 +146,89 @@ export default function GlobalComplianceHub() {
           </CardContent>
         </Card>
 
-        <Card className="border-none shadow-md bg-gradient-to-br from-destructive/10 via-background to-background">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Critical Findings</CardTitle>
-            <Target className="h-4 w-4 text-destructive" />
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Global Regulatory Drift Heatmap */}
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <Card className="lg:col-span-2 premium-glass shadow-lg overflow-hidden border-none">
+          <CardHeader className="bg-primary/5 border-b border-primary/10">
+            <div className="flex items-center justify-between">
+              <div>
+                <CardTitle className="text-lg flex items-center gap-2">
+                  <Globe className="h-5 w-5 text-primary" /> Global Regulatory Drift Heatmap
+                </CardTitle>
+                <CardDescription>Jurisdiction-level regulatory pressure and drift intensity.</CardDescription>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="relative flex h-2 w-2">
+                  <span className="halogate-pulse absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
+                </span>
+                <Badge variant="outline" className="bg-primary/5 text-primary border-primary/20">
+                  LIVE_FEED
+                </Badge>
+              </div>
+            </div>
           </CardHeader>
-          <CardContent>
-            {statsLoading ? (
-              <Skeleton className="h-8 w-16" />
-            ) : statsError ? (
-              <div className="text-2xl font-bold text-muted-foreground">—</div>
-            ) : (
-              <>
-                <div className="text-2xl font-bold">{stats?.criticalFindingsCount ?? "—"}</div>
-                {stats?.criticalFindingsDelta != null && (
-                  <p className="text-xs text-muted-foreground flex items-center gap-1 mt-1">
-                    <span className={`flex items-center font-medium ${stats.criticalFindingsDelta > 0 ? "text-destructive" : "text-green-500"}`}>
-                      {stats.criticalFindingsDelta > 0
-                        ? <TrendingUp className="h-3 w-3" />
-                        : <ArrowDownRight className="h-3 w-3" />}
-                      {stats.criticalFindingsDelta > 0 ? "+" : ""}{stats.criticalFindingsDelta}
-                    </span>{" "}
-                    requires immediate attention
-                  </p>
-                )}
-              </>
-            )}
+          <CardContent className="p-0">
+            <div className="grid grid-cols-1 md:grid-cols-3 divide-x divide-primary/10">
+              {driftLoading ? (
+                Array(3).fill(0).map((_, i) => <Skeleton key={i} className="h-48 w-full" />)
+              ) : (
+                driftHeatmap?.jurisdictionDrift.map((jd: any) => (
+                  <div key={jd.jurisdiction} className="p-6 space-y-4 hover:bg-primary/2 transition-colors">
+                    <div className="flex items-center justify-between">
+                      <span className="text-sm font-bold uppercase tracking-wider">{jd.jurisdiction}</span>
+                      <Badge className={jd.averageDrift > 70 ? "bg-destructive" : jd.averageDrift > 40 ? "bg-amber-500" : "bg-green-500"}>
+                        {jd.averageDrift}% DRIFT
+                      </Badge>
+                    </div>
+                    <div className="space-y-1">
+                      <Progress value={jd.averageDrift} className="h-2" />
+                      <p className="text-[10px] text-muted-foreground uppercase">{jd.count} Recent Ingestions</p>
+                    </div>
+                    <div className="pt-2 text-xs text-muted-foreground leading-relaxed">
+                      {jd.averageDrift > 70 
+                        ? "High volatility detected. Immediate remediation recommended for affected tenants."
+                        : jd.averageDrift > 40
+                        ? "Moderate drift. Monitor enactment probability and prepare advisories."
+                        : "Stable regulatory environment. Routine monitoring active."}
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Systemic Risks Sidebar */}
+        <Card className="premium-glass shadow-lg border-none">
+          <CardHeader className="bg-primary/5 border-b border-primary/10">
+            <CardTitle className="text-lg flex items-center gap-2">
+              <AlertTriangle className="h-5 w-5 text-amber-500" /> Systemic Risks
+            </CardTitle>
+            <CardDescription>Most impacted controls across the platform.</CardDescription>
+          </CardHeader>
+          <CardContent className="pt-6">
+            <div className="space-y-4">
+              {driftLoading ? (
+                Array(5).fill(0).map((_, i) => <Skeleton key={i} className="h-12 w-full" />)
+              ) : (
+                driftHeatmap?.systemicRisks.map((risk: any) => (
+                  <div key={risk.controlId} className="flex items-center justify-between p-3 rounded-xl border bg-muted/30">
+                    <div className="space-y-1">
+                      <p className="text-xs font-mono font-bold text-primary">{risk.controlId}</p>
+                      <p className="text-[10px] text-muted-foreground uppercase">Impact Intensity: {risk.intensity}</p>
+                    </div>
+                    <Badge variant="outline" className="border-amber-500/20 text-amber-600 bg-amber-500/10">
+                      HIGH_PRESSURE
+                    </Badge>
+                  </div>
+                ))
+              )}
+            </div>
           </CardContent>
         </Card>
       </div>

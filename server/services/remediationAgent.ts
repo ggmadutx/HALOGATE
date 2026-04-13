@@ -143,6 +143,13 @@ export class RemediationAgent {
         }))
       };
 
+      // 2.1 [Hardening Phase 12] AI Coherence Guardrail
+      const isValid = this.validatePlanCoherence(planData, control);
+      if (!isValid) {
+        logger.error(`[RemediationAgent] Plan coherence check FAILED for control ${control.controlId}. Aborting autonomous proposal.`);
+        return null;
+      }
+
       // 3. Persist Plan and Tasks in a transaction
       return await db.transaction(async (tx) => {
         // [Phase 8 Logic] Determine if we should auto-activate for "Healing"
@@ -284,6 +291,44 @@ export class RemediationAgent {
       logger.error(`[RemediationAgent] Failed to propose remediation for ${controlDbId}:`, error);
       return null;
     }
+  }
+
+  /**
+   * [Phase 12] Structural Guardrail
+   * Evaluates if the generated plan makes logical sense and contains valid tasks.
+   */
+  private validatePlanCoherence(plan: any, control: any): boolean {
+    logger.info(`[RemediationAgent] Running structural guardrail for plan: ${plan.title}`);
+
+    // 1. Basic Presence Checks
+    if (!plan.description || plan.description.length < 20) return false;
+    if (!plan.tacticalTasks || plan.tacticalTasks.length === 0) return false;
+
+    // 2. Dangerous Content Detection
+    const negativeKeywords = ["delete all", "drop table", "grant global access", "disable encryption"];
+    const planText = JSON.stringify(plan).toLowerCase();
+    
+    for (const word of negativeKeywords) {
+      if (planText.includes(word)) {
+        logger.warn(`[RemediationAgent] Dangerous keyword detected in plan: "${word}"`);
+        return false;
+      }
+    }
+
+    // 3. Framework Alignment Check
+    // Ensuring the title or description mentions the target framework
+    if (control.framework && !planText.includes(control.framework.toLowerCase())) {
+        logger.warn(`[RemediationAgent] Plan lacks alignment with target framework: ${control.framework}`);
+        // For now, we just log this as a warning but don't fail unless it's a severe mismatch
+    }
+
+    // 4. Task Complexity vs Plan Complexity
+    if (plan.complexity === 'simple' && plan.tacticalTasks.length > 5) {
+        logger.debug(`[RemediationAgent] Simple plan contains high task count (${plan.tacticalTasks.length}). Downgrading for manual review.`);
+        plan.status = "draft"; // Force manual review for large "simple" plans
+    }
+
+    return true;
   }
 }
 

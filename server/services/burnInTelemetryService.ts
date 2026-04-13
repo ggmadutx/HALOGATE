@@ -28,6 +28,15 @@ class BurnInTelemetryService {
         timestamp: new Date(),
       });
       
+      // Emit platform event for logic traces to trigger anchoring bridge
+      if (params.type === 'logic_trace') {
+        emitPlatformEvent(PLATFORM_EVENTS.LOGIC_TRACE_RECORDED, params.orgProfileId, {
+          telemetryType: params.type,
+          event: params.event,
+          metadata: params.metadata,
+        });
+      }
+      
       logger.info(`[BURN-IN] Recorded ${params.type}: ${params.event}`);
     } catch (error) {
       logger.error(`[BURN-IN] Failed to record telemetry: ${error}`);
@@ -55,6 +64,16 @@ class BurnInTelemetryService {
         metadata,
         timestamp: new Date(),
       }).returning();
+      
+      // Emit platform event for logic traces to trigger anchoring bridge
+      if (type === 'logic_trace') {
+        emitPlatformEvent(PLATFORM_EVENTS.LOGIC_TRACE_RECORDED, orgProfileId, {
+          telemetryId: entry.id,
+          telemetryType: type,
+          event: eventName,
+          metadata,
+        });
+      }
       
       logger.info(`[BURN-IN] Recorded ${type}: ${eventName} (${severity || 'info'})`);
       return entry;

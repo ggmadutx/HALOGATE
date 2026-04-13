@@ -178,4 +178,18 @@ export function registerRegulatoryIngestionRoutes(app: Express): void {
       res.json(result);
     })
   );
+  /**
+   * GET /api/admin/compliance/global-drift-heatmap
+   * Protected: Admin
+   * Returns platform-wide regulatory drift analysis (Sovereignty Oversight)
+   */
+  app.get(
+    "/api/admin/compliance/global-drift-heatmap",
+    isAuthenticated,
+    requireRole("admin", "griot_admin"),
+    asyncHandler(async (req: Request, res: Response) => {
+      const heatmap = await regulatoryIngestionService.getGlobalDriftAnalysis();
+      res.json(heatmap);
+    })
+  );
 }

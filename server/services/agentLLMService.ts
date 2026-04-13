@@ -140,7 +140,11 @@ const AGENT_SYSTEM_PROMPTS: Record<AgentAnalysisType, string> = {
   2. Map specific requirements to the platform's 'Essentials' vs 'Exchange' tracks.
   3. Identify immediate 'High-Risk' deactivations if modules are not updated.
   
-  Format your response as valid JSON with fields: summary, affected_modules[], drift_score, probability, target_segment, and griot_advice.`,
+  FOR ALL REGULATIONS (DRAFT OR FINAL):
+  1. Identify 'Control Impacts': Map the regulation to specific internal compliance controls.
+     - Include: 'framework' (e.g., SOC2, ISO27001, MiCA), 'clause' (e.g., CC6.1), 'severity' (1-10), and 'remediation_hint'.
+  
+  Format your response as valid JSON with fields: summary, affected_modules[], drift_score, probability, target_segment, griot_advice, and control_impacts[].`,
   
   agent_briefing: `You are the Virtual CISO Advisor for an enterprise compliance platform. Your task is to synthesize raw overnight activity from multiple autonomous agents into a concise, authoritative "Daily Briefing" narrative.
 
@@ -210,6 +214,12 @@ export interface RegulatoryAnalysisResult {
   probability: number;
   target_segment: string;
   griot_advice: string;
+  control_impacts: {
+    framework: string;
+    clause: string;
+    severity: number;
+    remediation_hint: string;
+  }[];
 }
 
 export async function analyzeRegulatoryContent(

@@ -67,6 +67,7 @@ export const PLATFORM_EVENTS = {
 
   BITCOIN_ANCHOR_CONFIRMED: "bitcoin_anchor.confirmed",
   SOVEREIGNTY_VIOLATION: "sovereignty.violation",
+  LOGIC_TRACE_RECORDED: "logic_trace.recorded",
 } as const;
 
 export type PlatformEventType = typeof PLATFORM_EVENTS[keyof typeof PLATFORM_EVENTS];

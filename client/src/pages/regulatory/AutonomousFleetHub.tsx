@@ -24,6 +24,7 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatDistanceToNow } from "date-fns";
 import { Link } from "wouter";
+import { ImpactMatrix } from "@/components/compliance/ImpactMatrix";
 
 interface FleetSettings {
   autoRemediationEnabled: boolean;
@@ -176,6 +177,9 @@ export default function AutonomousFleetHub() {
           </CardContent>
         </Card>
       </div>
+
+      {/* Predictive Impact Matrix - Phase 10 Innovation */}
+      <ImpactMatrix />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Fleet Configuration & Intelligence */}

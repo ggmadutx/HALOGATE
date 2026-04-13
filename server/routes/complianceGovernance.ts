@@ -11,6 +11,7 @@ import { AuditLogService } from "../services/auditLogService";
 import { sendSuccess, sendError, sendCreated, sendNotFound, sendBadRequest, DATA_CLASSIFICATION_LEVELS, maskPII } from "../services/responseHelpers";
 import { logger } from "../logger";
 import { asyncHandler } from "../asyncHandler";
+import { institutionalAuditExporter } from "../services/InstitutionalAuditExporter";
 
 const ALLOWED_ROLES = ["admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager"] as const;
 
@@ -548,6 +549,37 @@ export function registerComplianceGovernanceRoutes(app: Express): void {
     } catch (error: any) {
       logger.error("[ComplianceGovernance] Failed to get classification registry:", error);
       return sendError(res, "Failed to retrieve classification registry");
+    }
+  }));
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // INSTITUTIONAL AUDIT EXPORT
+  // ═══════════════════════════════════════════════════════════════════════════
+
+  app.get("/api/compliance-governance/audit/export-forensic-ledger", ...authMiddleware, asyncHandler(async (req: Request, res: Response) => {
+    try {
+      const orgProfileId = getOrgProfileId(req);
+      if (!orgProfileId) return sendBadRequest(res, "Organization profile ID required");
+
+      logger.info(`[ComplianceGovernance] Bulk audit export requested by user for Org: ${orgProfileId}`);
+
+      const { archive, filename } = await institutionalAuditExporter.generateForensicPackage(orgProfileId);
+
+      // Set headers for download
+      res.setHeader("Content-Type", "application/zip");
+      res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
+
+      // Pipe the archive to the response
+      archive.pipe(res);
+
+      // Log success after the stream finishes if possible, or just log initiation
+      archive.on('end', () => {
+        logger.info(`[ComplianceGovernance] Successfully streamed forensic package for Org: ${orgProfileId}`);
+      });
+
+    } catch (error: any) {
+      logger.error("[ComplianceGovernance] Institutional export failed:", error);
+      return sendError(res, "Failed to generate forensic audit package");
     }
   }));
 }

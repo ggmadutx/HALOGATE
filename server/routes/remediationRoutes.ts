@@ -9,6 +9,8 @@ import { eq, and, desc } from "drizzle-orm";
 import { isAuthenticated, requireRole, type AuthenticatedRequest } from "./shared/middleware";
 import { logger } from "../logger";
 import { crossPortalEventService } from "../services/crossPortalEventService";
+import { remediationAgent } from "../services/remediationAgent";
+import { complianceControls } from "@shared/schema";
 
 const READ_ROLES = ["admin", "halogate_admin", "compliance_officer", "dpo"];
 const WRITE_ROLES = ["admin", "halogate_admin"];
@@ -180,6 +182,59 @@ export function registerRemediationRoutes(app: Express): void {
         res.json({ success: true });
       } catch (error) {
         logger.error("[RemediationRoutes] Update task failed:", error);
+        res.status(500).json({ error: "Internal server error" });
+      }
+    }
+  );
+
+  /**
+   * POST /api/remediation/initiate-healing
+   * Resolves a regulatory impact to a control and initiates remediation
+   */
+  app.post(
+    "/api/remediation/initiate-healing",
+    isAuthenticated,
+    requireRole(...WRITE_ROLES),
+    async (req: Request, res: Response) => {
+      try {
+        const authReq = req as AuthenticatedRequest;
+        const orgProfileId = authReq.user?.orgProfileId;
+        const { framework, clause } = req.body;
+
+        if (!framework || !clause) {
+          return res.status(400).json({ error: "Framework and clause required" });
+        }
+
+        logger.info(`[RemediationRoutes] Healing requested for ${framework}:${clause} (Org: ${orgProfileId})`);
+
+        // 1. Resolve Control
+        const [control] = await db.select()
+          .from(complianceControls)
+          .where(and(
+            eq(complianceControls.framework, framework),
+            eq(complianceControls.controlId, clause)
+          ))
+          .limit(1);
+
+        if (!control) {
+          logger.warn(`[RemediationRoutes] No control mapping found for ${framework}:${clause}`);
+          return res.status(404).json({ error: `Control mapping for ${framework}:${clause} not found in library.` });
+        }
+
+        // 2. Propose Remediation
+        const result = await remediationAgent.proposeRemediation(
+          control.id, 
+          orgProfileId,
+          authReq.user?.id
+        );
+
+        if (!result) {
+          return res.status(500).json({ error: "Failed to generate remediation plan." });
+        }
+
+        res.status(201).json(result);
+      } catch (error) {
+        logger.error("[RemediationRoutes] Initiate healing failed:", error);
         res.status(500).json({ error: "Internal server error" });
       }
     }

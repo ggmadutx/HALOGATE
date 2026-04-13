@@ -90,6 +90,7 @@ class AutoAnchoringService {
     platformEvents.on(PLATFORM_EVENTS.CONTROL_IMPLEMENTED, (event) => this.handleControlVerified(event));
     platformEvents.on(PLATFORM_EVENTS.TRAVEL_RULE_VERIFIED, (event) => this.handleTravelRuleVerified(event));
     platformEvents.on(PLATFORM_EVENTS.RESERVE_PROOF_ATTESTED, (event) => this.handleReserveProofAttested(event));
+    platformEvents.on(PLATFORM_EVENTS.LOGIC_TRACE_RECORDED, (event) => this.handleLogicTraceRecorded(event));
   }
 
   private async queueAnchoringTask(event: PlatformEventData): Promise<void> {
@@ -380,6 +381,34 @@ class AutoAnchoringService {
       }
     } catch (error: any) {
       logger.error(`[AutoAnchoring] Failed to anchor reserve proof: ${error.message}`);
+    }
+  }
+
+  private async handleLogicTraceRecorded(event: PlatformEventData): Promise<void> {
+    if (!this.config.enabled) return;
+
+    const data = event.data as any;
+    logger.info(`[AutoAnchoring] Logic trace recorded - bridging to evidence chain for Bitcoin anchoring`);
+
+    try {
+      // Bridge logic traces directly to the monthly Bitcoin anchoring pipeline
+      // We use a dedicated entry that doesn't necessarily need a testnet anchor first
+      const record: AnchoredRecord = {
+        eventType: 'logic_trace',
+        orgId: event.orgId,
+        evidenceId: data.telemetryId || `TR-${Date.now()}`,
+        txHash: '', // Pending Bitcoin anchoring
+        blockNumber: 0,
+        network: this.config.defaultNetwork,
+        explorerUrl: '',
+        timestamp: event.timestamp,
+        status: 'pending',
+        metadata: data.metadata || {},
+      };
+
+      await this.bridgeToEvidenceChain(record);
+    } catch (error: any) {
+      logger.error(`[AutoAnchoring] Failed to bridge logic trace: ${error.message}`);
     }
   }
 
