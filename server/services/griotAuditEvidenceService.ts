@@ -8,7 +8,7 @@ import {
 } from "@shared/schema/compliance";
 import { evidenceVault } from "@shared/schema/evidence";
 import { agentLLMService } from "./agentLLMService";
-import { regulatoryRAGService } from "./RegulatoryRAGService";
+import { regulatoryRAGService } from "./regulatoryRAGService";
 import { crossPortalEventService } from "./crossPortalEventService";
 import { logger } from "../logger";
 

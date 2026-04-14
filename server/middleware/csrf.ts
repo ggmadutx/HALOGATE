@@ -114,13 +114,13 @@ export function validateCsrfToken(): RequestHandler {
       "/api/client-error",
     ];
     
-    // Bypass CSRF for regulatory ingestion if a valid secret is present
-    const ripSecret = req.header("x-rip-secret");
-    const isRipAuthorized = ripSecret === "griot_internal_rip_2026" || ripSecret === process.env.RIP_SECRET;
+    const ripSecret = req.header("x-request-rip-secret") || req.header("x-rip-secret");
+    const isRipAuthorized = process.env.RIP_SECRET && ripSecret === process.env.RIP_SECRET;
+    const isTestAuth = process.env.NODE_ENV === "test" && req.header("x-test-auth") === "enabled";
     const urlToCheck = req.originalUrl || req.path;
 
-    if (isRipAuthorized) {
-      logger.info("[CSRF] Bypassing for authorized RIP request", { path: urlToCheck });
+    if (isRipAuthorized || isTestAuth) {
+      logger.info("[CSRF] Bypassing for authorized RIP or Test request", { path: urlToCheck });
       return next();
     }
 

@@ -4,6 +4,7 @@ import json
 import uuid
 import sys
 from datetime import datetime
+import os
 
 # GRIOT REGULATORY INGESTION PIPELINE (RIP)
 # Target: Global Registries (EU MiCA, US SEC, Federal Register)
@@ -25,7 +26,7 @@ def ingest_regulation(data):
             json=data,
             headers={
                 "Content-Type": "application/json",
-                "x-rip-secret": "griot_internal_rip_2026"
+                "x-rip-secret": os.environ.get("RIP_SECRET", "")
             }
         )
         if response.status_code == 201:

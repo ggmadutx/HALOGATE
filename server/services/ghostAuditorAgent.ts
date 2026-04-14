@@ -5,7 +5,7 @@ import { eq, ne, and, sql } from "drizzle-orm";
 import { crossPortalEventService } from "./crossPortalEventService";
 import { logger } from "../logger";
 import { assetIndexingService } from "./assetIndexingService";
-import { auditExecutionService } from "./AuditExecutionService";
+import { auditExecutionService } from "./auditExecutionService";
 import { byokService } from "./byokService";
 
 /**

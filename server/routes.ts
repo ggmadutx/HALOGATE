@@ -19,8 +19,8 @@ import {
 } from "./middleware/security";
 import { auditorVerificationMiddleware } from "./middleware/auditorMiddleware";
 import { controlModificationGuard } from "./middleware/controlModificationGuard";
-import { griotAdvisorService } from "./services/GriotAdvisorService";
-import { forensicTimelineService } from "./services/ForensicTimelineService";
+import { griotAdvisorService } from "./services/griotAdvisorService";
+import { forensicTimelineService } from "./services/forensicTimelineService";
 import { storage } from "./storage";
 import { cache } from "./lib/cache";
 import { seedSupportTicketsOnStartup } from "./seeds/helpdeskSeedData";

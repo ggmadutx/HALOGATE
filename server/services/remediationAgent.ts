@@ -92,7 +92,7 @@ export class RemediationAgent {
       }
       
       // 1.1 Fetch Regulatory Grounding
-      const { regulatoryRAGService } = await import("./RegulatoryRAGService");
+      const { regulatoryRAGService } = await import("./regulatoryRAGService");
       const ragContext = await regulatoryRAGService.getVerifiableAdvice(
         `What are the specific requirements and implementation steps for ${control.name} (${control.controlId}) under ${control.framework}?`
       );

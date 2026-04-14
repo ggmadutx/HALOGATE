@@ -4,7 +4,7 @@ import { eq, sql, and, ilike } from "drizzle-orm";
 import { crossPortalEventService } from "./crossPortalEventService";
 import { logger } from "../logger";
 import { burnInTelemetryService } from "./burnInTelemetryService";
-import { griotReasoningService } from "./GriotReasoningService";
+import { griotReasoningService } from "./griotReasoningService";
 import { agentLLMService } from "./agentLLMService";
 
 /**

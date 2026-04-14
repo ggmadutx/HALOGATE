@@ -1,5 +1,5 @@
 import { cache, CacheTTL } from "../lib/cache";
-import { anonymizationSentinelService } from "./AnonymizationSentinelService";
+import { anonymizationSentinelService } from "./anonymizationSentinelService";
 import { logger } from "../logger";
 
 export interface MeshSignal {

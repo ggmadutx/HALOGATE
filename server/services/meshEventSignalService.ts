@@ -1,4 +1,4 @@
-import { distributedMeshService } from "./DistributedMeshService";
+import { distributedMeshService } from "./distributedMeshService";
 import { db } from "../db";
 import { remediationPlans, remediationTasks, complianceControls } from "@shared/schema";
 import { eq, and } from "drizzle-orm";

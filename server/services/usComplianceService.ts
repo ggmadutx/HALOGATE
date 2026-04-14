@@ -7,7 +7,7 @@ import {
   type InsertOfacAudit
 } from "@shared/schema/us-compliance";
 import { agentLLMService } from "./agentLLMService";
-import { regulatoryRAGService } from "./RegulatoryRAGService";
+import { regulatoryRAGService } from "./regulatoryRAGService";
 import { logger } from "../logger";
 
 /**

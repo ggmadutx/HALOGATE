@@ -1,4 +1,4 @@
-import { regulatoryRAGService } from "./RegulatoryRAGService";
+import { regulatoryRAGService } from "./regulatoryRAGService";
 import { logger } from "../logger";
 import { db } from "../db";
 import { seedsStatus } from "@shared/schema";

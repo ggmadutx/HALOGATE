@@ -1,7 +1,7 @@
 import { logger } from "../logger";
 import { modelArmorService } from "./modelArmorService";
 import { burnInTelemetryService } from "./burnInTelemetryService";
-import { regulatoryVectorService } from "./RegulatoryVectorService";
+import { regulatoryVectorService } from "./regulatoryVectorService";
 import { AnthropicProvider, VertexAIProvider, SimulationProvider, LLMProvider, LLMOptions } from "./aiProviders";
 
 let _anthropicProvider: AnthropicProvider | null = null;

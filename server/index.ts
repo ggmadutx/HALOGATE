@@ -84,9 +84,9 @@ import { sovereignPulseService } from "./services/sovereignPulseService";
 import { governanceWorker } from "./services/governanceWorker";
 import { burnInTelemetryService } from "./services/burnInTelemetryService";
 import { forensicLedgerService } from "./services/forensicLedgerService";
-import { neuralBriefingService } from "./services/NeuralBriefingService";
-import { resolutionHistoryService } from "./services/ResolutionHistoryService";
-import { anonymizationSentinelService } from "./services/AnonymizationSentinelService";
+import { neuralBriefingService } from "./services/neuralBriefingService";
+import { resolutionHistoryService } from "./services/resolutionHistoryService";
+import { anonymizationSentinelService } from "./services/anonymizationSentinelService";
 import { griotAuditEvidenceService } from "./services/griotAuditEvidenceService";
 
 // Initialize Sentry first (before creating app)

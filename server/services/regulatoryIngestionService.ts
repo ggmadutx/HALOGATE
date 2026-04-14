@@ -164,7 +164,7 @@ export class RegulatoryIngestionService {
 
     // Maturity Level 5: Broadcast to Global Sovereignty Mesh
     try {
-      const { distributedMeshService } = await import("./DistributedMeshService");
+      const { distributedMeshService } = await import("./distributedMeshService");
       await distributedMeshService.broadcastDriftSignal({
         jurisdiction: updated.jurisdiction || "Global",
         category: (updated.griotSummary as any)?.target_segment || "General Compliance",

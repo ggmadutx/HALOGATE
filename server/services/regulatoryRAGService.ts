@@ -1,4 +1,4 @@
-import { regulatoryVectorService } from "./RegulatoryVectorService";
+import { regulatoryVectorService } from "./regulatoryVectorService";
 import { agentLLMService } from "./agentLLMService";
 import { logger } from "../logger";
 
