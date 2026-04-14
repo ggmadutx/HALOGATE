@@ -1,9 +1,16 @@
 import { logger } from "../logger";
 import { db } from "../db";
-import { tenantLockRegistry, roadmapTasks, orgProfiles } from "@shared/schema";
+import { 
+  tenantLockRegistry, 
+  roadmapTasks, 
+  orgProfiles, 
+  lifecycleTasks, 
+  mappingValidationConfig,
+  predictiveAlerts
+} from "@shared/schema";
 import { crossPortalEventService } from "./crossPortalEventService";
 import { sovereigntyPulseAgent } from "./sovereigntyPulseAgent";
-import { eq } from "drizzle-orm";
+import { eq, and } from "drizzle-orm";
 
 /**
  * Self-Healing Remediation Service
@@ -21,6 +28,73 @@ class SelfHealingService {
 
     // Subscribe to high-severity PII breach signals
     crossPortalEventService.subscribe("pii.breach_detected", (payload) => this.handlePiiBreach(payload));
+    
+    // Slice 2: Maturity Level 5 — Autonomous Mitigation
+    crossPortalEventService.subscribe("predictive.alert_generated", (payload) => this.handlePredictiveAlert(payload));
+  }
+
+  /**
+   * Maturity Level 5: Autonomous Remediation Logic
+   * Checks org-level opt-in, confidence thresholds, and framework expert-review flags.
+   */
+  private async handlePredictiveAlert(payload: any) {
+    const { alertId, orgId, type, severity, confidence, title } = payload;
+    
+    try {
+      // 1. Verify Org Opt-In for Autonomous Remediation
+      const orgProfile = await db.query.orgProfiles.findFirst({
+        where: eq(orgProfiles.id, orgId)
+      });
+
+      if (!orgProfile?.autoRemediationEnabled) {
+        logger.info(`[SelfHealingService] Autonomous mitigation skipped for Org [${orgId}]: Feature not enabled.`);
+        return;
+      }
+
+      // 2. Target Framework Check: Skip if framework requires Expert Review
+      const config = await db.query.mappingValidationConfig.findFirst({
+        where: eq(mappingValidationConfig.orgProfileId, orgId)
+      }) || await db.query.mappingValidationConfig.findFirst({
+        where: sql`org_profile_id IS NULL` // Global default
+      });
+
+      // 3. Confidence Threshold Guardrail (User directive: >= 90%)
+      if (confidence < 90) {
+        logger.info(`[SelfHealingService] Autonomous mitigation skipped: Confidence [${confidence}%] below 90% threshold.`);
+        return;
+      }
+
+      // 4. Expert Review Guardrail: Check against criticalFrameworks list
+      // Note: We'll do a partial match or framework check based on signal type
+      const isCriticalFramework = config?.criticalFrameworks?.some(f => title.includes(f));
+      
+      if (isCriticalFramework || config?.criticalControlsRequireExpertReview) {
+        logger.info(`[SelfHealingService] Autonomous mitigation skipped: Framework/Control requires Expert Review.`);
+        return;
+      }
+
+      // 5. Action: Create an Automated Lifecycle Task
+      logger.info(`[SelfHealingService] TRIGGERING AUTONOMOUS MITIGATION for Org [${orgId}]: ${title}`);
+
+      await db.insert(lifecycleTasks).values({
+        orgProfileId: orgId,
+        title: `AUTONOMOUS REMEDIATION: ${title}`,
+        description: `This remediation task was generated autonomously by the Griot Intelligence Engine (90%+ Confidence). Based on your organization's configuration, initial mitigation steps have been queued.`,
+        taskType: "REGULATORY",
+        lifecycleStage: orgProfile.currentStage || "discovery",
+        sourceModule: "predictive_analytics",
+        sourceEntityId: alertId,
+        priority: severity === 'critical' ? 'critical' : severity === 'high' ? 'high' : 'medium',
+        automatedTask: true,
+        status: "todo"
+      });
+
+      // 6. Update Alert Linkage
+      // (Optional: we could add a flag to predictive_alerts to show it was auto-healed)
+      
+    } catch (error) {
+      logger.error(`[SelfHealingService] Error during autonomous mitigation for alert [${alertId}]:`, error);
+    }
   }
 
   /**

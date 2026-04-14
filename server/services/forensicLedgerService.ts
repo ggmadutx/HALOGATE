@@ -3,6 +3,7 @@ import { auditLogs } from "@shared/schema";
 import { desc, sql, eq, and } from "drizzle-orm";
 import { logger } from "../logger";
 import crypto from "crypto";
+import { platformEvents } from "../events/events";
 
 /**
  * Forensic Time-Traveler Agent (Immutable Audit)
@@ -113,6 +114,24 @@ class ForensicLedgerService {
     }
 
     this.lastHash = currentHash;
+
+    // [New] Publish event for auto-anchoring pipeline
+    if (shouldPersist) {
+      const isCritical = metadata.confidence && metadata.confidence < 0.7 || action.includes("CONFLICT") || action.includes("MASTER_POLICY");
+      
+      platformEvents.emit(isCritical ? "governance.critical_decision" : "LOGIC_TRACE_RECORDED", {
+        type: isCritical ? "governance.critical_decision" : "LOGIC_TRACE_RECORDED",
+        orgId: orgProfileId || "global",
+        timestamp: new Date(),
+        data: {
+          agentId,
+          action,
+          integrityHash: currentHash,
+          confidence: metadata.confidence
+        }
+      });
+    }
+
     return currentHash;
   }
 

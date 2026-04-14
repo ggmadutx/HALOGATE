@@ -1,6 +1,7 @@
 import type { Express, Request, Response } from "express";
 import { isAuthenticated } from "../replit_integrations/auth";
 import { requireRole, validateBody, logAuditEvent } from "./helpers";
+import { requirePermission } from "../middleware/rbacMiddleware";
 import { storage } from "../storage";
 import { logger } from "../logger";
 import { createIncidentFromBlockchainAlert } from "../services/blockchainIncidentService";
@@ -19,8 +20,8 @@ import { strictRateLimiter } from "../middleware/security";
 import { asyncHandler } from "../asyncHandler";
 
 export function registerDsarMonitoringRoutes(app: Express) {
-// --- DSAR SLA Monitoring (MEDIUM FIX #7: GDPR Article 12/15 Compliance) ---
-app.get("/api/dsars/:id/sla-status", isAuthenticated, async (req: Request, res: Response) => {
+// --- DSAR SLA Monitoring ---
+app.get("/api/dsars/:id/sla-status", isAuthenticated, requirePermission("dsar_engine"), async (req: Request, res: Response) => {
   try {
     const { DsarSlaMonitorService } = await import("../services/dsarSlaMonitorService");
     const slaStatus = await DsarSlaMonitorService.getDsarSlaStatus(req.params.id);
@@ -39,7 +40,7 @@ app.get("/api/dsars/:id/sla-status", isAuthenticated, async (req: Request, res: 
   }
 });
 
-app.get("/api/dsars/sla/check", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
+app.get("/api/dsars/sla/check", isAuthenticated, requirePermission("dsar_engine"), asyncHandler(async (req: Request, res: Response) => {
   try {
     const { DsarSlaMonitorService } = await import("../services/dsarSlaMonitorService");
     const result = await DsarSlaMonitorService.checkSlaCompliance();
@@ -57,7 +58,7 @@ app.get("/api/dsars/sla/check", isAuthenticated, requireRole("admin", "complianc
   }
 }));
 
-app.get("/api/dsars/sla/report", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
+app.get("/api/dsars/sla/report", isAuthenticated, requirePermission("dsar_engine"), asyncHandler(async (req: Request, res: Response) => {
   try {
     const { DsarSlaMonitorService } = await import("../services/dsarSlaMonitorService");
     const report = await DsarSlaMonitorService.generateComplianceReport();
@@ -77,8 +78,8 @@ app.get("/api/dsars/sla/report", isAuthenticated, requireRole("admin", "complian
 // MODULE 2: COMPLIANCE CALENDAR ROUTES
 // ============================================
 
-// GET /api/calendar/events - List events (optional date range query params)
-app.get("/api/calendar/events", isAuthenticated, async (req: Request, res: Response) => {
+// GET /api/calendar/events - List events
+app.get("/api/calendar/events", isAuthenticated, requirePermission("compliance_hub"), async (req: Request, res: Response) => {
   try {
     const orgProfileId = await getSecureOrgProfileIdFromDb(req);
     if (!orgProfileId) {
@@ -108,7 +109,7 @@ app.get("/api/calendar/events/:id", isAuthenticated, async (req: Request, res: R
 });
 
 // POST /api/calendar/events - Create event
-app.post("/api/calendar/events", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertComplianceEventSchema), asyncHandler(async (req: Request, res: Response) => {
+app.post("/api/calendar/events", isAuthenticated, requirePermission("compliance_hub"), validateBody(insertComplianceEventSchema), asyncHandler(async (req: Request, res: Response) => {
   try {
     const orgProfileId = await getSecureOrgProfileIdFromDb(req);
     if (!orgProfileId) {
@@ -128,7 +129,7 @@ app.post("/api/calendar/events", isAuthenticated, requireRole("admin", "complian
 }));
 
 // PATCH /api/calendar/events/:id - Update event
-app.patch("/api/calendar/events/:id", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), asyncHandler(async (req: Request, res: Response) => {
+app.patch("/api/calendar/events/:id", isAuthenticated, requirePermission("compliance_hub"), asyncHandler(async (req: Request, res: Response) => {
   try {
     const orgProfileId = await getSecureOrgProfileIdFromDb(req);
     if (!orgProfileId) {
@@ -155,7 +156,7 @@ app.patch("/api/calendar/events/:id", isAuthenticated, requireRole("admin", "hal
 }));
 
 // DELETE /api/calendar/events/:id - Delete event
-app.delete("/api/calendar/events/:id", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), asyncHandler(async (req: Request, res: Response) => {
+app.delete("/api/calendar/events/:id", isAuthenticated, requirePermission("compliance_hub"), asyncHandler(async (req: Request, res: Response) => {
   try {
     const orgProfileId = await getSecureOrgProfileIdFromDb(req);
     if (!orgProfileId) {
@@ -187,7 +188,7 @@ app.get("/api/calendar/reminders/:eventId", isAuthenticated, async (req: Request
 });
 
 // POST /api/calendar/reminders - Create reminder
-app.post("/api/calendar/reminders", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertComplianceReminderSchema), asyncHandler(async (req: Request, res: Response) => {
+app.post("/api/calendar/reminders", isAuthenticated, requirePermission("compliance_hub"), validateBody(insertComplianceReminderSchema), asyncHandler(async (req: Request, res: Response) => {
   try {
     const reminder = await storage.createComplianceReminder(req.body);
     res.status(201).json(reminder);
@@ -202,7 +203,7 @@ app.post("/api/calendar/reminders", isAuthenticated, requireRole("admin", "compl
 // ============================================
 
 // GET /api/blockchain/integrations - List integrations
-app.get("/api/blockchain/integrations", isAuthenticated, async (req: Request, res: Response) => {
+app.get("/api/blockchain/integrations", isAuthenticated, requirePermission("blockchain_compliance"), async (req: Request, res: Response) => {
   try {
     const orgProfileId = await getSecureOrgProfileIdFromDb(req);
     if (!orgProfileId) {
@@ -217,7 +218,7 @@ app.get("/api/blockchain/integrations", isAuthenticated, async (req: Request, re
 });
 
 // POST /api/blockchain/integrations - Create integration
-app.post("/api/blockchain/integrations", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertBlockchainIntegrationSchema), asyncHandler(async (req: Request, res: Response) => {
+app.post("/api/blockchain/integrations", isAuthenticated, requirePermission("blockchain_compliance"), validateBody(insertBlockchainIntegrationSchema), asyncHandler(async (req: Request, res: Response) => {
   try {
     const integration = await storage.createBlockchainIntegration(req.body);
     res.status(201).json(integration);
@@ -228,7 +229,7 @@ app.post("/api/blockchain/integrations", isAuthenticated, requireRole("admin", "
 }));
 
 // PATCH /api/blockchain/integrations/:id - Update integration
-app.patch("/api/blockchain/integrations/:id", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), asyncHandler(async (req: Request, res: Response) => {
+app.patch("/api/blockchain/integrations/:id", isAuthenticated, requirePermission("blockchain_compliance"), asyncHandler(async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
     const updated = await storage.updateBlockchainIntegration(id, req.body);
@@ -243,7 +244,7 @@ app.patch("/api/blockchain/integrations/:id", isAuthenticated, requireRole("admi
 }));
 
 // DELETE /api/blockchain/integrations/:id - Delete integration
-app.delete("/api/blockchain/integrations/:id", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), asyncHandler(async (req: Request, res: Response) => {
+app.delete("/api/blockchain/integrations/:id", isAuthenticated, requirePermission("blockchain_compliance"), asyncHandler(async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
     await storage.deleteBlockchainIntegration(id);
@@ -255,7 +256,7 @@ app.delete("/api/blockchain/integrations/:id", isAuthenticated, requireRole("adm
 }));
 
 // GET /api/blockchain/wallets - List wallet profiles
-app.get("/api/blockchain/wallets", isAuthenticated, async (req: Request, res: Response) => {
+app.get("/api/blockchain/wallets", isAuthenticated, requirePermission("blockchain_compliance"), async (req: Request, res: Response) => {
   try {
     const orgProfileId = await getSecureOrgProfileIdFromDb(req);
     if (!orgProfileId) {
@@ -270,7 +271,7 @@ app.get("/api/blockchain/wallets", isAuthenticated, async (req: Request, res: Re
 });
 
 // POST /api/blockchain/wallets - Create wallet profile
-app.post("/api/blockchain/wallets", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertWalletProfileSchema), asyncHandler(async (req: Request, res: Response) => {
+app.post("/api/blockchain/wallets", isAuthenticated, requirePermission("blockchain_compliance"), validateBody(insertWalletProfileSchema), asyncHandler(async (req: Request, res: Response) => {
   try {
     const wallet = await storage.createWalletProfile(req.body);
     res.status(201).json(wallet);
@@ -281,7 +282,7 @@ app.post("/api/blockchain/wallets", isAuthenticated, requireRole("admin", "compl
 }));
 
 // PATCH /api/blockchain/wallets/:id - Update wallet profile
-app.patch("/api/blockchain/wallets/:id", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), asyncHandler(async (req: Request, res: Response) => {
+app.patch("/api/blockchain/wallets/:id", isAuthenticated, requirePermission("blockchain_compliance"), asyncHandler(async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
     const updated = await storage.updateWalletProfile(id, req.body);
@@ -295,7 +296,7 @@ app.patch("/api/blockchain/wallets/:id", isAuthenticated, requireRole("admin", "
   }
 }));
 
-app.post("/api/blockchain/wallets/:id/scan", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), asyncHandler(async (req: Request, res: Response) => {
+app.post("/api/blockchain/wallets/:id/scan", isAuthenticated, requirePermission("blockchain_compliance"), asyncHandler(async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
     const wallet = await storage.getWalletProfile(id);
@@ -315,7 +316,7 @@ app.post("/api/blockchain/wallets/:id/scan", isAuthenticated, requireRole("admin
 }));
 
 // GET /api/blockchain/risk-events - List risk events
-app.get("/api/blockchain/risk-events", isAuthenticated, async (req: Request, res: Response) => {
+app.get("/api/blockchain/risk-events", isAuthenticated, requirePermission("blockchain_compliance"), async (req: Request, res: Response) => {
   try {
     const orgProfileId = await getSecureOrgProfileIdFromDb(req);
     if (!orgProfileId) {
@@ -330,7 +331,7 @@ app.get("/api/blockchain/risk-events", isAuthenticated, async (req: Request, res
 });
 
 // PATCH /api/blockchain/risk-events/:id/acknowledge - Acknowledge event
-app.patch("/api/blockchain/risk-events/:id/acknowledge", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), asyncHandler(async (req: Request, res: Response) => {
+app.patch("/api/blockchain/risk-events/:id/acknowledge", isAuthenticated, requirePermission("blockchain_compliance"), asyncHandler(async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
     const user = req.user as any;
@@ -366,7 +367,7 @@ app.patch("/api/blockchain/risk-events/:id/acknowledge", isAuthenticated, requir
   }
 }));
 // GET /api/vendors/:id - Get vendor
-app.get("/api/vendors/:id", isAuthenticated, async (req: Request, res: Response) => {
+app.get("/api/vendors/:id", isAuthenticated, requirePermission("vendor_risk"), async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
     const vendor = await storage.getModuleVendor(id);
@@ -388,7 +389,7 @@ app.get("/api/vendors/:id", isAuthenticated, async (req: Request, res: Response)
   }
 });
 // PATCH /api/vendors/:id - Update vendor
-app.patch("/api/vendors/:id", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), asyncHandler(async (req: Request, res: Response) => {
+app.patch("/api/vendors/:id", isAuthenticated, requirePermission("vendor_risk"), asyncHandler(async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
     const updated = await storage.updateModuleVendor(id, req.body);
@@ -422,7 +423,7 @@ app.patch("/api/vendors/:id", isAuthenticated, requireRole("admin", "halogate_ad
 }));
 
 // DELETE /api/vendors/:id - Delete vendor
-app.delete("/api/vendors/:id", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), asyncHandler(async (req: Request, res: Response) => {
+app.delete("/api/vendors/:id", isAuthenticated, requirePermission("vendor_risk"), asyncHandler(async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
     await storage.deleteModuleVendor(id);
@@ -446,7 +447,7 @@ app.get("/api/vendors/:id/assessments", isAuthenticated, async (req: Request, re
 });
 
 // POST /api/vendors/:id/assessments - Create assessment
-app.post("/api/vendors/:id/assessments", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertModuleVendorAssessmentSchema), asyncHandler(async (req: Request, res: Response) => {
+app.post("/api/vendors/:id/assessments", isAuthenticated, requirePermission("vendor_risk"), validateBody(insertModuleVendorAssessmentSchema), asyncHandler(async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
     const assessment = await storage.createModuleVendorAssessment({ ...req.body, vendorId: id });
@@ -470,7 +471,7 @@ app.get("/api/vendors/:id/dpas", isAuthenticated, async (req: Request, res: Resp
 });
 
 // POST /api/vendors/:id/dpas - Create DPA
-app.post("/api/vendors/:id/dpas", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertModuleDataProcessingAgreementSchema), asyncHandler(async (req: Request, res: Response) => {
+app.post("/api/vendors/:id/dpas", isAuthenticated, requirePermission("vendor_risk"), validateBody(insertModuleDataProcessingAgreementSchema), asyncHandler(async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
     const dpa = await storage.createModuleDataProcessingAgreement({ ...req.body, vendorId: id });
@@ -486,7 +487,7 @@ app.post("/api/vendors/:id/dpas", isAuthenticated, requireRole("admin", "complia
 // ============================================
 
 // GET /api/consent/policies - List consent policies
-app.get("/api/consent/policies", isAuthenticated, async (req: Request, res: Response) => {
+app.get("/api/consent/policies", isAuthenticated, requirePermission("consent_records"), async (req: Request, res: Response) => {
   try {
     const orgProfileId = await getSecureOrgProfileIdFromDb(req);
     if (!orgProfileId) {
@@ -511,7 +512,7 @@ app.get("/api/consent/policies", isAuthenticated, async (req: Request, res: Resp
 });
 
 // POST /api/consent/policies - Create policy
-app.post("/api/consent/policies", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertCmsConsentPolicySchema), asyncHandler(async (req: Request, res: Response) => {
+app.post("/api/consent/policies", isAuthenticated, requirePermission("consent_records"), validateBody(insertCmsConsentPolicySchema), asyncHandler(async (req: Request, res: Response) => {
   try {
     const policy = await storage.createCmsConsentPolicy(req.body);
     res.status(201).json(policy);
@@ -522,7 +523,7 @@ app.post("/api/consent/policies", isAuthenticated, requireRole("admin", "complia
 }));
 
 // PATCH /api/consent/policies/:id - Update policy
-app.patch("/api/consent/policies/:id", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), asyncHandler(async (req: Request, res: Response) => {
+app.patch("/api/consent/policies/:id", isAuthenticated, requirePermission("consent_records"), asyncHandler(async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
     const updated = await storage.updateCmsConsentPolicy(id, req.body);
@@ -552,7 +553,7 @@ app.get("/api/consent/cookie-categories", isAuthenticated, async (req: Request, 
 });
 
 // POST /api/consent/cookie-categories - Create category
-app.post("/api/consent/cookie-categories", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertCmsCookieCategorySchema), asyncHandler(async (req: Request, res: Response) => {
+app.post("/api/consent/cookie-categories", isAuthenticated, requirePermission("consent_records"), validateBody(insertCmsCookieCategorySchema), asyncHandler(async (req: Request, res: Response) => {
   try {
     const category = await storage.createCmsCookieCategory(req.body);
     res.status(201).json(category);
@@ -563,7 +564,7 @@ app.post("/api/consent/cookie-categories", isAuthenticated, requireRole("admin",
 }));
 
 // PATCH /api/consent/cookie-categories/:id - Update category
-app.patch("/api/consent/cookie-categories/:id", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), asyncHandler(async (req: Request, res: Response) => {
+app.patch("/api/consent/cookie-categories/:id", isAuthenticated, requirePermission("consent_records"), asyncHandler(async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
     const updated = await storage.updateCmsCookieCategory(id, req.body);
@@ -593,7 +594,7 @@ app.get("/api/consent/banners", isAuthenticated, async (req: Request, res: Respo
 });
 
 // POST /api/consent/banners - Create banner
-app.post("/api/consent/banners", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertCmsBannerConfigurationSchema), asyncHandler(async (req: Request, res: Response) => {
+app.post("/api/consent/banners", isAuthenticated, requirePermission("consent_records"), validateBody(insertCmsBannerConfigurationSchema), asyncHandler(async (req: Request, res: Response) => {
   try {
     const banner = await storage.createCmsBannerConfiguration(req.body);
     res.status(201).json(banner);
@@ -604,7 +605,7 @@ app.post("/api/consent/banners", isAuthenticated, requireRole("admin", "complian
 }));
 
 // PATCH /api/consent/banners/:id - Update banner
-app.patch("/api/consent/banners/:id", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), asyncHandler(async (req: Request, res: Response) => {
+app.patch("/api/consent/banners/:id", isAuthenticated, requirePermission("consent_records"), asyncHandler(async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
     const updated = await storage.updateCmsBannerConfiguration(id, req.body);
@@ -619,7 +620,7 @@ app.patch("/api/consent/banners/:id", isAuthenticated, requireRole("admin", "hal
 }));
 
 // PATCH /api/consent/banners/:id/activate - Set as active banner
-app.patch("/api/consent/banners/:id/activate", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "owner"), asyncHandler(async (req: Request, res: Response) => {
+app.patch("/api/consent/banners/:id/activate", isAuthenticated, requirePermission("consent_records"), asyncHandler(async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
     const orgProfileId = await getSecureOrgProfileIdFromDb(req);
@@ -677,8 +678,8 @@ app.post("/api/consent/records", isAuthenticated, validateBody(insertCmsConsentR
 // MODULE 6: EXECUTIVE DASHBOARD ROUTES
 // ============================================
 
-// GET /api/executive-dashboard/metrics - Get ExecutiveMetrics shape from real data
-app.get("/api/executive-dashboard/metrics", isAuthenticated, async (req: Request, res: Response) => {
+// GET /api/executive-dashboard/metrics
+app.get("/api/executive-dashboard/metrics", isAuthenticated, requirePermission("dashboards_kpi"), async (req: Request, res: Response) => {
   try {
     const orgProfileId = await getSecureOrgProfileIdFromDb(req) || "";
 

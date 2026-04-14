@@ -2220,6 +2220,15 @@ export const invitationRoleEnum = pgEnum("invitation_role", [
   "compliance_officer",
   "auditor",
   "viewer",
+  "dpo",
+  "privacy_manager",
+  "privacy_analyst",
+  "security_architect",
+  "data_steward",
+  "executive_sponsor",
+  "halogate_admin",
+  "halogate_support",
+  "reseller",
 ]);
 
 export const cookieScannerStatusEnum = pgEnum("cookie_scanner_status", [

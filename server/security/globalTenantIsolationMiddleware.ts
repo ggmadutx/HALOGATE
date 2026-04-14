@@ -1,6 +1,7 @@
 import type { Request, Response, NextFunction, RequestHandler } from "express";
 import { logger } from "../lib/logger";
 import type { TenantContext } from "../tenant/tenantSecurity";
+import { hardenedAuditorSecurity } from "./hardenedAuditorSecurity";
 
 /**
  * Global Tenant Isolation Middleware
@@ -177,35 +178,18 @@ export const globalTenantIsolationMiddleware: RequestHandler = async (
       }
 
       // [Initiative 3] Auditor Verification Mode: Global Read-Only Enforcement
-      const isAuditor = ctx.role === "auditor";
-      const isMutation = !["GET", "HEAD", "OPTIONS"].includes(method);
-
-      if (isAuditor && isMutation) {
-        logger.warn("[TenantIsolation] BLOCKED: Auditor attempted mutation", {
+      return hardenedAuditorSecurity.enforceReadOnly()(req, res, () => {
+        logger.debug("[TenantIsolation] Authenticated request with valid tenant context", {
           ...accessLog,
-          method,
-          path,
-          severity: "MEDIUM",
         });
 
-        return res.status(403).json({
-          error: "Auditor Verification Mode: Only read-only access is permitted.",
-          code: "AUDITOR_READ_ONLY_VIOLATION",
-        });
-      }
-
-      logger.debug("[TenantIsolation] Authenticated request with valid tenant context", {
-        ...accessLog,
+        res.setHeader("X-Tenant-Isolation", "enforced");
+        res.setHeader("X-Tenant-RLS", "active");
+        res.setHeader("X-Data-Residency", ctx.orgProfileId ? "scoped" : "unscoped");
+        res.setHeader("X-Encryption-Envelope", "AES-256-GCM");
+        
+        next();
       });
-
-      res.setHeader("X-Tenant-Isolation", "enforced");
-      res.setHeader("X-Tenant-RLS", "active");
-      res.setHeader("X-Data-Residency", ctx.orgProfileId ? "scoped" : "unscoped");
-      res.setHeader("X-Encryption-Envelope", "AES-256-GCM");
-      
-      if (isAuditor) {
-        res.setHeader("X-Auditor-Mode", "read-only");
-      }
     }
 
     // Attach response hook to log the final status

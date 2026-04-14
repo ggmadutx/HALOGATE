@@ -37,6 +37,7 @@ import { dataProtectionImpactAssessments } from './privacy';
 
 // Privacy Lifecycle Orchestrator Enums
 export const justificationStatusEnum = pgEnum("justification_status", ["draft", "accepted", "rejected"]);
+export const freshnessStatusEnum = pgEnum("freshness_status", ["verified", "stale", "expired", "unverified"]);
 
 
 
@@ -66,9 +67,17 @@ export const complianceControls = pgTable("compliance_controls", {
   implementationStatus: varchar("implementation_status").default("not_started"),
   evidence: text("evidence"),
   notes: text("notes"),
+  
+  // Epistemic Decay & Freshness Model
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id),
+  freshnessStatus: freshnessStatusEnum("freshness_status").default("unverified"),
+  freshnessScore: real("freshness_score").default(0),
+  lastEpistemicCheckAt: timestamp("last_epistemic_check_at"),
+
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => [
+  index("compliance_controls_org_idx").on(table.orgProfileId),
   index("compliance_controls_framework_idx").on(table.framework),
   index("compliance_controls_category_idx").on(table.category),
   index("compliance_controls_domain_idx").on(table.domain),

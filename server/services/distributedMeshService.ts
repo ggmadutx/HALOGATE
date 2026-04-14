@@ -129,15 +129,21 @@ class DistributedMeshService {
     return [];
   }
 
-  /**
-   * Calculates "Mesh Synchrony"—the alignment of interpretation across nodes.
-   */
   public calculateSynchrony(signals: MeshSignal[]): number {
-    if (signals.length === 0) return 100;
+    if (signals.length === 0) return (100);
     
     // Logic: Look at variance in drift scores for similar categories
-    // For now, return a high-fidelity simulated synchrony
-    return 94.2; 
+    const relevantSignals = signals.filter(s => s.driftScore !== undefined);
+    if (relevantSignals.length <= 1) return (100);
+    
+    const scores = relevantSignals.map(s => s.driftScore);
+    const mean = scores.reduce((a, b) => a + b, 0) / scores.length;
+    const variance = scores.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / scores.length;
+    
+    // Invert variance to get synchrony (0 deviation = 100% sync)
+    // Scale: variance of 1.0 (huge) = 0% sync, variance of 0.0 = 100% sync
+    const synchrony = Math.max(0, 100 - (variance * 100));
+    return parseFloat(synchrony.toFixed(1));
   }
 }
 

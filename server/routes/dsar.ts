@@ -126,6 +126,7 @@ import { nanoid } from "nanoid";
 import { addDays } from "date-fns";
 import { storage } from "../storage";
 import { isAuthenticated, requireRole, validateBody } from "./shared/middleware";
+import { requirePermission } from "../middleware/rbacMiddleware";
 import { createRateLimit } from "../middleware/rateLimit";
 import { dsarRequests, dsarResponseTemplates, insertDsarRequestSchema, insertDsarResponseTemplateSchema, auditLogs } from "@shared/schema";
 import { db } from "../db";
@@ -288,7 +289,7 @@ router.get("/public/track/:ticketNumber", asyncHandler(async (req: Request, res:
  * GET /api/dsar
  * Get all DSAR requests (with multi-tenant filtering)
  */
-router.get("/", isAuthenticated, requireRole("admin", "dpo", "compliance_officer", "owner"), async (req: Request, res: Response) => {
+router.get("/", isAuthenticated, requirePermission("dsar_engine"), async (req: Request, res: Response) => {
   try {
     // SECURITY FIX: Add multi-tenant filtering based on user's organization
     const user = req.user as any;
@@ -397,7 +398,7 @@ const createDsarSchema = z.object({
 router.post(
   "/",
   isAuthenticated,
-  requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"),
+  requirePermission("dsar_engine"),
   validateBody(createDsarSchema),
   async (req: Request, res: Response) => {
     try {
@@ -453,7 +454,7 @@ const updateDsarSchema = z.object({
 router.patch(
   "/:id",
   isAuthenticated,
-  requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"),
+  requirePermission("dsar_engine"),
   validateBody(updateDsarSchema),
   async (req: Request, res: Response) => {
     try {
@@ -533,7 +534,7 @@ router.patch(
 router.post(
   "/:id/export",
   isAuthenticated,
-  requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"),
+  requirePermission("dsar_engine"),
   async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
@@ -739,7 +740,7 @@ router.get("/templates", isAuthenticated, async (req: Request, res: Response) =>
 router.post(
   "/templates",
   isAuthenticated,
-  requireRole("admin", "compliance_officer", "dpo", "privacy_manager"),
+  requirePermission("dsar_engine"),
   async (req: Request, res: Response) => {
     try {
       const template = await storage.createDsarResponseTemplate(req.body);
@@ -767,7 +768,7 @@ router.post(
 router.patch(
   "/templates/:id",
   isAuthenticated,
-  requireRole("admin", "compliance_officer", "dpo", "privacy_manager"),
+  requirePermission("dsar_engine"),
   async (req: Request, res: Response) => {
     try {
       const updated = await storage.updateDsarResponseTemplate(req.params.id, req.body);

@@ -1,5 +1,6 @@
 import { Router, Request, Response } from "express";
-import { isAuthenticated, requireRole } from "./shared/middleware";
+import { isAuthenticated } from "./shared/middleware";
+import { requirePermission } from "../middleware/rbacMiddleware";
 import { forensicLedgerService } from "../services/forensicLedgerService";
 import { asyncHandler } from "../asyncHandler";
 import { logger } from "../logger";
@@ -10,7 +11,7 @@ const router = Router();
  * GET /api/admin/global/reasoning-nexus
  * Aggregates reasoning and decisions from all platform agents
  */
-router.get("/reasoning-nexus", isAuthenticated, requireRole("halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
+router.get("/reasoning-nexus", isAuthenticated, requirePermission("logic_traces"), asyncHandler(async (req: Request, res: Response) => {
   const limit = req.query.limit ? parseInt(req.query.limit as string) : 100;
   
   const decisions = await forensicLedgerService.getGlobalDecisions(limit);
@@ -34,7 +35,7 @@ router.get("/reasoning-nexus", isAuthenticated, requireRole("halogate_admin"), a
  * GET /api/admin/global/agent/:id/decisions
  * Specific audit trail for one agent
  */
-router.get("/agent/:id/decisions", isAuthenticated, requireRole("halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
+router.get("/agent/:id/decisions", isAuthenticated, requirePermission("logic_traces"), asyncHandler(async (req: Request, res: Response) => {
   const agentId = req.params.id;
   const decisions = await forensicLedgerService.getAgentDecisions(agentId);
   res.json(decisions);

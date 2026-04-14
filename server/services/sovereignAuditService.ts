@@ -22,6 +22,7 @@ export interface AuditReport {
     sovereignAffirmationScore: number; // 0-100%
   };
   keyResolutions: (any & { anchorTxId?: string; isAnchored?: boolean })[];
+  governanceForensics: any[]; // [New] Proof of Inheritance/Synthesis
   integrityHash: string;
 }
 
@@ -105,6 +106,7 @@ export class SovereignAuditService {
           isAnchored: anchor?.isAnchored || false
         };
       })),
+      governanceForensics: await forensicLedgerService.getGlobalDecisions(15), // Fetch recent governance proofs
       integrityHash
     };
   }

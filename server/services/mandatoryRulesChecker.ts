@@ -4,7 +4,8 @@ import { auditLogger } from "../logging/auditLogger";
 import { sql } from "drizzle-orm";
 import fs from "fs";
 import path from "path";
-import { crossPortalEventService } from "./crossPortalEventService";
+import { crossPortalEventService } from "./crossPortalEventService.ts";
+import { auditLogs } from "../../shared/schema/compliance.ts";
 
 export interface MandatoryRuleCheck {
   ruleId: string;
@@ -1498,8 +1499,9 @@ export class MandatoryRulesChecker {
   private async checkForensicIsolation(): Promise<ComplianceCheckResult> {
     try {
       // Query for any logs that have 'isStressTest' flag in their details
-      const leakedLogs = await db.select({ id: auditLogs.id })
-        .from(auditLogs)
+      const logsTable = (auditLogs as any);
+      const leakedLogs = await db.select({ id: logsTable.id })
+        .from(logsTable)
         .where(sql`details->>'isStressTest' = 'true'`)
         .limit(10);
 

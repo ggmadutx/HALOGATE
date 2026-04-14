@@ -37,6 +37,7 @@ type EventTopic =
   | "regulatory.alert_published"
   | "sentinel.impact_detected"
   | "predictive.impact_calculation"
+  | "predictive.alert_generated"
   | "security.penetration_audit_result"
   | "prospect.compliance_forecast"
   | "incident.security_alert"

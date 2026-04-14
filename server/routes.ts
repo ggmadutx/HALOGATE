@@ -99,6 +99,7 @@ import { registerAdminQuickActionsRoutes } from "./routes/adminQuickActionsRoute
 import { registerPublicApiRoutes } from "./routes/publicApi";
 import { registerCaspEsmaRoutes } from "./routes/caspEsmaRoutes";
 import { registerMandatoryRulesRoutes } from "./routes/mandatoryRulesRoutes";
+import roadmapRouter from "./routes/roadmap";
 import { registerAdminComplianceRoutes } from "./routes/adminComplianceRoutes";
 import { registerRegulatoryIngestionRoutes } from "./routes/regulatoryIngestion";
 import { registerRemediationRoutes } from "./routes/remediationRoutes";
@@ -1231,6 +1232,7 @@ export async function registerRoutes(
   app.use(signatureRoutes);
   app.use(signNowRoutes);
   app.use("/api/governance-signoffs", isAuthenticated, governanceSignoffRoutes);
+  app.use("/api/org-roadmap", isAuthenticated, roadmapRouter);
   // User Preferences API
   // Sprint 3.3: Added caching for user preferences
   app.get("/api/user/preferences", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {

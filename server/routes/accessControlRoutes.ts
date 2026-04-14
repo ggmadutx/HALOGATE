@@ -1,6 +1,7 @@
 import type { Express, Request, Response } from "express";
 import { isAuthenticated } from "../replit_integrations/auth";
 import { requireRole, logAuditEvent } from "./helpers";
+import { requirePermission } from "../middleware/rbacMiddleware";
 import { storage } from "../storage";
 import { logger } from "../logger";
 import { db } from "../db";
@@ -94,7 +95,7 @@ app.get("/api/access-reviews/campaigns/:id", isAuthenticated, asyncHandler(async
 }));
 
 // Create access review campaign
-app.post("/api/access-reviews/campaigns", isAuthenticated, requireRole("admin", "halogate_admin", "owner", "compliance_officer", "dpo"), asyncHandler(async (req: Request, res: Response) => {
+app.post("/api/access-reviews/campaigns", isAuthenticated, requirePermission("access_control"), asyncHandler(async (req: Request, res: Response) => {
   const user = req.user as any;
   const { name, description, reviewType, scope, scopeFilter, startDate, endDate, reminderDays } = req.body;
   
@@ -171,7 +172,7 @@ app.post("/api/access-reviews/campaigns", isAuthenticated, requireRole("admin", 
 }));
 
 // Update certification decision
-app.patch("/api/access-reviews/certifications/:id", isAuthenticated, requireRole("admin", "halogate_admin", "owner", "compliance_officer", "dpo", "privacy_manager"), asyncHandler(async (req: Request, res: Response) => {
+app.patch("/api/access-reviews/certifications/:id", isAuthenticated, requirePermission("access_control"), asyncHandler(async (req: Request, res: Response) => {
   const { id } = req.params;
   const user = req.user as any;
   const { decision, newRole, justification } = req.body;
@@ -254,7 +255,7 @@ app.patch("/api/access-reviews/certifications/:id", isAuthenticated, requireRole
 }));
 
 // Execute certification decision
-app.post("/api/access-reviews/certifications/:id/execute", isAuthenticated, requireRole("admin", "halogate_admin", "owner"), asyncHandler(async (req: Request, res: Response) => {
+app.post("/api/access-reviews/certifications/:id/execute", isAuthenticated, requirePermission("access_control"), asyncHandler(async (req: Request, res: Response) => {
   const { id } = req.params;
   const user = req.user as any;
   
@@ -306,7 +307,7 @@ app.post("/api/access-reviews/certifications/:id/execute", isAuthenticated, requ
 }));
 
 // Get inactive users
-app.get("/api/access-reviews/inactive-users", isAuthenticated, requireRole("admin", "halogate_admin", "owner", "compliance_officer", "dpo"), asyncHandler(async (req: Request, res: Response) => {
+app.get("/api/access-reviews/inactive-users", isAuthenticated, requirePermission("access_control"), asyncHandler(async (req: Request, res: Response) => {
   const user = req.user as any;
   const userIsPlatformStaff = isUserPlatformStaff(user.role);
   const requestingAdminPortal = req.query.adminPortal === 'true';
@@ -406,7 +407,7 @@ app.get("/api/access-reviews/stats", isAuthenticated, asyncHandler(async (req: R
 // ============================================
 
 // Get all PAM requests
-app.get("/api/pam/requests", isAuthenticated, requireRole("admin", "halogate_admin", "owner", "compliance_officer", "dpo"), asyncHandler(async (req: Request, res: Response) => {
+app.get("/api/pam/requests", isAuthenticated, requirePermission("access_control"), asyncHandler(async (req: Request, res: Response) => {
   const user = req.user as any;
   const { privilegedAccessRequests } = await import("@shared/schema");
 
@@ -451,7 +452,7 @@ app.post("/api/pam/requests", isAuthenticated, asyncHandler(async (req: Request,
 }));
 
 // Approve/Deny PAM request
-app.patch("/api/pam/requests/:id/decision", isAuthenticated, requireRole("admin", "halogate_admin", "owner", "compliance_officer", "dpo"), asyncHandler(async (req: Request, res: Response) => {
+app.patch("/api/pam/requests/:id/decision", isAuthenticated, requirePermission("access_control"), asyncHandler(async (req: Request, res: Response) => {
   const { id } = req.params;
   const user = req.user as any;
   const { decision, denialReason, approvedDurationHours } = req.body;
@@ -567,7 +568,7 @@ app.post("/api/pam/requests/:id/activate", isAuthenticated, asyncHandler(async (
 }));
 
 // Revoke PAM request
-app.post("/api/pam/requests/:id/revoke", isAuthenticated, requireRole("admin", "halogate_admin", "owner", "compliance_officer", "dpo"), asyncHandler(async (req: Request, res: Response) => {
+app.post("/api/pam/requests/:id/revoke", isAuthenticated, requirePermission("access_control"), asyncHandler(async (req: Request, res: Response) => {
   const { id } = req.params;
   const user = req.user as any;
   const { revocationReason } = req.body;
@@ -617,7 +618,7 @@ app.post("/api/pam/requests/:id/revoke", isAuthenticated, requireRole("admin", "
 // ============================================
 
 // Get SOD conflicts
-app.get("/api/sod/conflicts", isAuthenticated, requireRole("admin", "halogate_admin", "owner", "compliance_officer", "dpo", "security_architect"), asyncHandler(async (req: Request, res: Response) => {
+app.get("/api/sod/conflicts", isAuthenticated, requirePermission("access_control"), asyncHandler(async (req: Request, res: Response) => {
   const user = req.user as any;
   const { sodConflicts } = await import("@shared/schema");
 
@@ -639,7 +640,7 @@ app.get("/api/sod/conflicts", isAuthenticated, requireRole("admin", "halogate_ad
 }));
 
 // Detect SOD conflicts for a user
-app.post("/api/sod/detect", isAuthenticated, requireRole("admin", "halogate_admin", "owner", "compliance_officer", "dpo", "security_architect"), asyncHandler(async (req: Request, res: Response) => {
+app.post("/api/sod/detect", isAuthenticated, requirePermission("access_control"), asyncHandler(async (req: Request, res: Response) => {
   const user = req.user as any;
   const { userId, proposedRole } = req.body;
   const { sodConflicts, users: usersTable } = await import("@shared/schema");
@@ -718,7 +719,7 @@ app.post("/api/sod/detect", isAuthenticated, requireRole("admin", "halogate_admi
 }));
 
 // Update SOD conflict status
-app.patch("/api/sod/conflicts/:id", isAuthenticated, requireRole("admin", "halogate_admin", "owner", "compliance_officer", "dpo"), asyncHandler(async (req: Request, res: Response) => {
+app.patch("/api/sod/conflicts/:id", isAuthenticated, requirePermission("access_control"), asyncHandler(async (req: Request, res: Response) => {
   const { id } = req.params;
   const user = req.user as any;
   const { status, remediationPlan } = req.body;

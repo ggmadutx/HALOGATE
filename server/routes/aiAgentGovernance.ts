@@ -1,6 +1,7 @@
 import type { Express, Request, Response } from "express";
 import { db } from "../db";
 import { isAuthenticated, requireRole, requirePlatformRole, validateBody } from "./shared/middleware";
+import { requirePermission } from "../middleware/rbacMiddleware";
 import { aiAgents, aiAgentControlMappings, aiAgentAuditEvents, insertAiAgentSchema, insertAiAgentControlMappingSchema, insertAiAgentAuditEventSchema, incidents, aiOutputValidations } from "@shared/schema";
 import { eq, and, desc, count, sql, gte } from "drizzle-orm";
 import { logger } from "../logger";
@@ -14,7 +15,7 @@ export function registerAiAgentGovernanceRoutes(app: Express): void {
   // AI Agents Registry Routes
   // =====================================================
 
-  app.get("/api/ai-agent-governance/agents", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/ai-agent-governance/agents", isAuthenticated, requirePermission("logic_traces"), async (req: Request, res: Response) => {
     try {
       const orgProfileId = getSecureOrgProfileId(req);
       if (!orgProfileId) {
@@ -28,7 +29,7 @@ export function registerAiAgentGovernanceRoutes(app: Express): void {
     }
   });
 
-  app.get("/api/ai-agent-governance/agents/:id", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/ai-agent-governance/agents/:id", isAuthenticated, requirePermission("logic_traces"), async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
       const orgProfileId = getSecureOrgProfileId(req);
@@ -46,7 +47,7 @@ export function registerAiAgentGovernanceRoutes(app: Express): void {
     }
   });
 
-  app.post("/api/ai-agent-governance/agents", isAuthenticated, validateBody(insertAiAgentSchema), asyncHandler(async (req: Request, res: Response) => {
+  app.post("/api/ai-agent-governance/agents", isAuthenticated, requirePermission("logic_traces"), validateBody(insertAiAgentSchema), asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = getSecureOrgProfileId(req);
       if (!orgProfileId) {
@@ -61,7 +62,7 @@ export function registerAiAgentGovernanceRoutes(app: Express): void {
     }
   }));
 
-  app.patch("/api/ai-agent-governance/agents/:id", isAuthenticated, async (req: Request, res: Response) => {
+  app.patch("/api/ai-agent-governance/agents/:id", isAuthenticated, requirePermission("logic_traces"), async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
       const orgProfileId = getSecureOrgProfileId(req);
@@ -80,7 +81,7 @@ export function registerAiAgentGovernanceRoutes(app: Express): void {
     }
   });
 
-  app.delete("/api/ai-agent-governance/agents/:id", isAuthenticated, async (req: Request, res: Response) => {
+  app.delete("/api/ai-agent-governance/agents/:id", isAuthenticated, requirePermission("logic_traces"), async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
       const orgProfileId = getSecureOrgProfileId(req);
@@ -102,7 +103,7 @@ export function registerAiAgentGovernanceRoutes(app: Express): void {
   // Control Mappings Routes
   // =====================================================
 
-  app.get("/api/ai-agent-governance/control-mappings", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/ai-agent-governance/control-mappings", isAuthenticated, requirePermission("logic_traces"), async (req: Request, res: Response) => {
     try {
       const orgProfileId = getSecureOrgProfileId(req);
       const agentId = req.query.agentId as string;
@@ -121,7 +122,7 @@ export function registerAiAgentGovernanceRoutes(app: Express): void {
     }
   });
 
-  app.post("/api/ai-agent-governance/control-mappings", isAuthenticated, validateBody(insertAiAgentControlMappingSchema), asyncHandler(async (req: Request, res: Response) => {
+  app.post("/api/ai-agent-governance/control-mappings", isAuthenticated, requirePermission("logic_traces"), validateBody(insertAiAgentControlMappingSchema), asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = getSecureOrgProfileId(req);
       if (!orgProfileId) {
@@ -136,7 +137,7 @@ export function registerAiAgentGovernanceRoutes(app: Express): void {
     }
   }));
 
-  app.patch("/api/ai-agent-governance/control-mappings/:id", isAuthenticated, async (req: Request, res: Response) => {
+  app.patch("/api/ai-agent-governance/control-mappings/:id", isAuthenticated, requirePermission("logic_traces"), async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
       const orgProfileId = getSecureOrgProfileId(req);
@@ -159,7 +160,7 @@ export function registerAiAgentGovernanceRoutes(app: Express): void {
   // Audit Events Routes
   // =====================================================
 
-  app.get("/api/ai-agent-governance/audit-events", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/ai-agent-governance/audit-events", isAuthenticated, requirePermission("logic_traces"), async (req: Request, res: Response) => {
     try {
       const orgProfileId = getSecureOrgProfileId(req);
       const agentId = req.query.agentId as string;
@@ -178,7 +179,7 @@ export function registerAiAgentGovernanceRoutes(app: Express): void {
     }
   });
 
-  app.post("/api/ai-agent-governance/audit-events", isAuthenticated, validateBody(insertAiAgentAuditEventSchema), asyncHandler(async (req: Request, res: Response) => {
+  app.post("/api/ai-agent-governance/audit-events", isAuthenticated, requirePermission("logic_traces"), validateBody(insertAiAgentAuditEventSchema), asyncHandler(async (req: Request, res: Response) => {
     try {
       const orgProfileId = getSecureOrgProfileId(req);
       if (!orgProfileId) {
@@ -193,7 +194,7 @@ export function registerAiAgentGovernanceRoutes(app: Express): void {
     }
   }));
 
-  app.patch("/api/ai-agent-governance/audit-events/:id", isAuthenticated, async (req: Request, res: Response) => {
+  app.patch("/api/ai-agent-governance/audit-events/:id", isAuthenticated, requirePermission("logic_traces"), async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
       const orgProfileId = getSecureOrgProfileId(req);
@@ -243,7 +244,7 @@ export function registerAiAgentGovernanceRoutes(app: Express): void {
   // Seed Data Route
   // =====================================================
 
-  app.get("/api/ai-agent-governance/seed", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/ai-agent-governance/seed", isAuthenticated, requirePermission("logic_traces"), async (req: Request, res: Response) => {
     try {
       const orgProfileId = getSecureOrgProfileId(req);
       if (!orgProfileId) {

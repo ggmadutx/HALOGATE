@@ -10,6 +10,7 @@ import { z } from "zod";
 import { sql as drizzleSql } from "drizzle-orm";
 import { logger } from "../logger";
 import { isAuthenticated, requireRole, validateBody } from "./shared/middleware";
+import { requirePermission } from "../middleware/rbacMiddleware";
 import { storage } from "../storage";
 import { db } from "../db";
 import { eq, and, desc } from "drizzle-orm";
@@ -87,7 +88,7 @@ export function registerRegionalComplianceRoutes(app: Express): void {
   // ==================== INTEGRATION CONNECTORS API ====================
   
   // GET /api/integrations/connectors - List org's connectors
-  app.get("/api/integrations/connectors", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/integrations/connectors", isAuthenticated, requirePermission("integration_engine"), async (req: Request, res: Response) => {
     try {
       const user = req.user as any;
       const orgId = user?.orgProfileId;
@@ -129,7 +130,7 @@ export function registerRegionalComplianceRoutes(app: Express): void {
   });
 
   // POST /api/integrations/connectors - Add connector
-  app.post("/api/integrations/connectors", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/integrations/connectors", isAuthenticated, requirePermission("integration_engine"), async (req: Request, res: Response) => {
     try {
       const user = req.user as any;
       const orgId = user?.orgProfileId;
@@ -157,7 +158,7 @@ export function registerRegionalComplianceRoutes(app: Express): void {
   });
 
   // PATCH /api/integrations/connectors/:id - Update connector
-  app.patch("/api/integrations/connectors/:id", isAuthenticated, async (req: Request, res: Response) => {
+  app.patch("/api/integrations/connectors/:id", isAuthenticated, requirePermission("integration_engine"), async (req: Request, res: Response) => {
     try {
       const user = req.user as any;
       const orgId = user?.orgProfileId;
@@ -191,7 +192,7 @@ export function registerRegionalComplianceRoutes(app: Express): void {
   });
 
   // DELETE /api/integrations/connectors/:id - Remove connector
-  app.delete("/api/integrations/connectors/:id", isAuthenticated, async (req: Request, res: Response) => {
+  app.delete("/api/integrations/connectors/:id", isAuthenticated, requirePermission("integration_engine"), async (req: Request, res: Response) => {
     try {
       const user = req.user as any;
       const orgId = user?.orgProfileId;
@@ -218,7 +219,7 @@ export function registerRegionalComplianceRoutes(app: Express): void {
   });
 
   // POST /api/integrations/connectors/:id/test - Test connection
-  app.post("/api/integrations/connectors/:id/test", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/integrations/connectors/:id/test", isAuthenticated, requirePermission("integration_engine"), async (req: Request, res: Response) => {
     try {
       const user = req.user as any;
       const orgId = user?.orgProfileId;
@@ -267,7 +268,7 @@ export function registerRegionalComplianceRoutes(app: Express): void {
   // ==================== LGPD (BRAZIL) COMPLIANCE API ====================
 
   // GET /api/lgpd/compliance-status - Returns LGPD compliance checklist
-  app.get("/api/lgpd/compliance-status", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/lgpd/compliance-status", isAuthenticated, requirePermission("compliance_hub"), async (req: Request, res: Response) => {
     try {
       const { LGPDConnector } = await import("../connectors/lgpd-connector");
       const complianceStatus = LGPDConnector.getComplianceChecklist();
@@ -293,7 +294,7 @@ export function registerRegionalComplianceRoutes(app: Express): void {
   });
 
   // POST /api/lgpd/anpd-report - Generate ANPD breach notification report
-  app.post("/api/lgpd/anpd-report", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/lgpd/anpd-report", isAuthenticated, requirePermission("compliance_hub"), async (req: Request, res: Response) => {
     try {
       const { LGPDConnector, LGPD_COMMUNICATION_TEMPLATES } = await import("../connectors/lgpd-connector");
       const { incidentId, orgInfo, dpoInfo, incidentDetails, riskAssessment } = req.body;
@@ -325,7 +326,7 @@ export function registerRegionalComplianceRoutes(app: Express): void {
   });
 
   // GET /api/lgpd/templates - Get all LGPD-specific templates
-  app.get("/api/lgpd/templates", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/lgpd/templates", isAuthenticated, requirePermission("compliance_hub"), async (req: Request, res: Response) => {
     try {
       const { LGPD_COMMUNICATION_TEMPLATES } = await import("../connectors/lgpd-connector");
       const { policyTemplates } = await import("../templateLibrary/policyTemplates");
@@ -342,7 +343,7 @@ export function registerRegionalComplianceRoutes(app: Express): void {
   });
 
   // POST /api/lgpd/dsar - Handle LGPD-specific DSAR with storage persistence
-  app.post("/api/lgpd/dsar", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/lgpd/dsar", isAuthenticated, requirePermission("dsar_management"), async (req: Request, res: Response) => {
     try {
       const { LGPDConnector, LGPD_DATA_SUBJECT_RIGHTS, LGPD_COMMUNICATION_TEMPLATES } = await import("../connectors/lgpd-connector");
       const { type, requesterName, requesterEmail, cpf, walletAddress, description } = req.body;
@@ -452,7 +453,7 @@ export function registerRegionalComplianceRoutes(app: Express): void {
   });
 
   // POST /api/lgpd/ropa - Generate LGPD RoPA
-  app.post("/api/lgpd/ropa", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/lgpd/ropa", isAuthenticated, requirePermission("compliance_hub"), async (req: Request, res: Response) => {
     try {
       const { LGPDConnector } = await import("../connectors/lgpd-connector");
       const user = req.user as any;
@@ -476,7 +477,7 @@ export function registerRegionalComplianceRoutes(app: Express): void {
   // ============================================================================
 
   // GET /api/apac/regulations - Get all supported APAC regulations
-  app.get("/api/apac/regulations", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/apac/regulations", isAuthenticated, requirePermission("compliance_hub"), async (req: Request, res: Response) => {
     try {
       const { APACConnector } = await import("../connectors/apac-connectors");
       const regulations = APACConnector.getSupportedRegulations();
@@ -570,7 +571,7 @@ export function registerRegionalComplianceRoutes(app: Express): void {
   });
 
   // POST /api/apac/dsar/:regulation - Create DSAR for APAC regulation
-  app.post("/api/apac/dsar/:regulation", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/apac/dsar/:regulation", isAuthenticated, requirePermission("dsar_management"), async (req: Request, res: Response) => {
     try {
       const { APACConnector } = await import("../connectors/apac-connectors");
       const { regulation } = req.params;
@@ -652,7 +653,7 @@ export function registerRegionalComplianceRoutes(app: Express): void {
   });
 
   // POST /api/apac/breach-report/:regulation - Create breach report
-  app.post("/api/apac/breach-report/:regulation", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/apac/breach-report/:regulation", isAuthenticated, requirePermission("compliance_hub"), async (req: Request, res: Response) => {
     try {
       const { APACConnector } = await import("../connectors/apac-connectors");
       const { regulation } = req.params;
@@ -742,7 +743,7 @@ export function registerRegionalComplianceRoutes(app: Express): void {
   });
 
   // GET /api/dpdpa/checklist - Get DPDPA compliance checklist
-  app.get("/api/dpdpa/checklist", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/dpdpa/checklist", isAuthenticated, requirePermission("compliance_hub"), async (req: Request, res: Response) => {
     try {
       const { DPDPAConnector } = await import("../connectors/dpdpa-connector");
       const checklist = DPDPAConnector.getComplianceChecklist();
@@ -778,7 +779,7 @@ export function registerRegionalComplianceRoutes(app: Express): void {
   });
 
   // POST /api/dpdpa/dsar - Create DPDPA-specific DSAR with storage persistence
-  app.post("/api/dpdpa/dsar", isAuthenticated, async (req: Request, res: Response) => {
+  app.post("/api/dpdpa/dsar", isAuthenticated, requirePermission("dsar_management"), async (req: Request, res: Response) => {
     try {
       const { DPDPAConnector, DPDPA_DATA_PRINCIPAL_RIGHTS, DPDPA_COMMUNICATION_TEMPLATES } = await import("../connectors/dpdpa-connector");
       const { type, requesterName, requesterEmail, aadhaarLast4, panCard, description } = req.body;

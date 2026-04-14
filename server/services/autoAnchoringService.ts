@@ -105,6 +105,7 @@ class AutoAnchoringService {
     platformEvents.on(PLATFORM_EVENTS.TRAVEL_RULE_VERIFIED, (event) => this.handleTravelRuleVerified(event));
     platformEvents.on(PLATFORM_EVENTS.RESERVE_PROOF_ATTESTED, (event) => this.handleReserveProofAttested(event));
     platformEvents.on(PLATFORM_EVENTS.LOGIC_TRACE_RECORDED, (event) => this.handleLogicTraceRecorded(event));
+    platformEvents.on("governance.critical_decision", (event) => this.handleCriticalGovernanceDecision(event));
   }
 
   private async queueAnchoringTask(event: PlatformEventData): Promise<void> {
@@ -395,6 +396,33 @@ class AutoAnchoringService {
       }
     } catch (error: any) {
       logger.error(`[AutoAnchoring] Failed to anchor reserve proof: ${error.message}`);
+    }
+  }
+
+  private async handleCriticalGovernanceDecision(event: PlatformEventData): Promise<void> {
+    if (!this.config.enabled) return;
+
+    const data = event.data as any;
+    logger.info(`[AutoAnchoring] CRITICAL GOVERNANCE DECISION - Anchoring immediately: ${data.action}`);
+
+    try {
+      const result = await testnetAnchorService.anchorEvidence(
+        'governance_proof',
+        {
+          agentId: data.agentId,
+          action: data.action,
+          decisionHash: data.integrityHash,
+          timestamp: new Date().toISOString()
+        },
+        this.config.defaultNetwork
+      );
+
+      if (result) {
+        await this.storeAnchoredRecord(event, result);
+        logger.info(`[AutoAnchoring] Critical governance decision anchored: ${result.explorerUrl}`);
+      }
+    } catch (error: any) {
+      logger.error(`[AutoAnchoring] Failed to anchor critical governance decision: ${error.message}`);
     }
   }
 

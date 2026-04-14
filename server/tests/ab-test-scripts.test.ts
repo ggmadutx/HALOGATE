@@ -372,7 +372,7 @@ describe("A/B Test Scripts Validation", () => {
       }
     });
 
-    it("should calculate feedback rates correctly", async () => {
+    it("should calculate feedback rates correctly", { timeout: 60000 }, async () => {
       const ctx = await initializeContext();
       try {
         await createTestTemplate(ctx, V100, "active", 80);

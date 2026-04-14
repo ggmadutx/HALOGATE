@@ -6,6 +6,7 @@ import multer from "multer";
 import { isAuthenticated } from "../replit_integrations/auth";
 import { asyncHandler } from "../asyncHandler";
 import { burnInTelemetryService } from "../services/burnInTelemetryService";
+import { requirePermission } from "../middleware/rbacMiddleware";
 
 function requireRole(...allowedRoles: string[]) {
   return async (req: Request, res: Response, next: Function) => {
@@ -85,7 +86,7 @@ export function registerControlsFrameworksRoutes(app: Express): void {
     "/api/controls/import/csv",
     isAuthenticated,
     burnInTelemetryService.sovereignLockMiddleware("Control CSV Import"),
-    requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "halogate_admin"),
+    requirePermission("controls_library"),
     csvUpload.single("file"),
     asyncHandler(async (req: Request, res: Response) => {
     try {
@@ -138,7 +139,7 @@ export function registerControlsFrameworksRoutes(app: Express): void {
   // ═══════════════════════════════════════════════════════════════════════════
 
   // GET /api/controls/mappings/pending - Get mappings pending expert review
-  app.get("/api/controls/mappings/pending", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/controls/mappings/pending", isAuthenticated, requirePermission("controls_library"), async (req: Request, res: Response) => {
     try {
       const { ControlValidationService } = await import("../services/controlValidationService");
       const user = req.user as any;
@@ -156,7 +157,7 @@ export function registerControlsFrameworksRoutes(app: Express): void {
   });
 
   // GET /api/controls/mappings/:mappingId - Get mapping with audit trail
-  app.get("/api/controls/mappings/:mappingId", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/controls/mappings/:mappingId", isAuthenticated, requirePermission("controls_library"), async (req: Request, res: Response) => {
     try {
       const { ControlValidationService } = await import("../services/controlValidationService");
       const { mappingId } = req.params;
@@ -175,7 +176,7 @@ export function registerControlsFrameworksRoutes(app: Express): void {
   });
 
   // GET /api/controls/mappings/statistics - Get validation statistics
-  app.get("/api/controls/mappings/statistics", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/controls/mappings/statistics", isAuthenticated, requirePermission("controls_library"), async (req: Request, res: Response) => {
     try {
       const { ControlValidationService } = await import("../services/controlValidationService");
       const user = req.user as any;
@@ -195,7 +196,7 @@ export function registerControlsFrameworksRoutes(app: Express): void {
   });
 
   // GET /api/controls/validation-config - Get validation configuration
-  app.get("/api/controls/validation-config", isAuthenticated, requireRole("admin", "compliance_officer", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
+  app.get("/api/controls/validation-config", isAuthenticated, requirePermission("controls_library"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { ControlValidationService } = await import("../services/controlValidationService");
       const user = req.user as any;
@@ -215,7 +216,7 @@ export function registerControlsFrameworksRoutes(app: Express): void {
     "/api/controls/validation-config",
     isAuthenticated,
     burnInTelemetryService.sovereignLockMiddleware("Update Validation Config"),
-    requireRole("admin", "halogate_admin"),
+    requirePermission("controls_library"),
     asyncHandler(async (req: Request, res: Response) => {
     try {
       const { ControlValidationService } = await import("../services/controlValidationService");
@@ -245,7 +246,7 @@ export function registerControlsFrameworksRoutes(app: Express): void {
     "/api/controls/mappings/:mappingId/review",
     isAuthenticated,
     burnInTelemetryService.sovereignLockMiddleware("Submit Expert Review"),
-    requireRole("admin", "compliance_officer", "dpo", "halogate_admin"),
+    requirePermission("controls_library"),
     asyncHandler(async (req: Request, res: Response) => {
     try {
       const { ExpertReviewService } = await import("../services/expertReviewService");
@@ -272,7 +273,7 @@ export function registerControlsFrameworksRoutes(app: Express): void {
   }));
 
   // GET /api/controls/reviews/my-queue - Get reviews for current expert
-  app.get("/api/controls/reviews/my-queue", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
+  app.get("/api/controls/reviews/my-queue", isAuthenticated, requirePermission("audit_manager"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { ExpertReviewService } = await import("../services/expertReviewService");
       const user = req.user as any;
@@ -290,7 +291,7 @@ export function registerControlsFrameworksRoutes(app: Express): void {
   }));
 
   // GET /api/controls/reviews/statistics - Get reviewer statistics
-  app.get("/api/controls/reviews/statistics", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
+  app.get("/api/controls/reviews/statistics", isAuthenticated, requirePermission("audit_manager"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { ExpertReviewService } = await import("../services/expertReviewService");
       const user = req.user as any;
@@ -306,7 +307,7 @@ export function registerControlsFrameworksRoutes(app: Express): void {
   }));
 
   // GET /api/experts/profile - Get expert profile with credentials
-  app.get("/api/experts/profile", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
+  app.get("/api/experts/profile", isAuthenticated, requirePermission("audit_manager"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { ExpertReviewService } = await import("../services/expertReviewService");
       const user = req.user as any;
@@ -330,7 +331,7 @@ export function registerControlsFrameworksRoutes(app: Express): void {
     "/api/experts/credentials",
     isAuthenticated,
     burnInTelemetryService.sovereignLockMiddleware("Add Expert Credential"),
-    requireRole("admin", "compliance_officer", "dpo", "halogate_admin"),
+    requirePermission("audit_manager"),
     asyncHandler(async (req: Request, res: Response) => {
     try {
       const { ExpertReviewService } = await import("../services/expertReviewService");
@@ -352,7 +353,7 @@ export function registerControlsFrameworksRoutes(app: Express): void {
   }));
 
   // GET /api/experts/all - Get all expert reviewers (admin only)
-  app.get("/api/experts/all", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
+  app.get("/api/experts/all", isAuthenticated, requirePermission("audit_manager"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { ExpertReviewService } = await import("../services/expertReviewService");
 
@@ -403,7 +404,7 @@ export function registerControlsFrameworksRoutes(app: Express): void {
   });
 
   // GET /api/frameworks/:frameworkCode/versions - Get all versions for framework
-  app.get("/api/frameworks/:frameworkCode/versions", isAuthenticated, async (req: Request, res: Response) => {
+  app.get("/api/frameworks/:frameworkCode/versions", isAuthenticated, requirePermission("controls_library"), async (req: Request, res: Response) => {
     try {
       const { FrameworkVersionService } = await import("../services/frameworkVersionService");
       const { frameworkCode } = req.params;
@@ -418,7 +419,7 @@ export function registerControlsFrameworksRoutes(app: Express): void {
   });
 
   // GET /api/frameworks/alerts/critical - Get critical alerts across all frameworks
-  app.get("/api/frameworks/alerts/critical", isAuthenticated, requireRole("admin", "compliance_officer", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
+  app.get("/api/frameworks/alerts/critical", isAuthenticated, requirePermission("controls_library"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { FrameworkVersionService } = await import("../services/frameworkVersionService");
 
@@ -436,7 +437,7 @@ export function registerControlsFrameworksRoutes(app: Express): void {
     "/api/frameworks/seed",
     isAuthenticated,
     burnInTelemetryService.sovereignLockMiddleware("Seed Framework Versions"),
-    requireRole("admin", "halogate_admin"),
+    requirePermission("controls_library"),
     asyncHandler(async (req: Request, res: Response) => {
     try {
       const { FrameworkVersionService } = await import("../services/frameworkVersionService");
@@ -457,7 +458,7 @@ export function registerControlsFrameworksRoutes(app: Express): void {
     "/api/frameworks/:frameworkCode/license",
     isAuthenticated,
     burnInTelemetryService.sovereignLockMiddleware("Update License Status"),
-    requireRole("admin", "halogate_admin"),
+    requirePermission("controls_library"),
     asyncHandler(async (req: Request, res: Response) => {
     try {
       const { FrameworkVersionService } = await import("../services/frameworkVersionService");

@@ -319,30 +319,17 @@ export class GovernanceService {
   }
 
   /**
-   * Generates a policy section draft using Griot AI
+   * Generates a policy section draft using the advanced Multi-Framework Synthesis Engine.
    */
   public async generatePolicyDraft(request: DraftingRequest) {
-    const [profile] = await db.select().from(orgProfiles).where(eq(orgProfiles.id, request.orgProfileId));
+    const { policySynthesisService } = await import("./policySynthesisService");
     
-    const prompt = `
-      Draft a policy section for: ${request.policyTitle}
-      Organization Region: ${profile?.regionScope || "Global"}
-      Target Frameworks: ${request.frameworks.join(", ")}
-      Context: ${request.context}
-    `;
-
-    const result = await agentLLMService.analyzeFindings({
-      agentType: "policy_drafter",
-      orgProfileId: request.orgProfileId,
-      orgContext: prompt,
-      findings: [{ title: request.policyTitle, context: request.context }]
-    });
-
-    if (!result.llmUsed) {
-      throw new Error("AI drafting service is currently unavailable");
-    }
-
-    return result.enrichedFindings[0];
+    return await policySynthesisService.synthesizePolicy(
+      request.orgProfileId,
+      request.policyTitle,
+      request.frameworks,
+      request.context
+    );
   }
 
   /**

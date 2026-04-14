@@ -61,6 +61,84 @@ export function registerPredictiveRoutes(app: Express): void {
   );
 
   /**
+   * GET /api/predictive/stats
+   * Returns live performance stats for the predictive engine.
+   */
+  app.get(
+    "/api/predictive/stats",
+    isAuthenticated,
+    requireRole(...READ_ROLES),
+    asyncHandler(async (req: Request, res: Response) => {
+      try {
+        const orgProfileId = getOrgProfileId(req);
+        if (!orgProfileId) {
+          return sendBadRequest(res, "Organization profile ID required");
+        }
+
+        const stats = await predictiveComplianceAgent.getStats(orgProfileId);
+        return sendSuccess(res, stats);
+      } catch (error: any) {
+        logger.error("[PredictiveRoutes] Failed to fetch stats:", error);
+        return sendError(res, "Failed to retrieve predictive engine stats");
+      }
+    })
+  );
+
+  /**
+   * POST /api/predictive/alerts/:id/acknowledge
+   * Standard read receipt. Does not impact accuracy.
+   */
+  app.post(
+    "/api/predictive/alerts/:id/acknowledge",
+    isAuthenticated,
+    requireRole(...READ_ROLES),
+    asyncHandler(async (req: Request, res: Response) => {
+      try {
+        const { id } = req.params;
+        const orgProfileId = getOrgProfileId(req);
+        const userId = (req as any).user?.id || "unknown";
+
+        if (!orgProfileId) return sendBadRequest(res, "Org required");
+
+        const updated = await predictiveComplianceAgent.acknowledgeAlert(id, orgProfileId, userId);
+        if (!updated) return sendError(res, "Alert not found", 404);
+
+        return sendSuccess(res, updated);
+      } catch (error) {
+        return sendError(res, "Failed to acknowledge alert");
+      }
+    })
+  );
+
+  /**
+   * POST /api/predictive/alerts/:id/resolve (Maturity Level 5)
+   * Terminal state + accuracy loop trigger.
+   */
+  app.post(
+    "/api/predictive/alerts/:id/resolve",
+    isAuthenticated,
+    requireRole(...READ_ROLES),
+    asyncHandler(async (req: Request, res: Response) => {
+      try {
+        const { id } = req.params;
+        const { isCorrect } = req.body;
+        const orgProfileId = getOrgProfileId(req);
+        const userId = (req as any).user?.id || "unknown";
+
+        if (!orgProfileId) return sendBadRequest(res, "Org required");
+        if (typeof isCorrect !== 'boolean') return sendBadRequest(res, "isCorrect (boolean) required");
+
+        const updated = await predictiveComplianceAgent.resolveAlert(id, orgProfileId, isCorrect, userId);
+        if (!updated) return sendError(res, "Alert not found", 404);
+
+        return sendSuccess(res, updated);
+      } catch (error) {
+        return sendError(res, "Failed to resolve alert");
+      }
+    })
+  );
+
+  /**
    * GET /api/predictive/insights
    * Returns open predictive analytics tasks for the org.
    * Supports: ?category=bcdr_failure_trend,evidence_expiry_warning,...
