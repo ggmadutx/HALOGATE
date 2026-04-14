@@ -9,17 +9,68 @@ interface GriotEmptyStateProps {
   className?: string;
   onActionOverride?: () => void;
   actionLabelOverride?: string;
+  /**
+   * "card"   — full Card with glow/hover effects (default, for page-level empty states)
+   * "inline" — lightweight, no Card wrapper, smaller icon, suitable for panels/table contexts
+   */
+  variant?: "card" | "inline";
 }
 
 export function GriotEmptyState({
   module,
   className,
   onActionOverride,
-  actionLabelOverride
+  actionLabelOverride,
+  variant = "card",
 }: GriotEmptyStateProps) {
   const { data: advice, isLoading } = useQuery<any>({
     queryKey: [`/api/griot/recommendations?module=${module}`],
   });
+
+  if (variant === "inline") {
+    return (
+      <div
+        className={cn("flex flex-col items-center justify-center py-8 px-4 text-center", className)}
+        data-testid={`griot-empty-${module}`}
+      >
+        <div className="relative mb-3">
+          <div className="w-10 h-10 rounded-xl overflow-hidden border border-emerald-500/20">
+            <img src="/images/griot-mascot.png" alt="Griot AI" className="w-full h-full object-cover" />
+          </div>
+        </div>
+        <p className="text-sm font-medium text-foreground mb-1" data-testid="griot-title">
+          {isLoading ? "Consulting the Living Archive..." : (advice?.title || "Griot Intelligence Active")}
+        </p>
+        {isLoading ? (
+          <div className="flex gap-1 justify-center my-1">
+            <div className="w-1 h-1 rounded-full bg-emerald-500/40 animate-bounce [animation-delay:-0.3s]" />
+            <div className="w-1 h-1 rounded-full bg-emerald-500/40 animate-bounce [animation-delay:-0.15s]" />
+            <div className="w-1 h-1 rounded-full bg-emerald-500/40 animate-bounce" />
+          </div>
+        ) : (
+          <p className="text-xs text-muted-foreground italic max-w-xs" data-testid="griot-advice">
+            "{advice?.advice}"
+          </p>
+        )}
+        {!isLoading && (
+          <Button
+            size="sm"
+            className="mt-3 h-7 text-xs bg-emerald-500 hover:bg-emerald-400 text-black font-semibold"
+            onClick={onActionOverride}
+            asChild={!onActionOverride}
+          >
+            {onActionOverride ? (
+              <span><Zap className="w-3 h-3 mr-1.5" />{actionLabelOverride || "Implement Strategy"}</span>
+            ) : (
+              <a href={advice?.ctaHref || "#"}>
+                <Zap className="w-3 h-3 mr-1.5" />{actionLabelOverride || "Implement Strategy"}
+              </a>
+            )}
+          </Button>
+        )}
+      </div>
+    );
+  }
 
   return (
     <Card className={cn("border overflow-hidden group", className)} data-testid={`griot-empty-${module}`}>
@@ -29,11 +80,7 @@ export function GriotEmptyState({
         <div className="relative mb-6">
           <div className="absolute inset-0 bg-emerald-500/20 rounded-full blur-3xl animate-pulse" />
           <div className="relative w-20 h-20 rounded-2xl overflow-hidden border border-emerald-500/20 shadow-[0_0_30px_rgba(16,185,129,0.3)] group-hover:scale-110 transition-transform duration-500">
-            <img
-              src="/images/griot-mascot.png"
-              alt="Griot AI"
-              className="w-full h-full object-cover"
-            />
+            <img src="/images/griot-mascot.png" alt="Griot AI" className="w-full h-full object-cover" />
           </div>
         </div>
 

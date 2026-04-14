@@ -12,14 +12,14 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Shield, AlertTriangle, Scale } from "lucide-react";
 
 interface SovereignAffirmationModalProps {
-  isOpen: boolean;
+  open: boolean;
   onConfirm: () => void;
   onCancel: () => void;
   moduleName: string;
 }
 
 export function SovereignAffirmationModal({
-  isOpen,
+  open,
   onConfirm,
   onCancel,
   moduleName,
@@ -27,7 +27,7 @@ export function SovereignAffirmationModal({
   const [affirmed, setAffirmed] = useState(false);
 
   return (
-    <Dialog open={isOpen} onOpenChange={(open) => !open && onCancel()}>
+    <Dialog open={open} onOpenChange={(o) => !o && onCancel()}>
       <DialogContent className="sm:max-w-[500px] border-emerald-500/20 bg-[#0a0a0b] text-zinc-100">
         <DialogHeader>
           <div className="flex items-center gap-3 mb-2">

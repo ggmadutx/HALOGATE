@@ -17,6 +17,7 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
+import { EmptyState } from "@/components/ui/EmptyState";
 
 export interface AuditorExpectation {
   label: string;
@@ -190,33 +191,13 @@ export function CertificationEmptyState({
   steps?: string[];
 }) {
   return (
-    <Card className="border-dashed" data-testid="certification-empty-state">
-      <CardContent className="flex flex-col items-center justify-center py-12 text-center">
-        <div className="flex items-center justify-center w-12 h-12 rounded-full bg-primary/10 mb-4">
-          <Icon className="w-6 h-6 text-primary" />
-        </div>
-        <h3 className="text-lg font-semibold mb-1">{title}</h3>
-        <p className="text-sm text-muted-foreground max-w-md mb-4">
-          {description}
-        </p>
-        {steps && steps.length > 0 && (
-          <div className="text-left mb-4 max-w-sm">
-            <p className="text-xs font-medium mb-2">Quick start:</p>
-            <ol className="space-y-1 list-decimal list-inside">
-              {steps.map((step, i) => (
-                <li key={i} className="text-xs text-muted-foreground">
-                  {step}
-                </li>
-              ))}
-            </ol>
-          </div>
-        )}
-        {actionLabel && onAction && (
-          <Button onClick={onAction} data-testid="button-empty-state-action">
-            {actionLabel}
-          </Button>
-        )}
-      </CardContent>
-    </Card>
+    <EmptyState
+      icon={Icon as any}
+      title={title}
+      description={description}
+      steps={steps}
+      actions={actionLabel && onAction ? [{ label: actionLabel, onClick: onAction }] : undefined}
+      data-testid="certification-empty-state"
+    />
   );
 }

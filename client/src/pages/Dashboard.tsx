@@ -1213,7 +1213,7 @@ export default function Dashboard() {
       </div>
 
       <GriotOnboardingModal
-        isOpen={isGriotOnboardingOpen}
+        open={isGriotOnboardingOpen}
         onClose={() => setIsGriotOnboardingOpen(false)}
       />
     </div>

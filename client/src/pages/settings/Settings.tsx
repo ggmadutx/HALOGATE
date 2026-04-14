@@ -1,10 +1,12 @@
 import { useState, useEffect, useMemo } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { Settings as SettingsIcon, Shield, User, Bell, Users, Plus, Copy, Trash2, Loader2, Mail, Clock, Pencil, RefreshCw, UserX, Globe, MapPin, CheckCircle2, AlertTriangle, Headphones, ArrowRight, Phone, MessageSquare, Zap, Building2, FileSpreadsheet } from "lucide-react";
+import { Settings as SettingsIcon, Shield, User, Bell, Users, Plus, Copy, Trash2, Loader2, Mail, Clock, Pencil, RefreshCw, UserX, Globe, MapPin, CheckCircle2, AlertTriangle, Headphones, ArrowRight, Phone, MessageSquare, Zap, Building2, FileSpreadsheet, Leaf, ListChecks } from "lucide-react";
+import { ROLE_ACCESS_MATRIX } from "@shared/roleAccessMatrix";
 import { SupportContactModal } from "@/components/ui/SupportContactModal";
 import { BulkImportWizard } from "@/components/admin/BulkImportWizard";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -865,6 +867,84 @@ function SupportServiceLevel() {
  /> </div> </CardContent> </Card> </div> );
 }
 
+// ==================== COMPLIANCE SETTINGS ====================
+
+const FRESHNESS_POLICY = [
+ { state: "Fresh", range: "< 30 days", cardClass: "bg-emerald-500/5 border-emerald-500/20", textClass: "text-emerald-600 dark:text-emerald-400", badgeClass: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20", desc: "Evidence is current and audit-ready" },
+ { state: "Aging", range: "30–60 days", cardClass: "bg-amber-500/5 border-amber-500/20", textClass: "text-amber-600 dark:text-amber-400", badgeClass: "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20", desc: "Evidence is approaching staleness — plan a refresh" },
+ { state: "Stale", range: "60–90 days", cardClass: "bg-orange-500/5 border-orange-500/20", textClass: "text-orange-600 dark:text-orange-400", badgeClass: "bg-orange-500/10 text-orange-600 dark:text-orange-400 border-orange-500/20", desc: "Evidence should be reviewed and refreshed soon" },
+ { state: "Expired", range: "90+ days", cardClass: "bg-red-500/5 border-red-500/20", textClass: "text-red-600 dark:text-red-400", badgeClass: "bg-red-500/10 text-red-600 dark:text-red-400 border-red-500/20", desc: "Evidence is overdue for refresh and may fail audit" },
+];
+
+function ComplianceSettings() {
+ const { data: onboardingSummary, isLoading } = useQuery<any>({
+ queryKey: ["/api/client-onboarding/summary"],
+ });
+
+ return (
+ <div className="space-y-6">
+ <Card data-testid="card-onboarding-progress" className="hover-elevate">
+ <CardHeader>
+ <CardTitle className="flex items-center gap-2">
+ <ListChecks className="h-5 w-5 text-primary" />
+ Platform Setup Progress
+ </CardTitle>
+ <CardDescription>Track your organization's onboarding completion across all setup steps</CardDescription>
+ </CardHeader>
+ <CardContent>
+ {isLoading ? (
+ <div className="space-y-2">
+ <Skeleton className="h-4 w-full" />
+ <Skeleton className="h-4 w-48" />
+ </div>
+ ) : onboardingSummary ? (
+ <div className="space-y-4">
+ <div className="flex items-center justify-between">
+ <span className="text-sm font-medium">Overall completion</span>
+ <span className="text-sm font-bold" data-testid="text-onboarding-pct">{onboardingSummary.completionPercent ?? 0}%</span>
+ </div>
+ <Progress value={onboardingSummary.completionPercent ?? 0} className="h-2" data-testid="progress-onboarding" />
+ {onboardingSummary.completedSteps !== undefined && (
+ <p className="text-xs text-muted-foreground" data-testid="text-onboarding-steps">
+ {onboardingSummary.completedSteps} of {onboardingSummary.totalSteps} steps complete
+ </p>
+ )}
+ </div>
+ ) : (
+ <p className="text-sm text-muted-foreground">Onboarding data unavailable</p>
+ )}
+ </CardContent>
+ </Card>
+
+ <Card data-testid="card-evidence-freshness-policy" className="hover-elevate">
+ <CardHeader>
+ <CardTitle className="flex items-center gap-2">
+ <Leaf className="h-5 w-5 text-emerald-500" />
+ Evidence Freshness Policy
+ </CardTitle>
+ <CardDescription>Current thresholds used to classify evidence freshness across the platform</CardDescription>
+ </CardHeader>
+ <CardContent className="space-y-4">
+ <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+ {FRESHNESS_POLICY.map((tier) => (
+ <div key={tier.state} className={`p-3 rounded-lg border ${tier.cardClass}`} data-testid={`card-freshness-tier-${tier.state.toLowerCase()}`}>
+ <div className="flex items-center justify-between mb-1">
+ <span className={`text-sm font-semibold ${tier.textClass}`}>{tier.state}</span>
+ <Badge variant="outline" className={`text-xs ${tier.badgeClass}`}>{tier.range}</Badge>
+ </div>
+ <p className="text-xs text-muted-foreground">{tier.desc}</p>
+ </div>
+ ))}
+ </div>
+ <p className="text-xs text-muted-foreground italic">
+ Freshness is calculated from each evidence document's upload date. Contact your Halogate representative to request threshold adjustments.
+ </p>
+ </CardContent>
+ </Card>
+ </div>
+ );
+}
+
 export default function Settings() {
  const { user } = useAuth();
  const isAdmin = user?.role === "admin";
@@ -887,14 +967,16 @@ export default function Settings() {
  {isAdmin && (
  <TabsTrigger value="data-residency" data-testid="tab-data-residency"> <Globe className="h-4 w-4 mr-2" /> Data Residency
  </TabsTrigger> )}
+ {isAdmin && (
+ <TabsTrigger value="compliance" data-testid="tab-compliance"> <Leaf className="h-4 w-4 mr-2" /> Compliance
+ </TabsTrigger> )}
  <TabsTrigger value="support" data-testid="tab-support"> <Headphones className="h-4 w-4 mr-2" /> Support & Service Level
  </TabsTrigger> </TabsList> <TabsContent value="profile" className="space-y-6"> <Card> <CardHeader> <CardTitle className="flex items-center gap-2"> <User className="h-5 w-5" /> Profile Information
  </CardTitle> <CardDescription>Your personal information and account details</CardDescription> </CardHeader> <CardContent className="space-y-6"> <div className="flex items-center gap-4"> <Avatar className="h-16 w-16"> {user?.profileImageUrl && (
  <AvatarImage src={user.profileImageUrl} alt={user.firstName || "User"} /> )}
  <AvatarFallback className="text-lg"> {getInitials(user?.firstName, user?.lastName)}
  </AvatarFallback> </Avatar> <div> <h3 className="text-lg font-medium"> {user?.firstName} {user?.lastName}
- </h3> <p className="text-sm text-muted-foreground">{user?.email}</p> <Badge variant="outline" className="mt-1 capitalize"> {user?.role || "User"}
- </Badge> </div> </div> <div className="grid gap-4 sm:grid-cols-2"> <div className="space-y-1"> <p className="text-sm font-medium text-muted-foreground">First Name</p> <p className="text-sm">{user?.firstName || "Not set"}</p> </div> <div className="space-y-1"> <p className="text-sm font-medium text-muted-foreground">Last Name</p> <p className="text-sm">{user?.lastName || "Not set"}</p> </div> <div className="space-y-1"> <p className="text-sm font-medium text-muted-foreground">Email</p> <p className="text-sm">{user?.email || "Not set"}</p> </div> <div className="space-y-1"> <p className="text-sm font-medium text-muted-foreground">Role</p> <p className="text-sm capitalize">{user?.role || "User"}</p> </div> </div> </CardContent> </Card> </TabsContent> <TabsContent value="security" className="space-y-6"> <SessionManagement /> </TabsContent> {isAdmin && (
+ </h3> <p className="text-sm text-muted-foreground">{user?.email}</p> {(() => { const roleEntry = user?.role ? ROLE_ACCESS_MATRIX[user.role as keyof typeof ROLE_ACCESS_MATRIX] : null; return ( <> <Badge variant="outline" className="mt-1 capitalize" data-testid="badge-user-role"> {roleEntry?.label || user?.role || "User"} </Badge> {roleEntry && <p className="text-xs text-muted-foreground mt-0.5">{roleEntry.description}</p>} </> ); })()} </div> </div> <div className="grid gap-4 sm:grid-cols-2"> <div className="space-y-1"> <p className="text-sm font-medium text-muted-foreground">First Name</p> <p className="text-sm">{user?.firstName || "Not set"}</p> </div> <div className="space-y-1"> <p className="text-sm font-medium text-muted-foreground">Last Name</p> <p className="text-sm">{user?.lastName || "Not set"}</p> </div> <div className="space-y-1"> <p className="text-sm font-medium text-muted-foreground">Email</p> <p className="text-sm">{user?.email || "Not set"}</p> </div> <div className="space-y-1"> <p className="text-sm font-medium text-muted-foreground">Role</p> <p className="text-sm">{ROLE_ACCESS_MATRIX[user?.role as keyof typeof ROLE_ACCESS_MATRIX]?.label || user?.role || "User"}</p> </div> {(() => { const roleEntry = user?.role ? ROLE_ACCESS_MATRIX[user.role as keyof typeof ROLE_ACCESS_MATRIX] : null; return roleEntry?.capabilities && roleEntry.capabilities.length > 0 ? ( <div className="space-y-1.5 sm:col-span-2" data-testid="profile-capabilities"> <p className="text-sm font-medium text-muted-foreground">Access Capabilities</p> <div className="flex flex-wrap gap-1.5">{roleEntry.capabilities.map((cap) => (<Badge key={cap} variant="secondary" className="text-xs">{cap}</Badge>))}</div> </div> ) : null; })()} </div> </CardContent> </Card> </TabsContent> <TabsContent value="security" className="space-y-6"> <SessionManagement /> </TabsContent> {isAdmin && (
  <TabsContent value="team" className="space-y-6"> <TeamManagement /> </TabsContent> )}
 
  <TabsContent value="notifications" className="space-y-6"> <Card> <CardHeader> <CardTitle className="flex items-center gap-2"> <Bell className="h-5 w-5" /> Notification Preferences
@@ -903,6 +985,9 @@ export default function Settings() {
 
  {isAdmin && (
  <TabsContent value="data-residency" className="space-y-6"> <DataResidency /> </TabsContent> )}
+
+ {isAdmin && (
+ <TabsContent value="compliance" className="space-y-6"> <ComplianceSettings /> </TabsContent> )}
 
  <TabsContent value="support" className="space-y-6"> <SupportServiceLevel /> </TabsContent> </Tabs> </div> );
 }

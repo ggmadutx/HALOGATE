@@ -22,40 +22,89 @@ const customerPortalRoutes: BreadcrumbConfig[] = [
   { path: "/mission-control", label: "Operations Hub" },
   { path: "/lifecycle/onboarding", label: "Onboarding", parent: "/dashboard" },
   { path: "/lifecycle", label: "Lifecycle Dashboard", parent: "/dashboard" },
-  { path: "/policy-workspace", label: "Policy Workspace", parent: "/dashboard" },
-  { path: "/enterprise-controls", label: "Controls Library", parent: "/dashboard" },
-  { path: "/data-inventory", label: "Data Inventory", parent: "/dashboard" },
-  { path: "/data-discovery", label: "Data Discovery", parent: "/dashboard" },
-  { path: "/data-redaction", label: "Data Redaction", parent: "/dashboard" },
-  { path: "/consent-hub", label: "Consent Hub", parent: "/dashboard" },
-  { path: "/privacy-portal-admin", label: "Privacy Portal", parent: "/dashboard" },
-  { path: "/biometric-privacy", label: "Biometric Privacy", parent: "/dashboard" },
-  { path: "/incident-hub", label: "Incident Hub", parent: "/dashboard" },
-  { path: "/autonomous-agents", label: "Autonomous Agents", parent: "/dashboard" },
-  { path: "/automation-hub?tab=studio", label: "Automation Studio", parent: "/dashboard" },
-  { path: "/diagrams", label: "Diagram Studio", parent: "/dashboard" },
-  { path: "/automation-hub?tab=workflows", label: "Workflow Builder", parent: "/dashboard" },
-  { path: "/template-landscape", label: "Templates", parent: "/dashboard" },
-  { path: "/access-control", label: "Access Control", parent: "/dashboard" },
-  { path: "/audit-readiness", label: "Audit Readiness", parent: "/dashboard" },
-  { path: "/audit-preparation", label: "Audit Preparation", parent: "/dashboard" },
-  { path: "/security-posture", label: "Security Posture", parent: "/dashboard" },
-  { path: "/executive-dashboard", label: "Executive Dashboard", parent: "/dashboard" },
+  { path: "/settings", label: "Settings", parent: "/dashboard" },
+  { path: "/notifications", label: "Notifications", parent: "/dashboard" },
+  { path: "/billing", label: "Billing", parent: "/dashboard" },
+  { path: "/compliance-calendar", label: "Compliance Calendar", parent: "/dashboard" },
+  { path: "/implementation-roadmap", label: "Implementation Roadmap", parent: "/dashboard" },
+  { path: "/features", label: "Features", parent: "/dashboard" },
+
+  // Corridor Mesh
+  { path: "/cross-border-bridge", label: "Cross-Border Corridors", parent: "/dashboard" },
+  { path: "/market", label: "Market Access", parent: "/dashboard" },
+  { path: "/casp-licensing", label: "Licensing Pathways", parent: "/market" },
+  { path: "/carf-tax-reporting", label: "CARF Tax Reporting", parent: "/dashboard" },
+
+  // Compliance
+  { path: "/certifications", label: "Certifications", parent: "/dashboard" },
+  { path: "/control-gap-analysis", label: "Controls & Gaps", parent: "/dashboard" },
+  { path: "/us-compliance", label: "US Compliance", parent: "/dashboard" },
+  { path: "/healthcare-governance", label: "Healthcare (HIPAA)", parent: "/dashboard" },
+  { path: "/rcsa", label: "RCSA", parent: "/dashboard" },
+  { path: "/benchmarks", label: "Benchmarks", parent: "/dashboard" },
   { path: "/compliance-processes", label: "Compliance Processes", parent: "/dashboard" },
   { path: "/compliance-passport", label: "Compliance Passport", parent: "/dashboard" },
   { path: "/playbooks", label: "Playbooks", parent: "/dashboard" },
   { path: "/readiness-paths", label: "Readiness Paths", parent: "/dashboard" },
-  { path: "/regulatory-intelligence", label: "Regulatory Intelligence", parent: "/dashboard" },
   { path: "/regional-compliance", label: "Regional Compliance", parent: "/dashboard" },
   { path: "/gdpr-compliance", label: "GDPR Compliance", parent: "/regional-compliance" },
+
+  // Audit & Evidence
+  { path: "/audit", label: "Audit Workspace", parent: "/dashboard" },
+  { path: "/evidence-hub", label: "Evidence Hub", parent: "/audit" },
+  { path: "/audit-report-builder", label: "Report Builder", parent: "/audit" },
+  { path: "/capa-register", label: "CAPA Register", parent: "/audit" },
+  { path: "/continual-improvement", label: "Continual Improvement", parent: "/audit" },
+  { path: "/auditor-verification", label: "Auditor Portal", parent: "/audit" },
+  { path: "/audit-readiness", label: "Audit Readiness", parent: "/audit" },
+  { path: "/audit-preparation", label: "Audit Preparation", parent: "/audit" },
+  { path: "/security-posture", label: "Security Posture", parent: "/dashboard" },
+
+  // Privacy & Data
+  { path: "/sovereign", label: "Privacy Center", parent: "/dashboard" },
+  { path: "/privacy-assessments", label: "Privacy Assessments", parent: "/sovereign" },
+  { path: "/data-redaction", label: "Data Redaction", parent: "/sovereign" },
+  { path: "/biometric-privacy", label: "Biometric Privacy", parent: "/sovereign" },
+  { path: "/data-inventory", label: "Data Inventory", parent: "/sovereign" },
+  { path: "/data-discovery", label: "Data Discovery", parent: "/sovereign" },
+  { path: "/consent-hub", label: "Consent Hub", parent: "/sovereign" },
+  { path: "/privacy-portal-admin", label: "Privacy Portal", parent: "/sovereign" },
+  { path: "/crypto-shredding", label: "Crypto Shredding", parent: "/sovereign" },
+  { path: "/byok-management", label: "BYOK Management", parent: "/sovereign" },
+  { path: "/sovereign-reporting", label: "Sovereign Reporting", parent: "/sovereign" },
+
+  // Risk & Governance
+  { path: "/policies", label: "Policy Manager", parent: "/dashboard" },
+  { path: "/policy-workspace", label: "Policy Workspace", parent: "/policies" },
+  { path: "/enterprise-controls", label: "Controls Library", parent: "/dashboard" },
+  { path: "/tprm", label: "Vendor Risk", parent: "/dashboard" },
+  { path: "/access-control", label: "Access Control", parent: "/dashboard" },
+  { path: "/incidents", label: "Incidents", parent: "/dashboard" },
+  { path: "/incident-hub", label: "Incident Hub", parent: "/incidents" },
+  { path: "/whistleblower", label: "Whistleblower", parent: "/dashboard" },
+  { path: "/cyber-insurance", label: "Cyber Insurance", parent: "/dashboard" },
+  { path: "/strategic-resilience", label: "Resilience Hub", parent: "/dashboard" },
+  { path: "/security-questionnaire", label: "Security Questionnaire", parent: "/dashboard" },
+
+  // AI & Automation
+  { path: "/ops/griot", label: "Griot AI", parent: "/dashboard" },
+  { path: "/ops/ai-gov", label: "AI Governance", parent: "/dashboard" },
+  { path: "/ops/intel", label: "Regulatory Intelligence", parent: "/dashboard" },
+  { path: "/automation-studio", label: "Automation Studio", parent: "/dashboard" },
+  { path: "/automation-hub", label: "Automation Hub", parent: "/dashboard" },
+  { path: "/autonomous-agents", label: "Autonomous Agents", parent: "/automation-studio" },
+  { path: "/regulatory-intelligence", label: "Regulatory Intelligence", parent: "/dashboard" },
+
+  // Tools
   { path: "/training", label: "Training Center", parent: "/dashboard" },
-  { path: "/billing", label: "Billing", parent: "/dashboard" },
-  { path: "/notifications", label: "Notifications", parent: "/dashboard" },
+  { path: "/analytics-aggregator", label: "Analytics", parent: "/dashboard" },
   { path: "/trust-center", label: "Trust Center", parent: "/dashboard" },
-  { path: "/crypto-shredding", label: "Crypto Shredding", parent: "/dashboard" },
-  { path: "/evidence-hub", label: "Evidence & Audit", parent: "/crypto-shredding" },
-  { path: "/byok-management", label: "BYOK Management", parent: "/crypto-shredding" },
-  { path: "/sovereign-reporting", label: "Sovereign Reporting", parent: "/crypto-shredding" },
+  { path: "/trust-center-settings", label: "Trust Center", parent: "/dashboard" },
+  { path: "/executive-dashboard", label: "Executive Dashboard", parent: "/dashboard" },
+  { path: "/diagrams", label: "Diagram Studio", parent: "/dashboard" },
+  { path: "/template-landscape", label: "Templates", parent: "/dashboard" },
+
+  // Demos & Guides
   { path: "/demos/smart-contract-audit", label: "Smart Contract Audit", parent: "/dashboard" },
   { path: "/demos/mica-readiness", label: "MiCA Readiness", parent: "/dashboard" },
   { path: "/demos/travel-rule", label: "Travel Rule", parent: "/dashboard" },
@@ -67,31 +116,44 @@ const customerPortalRoutes: BreadcrumbConfig[] = [
   { path: "/guides/gdpr", label: "GDPR Guide", parent: "/dashboard" },
   { path: "/guides/ccpa", label: "CCPA Guide", parent: "/dashboard" },
   { path: "/guides/hipaa", label: "HIPAA Guide", parent: "/dashboard" },
-  { path: "/security-questionnaire", label: "Security Questionnaire", parent: "/dashboard" },
 ];
 
 const partnerPortalRoutes: BreadcrumbConfig[] = [
   { path: "/partners/portal", label: "Dashboard" },
+
+  // Clients
   { path: "/partners/clients", label: "My Clients", parent: "/partners/portal" },
-  { path: "/partners/onboarding", label: "Onboarding Checklist", parent: "/partners/portal" },
-  { path: "/partners/governance-builder", label: "Governance Builder", parent: "/partners/portal" },
-  { path: "/partners/client-health", label: "Client Health", parent: "/partners/portal" },
+  { path: "/partners/client-health", label: "Client Hub", parent: "/partners/portal" },
+  { path: "/partners/submit-client", label: "Submit Client", parent: "/partners/clients" },
   { path: "/partners/auditor-access", label: "Auditor Access", parent: "/partners/portal" },
-  { path: "/partners/deals", label: "Deal Registration", parent: "/partners/portal" },
-  { path: "/partners/commissions", label: "Commissions", parent: "/partners/portal" },
-  { path: "/partners/battlecard", label: "Sales Battlecard", parent: "/partners/portal" },
-  { path: "/partners/training", label: "Training", parent: "/partners/portal" },
-  { path: "/partners/mdf", label: "MDF Claims", parent: "/partners/portal" },
-  { path: "/partners/qbr", label: "Quarterly Business Review", parent: "/partners/portal" },
-  { path: "/partners/legal", label: "Legal Documents", parent: "/partners/portal" },
-  { path: "/partners/escalations", label: "Escalations", parent: "/partners/portal" },
-  { path: "/partners/resources", label: "Resources", parent: "/partners/portal" },
-  { path: "/partners/docs", label: "Documentation", parent: "/partners/portal" },
-  { path: "/partners/tier", label: "Tier Progress", parent: "/partners/portal" },
-  { path: "/partners/profitability", label: "Profitability", parent: "/partners/portal" },
-  { path: "/partners/support", label: "Support", parent: "/partners/portal" },
+
+  // Pipeline
+  { path: "/partners/governance-builder", label: "Governance Builder", parent: "/partners/portal" },
+  { path: "/partners/deals", label: "Deal Pipeline", parent: "/partners/portal" },
   { path: "/partners/demo-access", label: "Demo Access", parent: "/partners/portal" },
   { path: "/partners/managed-services", label: "Managed Services", parent: "/partners/portal" },
+
+  // Earnings
+  { path: "/partners/commissions", label: "Commissions", parent: "/partners/portal" },
+  { path: "/partners/profitability", label: "Profitability", parent: "/partners/portal" },
+  { path: "/partners/mdf", label: "MDF Claims", parent: "/partners/portal" },
+
+  // Operations
+  { path: "/partners/command-center", label: "Command Center", parent: "/partners/portal" },
+  { path: "/partners/qbr", label: "Quarterly Business Review", parent: "/partners/portal" },
+  { path: "/partners/escalations", label: "Escalations", parent: "/partners/portal" },
+
+  // Enablement
+  { path: "/partners/training", label: "Training & Certs", parent: "/partners/portal" },
+  { path: "/partners/battlecard", label: "Sales Battlecard", parent: "/partners/portal" },
+  { path: "/partners/tier", label: "Tier Progress", parent: "/partners/portal" },
+  { path: "/partners/onboarding", label: "Onboarding Checklist", parent: "/partners/portal" },
+
+  // Resources
+  { path: "/partners/resources", label: "Resources & Docs", parent: "/partners/portal" },
+  { path: "/partners/docs", label: "Documentation", parent: "/partners/resources" },
+  { path: "/partners/legal", label: "Legal Documents", parent: "/partners/portal" },
+  { path: "/partners/support", label: "Support", parent: "/partners/portal" },
 ];
 
 const adminPortalRoutes: BreadcrumbConfig[] = [

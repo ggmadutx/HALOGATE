@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { differenceInDays } from "date-fns";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -6,8 +7,9 @@ import { Link } from "wouter";
 import {
   Shield, Target, AlertTriangle, FileSearch, BarChart3,
   TrendingUp, TrendingDown, Minus, ArrowRight, Activity,
-  CheckCircle2, XCircle, Clock, Zap
+  CheckCircle2, XCircle, Clock, Zap, Leaf
 } from "lucide-react";
+import { getFreshnessState } from "@/lib/colorUtils";
 
 interface NerveCenterData {
   openRisks: number;
@@ -99,6 +101,11 @@ export function ComplianceNerveCenter() {
     staleTime: 30000,
   });
 
+  const { data: evidenceItems } = useQuery<any[]>({
+    queryKey: ["/api/evidence-library/items"],
+    staleTime: 60000,
+  });
+
   if (isLoading) {
     return (
       <Card data-testid="nerve-center-loading">
@@ -123,6 +130,17 @@ export function ComplianceNerveCenter() {
 
   const overallHealth = data.criticalRisks === 0 && data.breachedDsars === 0 && data.openIncidents <= 2
     ? "healthy" : data.criticalRisks > 3 || data.breachedDsars > 2 ? "critical" : "warning";
+
+  const freshnessStats = evidenceItems && evidenceItems.length > 0 ? (() => {
+    const counts = { fresh: 0, aging: 0, stale: 0, expired: 0 };
+    for (const item of evidenceItems) {
+      if (!item.uploadedAt) continue;
+      const days = differenceInDays(new Date(), new Date(item.uploadedAt));
+      counts[getFreshnessState(days)]++;
+    }
+    const total = evidenceItems.length;
+    return { ...counts, total, freshPct: Math.round((counts.fresh / total) * 100), agingPct: Math.round((counts.aging / total) * 100), stalePct: Math.round((counts.stale / total) * 100), expiredPct: Math.round((counts.expired / total) * 100) };
+  })() : null;
 
   const healthLabel = { healthy: "Healthy", warning: "Needs Attention", critical: "Critical" };
   const healthColor = { healthy: "bg-green-500", warning: "bg-amber-500", critical: "bg-red-500" };
@@ -212,10 +230,34 @@ export function ComplianceNerveCenter() {
             <div className="flex items-center gap-2 text-sm">
               <AlertTriangle className={`h-4 w-4 ${overallHealth === 'critical' ? 'text-red-500' : 'text-amber-500'}`} />
               <span className="font-medium">
-                {overallHealth === 'critical' 
+                {overallHealth === 'critical'
                   ? 'Immediate attention required — critical risks or breached SLAs detected'
                   : 'Some areas need review — check warnings above'}
               </span>
+            </div>
+          </div>
+        )}
+
+        {freshnessStats && (
+          <div className="mt-4 space-y-2 pt-4 border-t" data-testid="freshness-distribution">
+            <div className="flex items-center justify-between">
+              <p className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
+                <Leaf className="h-3.5 w-3.5 text-emerald-500" />
+                Evidence Freshness
+              </p>
+              <span className="text-xs text-muted-foreground">{freshnessStats.total} items</span>
+            </div>
+            <div className="flex h-2 rounded-full overflow-hidden gap-0.5">
+              {freshnessStats.fresh > 0 && <div className="bg-emerald-500 transition-all" style={{ width: `${freshnessStats.freshPct}%` }} title={`Fresh: ${freshnessStats.fresh}`} />}
+              {freshnessStats.aging > 0 && <div className="bg-amber-500 transition-all" style={{ width: `${freshnessStats.agingPct}%` }} title={`Aging: ${freshnessStats.aging}`} />}
+              {freshnessStats.stale > 0 && <div className="bg-orange-500 transition-all" style={{ width: `${freshnessStats.stalePct}%` }} title={`Stale: ${freshnessStats.stale}`} />}
+              {freshnessStats.expired > 0 && <div className="bg-red-500 transition-all" style={{ width: `${freshnessStats.expiredPct}%` }} title={`Expired: ${freshnessStats.expired}`} />}
+            </div>
+            <div className="flex items-center gap-3 text-[10px] text-muted-foreground">
+              <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-emerald-500 inline-block" />Fresh {freshnessStats.fresh}</span>
+              <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-amber-500 inline-block" />Aging {freshnessStats.aging}</span>
+              <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-orange-500 inline-block" />Stale {freshnessStats.stale}</span>
+              <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-red-500 inline-block" />Expired {freshnessStats.expired}</span>
             </div>
           </div>
         )}

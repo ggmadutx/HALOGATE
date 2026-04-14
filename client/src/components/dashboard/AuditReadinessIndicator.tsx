@@ -1,9 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
+import { differenceInDays } from "date-fns";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ClipboardCheck, CheckCircle2, Circle, CalendarClock, FileStack } from "lucide-react";
+import { ClipboardCheck, CheckCircle2, Circle, CalendarClock, FileStack, Leaf } from "lucide-react";
+import { getFreshnessState, getFreshnessTextColor, getFreshnessBgColor, getFreshnessLabel } from "@/lib/colorUtils";
 
 interface ChecklistItem {
   id: string;
@@ -45,6 +47,10 @@ export function AuditReadinessIndicator() {
     queryKey: ["/api/compliance-posture/audit-readiness"],
   });
 
+  const { data: evidenceItems } = useQuery<any[]>({
+    queryKey: ["/api/evidence-library/items"],
+  });
+
   if (isLoading) {
     return (
       <Card data-testid="widget-audit-readiness-loading">
@@ -69,6 +75,16 @@ export function AuditReadinessIndicator() {
 
   const readiness = readinessLabels[data.overallReadiness] || readinessLabels.needs_work;
   const completedCount = data.checklist.filter((c) => c.completed).length;
+
+  const freshnessCounts = evidenceItems && evidenceItems.length > 0 ? (() => {
+    const counts = { fresh: 0, aging: 0, stale: 0, expired: 0 };
+    for (const item of evidenceItems) {
+      if (!item.uploadedAt) continue;
+      const days = differenceInDays(new Date(), new Date(item.uploadedAt));
+      counts[getFreshnessState(days)]++;
+    }
+    return counts;
+  })() : null;
 
   return (
     <Card data-testid="widget-audit-readiness">
@@ -104,6 +120,26 @@ export function AuditReadinessIndicator() {
             </div>
           </div>
         </div>
+
+        {freshnessCounts && (
+          <div className="space-y-1.5" data-testid="evidence-freshness-row">
+            <p className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
+              <Leaf className="w-3 h-3 text-emerald-500" />
+              Evidence Freshness
+            </p>
+            <div className="flex items-center gap-1 flex-wrap">
+              {(["fresh", "aging", "stale", "expired"] as const).map((state) => (
+                <span
+                  key={state}
+                  className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium border ${getFreshnessBgColor(state)} ${getFreshnessTextColor(state)}`}
+                  data-testid={`badge-evidence-freshness-${state}`}
+                >
+                  {getFreshnessLabel(state)} {freshnessCounts[state]}
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
 
         <div className="space-y-1">
           <div className="flex items-center justify-between text-xs text-muted-foreground">

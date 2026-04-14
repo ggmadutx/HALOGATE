@@ -33,13 +33,15 @@ import {
   MessageSquareWarning,
   IterationCw,
   TrendingUp,
-  Cog,
   Globe,
   FileCheck,
   Sparkles,
   Radio,
   ClipboardCheck,
   Calculator,
+  Lock,
+  CalendarDays,
+  Map,
 } from "lucide-react";
 import { PortalSwitcher } from "./PortalSwitcher";
 import {
@@ -88,8 +90,8 @@ interface NavGroup {
 
 const quickAccessItems: NavItem[] = [
   { id: "today", title: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
-  { id: "cross-border-quick", title: "Corridor Mesh", href: "/cross-border-bridge", icon: Globe2 },
-  { id: "compliance-calendar", title: "Compliance Calendar", href: "/compliance-calendar", icon: ListTodo },
+  { id: "compliance-calendar", title: "Compliance Calendar", href: "/compliance-calendar", icon: CalendarDays },
+  { id: "implementation-roadmap", title: "Roadmap", href: "/implementation-roadmap", icon: Map },
 ];
 
 const sidebarNavGroups: NavGroup[] = [
@@ -143,6 +145,7 @@ const sidebarNavGroups: NavGroup[] = [
     items: [
       { id: "policy-manager", title: "Policy Manager", href: "/policies", icon: BookOpen },
       { id: "vendor-risk", title: "Vendor Risk", href: "/tprm", icon: Briefcase },
+      { id: "access-control", title: "Access Control", href: "/access-control", icon: Lock },
       { id: "incidents", title: "Incidents", href: "/incidents", icon: AlertTriangle },
       { id: "whistleblower", title: "Whistleblower", href: "/whistleblower", icon: MessageSquareWarning },
       { id: "cyber-insurance", title: "Cyber Insurance", href: "/cyber-insurance", icon: ShieldAlert },
@@ -153,7 +156,7 @@ const sidebarNavGroups: NavGroup[] = [
     id: "ai-automation",
     label: "AI & AUTOMATION",
     items: [
-      { id: "griot-advisor", title: "Griot AI Advisor", href: "/ops/griot", icon: Sparkles },
+      { id: "griot-advisor", title: "Griot AI", href: "/ops/griot", icon: Sparkles },
       { id: "ai-governance", title: "AI Governance", href: "/ops/ai-gov", icon: Bot },
       { id: "automation-studio", title: "Automation Studio", href: "/automation-studio", icon: Zap },
       { id: "regulatory-intelligence", title: "Regulatory Intelligence", href: "/ops/intel", icon: Radio },
@@ -164,9 +167,9 @@ const sidebarNavGroups: NavGroup[] = [
     label: "TOOLS",
     items: [
       { id: "training", title: "Training", href: "/training", icon: GraduationCap },
-      { id: "analytics", title: "Analytics", href: "/analytics-aggregator", icon: TrendingUp },
-      { id: "trust-center", title: "Trust Center", href: "/trust-center-settings", icon: Cog },
-      { id: "implementation-roadmap", title: "Implementation Roadmap", href: "/implementation-roadmap", icon: Target },
+      { id: "analytics", title: "Analytics", href: "/analytics-aggregator", icon: BarChart3 },
+      { id: "trust-center", title: "Trust Center", href: "/trust-center-settings", icon: ListTodo },
+      { id: "target", title: "Implementation Roadmap", href: "/implementation-roadmap", icon: Target },
     ],
   },
 ];
@@ -181,9 +184,9 @@ export function CustomerSidebar({ onOpenMegaDrawer }: { onOpenMegaDrawer: () => 
   const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({
     "corridor-mesh": true,
     "compliance": true,
-    "audit-evidence": false,
+    "audit-evidence": true,
     "privacy-data": false,
-    "risk-governance": false,
+    "risk-governance": true,
     "ai-automation": false,
     "tools": false,
   });
@@ -194,9 +197,11 @@ export function CustomerSidebar({ onOpenMegaDrawer }: { onOpenMegaDrawer: () => 
     } catch { return []; }
   });
   const [showAllFavorites, setShowAllFavorites] = useState(false);
+  const [hoveredItem, setHoveredItem] = useState<string | null>(null);
 
   const userInitials = (user?.firstName?.[0] || user?.email?.[0] || "U").toUpperCase();
   const userName = user?.firstName || user?.email?.split("@")[0] || "User";
+  const userRole = (user as any)?.role || "member";
   const showAdminLink = isPlatformStaff(user);
 
   const { data: orgProfile } = useQuery<OrgProfile>({
@@ -214,7 +219,9 @@ export function CustomerSidebar({ onOpenMegaDrawer }: { onOpenMegaDrawer: () => 
     setExpandedGroups(prev => ({ ...prev, [groupId]: !prev[groupId] }));
   };
 
-  const toggleFavorite = (itemId: string) => {
+  const toggleFavorite = (e: React.MouseEvent, itemId: string) => {
+    e.preventDefault();
+    e.stopPropagation();
     setFavorites(prev => {
       const next = prev.includes(itemId) ? prev.filter(f => f !== itemId) : [...prev, itemId];
       localStorage.setItem(FAVORITES_KEY, JSON.stringify(next));
@@ -236,6 +243,8 @@ export function CustomerSidebar({ onOpenMegaDrawer }: { onOpenMegaDrawer: () => 
       ),
     })).filter(group => group.items.length > 0);
   }, [filterText]);
+
+  const iconMode = state === "collapsed";
 
   return (
     <>
@@ -270,6 +279,7 @@ export function CustomerSidebar({ onOpenMegaDrawer }: { onOpenMegaDrawer: () => 
         </SidebarHeader>
 
         <SidebarContent className="flex-1 overflow-y-auto">
+          {/* Quick Access */}
           <SidebarGroup className="py-1">
             <SidebarGroupContent>
               <SidebarMenu>
@@ -301,6 +311,7 @@ export function CustomerSidebar({ onOpenMegaDrawer }: { onOpenMegaDrawer: () => 
             </SidebarGroupContent>
           </SidebarGroup>
 
+          {/* Favorites */}
           {favoriteItems.length > 0 && (
             <SidebarGroup className="py-1 group-data-[collapsible=icon]:hidden">
               <SidebarGroupLabel className="px-3 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
@@ -337,7 +348,7 @@ export function CustomerSidebar({ onOpenMegaDrawer }: { onOpenMegaDrawer: () => 
                       className="px-3 py-1 text-xs text-primary hover:underline"
                       data-testid="button-show-all-favorites"
                     >
-                      {showAllFavorites ? "Show less" : "Show all"}
+                      {showAllFavorites ? "Show less" : `Show all (${favoriteItems.length})`}
                     </button>
                   )}
                 </SidebarMenu>
@@ -345,32 +356,24 @@ export function CustomerSidebar({ onOpenMegaDrawer }: { onOpenMegaDrawer: () => 
             </SidebarGroup>
           )}
 
+          {/* Nav Groups */}
           {filteredGroups.map((group) => {
             const expanded = expandedGroups[group.id] !== false;
-            const iconMode = state === "collapsed";
-            const isCorridorMesh = group.id === "corridor-mesh";
             return (
-              <SidebarGroup key={group.id} className={cn("py-1", isCorridorMesh && "group-data-[collapsible=icon]:hidden")}>
+              <SidebarGroup key={group.id} className="py-1">
                 <button
                   onClick={() => toggleGroup(group.id)}
-                  className={cn(
-                    "flex items-center justify-between w-full px-3 py-1.5 group group-data-[collapsible=icon]:hidden",
-                    isCorridorMesh && "rounded-md hover:bg-primary/5"
-                  )}
+                  className="flex items-center justify-between w-full px-3 py-1.5 rounded-md hover:bg-accent/50 group-data-[collapsible=icon]:hidden transition-colors"
                   data-testid={`button-toggle-${group.id}`}
-                  aria-expanded={expandedGroups[group.id] !== false}
+                  aria-expanded={expanded}
                 >
-                  <span className={cn(
-                    "text-[11px] font-semibold tracking-wider uppercase",
-                    isCorridorMesh ? "text-primary" : "text-muted-foreground"
-                  )}>
+                  <span className="text-[11px] font-semibold tracking-wider uppercase text-muted-foreground">
                     {group.label}
                   </span>
-                  {expanded ? (
-                    <ChevronUp className={cn("h-3 w-3", isCorridorMesh ? "text-primary" : "text-muted-foreground")} />
-                  ) : (
-                    <ChevronDown className={cn("h-3 w-3", isCorridorMesh ? "text-primary" : "text-muted-foreground")} />
-                  )}
+                  {expanded
+                    ? <ChevronUp className="h-3 w-3 text-muted-foreground" />
+                    : <ChevronDown className="h-3 w-3 text-muted-foreground" />
+                  }
                 </button>
                 {(expanded || iconMode) && (
                   <SidebarGroupContent>
@@ -379,24 +382,53 @@ export function CustomerSidebar({ onOpenMegaDrawer }: { onOpenMegaDrawer: () => 
                         const Icon = item.icon;
                         const active = isActive(item.href);
                         const isFav = favorites.includes(item.id);
+                        const isHovered = hoveredItem === item.id;
                         return (
                           <SidebarMenuItem key={item.id}>
-                            <SidebarMenuButton
-                              asChild
-                              tooltip={item.title}
-                              className={cn(
-                                "h-auto px-3 py-1.5 gap-3 rounded-md text-sm transition-colors group/item",
-                                active
-                                  ? "bg-primary/10 text-primary font-semibold"
-                                  : "text-foreground/70 hover:text-foreground hover:bg-accent"
-                              )}
-                              data-testid={`nav-${item.id}`}
+                            <div
+                              className="relative flex items-center group/item"
+                              onMouseEnter={() => setHoveredItem(item.id)}
+                              onMouseLeave={() => setHoveredItem(null)}
                             >
-                              <Link href={item.href}>
-                                <Icon className="h-4 w-4 shrink-0" />
-                                <span className="truncate group-data-[collapsible=icon]:hidden">{item.title}</span>
-                              </Link>
-                            </SidebarMenuButton>
+                              <SidebarMenuButton
+                                asChild
+                                tooltip={item.title}
+                                className={cn(
+                                  "flex-1 h-auto px-3 py-1.5 gap-3 rounded-md text-sm transition-colors pr-8",
+                                  active
+                                    ? "bg-primary/10 text-primary font-semibold"
+                                    : "text-foreground/70 hover:text-foreground hover:bg-accent"
+                                )}
+                                data-testid={`nav-${item.id}`}
+                              >
+                                <Link href={item.href}>
+                                  <Icon className="h-4 w-4 shrink-0" />
+                                  <span className="truncate group-data-[collapsible=icon]:hidden">{item.title}</span>
+                                </Link>
+                              </SidebarMenuButton>
+                              {/* Favorite toggle — visible on hover or when already starred */}
+                              {!iconMode && (
+                                <button
+                                  onClick={(e) => toggleFavorite(e, item.id)}
+                                  className={cn(
+                                    "absolute right-2 h-5 w-5 flex items-center justify-center rounded transition-opacity",
+                                    "group-data-[collapsible=icon]:hidden",
+                                    isFav
+                                      ? "opacity-100"
+                                      : isHovered ? "opacity-60 hover:opacity-100" : "opacity-0"
+                                  )}
+                                  aria-label={isFav ? `Remove ${item.title} from favorites` : `Add ${item.title} to favorites`}
+                                  data-testid={`button-fav-${item.id}`}
+                                >
+                                  <Star
+                                    className={cn(
+                                      "h-3 w-3",
+                                      isFav ? "fill-amber-500 text-amber-500" : "text-muted-foreground"
+                                    )}
+                                  />
+                                </button>
+                              )}
+                            </div>
                           </SidebarMenuItem>
                         );
                       })}
@@ -422,7 +454,7 @@ export function CustomerSidebar({ onOpenMegaDrawer }: { onOpenMegaDrawer: () => 
                 </div>
                 <div className="min-w-0 flex-1 text-left group-data-[collapsible=icon]:hidden">
                   <p className="text-sm font-medium text-foreground truncate">{userName}</p>
-                  <p className="text-[11px] text-muted-foreground truncate">halogate admin</p>
+                  <p className="text-[11px] text-muted-foreground truncate capitalize">{userRole}</p>
                 </div>
                 <ChevronUp className="h-4 w-4 text-muted-foreground shrink-0 group-data-[collapsible=icon]:hidden" />
               </button>

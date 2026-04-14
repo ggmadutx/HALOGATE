@@ -50,15 +50,157 @@ import { useToast } from "@/hooks/use-toast";
 import { ROLE_ACCESS_MATRIX, isShadowRole } from "@shared/roleAccessMatrix";
 import type { ClientOnboardingChecklist } from "@shared/schema-onboarding";
 import confetti from "canvas-confetti";
+import { cn } from "@/lib/utils";
+import { getRiskTextColor } from "@/lib/colorUtils";
 
-const STEP_DEFINITIONS = [
- { id: "org_profile", title: "Organization Profile", icon: Building2, description: "Tell us about your company and industry — this helps us tailor compliance requirements to your business context." },
- { id: "regulatory_scope", title: "Regulatory Scoping", icon: Scale, description: "Define which regulations apply to you. Operating in the EU? You need GDPR. Handling crypto? You need MiCA/DORA. We'll identify all applicable requirements." },
- { id: "compliance_program", title: "Compliance Program Setup", icon: Shield, description: "Describe where your compliance program stands today. This becomes your baseline — we build your roadmap from here." },
- { id: "target_state", title: "Compliance Target State", icon: Target, description: "Define where you want to be. Choose your certification goals and target maturity so we can generate your compliance roadmap." },
- { id: "initial_assessment", title: "Risk Assessment", icon: AlertTriangle, description: "Quick assessment of your current compliance posture. We'll identify gaps and prioritize the most critical risks." },
- { id: "evidence_setup", title: "Evidence Setup", icon: FileCheck, description: "Set up where you'll collect evidence of compliance. This helps you demonstrate compliance to auditors and regulators." },
- { id: "team_setup", title: "Team Configuration", icon: Users, description: "Invite your team members and assign roles. Delegate compliance responsibilities so everyone knows their part." },
+// ─── Step registry ────────────────────────────────────────────────────────────
+// To add, remove, or reorder steps: edit this array only.
+// Each step owns its id, UI metadata, validation logic, and render function.
+// The layout and navigation code below is fully generic.
+
+interface StepDefinition {
+  id: keyof StepData;
+  title: string;
+  icon: React.ElementType;
+  description: string;
+  validate: (data: StepData, riskQuestions: typeof RISK_QUESTIONS) => string | null;
+  render: (
+    stepData: StepData,
+    update: <K extends keyof StepData>(step: K, field: keyof StepData[K], value: any) => void,
+    toggle: <K extends keyof StepData>(step: K, field: keyof StepData[K], item: string) => void,
+  ) => React.ReactNode;
+}
+
+const STEP_DEFINITIONS: StepDefinition[] = [
+  {
+    id: "org_profile",
+    title: "Organization Profile",
+    icon: Building2,
+    description: "Tell us about your company and industry — this helps us tailor compliance requirements to your business context.",
+    validate: ({ org_profile: d }) => {
+      if (!d.companyName.trim()) return "Company name is required";
+      if (!d.industry) return "Please select an industry";
+      if (!d.companySize) return "Please select company size";
+      if (!d.orgType) return "Please select your organization type";
+      return null;
+    },
+    render: (sd, update, toggle) => (
+      <OrgProfileStep
+        data={sd.org_profile}
+        update={(f, v) => update("org_profile", f, v)}
+        toggle={(f, i) => toggle("org_profile", f, i)}
+      />
+    ),
+  },
+  {
+    id: "regulatory_scope",
+    title: "Regulatory Scoping",
+    icon: Scale,
+    description: "Define which regulations apply to you. Operating in the EU? You need GDPR. Handling crypto? You need MiCA/DORA. We'll identify all applicable requirements.",
+    validate: ({ regulatory_scope: d }) => {
+      if (d.jurisdictions.length === 0) return "Please select at least one jurisdiction";
+      if (d.selectedFrameworks.length === 0) return "Please select at least one framework";
+      return null;
+    },
+    render: (sd, update, toggle) => (
+      <RegulatoryScopeStep
+        data={sd.regulatory_scope}
+        orgData={sd.org_profile}
+        update={(f, v) => update("regulatory_scope", f, v)}
+        toggle={(f, i) => toggle("regulatory_scope", f, i)}
+      />
+    ),
+  },
+  {
+    id: "compliance_program",
+    title: "Compliance Program Setup",
+    icon: Shield,
+    description: "Describe where your compliance program stands today. This becomes your baseline — we build your roadmap from here.",
+    validate: ({ compliance_program: d }) => {
+      if (!d.maturityLevel) return "Please select your current maturity level";
+      if (d.priorityAreas.length === 0) return "Please select at least one priority area";
+      if (!d.timeline) return "Please select a timeline";
+      return null;
+    },
+    render: (sd, update, toggle) => (
+      <ComplianceProgramStep
+        data={sd.compliance_program}
+        update={(f, v) => update("compliance_program", f, v)}
+        toggle={(f, i) => toggle("compliance_program", f, i)}
+      />
+    ),
+  },
+  {
+    id: "target_state",
+    title: "Compliance Target State",
+    icon: Target,
+    description: "Define where you want to be. Choose your certification goals and target maturity so we can generate your compliance roadmap.",
+    validate: ({ target_state: d }) => {
+      if (!d.targetMaturityLevel) return "Please select your target maturity level";
+      if (d.certificationGoals.length === 0) return "Please select at least one certification goal";
+      if (!d.businessDriver) return "Please select your primary business driver";
+      if (!d.targetTimeline) return "Please select a target timeline";
+      return null;
+    },
+    render: (sd, update, toggle) => (
+      <TargetStateStep
+        data={sd.target_state}
+        currentMaturity={sd.compliance_program.maturityLevel}
+        orgType={sd.org_profile.orgType}
+        selectedFrameworks={sd.regulatory_scope.selectedFrameworks}
+        update={(f, v) => update("target_state", f, v)}
+        toggle={(f, i) => toggle("target_state", f, i)}
+      />
+    ),
+  },
+  {
+    id: "initial_assessment",
+    title: "Risk Assessment",
+    icon: AlertTriangle,
+    description: "Quick assessment of your current compliance posture. We'll identify gaps and prioritize the most critical risks.",
+    validate: ({ initial_assessment: d }, riskQuestions) => {
+      const answered = Object.values(d.answers).filter((v) => v !== null).length;
+      if (answered < riskQuestions.length) return "Please answer all risk assessment questions";
+      return null;
+    },
+    render: (sd, update) => (
+      <RiskAssessmentStep
+        data={sd.initial_assessment}
+        update={(f, v) => update("initial_assessment", f, v)}
+      />
+    ),
+  },
+  {
+    id: "evidence_setup",
+    title: "Evidence Setup",
+    icon: FileCheck,
+    description: "Set up where you'll collect evidence of compliance. This helps you demonstrate compliance to auditors and regulators.",
+    validate: ({ evidence_setup: d }) => {
+      if (!d.collectionMethod) return "Please select an evidence collection method";
+      if (d.evidenceTypes.length === 0) return "Please select at least one evidence type";
+      return null;
+    },
+    render: (sd, update, toggle) => (
+      <EvidenceSetupStep
+        data={sd.evidence_setup}
+        update={(f, v) => update("evidence_setup", f, v)}
+        toggle={(f, i) => toggle("evidence_setup", f, i)}
+      />
+    ),
+  },
+  {
+    id: "team_setup",
+    title: "Team Configuration",
+    icon: Users,
+    description: "Invite your team members and assign roles. Delegate compliance responsibilities so everyone knows their part.",
+    validate: () => null,
+    render: (sd, update) => (
+      <TeamSetupStep
+        data={sd.team_setup}
+        update={(f, v) => update("team_setup", f, v)}
+      />
+    ),
+  },
 ];
 
 const INDUSTRIES = [
@@ -420,17 +562,17 @@ interface ChecklistResponse {
  currentStep: string;
 }
 
-function getRiskScore(answers: Record<string, boolean | null>): { score: number; level: string; color: string } {
+function getRiskScore(answers: Record<string, boolean | null>): { score: number; level: string; riskLevel: string } {
  let score = 50;
  for (const q of RISK_QUESTIONS) {
- const answer = answers[q.id];
- if (answer === true) score += q.riskWeight * 5;
- else if (answer === false) score -= q.riskWeight * 5;
+   const answer = answers[q.id];
+   if (answer === true) score += q.riskWeight * 5;
+   else if (answer === false) score -= q.riskWeight * 5;
  }
  score = Math.max(0, Math.min(100, score));
- if (score >= 70) return { score, level: "High Risk", color: "text-red-600 dark:text-red-400" };
- if (score >= 40) return { score, level: "Medium Risk", color: "text-amber-600 dark:text-amber-400" };
- return { score, level: "Low Risk", color: "text-emerald-600 dark:text-emerald-400" };
+ if (score >= 70) return { score, level: "High Risk", riskLevel: "high" };
+ if (score >= 40) return { score, level: "Medium Risk", riskLevel: "medium" };
+ return { score, level: "Low Risk", riskLevel: "low" };
 }
 
 export default function ClientOnboarding() {
@@ -509,55 +651,7 @@ export default function ClientOnboarding() {
  }, []);
 
  const validateStep = useCallback((index: number): string | null => {
- const stepId = STEP_DEFINITIONS[index].id as keyof StepData;
- const data = stepData[stepId];
-
-  switch (stepId) {
-    case "org_profile": {
-      const d = data as StepData["org_profile"];
-      if (!d.companyName.trim()) return "Company name is required";
-      if (!d.industry) return "Please select an industry";
-      if (!d.companySize) return "Please select company size";
-      if (!d.orgType) return "Please select your organization type";
-      return null;
-    }
-    case "regulatory_scope": {
-      const d = data as StepData["regulatory_scope"];
-      if (d.jurisdictions.length === 0) return "Please select at least one jurisdiction";
-      if (d.selectedFrameworks.length === 0) return "Please select at least one framework";
-      return null;
-    }
-    case "compliance_program": {
-      const d = data as StepData["compliance_program"];
-      if (!d.maturityLevel) return "Please select your current maturity level";
-      if (d.priorityAreas.length === 0) return "Please select at least one priority area";
-      if (!d.timeline) return "Please select a timeline";
-      return null;
-    }
-    case "target_state": {
-      const d = data as StepData["target_state"];
-      if (!d.targetMaturityLevel) return "Please select your target maturity level";
-      if (d.certificationGoals.length === 0) return "Please select at least one certification goal";
-      if (!d.businessDriver) return "Please select your primary business driver";
-      if (!d.targetTimeline) return "Please select a target timeline";
-      return null;
-    }
-    case "initial_assessment": {
-      const d = data as StepData["initial_assessment"];
-      const answered = Object.values(d.answers).filter((v) => v !== null).length;
-      if (answered < RISK_QUESTIONS.length) return "Please answer all risk assessment questions";
-      return null;
-    }
-    case "evidence_setup": {
-      const d = data as StepData["evidence_setup"];
-      if (!d.collectionMethod) return "Please select an evidence collection method";
-      if (d.evidenceTypes.length === 0) return "Please select at least one evidence type";
-      return null;
-    }
-    case "team_setup":
-      return null;
-  }
-  return null;
+   return STEP_DEFINITIONS[index].validate(stepData, RISK_QUESTIONS);
  }, [stepData]);
 
  const saveCurrentStep = useCallback(async () => {
@@ -603,91 +697,246 @@ export default function ClientOnboarding() {
  }
  }, [currentStepIndex, validateStep, saveCurrentStep, triggerConfetti, toast]);
 
- if (isLoading) {
- return (
- <div className="flex items-center justify-center h-full" data-testid="loading-state"> <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" /> </div> );
- }
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center h-full" data-testid="loading-state">
+        <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
+      </div>
+    );
+  }
 
- if (isError) {
- return (
- <div className="flex items-center justify-center h-full p-8" data-testid="error-state"> <Card className="max-w-md w-full"> <CardHeader className="text-center"> <div className="flex justify-center mb-4"> <div className="w-16 h-16 rounded-full bg-destructive/10 flex items-center justify-center"> <XCircle className="w-8 h-8 text-destructive" /> </div> </div> <CardTitle>Failed to Load Onboarding</CardTitle> <CardDescription>We couldn't load your onboarding checklist</CardDescription> </CardHeader> <CardContent className="flex justify-center"> <Button onClick={() => refetch()} data-testid="button-retry-onboarding">Retry</Button> </CardContent> </Card> </div> );
- }
+  if (isError) {
+    return (
+      <div className="flex items-center justify-center h-full p-8" data-testid="error-state">
+        <Card className="max-w-md w-full">
+          <CardHeader className="text-center">
+            <div className="flex justify-center mb-4">
+              <div className="w-16 h-16 rounded-full bg-destructive/10 flex items-center justify-center">
+                <XCircle className="w-8 h-8 text-destructive" />
+              </div>
+            </div>
+            <CardTitle>Failed to Load Onboarding</CardTitle>
+            <CardDescription>We couldn't load your onboarding checklist. Please try again.</CardDescription>
+          </CardHeader>
+          <CardContent className="flex justify-center">
+            <Button onClick={() => refetch()} data-testid="button-retry-onboarding">Retry</Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
 
- const steps = checklist?.steps || [];
+  const steps = checklist?.steps || [];
 
- if (steps.length === 0) {
- return (
- <div className="flex items-center justify-center h-full p-8"> <Card className="max-w-md w-full"> <CardHeader className="text-center"> <CardTitle>Welcome to Halogate</CardTitle> <CardDescription>Let's get your organization set up</CardDescription> </CardHeader> <CardContent className="flex justify-center"> <Button onClick={() => initializeMutation.mutate()} disabled={initializeMutation.isPending} data-testid="button-initialize-onboarding"> {initializeMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <ArrowRight className="w-4 h-4 mr-2" />}
- Start Onboarding
- </Button> </CardContent> </Card> </div> );
- }
+  if (steps.length === 0) {
+    return (
+      <div className="flex items-center justify-center h-full p-8">
+        <Card className="max-w-md w-full">
+          <CardHeader className="text-center">
+            <div className="flex justify-center mb-6">
+              <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center">
+                <Shield className="w-8 h-8 text-primary" />
+              </div>
+            </div>
+            <CardTitle className="text-xl">Welcome to Halogate</CardTitle>
+            <CardDescription className="mt-2">
+              Let's build your compliance program. This takes about 10 minutes and sets up everything you need.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="flex justify-center">
+            <Button
+              onClick={() => initializeMutation.mutate()}
+              disabled={initializeMutation.isPending}
+              data-testid="button-initialize-onboarding"
+              size="lg"
+            >
+              {initializeMutation.isPending
+                ? <Loader2 className="w-4 h-4 animate-spin mr-2" />
+                : <ArrowRight className="w-4 h-4 mr-2" />}
+              Start Setup
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
 
- if (showCelebration) {
- return (
- <div className="flex items-center justify-center h-full p-8"> <Card className="max-w-lg w-full"> <CardHeader className="text-center"> <div className="flex justify-center mb-4"> <div className="w-20 h-20 rounded-full bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center animate-bounce"> <PartyPopper className="w-10 h-10 text-emerald-600 dark:text-emerald-400" /> </div> </div> <CardTitle className="text-2xl">Onboarding Complete!</CardTitle> <CardDescription className="text-base mt-2">Congratulations! Your organization is fully set</CardDescription> </CardHeader> <CardContent className="flex justify-center gap-3 flex-wrap"> <Link href="/dashboard"> <Button data-testid="link-go-to-dashboard"> Go to Dashboard
- <ArrowRight className="w-4 h-4 ml-2" /> </Button> </Link> </CardContent> </Card> </div> );
- }
+  if (showCelebration) {
+    return (
+      <div className="flex items-center justify-center h-full p-8">
+        <Card className="max-w-lg w-full">
+          <CardHeader className="text-center">
+            <div className="flex justify-center mb-6">
+              <div className="w-24 h-24 rounded-full bg-emerald-100 dark:bg-emerald-900/30 flex items-center justify-center animate-bounce">
+                <PartyPopper className="w-12 h-12 text-emerald-600 dark:text-emerald-400" />
+              </div>
+            </div>
+            <CardTitle className="text-2xl">Setup Complete!</CardTitle>
+            <CardDescription className="text-base mt-2">
+              Your organization is configured and your compliance program is ready to go.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <Link href="/dashboard">
+              <Button className="w-full" size="lg" data-testid="link-go-to-dashboard">
+                Go to Dashboard
+                <ArrowRight className="w-4 h-4 ml-2" />
+              </Button>
+            </Link>
+            <Link href="/implementation-roadmap">
+              <Button variant="outline" className="w-full">
+                View Your Roadmap
+                <ChevronRight className="w-4 h-4 ml-2" />
+              </Button>
+            </Link>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
 
- const progressPercent = Math.round(((completedSteps.size) / STEP_DEFINITIONS.length) * 100);
- const isLastStep = currentStepIndex === STEP_DEFINITIONS.length - 1;
+  const progressPercent = Math.round((completedSteps.size / STEP_DEFINITIONS.length) * 100);
+  const isLastStep = currentStepIndex === STEP_DEFINITIONS.length - 1;
+  const CurrentIcon = STEP_DEFINITIONS[currentStepIndex].icon;
 
- return (
- <div className="h-full overflow-auto p-4 md:p-6"> <div className="max-w-4xl mx-auto space-y-6"> <div> <h1 className="text-2xl font-bold" data-testid="text-onboarding-title">Organization Onboarding</h1> <p className="text-muted-foreground mt-1">Complete the steps below to set up</p> </div> <Card> <CardContent className="pt-6"> <div className="flex items-center justify-between gap-4 mb-3"> <span className="text-sm font-medium">Overall Progress</span> <span className="text-sm text-muted-foreground">{progressPercent}%</span> </div> <Progress value={progressPercent} data-testid="progress-onboarding" /> </CardContent> </Card> <div className="flex gap-1 md:gap-2 overflow-x-auto pb-2"> {STEP_DEFINITIONS.map((step, idx) => {
- const isCompleted = completedSteps.has(idx);
- const isCurrent = idx === currentStepIndex;
- const StepIcon = step.icon;
- return (
- <button
- key={step.id}
- onClick={() => setCurrentStepIndex(idx)}
- className={`flex items-center gap-2 px-3 py-2 rounded-md text-sm whitespace-nowrap transition-colors shrink-0 ${
- isCurrent
- ? "bg-primary text-primary-foreground"
- : isCompleted
- ? "bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300"
- : "bg-muted text-muted-foreground"
- }`}
- data-testid={`step-indicator-${step.id}`}
- > <div className="flex items-center justify-center w-6 h-6 rounded-full shrink-0"> {isCompleted ? <Check className="w-4 h-4" /> : <StepIcon className="w-4 h-4" />}
- </div> <span className="hidden md:inline">{step.title}</span> <span className="md:hidden">{idx + 1}</span> </button> );
- })}
- </div> <Card> <CardHeader> <div className="flex items-center gap-3"> {(() => {
- const Icon = STEP_DEFINITIONS[currentStepIndex].icon;
- return (
- <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center shrink-0"> <Icon className="w-5 h-5 text-primary" /> </div> );
- })()}
- <div> <CardTitle>{STEP_DEFINITIONS[currentStepIndex].title}</CardTitle> <CardDescription>{STEP_DEFINITIONS[currentStepIndex].description}</CardDescription> </div> </div> <Badge variant="outline" className="self-start mt-2"> Step {currentStepIndex + 1} of {STEP_DEFINITIONS.length}
- </Badge> </CardHeader>          <CardContent className="space-y-6">
-            {currentStepIndex === 0 && <OrgProfileStep data={stepData.org_profile} update={(f, v) => updateStepField("org_profile", f, v)} toggle={(f, i) => toggleArrayItem("org_profile", f, i)} />}
-            {currentStepIndex === 1 && <RegulatoryScopeStep data={stepData.regulatory_scope} orgData={stepData.org_profile} update={(f, v) => updateStepField("regulatory_scope", f, v)} toggle={(f, i) => toggleArrayItem("regulatory_scope", f, i)} />}
-            {currentStepIndex === 2 && <ComplianceProgramStep data={stepData.compliance_program} update={(f, v) => updateStepField("compliance_program", f, v)} toggle={(f, i) => toggleArrayItem("compliance_program", f, i)} />}
-            {currentStepIndex === 3 && <TargetStateStep data={stepData.target_state} currentMaturity={stepData.compliance_program.maturityLevel} orgType={stepData.org_profile.orgType} selectedFrameworks={stepData.regulatory_scope.selectedFrameworks} update={(f, v) => updateStepField("target_state", f, v)} toggle={(f, i) => toggleArrayItem("target_state", f, i)} />}
-            {currentStepIndex === 4 && <RiskAssessmentStep data={stepData.initial_assessment} update={(f, v) => updateStepField("initial_assessment", f, v)} />}
-            {currentStepIndex === 5 && <EvidenceSetupStep data={stepData.evidence_setup} update={(f, v) => updateStepField("evidence_setup", f, v)} toggle={(f, i) => toggleArrayItem("evidence_setup", f, i)} />}
-            {currentStepIndex === 6 && <TeamSetupStep data={stepData.team_setup} update={(f, v) => updateStepField("team_setup", f, v)} />}
+  return (
+    <div className="h-full overflow-auto">
+      <div className="max-w-4xl mx-auto p-4 md:p-6 space-y-6">
 
- <div className="flex items-center justify-between gap-3 pt-4 border-t flex-wrap"> <Button
- variant="outline"
- onClick={handlePrev}
- disabled={currentStepIndex === 0 || completeMutation.isPending}
- data-testid="button-onboarding-prev"
- > <ArrowLeft className="w-4 h-4 mr-2" /> Previous
- </Button> {isLastStep ? (
- <Button
- onClick={handleComplete}
- disabled={completeMutation.isPending}
- data-testid="button-onboarding-complete"
- > {completeMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Check className="w-4 h-4 mr-2" />}
- Complete Setup
- </Button> ) : (
- <Button
- onClick={handleNext}
- disabled={completeMutation.isPending}
- data-testid="button-onboarding-next"
- > {completeMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
- Next
- <ArrowRight className="w-4 h-4 ml-2" /> </Button> )}
- </div> </CardContent> </Card> </div> </div> );
+        {/* Page header */}
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight" data-testid="text-onboarding-title">
+              Organization Setup
+            </h1>
+            <p className="text-muted-foreground mt-1 text-sm">
+              {progressPercent === 0
+                ? "Complete each step to configure your compliance program."
+                : progressPercent === 100
+                ? "All steps complete — review below before finishing."
+                : `${completedSteps.size} of ${STEP_DEFINITIONS.length} steps done`}
+            </p>
+          </div>
+          <Badge variant="outline" className="shrink-0 text-xs">
+            {progressPercent}% complete
+          </Badge>
+        </div>
+
+        {/* Progress bar */}
+        <Progress value={progressPercent} className="h-1.5" data-testid="progress-onboarding" />
+
+        {/* Step indicators */}
+        <div className="flex gap-1.5 overflow-x-auto pb-1 -mx-1 px-1">
+          {STEP_DEFINITIONS.map((step, idx) => {
+            const isCompleted = completedSteps.has(idx);
+            const isCurrent = idx === currentStepIndex;
+            const StepIcon = step.icon;
+            return (
+              <button
+                key={step.id}
+                onClick={() => setCurrentStepIndex(idx)}
+                data-testid={`step-indicator-${step.id}`}
+                className={cn(
+                  "flex items-center gap-2 px-3 py-2 rounded-lg text-sm whitespace-nowrap transition-all shrink-0 border",
+                  isCurrent
+                    ? "bg-primary text-primary-foreground border-primary shadow-sm"
+                    : isCompleted
+                    ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/30"
+                    : "bg-muted/50 text-muted-foreground border-transparent hover:border-border hover:text-foreground"
+                )}
+              >
+                <div className="flex items-center justify-center w-5 h-5 rounded-full shrink-0">
+                  {isCompleted
+                    ? <Check className="w-3.5 h-3.5" />
+                    : <span className="text-xs font-bold">{idx + 1}</span>}
+                </div>
+                <span className="hidden lg:inline">{step.title}</span>
+                <span className="lg:hidden font-medium">{idx + 1}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Step card */}
+        <Card className="shadow-sm">
+          <CardHeader className="pb-4 border-b border-border">
+            <div className="flex items-start gap-4">
+              <div className="w-11 h-11 rounded-xl bg-primary/10 flex items-center justify-center shrink-0 mt-0.5">
+                <CurrentIcon className="w-5 h-5 text-primary" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <CardTitle className="text-lg">{STEP_DEFINITIONS[currentStepIndex].title}</CardTitle>
+                  <Badge variant="secondary" className="text-xs font-normal">
+                    Step {currentStepIndex + 1} of {STEP_DEFINITIONS.length}
+                  </Badge>
+                </div>
+                <CardDescription className="mt-1 text-sm leading-relaxed">
+                  {STEP_DEFINITIONS[currentStepIndex].description}
+                </CardDescription>
+              </div>
+            </div>
+          </CardHeader>
+
+          <CardContent className="space-y-6 pt-6">
+            {STEP_DEFINITIONS[currentStepIndex].render(stepData, updateStepField, toggleArrayItem)}
+
+            {/* Navigation */}
+            <div className="flex items-center justify-between gap-3 pt-4 border-t border-border">
+              <Button
+                variant="outline"
+                onClick={handlePrev}
+                disabled={currentStepIndex === 0 || completeMutation.isPending}
+                data-testid="button-onboarding-prev"
+              >
+                <ArrowLeft className="w-4 h-4 mr-2" />
+                Previous
+              </Button>
+
+              <div className="flex items-center gap-1.5">
+                {STEP_DEFINITIONS.map((_, idx) => (
+                  <div
+                    key={idx}
+                    className={cn(
+                      "h-1.5 rounded-full transition-all",
+                      idx === currentStepIndex
+                        ? "w-6 bg-primary"
+                        : completedSteps.has(idx)
+                        ? "w-1.5 bg-emerald-500"
+                        : "w-1.5 bg-border"
+                    )}
+                  />
+                ))}
+              </div>
+
+              {isLastStep ? (
+                <Button
+                  onClick={handleComplete}
+                  disabled={completeMutation.isPending}
+                  data-testid="button-onboarding-complete"
+                >
+                  {completeMutation.isPending
+                    ? <Loader2 className="w-4 h-4 animate-spin mr-2" />
+                    : <Check className="w-4 h-4 mr-2" />}
+                  Complete Setup
+                </Button>
+              ) : (
+                <Button
+                  onClick={handleNext}
+                  disabled={completeMutation.isPending}
+                  data-testid="button-onboarding-next"
+                >
+                  {completeMutation.isPending && <Loader2 className="w-4 h-4 animate-spin mr-2" />}
+                  Next
+                  <ArrowRight className="w-4 h-4 ml-2" />
+                </Button>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
 }
 
 function OrgProfileStep({ data, update, toggle }: {
@@ -941,7 +1190,7 @@ function RiskAssessmentStep({ data, update }: {
  </Button> </div> </div> );
  })}
  </div> {allAnswered && (
- <div className="p-5 rounded-md bg-muted/50 space-y-3" data-testid="risk-score-summary"> <h3 className="font-semibold text-sm">Risk Assessment Summary</h3> <div className="flex items-center gap-4 flex-wrap"> <div> <div className="text-3xl font-bold">{risk.score}</div> <div className="text-xs text-muted-foreground">Risk Score</div> </div> <Badge variant="secondary" className={`${risk.color}`} data-testid="badge-risk-level"> {risk.level}
+ <div className="p-5 rounded-md bg-muted/50 space-y-3" data-testid="risk-score-summary"> <h3 className="font-semibold text-sm">Risk Assessment Summary</h3> <div className="flex items-center gap-4 flex-wrap"> <div> <div className="text-3xl font-bold">{risk.score}</div> <div className="text-xs text-muted-foreground">Risk Score</div> </div> <Badge variant="secondary" className={getRiskTextColor(risk.riskLevel)} data-testid="badge-risk-level"> {risk.level}
  </Badge> </div> <Progress value={risk.score} data-testid="progress-risk-score" /> </div> )}
  </div> );
 }

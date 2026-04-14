@@ -327,7 +327,7 @@ export default function ComplianceCopilot() {
     <SidebarProvider>
       <div className="flex h-screen bg-background w-full overflow-hidden">
         <SovereignAffirmationModal
-          isOpen={showAffirmation}
+          open={showAffirmation}
           moduleName="Griot: The Living Archive"
           onConfirm={() => {
             setHasAffirmed(true);

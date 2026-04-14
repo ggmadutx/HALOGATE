@@ -43,6 +43,13 @@ import {
   ChevronDown,
   Key,
   GraduationCap,
+  ShieldCheck,
+  Cpu,
+  Radio,
+  ClipboardCheck,
+  Gauge,
+  Zap,
+  HelpCircle,
 } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { NotificationBell } from "@/components/dashboard/NotificationBell";
@@ -75,8 +82,9 @@ const intentGroups: IntentGroup[] = [
     items: [
       { title: "Dashboard", url: "/halogate-admin", icon: LayoutDashboard },
       { title: "Customer Health", url: "/halogate-admin/customer-health", icon: HeartPulse },
-      { title: "Compliance Insights", url: "/halogate-admin/compliance-insights", icon: Activity },
+      { title: "Tenant Health", url: "/halogate-admin/tenant-health", icon: Gauge },
       { title: "Operations Center", url: "/halogate-admin/ops-center", icon: Network },
+      { title: "Pulse Automation", url: "/halogate-admin/pulse", icon: Zap },
     ],
   },
   {
@@ -87,9 +95,9 @@ const intentGroups: IntentGroup[] = [
       { title: "Mandatory Rules", url: "/halogate-admin/mandatory-rules", icon: ListChecks },
       { title: "Audit Package", url: "/halogate-admin/audit-package", icon: FileText },
       { title: "Findings", url: "/halogate-admin/findings", icon: AlertTriangle },
-      { title: "Governance Sign-Off", url: "/halogate-admin/governance-signoff", icon: ClipboardList },
-      { title: "Statement of Applicability", url: "/halogate-admin/soa", icon: ClipboardList },
-      { title: "Change Management", url: "/halogate-admin/change-management", icon: Activity },
+      { title: "Governance Sign-Off", url: "/halogate-admin/governance-signoff", icon: ShieldCheck },
+      { title: "Statement of Applicability", url: "/halogate-admin/soa", icon: ClipboardCheck },
+      { title: "Change Management", url: "/halogate-admin/change-management", icon: ClipboardList },
     ],
   },
   {
@@ -101,6 +109,7 @@ const intentGroups: IntentGroup[] = [
       { title: "ISO Gap Analysis", url: "/halogate-admin/iso-gap-analysis", icon: Target },
       { title: "RCSA Controls", url: "/halogate-admin/rcsa-controls", icon: ListChecks },
       { title: "Access Reviews", url: "/halogate-admin/access-reviews", icon: Eye },
+      { title: "Questionnaires", url: "/halogate-admin/questionnaires", icon: HelpCircle },
       { title: "Sanctions Screening", url: "/halogate-admin/sanctions", icon: Globe },
       { title: "Controls Library", url: "/halogate-admin/controls-library", icon: Layers },
     ],
@@ -110,7 +119,7 @@ const intentGroups: IntentGroup[] = [
     label: "Evidence & Integrity",
     items: [
       { title: "Chain Evidence", url: "/halogate-admin/chain-evidence", icon: Link2 },
-      { title: "Bitcoin Anchoring", url: "/halogate-admin/bitcoin-anchoring", icon: Activity },
+      { title: "Bitcoin Anchoring", url: "/halogate-admin/bitcoin-anchoring", icon: Cpu },
       { title: "Audit Log", url: "/halogate-admin/audit-log", icon: Database },
       { title: "Custody Oversight", url: "/halogate-admin/custody-oversight", icon: Scale },
       { title: "KMS Management", url: "/halogate-admin/kms", icon: Key },
@@ -122,11 +131,11 @@ const intentGroups: IntentGroup[] = [
     label: "Customers",
     items: [
       { title: "Organizations", url: "/halogate-admin/organizations", icon: Building2 },
-      { title: "Onboarding", url: "/halogate-admin/onboarding", icon: UserPlus },
+      { title: "Client Onboarding", url: "/halogate-admin/onboarding", icon: UserPlus },
       { title: "Helpdesk", url: "/halogate-admin/helpdesk", icon: LifeBuoy },
       { title: "Communications", url: "/halogate-admin/communications", icon: MessageSquare },
       { title: "Escalations", url: "/halogate-admin/escalations", icon: AlertTriangle },
-      { title: "Demo Management", url: "/halogate-admin/demo-requests", icon: MessageSquare },
+      { title: "Demo Management", url: "/halogate-admin/demo-requests", icon: Eye },
     ],
   },
   {
@@ -145,8 +154,8 @@ const intentGroups: IntentGroup[] = [
     label: "AI & Griot",
     items: [
       { title: "Griot Monitor", url: "/halogate-admin/ai-monitoring", icon: Bot },
-      { title: "AI Trust Governance", url: "/halogate-admin/ai-trust-governance", icon: Bot },
-      { title: "Regulatory Ingestion", url: "/halogate-admin/regulatory-ingestion", icon: Database },
+      { title: "AI Trust Governance", url: "/halogate-admin/ai-trust-governance", icon: ShieldCheck },
+      { title: "Regulatory Ingestion", url: "/halogate-admin/regulatory-ingestion", icon: Radio },
     ],
   },
   {
@@ -156,14 +165,15 @@ const intentGroups: IntentGroup[] = [
       { title: "Staff & IAM", url: "/halogate-admin/staff", icon: Users },
       { title: "Training Admin", url: "/halogate-admin/training-admin", icon: GraduationCap },
       { title: "Frameworks", url: "/halogate-admin/frameworks", icon: Layers },
+      { title: "Templates", url: "/halogate-admin/template-landscape", icon: FileText },
       { title: "Bulk Operations", url: "/halogate-admin/bulk-operations", icon: Database },
       { title: "Workflow Builder", url: "/halogate-admin/workflow-builder", icon: Network },
       { title: "Infrastructure", url: "/halogate-admin/infrastructure", icon: Network },
-      { title: "Cache Monitoring", url: "/halogate-admin/cache-monitoring", icon: Database },
+      { title: "Cache Monitoring", url: "/halogate-admin/cache-monitoring", icon: Activity },
       { title: "Auth Analytics", url: "/halogate-admin/auth-analytics", icon: Eye },
       { title: "Portal Analytics", url: "/halogate-admin/portal-analytics", icon: TrendingUp },
       { title: "Ops Manual", url: "/halogate-admin/ops-manual", icon: FileText },
-      { title: "Throttle Dashboard", url: "/halogate-admin/throttle", icon: Activity },
+      { title: "Throttle", url: "/halogate-admin/throttle", icon: Gauge },
       { title: "Settings", url: "/halogate-admin/settings", icon: Settings },
     ],
   },
@@ -214,8 +224,8 @@ export default function AdminCommandCenter({ children }: AdminCommandCenterProps
         Skip to main content
       </a>
 
-      <header className="sticky top-0 z-50 bg-background/95 backdrop-blur-sm border-b border-border">
-        <div className="flex items-center justify-between px-4 lg:px-6 h-12">
+      <header className="sticky top-0 z-50 bg-background/95 backdrop-blur-sm border-b border-border shadow-sm">
+        <div className="flex items-center justify-between px-4 lg:px-6 h-14">
           <div className="flex items-center gap-3">
             <Link href="/halogate-admin" className="flex items-center gap-2">
               <img src={halogateLogoUrl} className="h-7 w-7 rounded-lg object-cover" alt="Halogate" />
@@ -329,10 +339,10 @@ export default function AdminCommandCenter({ children }: AdminCommandCenterProps
       )}
 
       <main id="main-content" className="flex-1 overflow-auto relative z-10">
-        <div className="p-4 lg:p-6">
+        <div className="p-4 lg:p-6 max-w-[1600px] mx-auto">
           <AdminPageTracker />
           <PageNavigation className="mb-4 text-sm text-muted-foreground" />
-          <div className="animate-in fade-in slide-in-from-bottom-2 duration-500">
+          <div className="animate-in fade-in duration-300">
             {children}
           </div>
         </div>

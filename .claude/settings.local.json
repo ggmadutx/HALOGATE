@@ -280,7 +280,17 @@
       "Bash(sed -n '98,103p' /home/runner/workspace/client/src/pages/partner-portal/PartnerClients.tsx)",
       "Bash(sed -n '112,117p' /home/runner/workspace/client/src/pages/partner-portal/PartnerClients.tsx)",
       "Bash(sed -n '84,88p' /home/runner/workspace/client/src/pages/partner-portal/PartnerPortal.tsx)",
-      "Bash(sed -n '112,116p' /home/runner/workspace/client/src/pages/partner-portal/PartnerTierProgress.tsx)"
+      "Bash(sed -n '112,116p' /home/runner/workspace/client/src/pages/partner-portal/PartnerTierProgress.tsx)",
+      "Bash(git pull:*)",
+      "Bash(git remote:*)",
+      "Bash(git config:*)",
+      "Bash(git credential:*)",
+      "Bash(.cache/.bun/install/cache/typescript@5.6.3@@@1/bin/tsc --noEmit -p client/tsconfig.json)",
+      "Bash(.cache/.bun/install/cache/typescript@5.6.3@@@1/bin/tsc --noEmit)",
+      "Bash(sed -n '1,10p' /home/runner/workspace/client/src/pages/incidents/Incidents.tsx)",
+      "Bash(sed -n '600,640p' /home/runner/workspace/client/src/pages/compliance/ControlsLibrary.tsx)",
+      "Bash(sed -n '1,12p' /home/runner/workspace/client/src/pages/compliance/PolicyWorkspace.tsx)",
+      "Bash(sed -n '620,720p' /home/runner/workspace/client/src/pages/compliance/PolicyWorkspace.tsx)"
     ]
   }
 }
