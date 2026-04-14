@@ -1,7 +1,7 @@
 import { useState, useMemo } from "react";
-import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { REGULATORY_FRAMEWORKS, type Framework, type FrameworkRegion, type BusinessType } from "@shared/regulatoryData";
 import { Search, X, ChevronDown, ChevronUp, Star, Circle, CircleDot } from "lucide-react";
@@ -257,31 +257,49 @@ export default function ComplianceCoverageMatrix() {
 
   return (
     <div className="space-y-6">
-      {/* Stats */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <Card className="border border-border/70 bg-card/95 shadow-sm">
+        <CardContent className="p-5 space-y-5">
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <p className="text-xs uppercase tracking-[0.22em] text-muted-foreground">Regulatory coverage</p>
+              <h2 className="mt-2 text-2xl font-semibold tracking-tight text-foreground">Halogate AI Law Matrix</h2>
+              <p className="mt-2 max-w-3xl text-sm text-muted-foreground">
+                Real-time coverage map across jurisdictions, law status, and Halogate’s current product support.
+              </p>
+            </div>
+            <div className="rounded-2xl border bg-muted/40 px-4 py-3 text-right">
+              <p className="text-xs uppercase tracking-wide text-muted-foreground">Current scope</p>
+              <p className="text-sm font-semibold text-foreground">Digital asset compliance</p>
+            </div>
+          </div>
+
+          {/* Stats */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {[
           { label: "Frameworks Tracked", value: stats.total },
           { label: "In Effect Now", value: stats.inEffect },
           { label: "Fully Covered", value: stats.fullCoverage },
           { label: "Jurisdictions", value: stats.jurisdictions },
         ].map(s => (
-          <div key={s.label} className="rounded-xl border bg-card p-4">
-            <p className="text-2xl font-bold tracking-tight text-foreground">{s.value}</p>
-            <p className="text-xs text-muted-foreground mt-0.5">{s.label}</p>
+            <div key={s.label} className="rounded-2xl border bg-background/80 p-4 shadow-sm">
+              <p className="text-3xl font-semibold tracking-tight text-foreground">{s.value}</p>
+              <p className="text-xs text-muted-foreground mt-1 uppercase tracking-wide">{s.label}</p>
+            </div>
+          ))}
           </div>
-        ))}
-      </div>
 
-      {/* Legend */}
-      <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
-        <span className="font-semibold text-foreground">Coverage:</span>
-        <span className="inline-flex items-center gap-1"><Star className="h-3 w-3 fill-cyan-500 text-cyan-500" /> Halogate addresses this today</span>
-        <span className="inline-flex items-center gap-1"><CircleDot className="h-3 w-3 text-amber-500" /> Partially addressed</span>
-        <span className="inline-flex items-center gap-1"><Circle className="h-3 w-3 text-muted-foreground" /> Planned roadmap feature</span>
-      </div>
+          {/* Legend */}
+          <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
+            <span className="font-semibold text-foreground">Coverage:</span>
+            <span className="inline-flex items-center gap-1"><Star className="h-3 w-3 fill-cyan-500 text-cyan-500" /> Halogate addresses this today</span>
+            <span className="inline-flex items-center gap-1"><CircleDot className="h-3 w-3 text-amber-500" /> Partially addressed</span>
+            <span className="inline-flex items-center gap-1"><Circle className="h-3 w-3 text-muted-foreground" /> Planned roadmap feature</span>
+          </div>
+        </CardContent>
+      </Card>
 
       {/* Filters */}
-      <div className="rounded-xl border bg-card p-4 space-y-3">
+      <div className="rounded-2xl border bg-card/95 p-4 space-y-3 shadow-sm">
         {/* Search */}
         <div className="relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -425,11 +443,11 @@ export default function ComplianceCoverageMatrix() {
       </div>
 
       {/* Matrix Table */}
-      <div className="rounded-xl border bg-card overflow-hidden">
+      <div className="rounded-2xl border bg-card overflow-hidden shadow-sm">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b bg-muted/40">
+              <tr className="border-b bg-muted/60">
                 <th className="text-left px-4 py-3 font-semibold text-xs text-muted-foreground uppercase tracking-wide w-32">Jurisdiction</th>
                 <th className="text-left px-4 py-3 font-semibold text-xs text-muted-foreground uppercase tracking-wide">Framework / Law</th>
                 <th className="text-left px-4 py-3 font-semibold text-xs text-muted-foreground uppercase tracking-wide w-28">Status</th>
