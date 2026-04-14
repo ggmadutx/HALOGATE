@@ -85,6 +85,12 @@ const CARF_REQUIREMENTS = [
  { title: "Data Retention", description: "Maintain records for minimum 5 years after reporting" },
 ];
 
+const JURISDICTIONS = [
+  { code: "DE", name: "Germany", usersCount: 0, transactionsCount: 0, totalVolume: 0, templateStatus: "ready", submissionDeadline: "2026-01-31" },
+  { code: "FR", name: "France", usersCount: 0, transactionsCount: 0, totalVolume: 0, templateStatus: "ready", submissionDeadline: "2026-01-31" },
+  { code: "NL", name: "Netherlands", usersCount: 0, transactionsCount: 0, totalVolume: 0, templateStatus: "pending", submissionDeadline: "2026-01-31" }
+] as const;
+
 function StatusBadge({ status }: { status: AggregatedTransaction["status"] }) {
  const config = {
  complete: { bg: "bg-green-100 dark:bg-green-900/30", text: "text-green-700 dark:text-green-400", icon: CheckCircle, label: "Complete" },
@@ -132,9 +138,7 @@ export default function CARFTaxReporting() {
  const jurisdictions = carfData?.jurisdictions ?? [];
  const dataCollectionItems = carfData?.dataCollectionItems ?? [];
 
- const daysUntilDeadline = useMemo(() => {
- return differenceInDays(CARF_DEADLINE, new Date());
- }, []);
+ const daysUntilDeadline = differenceInDays(CARF_DEADLINE, new Date());
 
  const deadlineUrgency = daysUntilDeadline <= 30 ? "critical" : daysUntilDeadline <= 90 ? "warning" : "normal";
 
