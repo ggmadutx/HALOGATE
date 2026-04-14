@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-import { MandatoryRulesChecker } from "../server/services/mandatoryRulesChecker";
-import { logger } from "../server/logger";
+import { MandatoryRulesChecker } from "../server/services/mandatoryRulesChecker.ts";
+import { logger } from "../server/logger.ts";
 
 async function main() {
   logger.info("--- Starting Mandatory Rules Compliance Checker ---");
@@ -19,7 +19,7 @@ async function main() {
       logger.info("\nFailed Rules:");
       report.allChecks.filter(c => c.status === "fail").forEach(f => {
         logger.info(`- [${f.ruleId}] ${f.ruleName} (${f.severity} severity): ${f.details}`);
-        f.evidence.forEach(e => logger.info(`  * ${e}`));
+        f.evidence?.forEach(e => logger.info(`  * ${e}`));
       });
     }
     
@@ -27,7 +27,7 @@ async function main() {
       logger.info("\nWarnings:");
       report.allChecks.filter(c => c.status === "warning").forEach(w => {
         logger.info(`- [${w.ruleId}] ${w.ruleName} (${w.severity} severity): ${w.details}`);
-        w.evidence.forEach(e => logger.info(`  * ${e}`));
+        w.evidence?.forEach(e => logger.info(`  * ${e}`));
       });
     }
     process.exit(report.failed > 0 ? 1 : 0);
