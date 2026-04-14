@@ -138,7 +138,8 @@ export function ComplianceNerveCenter() {
       const days = differenceInDays(new Date(), new Date(item.uploadedAt));
       counts[getFreshnessState(days)]++;
     }
-    const total = evidenceItems.length;
+    const total = counts.fresh + counts.aging + counts.stale + counts.expired;
+    if (total === 0) return null;
     return { ...counts, total, freshPct: Math.round((counts.fresh / total) * 100), agingPct: Math.round((counts.aging / total) * 100), stalePct: Math.round((counts.stale / total) * 100), expiredPct: Math.round((counts.expired / total) * 100) };
   })() : null;
 

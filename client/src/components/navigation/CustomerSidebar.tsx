@@ -91,7 +91,6 @@ interface NavGroup {
 const quickAccessItems: NavItem[] = [
   { id: "today", title: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
   { id: "compliance-calendar", title: "Compliance Calendar", href: "/compliance-calendar", icon: CalendarDays },
-  { id: "implementation-roadmap", title: "Roadmap", href: "/implementation-roadmap", icon: Map },
 ];
 
 const sidebarNavGroups: NavGroup[] = [
