@@ -1,4 +1,5 @@
 import { useState } from "react";
+import React from "react";
 import { Link } from "wouter";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -20,45 +21,149 @@ import {
   Server,
   Handshake,
   ArrowRight,
-  UserCog
+  UserCog,
+  LayoutGrid
 } from "lucide-react";
 import { format } from "date-fns";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import type { User, AuditLog } from "@shared/schema";
+import { 
+  UserRole, 
+  FeatureKey, 
+  ROLE_DETAILS, 
+  ROLE_FEATURES, 
+  isShadowRole,
+  roleCanAccess
+} from "@shared/roleAccessMatrix";
 
-const rolePermissions: Record<string, { label: string; description: string; permissions: string[]; color: string }> = {
- admin: { label: "Administrator", description: "Full system control and user management", permissions: ["Full system access", "User management", "Key deletion", "Policy approval"], color: "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400" },
- compliance_officer: { label: "Compliance Officer", description: "Manages compliance programs and DSARs", permissions: ["DSAR processing", "Policy editing", "DPIA creation", "Training management"], color: "bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-400" },
- dpo: { label: "Data Protection Officer", description: "Privacy oversight and regulatory liaison", permissions: ["Privacy oversight", "Regulatory liaison", "DPIA approval", "Breach notification"], color: "bg-indigo-100 text-indigo-800 dark:bg-indigo-900/30 dark:text-indigo-400" },
- privacy_manager: { label: "Privacy Manager", description: "Manages privacy programs and vendor assessments", permissions: ["Privacy program management", "Policy creation", "Vendor assessments"], color: "bg-violet-100 text-violet-800 dark:bg-violet-900/30 dark:text-violet-400" },
- privacy_analyst: { label: "Privacy Analyst", description: "Conducts data mapping and impact assessments", permissions: ["Data mapping", "Impact assessments", "Compliance monitoring"], color: "bg-cyan-100 text-cyan-800 dark:bg-cyan-900/30 dark:text-cyan-400" },
- security_architect: { label: "Security Architect", description: "Technical security controls and assessments", permissions: ["Technical controls", "Security assessments", "Infrastructure review"], color: "bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400" },
- data_steward: { label: "Data Steward", description: "Manages data inventory and classification", permissions: ["Data inventory", "Classification", "Retention management"], color: "bg-teal-100 text-teal-800 dark:bg-teal-900/30 dark:text-teal-400" },
- executive_sponsor: { label: "Executive Sponsor", description: "Strategic oversight and budget approval", permissions: ["Strategic oversight", "Budget approval", "Executive reporting"], color: "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400" },
- auditor: { label: "Auditor", description: "Read-only access for audit purposes", permissions: ["Read-only access", "Audit log viewing", "Report generation"], color: "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400" },
- viewer: { label: "Viewer", description: "Basic viewing access to dashboards", permissions: ["Dashboard viewing", "Public policy access"], color: "bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-400" },
- halogate_admin: { label: "Halogate Admin", description: "Platform administration and tenant management", permissions: ["Platform administration", "Tenant management", "System configuration"], color: "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-400" },
- halogate_support: { label: "Halogate Support", description: "Customer support and escalation handling", permissions: ["Customer support", "Ticket management", "Escalations"], color: "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400" },
- reseller: { label: "Reseller Partner", description: "Partner portal and client management", permissions: ["Client management", "Commission tracking", "Partner portal"], color: "bg-pink-100 text-pink-800 dark:bg-pink-900/30 dark:text-pink-400" }};
+const customerRoles: UserRole[] = ["admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "security_architect", "data_steward", "executive_sponsor", "auditor", "viewer"];
+const platformRoles: UserRole[] = ["halogate_admin", "halogate_support"];
+const partnerRoles: UserRole[] = ["reseller"];
+const allRoles: UserRole[] = [...customerRoles, ...platformRoles, ...partnerRoles];
 
-const customerRoles = ["admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "security_architect", "data_steward", "executive_sponsor", "auditor", "viewer"];
-const platformRoles = ["halogate_admin", "halogate_support"];
-const partnerRoles = ["reseller"];
-const allRoles = [...customerRoles, ...platformRoles, ...partnerRoles];
+const FEATURE_DISPLAY_GROUPS: Record<string, FeatureKey[]> = {
+  "Dashboards": ["executive_dashboard", "reports_analytics", "benchmarks"],
+  "Privacy Ops": ["dsar_management", "consent_records", "data_inventory", "privacy_assessments", "incident_management"],
+  "Security & Tech": ["controls_library", "security_posture", "digital_signatures", "crypto_shredding", "integration_engine", "evidence_vault"],
+  "Blockchain": ["mica_compliance", "dora_resilience", "travel_rule", "vasp_network", "logic_traces", "smart_contract_audits"],
+  "Governance": ["soc2_readiness", "iso27001_gateway", "hipaa_compliance", "readiness_autopilot", "audit_manager", "regulatory_intel"]
+};
 
-const defaultRoleConfig = { label: "Unknown Role", description: "Unknown role type", permissions: ["Limited access"], color: "bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-400" };
+function RoleTable({ roles }: { roles: UserRole[] }) {
+  return (
+    <Table>
+      <TableHeader>
+        <TableRow>
+          <TableHead className="w-[180px]">Role</TableHead>
+          <TableHead className="w-[250px]">Description</TableHead>
+          <TableHead>Capabilities</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {roles && roles.length > 0 ? roles.map((role) => {
+          const config = ROLE_DETAILS[role];
+          const features = ROLE_FEATURES[role] || [];
+          return (
+            <TableRow key={role} data-testid={`row-role-${role}`}>
+              <TableCell>
+                <Badge variant="outline" className={`${config.color} border-0`}>{config.label}</Badge>
+              </TableCell>
+              <TableCell className="text-muted-foreground">{config.description}</TableCell>
+              <TableCell>
+                <div className="flex flex-wrap gap-1">
+                  {features.slice(0, 4).map((feat) => (
+                    <Badge key={feat} variant="secondary" className="text-[10px] font-normal uppercase tracking-wider">
+                      {feat.replace(/_/g, " ")}
+                    </Badge>
+                  ))}
+                  {features.length > 4 && (
+                    <Badge variant="ghost" className="text-[10px] text-muted-foreground italic">
+                      +{features.length - 4} more
+                    </Badge>
+                  )}
+                </div>
+              </TableCell>
+            </TableRow>
+          );
+        }) : (
+          <TableRow>
+            <TableCell colSpan={3} className="text-center py-8 text-muted-foreground">No roles found</TableCell>
+          </TableRow>
+        )}
+      </TableBody>
+    </Table>
+  );
+}
 
-function RoleTable({ roles }: { roles: string[] }) {
- return (
- <Table> <TableHeader><TableRow><TableHead className="w-[180px]">Role</TableHead><TableHead className="w-[250px]">Description</TableHead><TableHead>Key Permissions</TableHead></TableRow></TableHeader> <TableBody> {roles && roles.length > 0 ? roles.map((role) => {
- const config = rolePermissions[role] || defaultRoleConfig;
- return (
- <TableRow key={role} data-testid={`row-role-${role}`}> <TableCell><Badge variant="outline" className={`${config.color} border-0`}>{config.label}</Badge></TableCell> <TableCell className="text-muted-foreground">{config.description}</TableCell> <TableCell><div className="flex flex-wrap gap-1">{config.permissions.map((perm) => <Badge key={perm} variant="secondary" className="text-xs font-normal">{perm}</Badge>)}</div></TableCell> </TableRow> );
- }) : (
- <TableRow><TableCell colSpan={3} className="text-center py-8 text-muted-foreground">No roles found</TableCell></TableRow>
- )}
- </TableBody> </Table> );
+function PermissionMatrix() {
+  const displayRoles = [...customerRoles, ...platformRoles];
+  
+  return (
+    <div className="rounded-lg border bg-card">
+      <div className="overflow-x-auto">
+        <Table>
+          <TableHeader>
+            <TableRow className="bg-muted/50">
+              <TableHead className="sticky left-0 bg-background z-20 min-w-[200px] border-r">Feature Engine</TableHead>
+              {displayRoles.map(role => (
+                <TableHead key={role} className="text-center min-w-[120px] text-xs font-bold uppercase tracking-tighter">
+                  {ROLE_DETAILS[role].label.split(" ").pop()}
+                </TableHead>
+              ))}
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {Object.entries(FEATURE_DISPLAY_GROUPS).map(([groupName, features]) => (
+              <React.Fragment key={groupName}>
+                <TableRow className="bg-muted/30">
+                  <TableCell colSpan={displayRoles.length + 1} className="py-1 px-4 text-[10px] font-bold text-muted-foreground uppercase bg-muted/20 border-y">
+                    {groupName}
+                  </TableCell>
+                </TableRow>
+                {features.map(feature => (
+                  <TableRow key={feature} className="hover:bg-accent/50 transition-colors">
+                    <TableCell className="sticky left-0 bg-background z-10 border-r py-3 text-sm font-medium">
+                      {feature.replace(/_/g, " ")}
+                    </TableCell>
+                    {displayRoles.map(role => {
+                      const hasAccess = roleCanAccess(role, feature);
+                      return (
+                        <TableCell key={`${role}-${feature}`} className="text-center">
+                          {hasAccess ? (
+                            <div className="flex justify-center">
+                              <div className="h-2 w-2 rounded-full bg-primary shadow-[0_0_8px_rgba(var(--primary),0.5)]" title="Authorized" />
+                            </div>
+                          ) : (
+                            <span className="text-muted-foreground/30 text-[8px]">×</span>
+                          )}
+                        </TableCell>
+                      );
+                    })}
+                  </TableRow>
+                ))}
+              </React.Fragment>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
+      <div className="p-4 bg-muted/10 border-t flex items-center justify-between">
+        <div className="flex items-center gap-4 text-xs text-muted-foreground">
+          <div className="flex items-center gap-1.5">
+            <div className="h-2 w-2 rounded-full bg-primary" />
+            <span>Authorized Access</span>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <span className="text-muted-foreground/30">×</span>
+            <span>Restricted Access</span>
+          </div>
+        </div>
+        <p className="text-[10px] text-muted-foreground italic tracking-tight">
+          Permissions are enforced platform-wide via centralized Matrix Sync.
+        </p>
+      </div>
+    </div>
+  );
 }
 
 export default function AccessControl() {
@@ -75,26 +180,87 @@ export default function AccessControl() {
  onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["/api/users"] }); setEditUser(null); toast({ title: "Role Updated", description: "User role has been changed." }); },
  onError: () => toast({ title: "Error", description: "Failed to update user role. Admin access required.", variant: "destructive" })});
 
- const getInitials = (firstName?: string | null, lastName?: string | null) => {
- const first = firstName?.charAt(0) || "";
- const last = lastName?.charAt(0) || "";
- return (first + last).toUpperCase() || "U";
- };
+  const getInitials = (firstName?: string | null, lastName?: string | null) => {
+    const first = firstName?.charAt(0) || "";
+    const last = lastName?.charAt(0) || "";
+    return (first + last).toUpperCase() || "U";
+  };
 
- return (
- <div className="space-y-6"> <div> <h1 className="text-2xl font-semibold">Identity & Access Management</h1> <p className="text-muted-foreground mt-1">Role-based access control and team member</p> </div> <Dialog open={!!editUser} onOpenChange={(v) => { if (!v) setEditUser(null); }}> <DialogContent> <DialogHeader> <DialogTitle>Change User Role</DialogTitle> <DialogDescription>Update the role for {editUser?.firstName} {editUser?.lastName}</DialogDescription> </DialogHeader> <div> <Select value={selectedRole} onValueChange={setSelectedRole}> <SelectTrigger data-testid="select-new-role"><SelectValue placeholder="Select new role" /></SelectTrigger> <SelectContent> {allRoles.map(role => {
- const config = rolePermissions[role] || defaultRoleConfig;
- return <SelectItem key={role} value={role}>{config.label}</SelectItem>;
- })}
- </SelectContent> </Select> </div> <DialogFooter> <Button variant="outline" onClick={() => setEditUser(null)} data-testid="button-cancel-role">Cancel</Button> <Button onClick={() => editUser && changeRoleMutation.mutate({ userId: editUser.id, role: selectedRole })} disabled={!selectedRole || changeRoleMutation.isPending} data-testid="button-save-role"> {changeRoleMutation.isPending ? "Saving..." : "Update Role"}
- </Button> </DialogFooter> </DialogContent> </Dialog> <Card className="border-primary/50"> <CardHeader> <CardTitle className="flex items-center gap-2"><Shield className="h-5 w-5 text-primary" />Role-Based Access Control (RBAC)</CardTitle> <CardDescription>Access to the Linkability Table (wallet-to-identity</CardDescription> </CardHeader> <CardContent> <Tabs defaultValue="customer" className="w-full"> <TabsList className="mb-4"> <TabsTrigger value="customer" className="gap-2" data-testid="tab-customer-roles"><Building2 className="h-4 w-4" />Customer Roles ({customerRoles.length})</TabsTrigger> <TabsTrigger value="platform" className="gap-2" data-testid="tab-platform-roles"><Server className="h-4 w-4" />Platform Roles ({platformRoles.length})</TabsTrigger> <TabsTrigger value="partner" className="gap-2" data-testid="tab-partner-roles"><Handshake className="h-4 w-4" />Partner Roles ({partnerRoles.length})</TabsTrigger> </TabsList> <TabsContent value="customer"><div className="overflow-x-auto"><RoleTable roles={customerRoles} /></div></TabsContent> <TabsContent value="platform"><div className="overflow-x-auto"><RoleTable roles={platformRoles} /></div></TabsContent> <TabsContent value="partner"><div className="overflow-x-auto"><RoleTable roles={partnerRoles} /></div></TabsContent> </Tabs> </CardContent> </Card> <Card> <CardHeader> <CardTitle className="flex items-center gap-2"><Users className="h-5 w-5" />Team Members</CardTitle> <CardDescription>Users with access to the privacy</CardDescription> </CardHeader> <CardContent> {usersLoading ? (
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-2xl font-semibold">Identity & Access Management</h1>
+        <p className="text-muted-foreground mt-1">Role-based access control and team member management</p>
+      </div>
+
+      <Dialog open={!!editUser} onOpenChange={(v) => { if (!v) setEditUser(null); }}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Change User Role</DialogTitle>
+            <DialogDescription>Update the role for {editUser?.firstName} {editUser?.lastName}</DialogDescription>
+          </DialogHeader>
+          <div>
+            <Select value={selectedRole} onValueChange={setSelectedRole}>
+              <SelectTrigger data-testid="select-new-role"><SelectValue placeholder="Select new role" /></SelectTrigger>
+              <SelectContent>
+                {allRoles.map(role => {
+                  const config = ROLE_DETAILS[role as UserRole];
+                  return <SelectItem key={role} value={role}>{config?.label}</SelectItem>;
+                })}
+              </SelectContent>
+            </Select>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setEditUser(null)} data-testid="button-cancel-role">Cancel</Button>
+            <Button onClick={() => editUser && changeRoleMutation.mutate({ userId: editUser.id, role: selectedRole })} disabled={!selectedRole || changeRoleMutation.isPending} data-testid="button-save-role">
+              {changeRoleMutation.isPending ? "Saving..." : "Update Role"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Card className="border-primary/50">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2"><Shield className="h-5 w-5 text-primary" />Role-Based Access Control (RBAC)</CardTitle>
+          <CardDescription>Visualizing the global permission matrix and role boundaries</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Tabs defaultValue="matrix" className="w-full">
+            <TabsList className="mb-4">
+              <TabsTrigger value="matrix" className="gap-2" data-testid="tab-perm-matrix"><LayoutGrid className="h-4 w-4" />Permission Matrix</TabsTrigger>
+              <TabsTrigger value="customer" className="gap-2" data-testid="tab-customer-roles"><Building2 className="h-4 w-4" />Customer Roles ({customerRoles.length})</TabsTrigger>
+              <TabsTrigger value="platform" className="gap-2" data-testid="tab-platform-roles"><Server className="h-4 w-4" />Platform Roles ({platformRoles.length})</TabsTrigger>
+              <TabsTrigger value="partner" className="gap-2" data-testid="tab-partner-roles"><Handshake className="h-4 w-4" />Partner Roles ({partnerRoles.length})</TabsTrigger>
+            </TabsList>
+            <TabsContent value="matrix"><PermissionMatrix /></TabsContent>
+            <TabsContent value="customer"><div className="overflow-x-auto"><RoleTable roles={customerRoles} /></div></TabsContent>
+            <TabsContent value="platform"><div className="overflow-x-auto"><RoleTable roles={platformRoles} /></div></TabsContent>
+            <TabsContent value="partner"><div className="overflow-x-auto"><RoleTable roles={partnerRoles} /></div></TabsContent>
+          </Tabs>
+        </CardContent>
+      </Card> <Card> <CardHeader> <CardTitle className="flex items-center gap-2"><Users className="h-5 w-5" />Team Members</CardTitle> <CardDescription>Users with access to the privacy</CardDescription> </CardHeader> <CardContent> {usersLoading ? (
  <div className="space-y-4">{[1, 2, 3].map((i) => <Skeleton key={i} className="h-16 w-full" />)}</div> ) : users && users.length > 0 ? (
- <div className="overflow-x-auto"> <Table> <TableHeader><TableRow><TableHead>User</TableHead><TableHead>Email</TableHead><TableHead>Role</TableHead><TableHead>Joined</TableHead><TableHead>Actions</TableHead></TableRow></TableHeader> <TableBody> {users.map((user) => {
- const roleConfig = rolePermissions[user.role || "viewer"] || defaultRoleConfig;
- return (
- <TableRow key={user.id} data-testid={`row-user-${user.id}`}> <TableCell> <div className="flex items-center gap-3"> <Avatar className="h-8 w-8"><AvatarImage src={user.profileImageUrl || undefined} /><AvatarFallback className="text-xs">{getInitials(user.firstName, user.lastName)}</AvatarFallback></Avatar> <span className="font-medium">{user.firstName} {user.lastName}</span> </div> </TableCell> <TableCell className="text-muted-foreground">{user.email}</TableCell> <TableCell><Badge variant="outline" className={`${roleConfig.color} border-0`}>{roleConfig.label}</Badge></TableCell> <TableCell className="text-muted-foreground">{user.createdAt ? format(new Date(user.createdAt), "MMM d, yyyy") : "-"}</TableCell> <TableCell> <Button size="sm" variant="ghost" onClick={() => { setEditUser(user); setSelectedRole(user.role || "viewer"); }} data-testid={`button-edit-role-${user.id}`}> <UserCog className="h-4 w-4 mr-1" />Change Role
- </Button> </TableCell> </TableRow> );
- })}
+ <div className="overflow-x-auto"> <Table> <TableHeader><TableRow><TableHead>User</TableHead><TableHead>Email</TableHead><TableHead>Role</TableHead><TableHead>Joined</TableHead><TableHead>Actions</TableHead></TableRow></TableHeader> <TableBody>                {users.map((user) => {
+                  const roleConfig = ROLE_DETAILS[user.role as UserRole] || { label: "Unknown", color: "bg-gray-100" };
+                  return (
+                    <TableRow key={user.id} data-testid={`row-user-${user.id}`}>
+                      <TableCell>
+                        <div className="flex items-center gap-3">
+                          <Avatar className="h-8 w-8"><AvatarImage src={user.profileImageUrl || undefined} /><AvatarFallback className="text-xs">{getInitials(user.firstName, user.lastName)}</AvatarFallback></Avatar>
+                          <span className="font-medium">{user.firstName} {user.lastName}</span>
+                        </div>
+                      </TableCell>
+                      <TableCell className="text-muted-foreground">{user.email}</TableCell>
+                      <TableCell><Badge variant="outline" className={`${roleConfig.color} border-0`}>{roleConfig.label}</Badge></TableCell>
+                      <TableCell className="text-muted-foreground">{user.createdAt ? format(new Date(user.createdAt), "MMM d, yyyy") : "-"}</TableCell>
+                      <TableCell>
+                        <Button size="sm" variant="ghost" onClick={() => { setEditUser(user); setSelectedRole(user.role || "viewer"); }} data-testid={`button-edit-role-${user.id}`}>
+                          <UserCog className="h-4 w-4 mr-1" />Change Role
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
  </TableBody> </Table> </div> ) : (
  <div className="text-center py-12 text-muted-foreground"><Users className="h-12 w-12 mx-auto mb-3 opacity-50" /><p>No team members found</p></div> )}
  </CardContent> </Card> <Card> <CardHeader> <CardTitle className="flex items-center gap-2"><Key className="h-5 w-5" />Linkability Table Access Log</CardTitle> <CardDescription>Audit trail of who accessed the</CardDescription> </CardHeader> <CardContent> {logsLoading ? (

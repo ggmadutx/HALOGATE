@@ -12,7 +12,7 @@ const GriotAI = lazy(() => import("@/pages/ai/GriotAssistant"));
 const AIGovernance = lazy(() => import("@/pages/ai/AIGovernance"));
 const RegulatoryIntelligence = lazy(() => import("@/pages/regulatory/RegulatoryIntelligence"));
 
-export default function OperationsIntelligence() {
+export default function GriotIntelligence() {
   const [, setLocation] = useLocation();
   const [match, params] = useRoute("/ops/:tab?");
   const activeTab = params?.tab || "center";
@@ -41,8 +41,8 @@ export default function OperationsIntelligence() {
               <Activity className="h-6 w-6 text-purple-500" />
             </div>
             <div>
-              <h1 className="text-3xl font-bold tracking-tight text-foreground">Operations & Intelligence</h1>
-              <p className="text-muted-foreground">Griot co-pilot, automated oversight, and global regulatory radar</p>
+              <h1 className="text-3xl font-bold tracking-tight text-foreground">Griot Intelligence Hub</h1>
+              <p className="text-muted-foreground">Autonomous co-pilot, automated oversight, and global regulatory radar</p>
             </div>
           </div>
 

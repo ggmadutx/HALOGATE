@@ -65,6 +65,7 @@ import {
 import { SovereignIntelligenceCenter } from "@/components/dashboard/SovereignIntelligenceCenter";
 import { WorkflowModeActivator } from "@/components/dashboard/WorkflowContextPanel";
 import { MeshHealthWidget } from "@/components/dashboard/MeshHealthWidget";
+import { SovereignHealthPulse } from "@/components/dashboard/SovereignHealthPulse";
 
 const priorityLabels: Record<string, string> = {
  high: "High",
@@ -1201,6 +1202,7 @@ export default function Dashboard() {
         <div className="lg:col-span-3 space-y-4">
           <SmartRecommendations />
           <MeshHealthWidget />
+          <SovereignHealthPulse />
         </div>
         <div className="lg:col-span-2 space-y-4">
           <ProgressMilestone

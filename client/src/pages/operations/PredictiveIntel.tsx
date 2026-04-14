@@ -31,6 +31,9 @@ import {
 } from "lucide-react";
 import { format } from "date-fns";
 import type { PredictiveAlert, LifecycleTask } from "@shared/schema";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
+import { useMutation } from "@tanstack/react-query";
 
 interface RegulatoryPrediction {
   id: string;
@@ -56,9 +59,11 @@ interface LegislativeTrend {
 }
 
 interface PredictionStats {
-  activePredictions: number;
+  totalAlerts: number;
   confirmedAccuracy: number;
   criticalPredictions: number;
+  avgConfidence: number;
+  resolvedThisWeek: number;
 }
 
 const impactColors = {
@@ -89,11 +94,15 @@ const sentimentColors = {
 export default function PredictiveIntel() {
   const [jurisdictionFilter, setJurisdictionFilter] = useState<string>("all");
 
-  const { data: alertsData, isLoading: isLoadingAlerts, isError: isErrorAlerts } = useQuery<PredictiveAlert[]>({
+  const { data: alertsData, isLoading: isLoadingAlerts } = useQuery<PredictiveAlert[]>({
     queryKey: ["/api/predictive/alerts"]
   });
 
-  const { data: insightsData, isLoading: isLoadingInsights, isError: isErrorInsights } = useQuery<{
+  const { data: statsData, isLoading: isLoadingStats } = useQuery<any>({
+    queryKey: ["/api/predictive/stats"]
+  });
+
+  const { data: insightsData, isLoading: isLoadingInsights } = useQuery<{
     tasks: LifecycleTask[];
     summary: Record<string, number>;
   }>({
@@ -110,10 +119,11 @@ export default function PredictiveIntel() {
       confidenceScore: alert.predictionConfidence,
       impactAssessment: (alert.severity === "urgent" ? "critical" : alert.severity) as "critical" | "high" | "medium" | "low",
       description: alert.description || "",
-      affectedAreas: alert.affectedControls || [],
-      status: (alert.status === "new" ? "active" : "confirmed") as "active" | "confirmed" | "expired"
+      affectedControls: alert.affectedControls || [],
+      status: alert.status as "new" | "acknowledged" | "resolved",
+      isAutoHealed: insightsData?.tasks?.some(t => t.sourceEntityId === alert.id && t.automatedTask)
     }));
-  }, [alertsData]);
+  }, [alertsData, insightsData]);
 
   const trends = useMemo(() => {
     if (!insightsData?.tasks) return [];
@@ -130,13 +140,31 @@ export default function PredictiveIntel() {
   }, [insightsData]);
 
   const stats = useMemo<PredictionStats>(() => {
-    if (!predictions) return { activePredictions: 0, confirmedAccuracy: 94, criticalPredictions: 0 };
+    if (!statsData) return { totalAlerts: 0, confirmedAccuracy: 94, criticalPredictions: 0, avgConfidence: 0, resolvedThisWeek: 0 };
     return {
-      activePredictions: predictions.length,
-      confirmedAccuracy: 94, // Fixed benchmark for Halogate 2026 engine
-      criticalPredictions: predictions.filter(p => p.impactAssessment === "critical").length
+      totalAlerts: statsData.totalAlerts || 0,
+      confirmedAccuracy: statsData.overallAccuracy || 94,
+      criticalPredictions: statsData.alertsBySeverity?.critical || 0,
+      avgConfidence: statsData.avgConfidence || 0,
+      resolvedThisWeek: statsData.resolvedThisWeek || 0
     };
-  }, [predictions]);
+  }, [statsData]);
+
+  const { toast } = useToast();
+
+  const resolveMutation = useMutation({
+    mutationFn: async ({ id, isCorrect }: { id: string; isCorrect: boolean }) => {
+      await apiRequest("POST", `/api/predictive/alerts/${id}/resolve`, { isCorrect });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/predictive/alerts"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/predictive/stats"] });
+      toast({
+        title: "Feedback Recorded",
+        description: "Model accuracy has been updated based on your terminal feedback."
+      });
+    }
+  });
 
   const filteredPredictions = jurisdictionFilter === "all"
     ? predictions
@@ -159,7 +187,7 @@ export default function PredictiveIntel() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-muted-foreground">Active Predictions</p>
-                <p className="text-3xl font-bold">{stats.activePredictions}</p>
+                <p className="text-3xl font-bold">{stats.totalAlerts}</p>
               </div>
               <Target className="h-10 w-10 text-muted-foreground/30" />
             </div>
@@ -232,15 +260,22 @@ export default function PredictiveIntel() {
                   {filteredPredictions.map((prediction) => (
                     <div
                       key={prediction.id}
-                      className="p-4 rounded-md border"
+                      className={`p-4 rounded-md border ${prediction.status === 'resolved' ? 'opacity-60 grayscale-[0.5]' : ''}`}
                       data-testid={`prediction-${prediction.id}`}
                     >
                       <div className="flex items-start justify-between gap-2 mb-2">
-                        <div>
+                        <div className="flex flex-col gap-1">
                           <p className="font-medium">{prediction.framework}</p>
-                          <p className="text-sm text-muted-foreground flex items-center gap-1">
-                            <Globe className="h-3 w-3" /> {prediction.jurisdiction}
-                          </p>
+                          <div className="flex items-center gap-2">
+                            <p className="text-sm text-muted-foreground flex items-center gap-1">
+                              <Globe className="h-3 w-3" /> {prediction.jurisdiction}
+                            </p>
+                            {prediction.isAutoHealed && (
+                              <Badge className="bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300 border-none flex items-center gap-1">
+                                <Shield className="h-3 w-3" /> Autonomous Mitigation
+                              </Badge>
+                            )}
+                          </div>
                         </div>
                         <Badge className={impactColors[prediction.impactAssessment]} variant="outline">
                           {prediction.impactAssessment} impact
@@ -260,16 +295,42 @@ export default function PredictiveIntel() {
                         </div>
                       </div>
                       <Progress value={prediction.confidenceScore} className="h-2 mb-3" />
-                      <div className="flex flex-wrap gap-1">
-                        {prediction.affectedAreas.slice(0, 3).map((area) => (
-                          <Badge key={area} variant="secondary" className="text-xs">
-                            {area}
-                          </Badge>
-                        ))}
-                        {prediction.affectedAreas.length > 3 && (
-                          <Badge variant="outline" className="text-xs">
-                            +{prediction.affectedAreas.length - 3}
-                          </Badge>
+                      
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div className="flex flex-wrap gap-1">
+                          {prediction.affectedAreas.slice(0, 3).map((area) => (
+                            <Badge key={area} variant="secondary" className="text-xs">
+                              {area}
+                            </Badge>
+                          ))}
+                        </div>
+
+                        {prediction.status === 'new' && (
+                          <div className="flex items-center gap-2 ml-auto">
+                            <Button 
+                              size="sm" 
+                              variant="ghost" 
+                              className="text-xs h-8 text-red-500 hover:text-red-600 hover:bg-red-50"
+                              onClick={() => resolveMutation.mutate({ id: prediction.id, isCorrect: false })}
+                              disabled={resolveMutation.isPending}
+                            >
+                              Refute
+                            </Button>
+                            <Button 
+                              size="sm" 
+                              className="text-xs h-8 gap-1"
+                              onClick={() => resolveMutation.mutate({ id: prediction.id, isCorrect: true })}
+                              disabled={resolveMutation.isPending}
+                            >
+                              <CheckCircle className="h-3 w-3" /> Confirm & Resolve
+                            </Button>
+                          </div>
+                        )}
+                        
+                        {prediction.status === 'resolved' && (
+                          <div className="ml-auto flex items-center gap-1 text-xs text-green-600 font-medium">
+                            <CheckCircle className="h-4 w-4" /> Feedback Incorporated
+                          </div>
                         )}
                       </div>
                     </div>

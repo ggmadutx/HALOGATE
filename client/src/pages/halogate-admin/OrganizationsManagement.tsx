@@ -102,7 +102,31 @@ interface CreateOrgFormData {
   headquarters: string;
   subscriptionTier: string;
   description: string;
+  jurisdictions: string[];
+  regulations: string[];
 }
+
+const AVAILABLE_JURISDICTIONS = [
+  { id: "us", label: "United States" },
+  { id: "eu", label: "European Union" },
+  { id: "uk", label: "United Kingdom" },
+  { id: "nigeria", label: "Nigeria" },
+  { id: "south_africa", label: "South Africa" },
+  { id: "uae", label: "UAE (VARA)" },
+  { id: "singapore", label: "Singapore" },
+];
+
+const AVAILABLE_REGULATIONS = [
+  { id: "gdpr", label: "GDPR" },
+  { id: "ccpa", label: "CCPA/CPRA" },
+  { id: "mica", label: "MiCA" },
+  { id: "dora", label: "DORA" },
+  { id: "soc2", label: "SOC 2" },
+  { id: "hipaa", label: "HIPAA" },
+  { id: "iso27001", label: "ISO 27001" },
+  { id: "ndpa", label: "NDPA (Nigeria)" },
+  { id: "popia", label: "POPIA (South Africa)" },
+];
 
 export default function OrganizationsManagement() {
   const { toast } = useToast();
@@ -116,7 +140,9 @@ export default function OrganizationsManagement() {
     size: "",
     headquarters: "",
     subscriptionTier: "essentials",
-    description: ""
+    description: "",
+    jurisdictions: [],
+    regulations: []
   });
 
   const {
@@ -135,10 +161,9 @@ export default function OrganizationsManagement() {
 
   const createOrgMutation = useMutation({
     mutationFn: async (data: CreateOrgFormData) => {
+      // Logic: Preserve IDs unchanged, use form data for regions/regs
       return await apiRequest("POST", "/api/lifecycle/org-profiles", {
         ...data,
-        jurisdictions: ["united_states"],
-        regulations: ["gdpr", "ccpa"],
       });
     },
     onSuccess: () => {
@@ -356,6 +381,54 @@ export default function OrganizationsManagement() {
                       {SUBSCRIPTION_TIERS.map(t => <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>)}
                     </SelectContent>
                   </Select>
+                </div>
+              </div>
+
+              <div className="space-y-4">
+                <div className="space-y-2">
+                  <Label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/50">Jurisdictional Reach</Label>
+                  <div className="grid grid-cols-2 gap-2 p-3 rounded-xl bg-black/20 border border-border/50">
+                    {AVAILABLE_JURISDICTIONS.map((j) => (
+                      <div key={j.id} className="flex items-center space-x-2">
+                        <Checkbox 
+                          id={`jur-${j.id}`} 
+                          checked={formData.jurisdictions.includes(j.id)}
+                          onCheckedChange={(checked) => {
+                            if (checked) {
+                              setFormData(prev => ({ ...prev, jurisdictions: [...prev.jurisdictions, j.id] }));
+                            } else {
+                              setFormData(prev => ({ ...prev, jurisdictions: prev.jurisdictions.filter(id => id !== j.id) }));
+                            }
+                          }}
+                        />
+                        <Label htmlFor={`jur-${j.id}`} className="text-xs">{j.label}</Label>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <Label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/50">Regulatory Frameworks</Label>
+                  <ScrollArea className="h-32 p-3 rounded-xl bg-black/20 border border-border/50">
+                    <div className="grid grid-cols-2 gap-2">
+                      {AVAILABLE_REGULATIONS.map((r) => (
+                        <div key={r.id} className="flex items-center space-x-2">
+                          <Checkbox 
+                            id={`reg-${r.id}`} 
+                            checked={formData.regulations.includes(r.id)}
+                            onCheckedChange={(checked) => {
+                              if (checked) {
+                                setFormData(prev => ({ ...prev, regulations: [...prev.regulations, r.id] }));
+                              } else {
+                                setFormData(prev => ({ ...prev, regulations: prev.regulations.filter(id => id !== r.id) }));
+                              }
+                            }}
+                          />
+                          <Label htmlFor={`reg-${r.id}`} className="text-xs">{r.label}</Label>
+                        </div>
+                      ))}
+                    </div>
+                  </ScrollArea>
                 </div>
               </div>
             </div>

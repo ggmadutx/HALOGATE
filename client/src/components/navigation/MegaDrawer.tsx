@@ -27,10 +27,13 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
+import { useRoleAccess } from "@/hooks/use-role-access";
+import { FeatureKey } from "@shared/roleAccessMatrix";
 
 // Domain definitions with role-based filtering
 export interface Feature {
   id: string;
+  featureKey: FeatureKey;
   title: string;
   path: string;
   icon?: React.ElementType;
@@ -54,21 +57,18 @@ const privacyOperationsDomain: Domain = {
   id: "privacy-operations",
   title: "Privacy Operations",
   icon: Shield,
-  description: "Core privacy compliance features",
+  description: "Unified data governance and rights fulfillment",
   defaultExpanded: true,
-  roles: ["admin", "dpo", "privacy_manager", "privacy_analyst", "compliance_officer"],
+  roles: ["admin", "dpo", "privacy_manager", "compliance_officer"],
   features: [
-    { id: "dsar", title: "DSAR Management", path: "/dsar", icon: Shield },
-    { id: "consent-hub", title: "Consent Management", path: "/consent-hub", icon: Shield },
-    { id: "data-inventory", title: "Data Inventory", path: "/data-inventory", icon: Shield },
-    { id: "privacy-assessments", title: "Privacy Assessments", path: "/pia", icon: Shield },
-    { id: "incident-hub", title: "Incident Response & Breach Management", path: "/incident-hub", icon: Shield },
-    { id: "policies", title: "Policy Library", path: "/policies", icon: FileCheck },
-    { id: "training", title: "Training Portal", path: "/training", icon: GraduationCap },
-    { id: "geo-consent", title: "Geo-Consent Rules", path: "/consent-hub?tab=geo", icon: Shield },
-    { id: "data-discovery", title: "Data Discovery", path: "/data-discovery", icon: Shield },
-    { id: "ropa", title: "RoPA", path: "/ropa-generator", icon: Shield },
-    { id: "legal-basis", title: "Legal Basis", path: "/legal-basis-justification", icon: Scale },
+    { id: "dsar", featureKey: "dsar_management", title: "DSAR (Rights) Management", path: "/sovereign/rights", icon: Shield },
+    { id: "consent-records", featureKey: "consent_records", title: "Consent Records", path: "/sovereign/consent?tab=records", icon: Shield },
+    { id: "cookie-compliance", featureKey: "cookie_compliance", title: "Cookie Compliance", path: "/sovereign/consent?tab=platform", icon: Shield },
+    { id: "preference-center", featureKey: "preference_center", title: "Preference Center", path: "/sovereign/consent?tab=preferences", icon: Shield },
+    { id: "data-inventory", featureKey: "data_inventory", title: "Data Inventory", path: "/sovereign/inventory", icon: LayoutGrid },
+    { id: "privacy-assessments", featureKey: "privacy_assessments", title: "Privacy Assessments", path: "/privacy-assessments", icon: FileCheck },
+    { id: "incident-hub", featureKey: "incident_management", title: "Privacy Incidents", path: "/incidents", icon: Zap },
+    { id: "privacy-design", featureKey: "privacy_design", title: "Privacy by Design", path: "/sovereign/design", icon: Shield },
   ],
 };
 
@@ -77,74 +77,66 @@ const technicalSecurityDomain: Domain = {
   id: "technical-security",
   title: "Technical & Security",
   icon: Shield,
-  description: "Technical controls and security infrastructure",
+  description: "Technical controls and infrastructure security",
   roles: ["admin", "security_architect", "it_admin", "infosec_manager"],
   features: [
-    { id: "controls-library", title: "Controls Library", path: "/enterprise-controls", icon: Shield },
-    { id: "security-posture", title: "Security Posture", path: "/security-posture", icon: Shield },
-    { id: "data-discovery-tech", title: "Data Discovery", path: "/data-discovery", icon: Shield },
-    { id: "crypto-shredding", title: "Crypto-Shredding", path: "/crypto-shredding", icon: Key },
-    { id: "integration-hub", title: "Integrations", path: "/integration-hub", icon: Zap },
-    { id: "workflow-builder", title: "Workflow Builder", path: "/automation-hub?tab=workflows", icon: Zap },
-    { id: "vendor-risk", title: "Vendor Management", path: "/vendor-management", icon: Shield },
-    { id: "evidence-library", title: "Evidence Library", path: "/evidence-hub?tab=evidence-library", icon: FileCheck },
-    { id: "encryption", title: "Encryption", path: "/security-posture", icon: Key },
-    { id: "key-management", title: "Key Management", path: "/halogate-admin/kms", icon: Key },
-    { id: "access-control", title: "Access Control", path: "/access-control", icon: Shield },
-    { id: "webhooks", title: "Webhooks", path: "/webhooks", icon: Zap },
-    { id: "api-keys", title: "API Keys", path: "/api-keys", icon: Key },
+    { id: "controls-library", featureKey: "controls_library", title: "Controls Library", path: "/audit/risk-controls", icon: Shield },
+    { id: "security-posture", featureKey: "security_posture", title: "Security Posture", path: "/security-posture", icon: BarChart3 },
+    { id: "digital-signatures", featureKey: "digital_signatures", title: "Digital Signatures", path: "/signature-hub", icon: Key },
+    { id: "signature-requests", featureKey: "signature_requests", title: "Signature Requests", path: "/signature-hub?tab=pending", icon: FileCheck },
+    { id: "crypto-shredding", featureKey: "crypto_shredding", title: "Crypto-Shredding", path: "/crypto-shredding", icon: Key },
+    { id: "integration-hub", featureKey: "integration_engine", title: "Integration Engine", path: "/integration-hub", icon: Zap },
+    { id: "evidence-vault", featureKey: "evidence_vault", title: "Evidence Vault", path: "/audit/vault", icon: Shield },
   ],
 };
 
-// Domain 3: Blockchain & Digital Assets
+// Domain 3: Blockchain Compliance
 const blockchainDomain: Domain = {
   id: "blockchain-assets",
   title: "Blockchain & Digital Assets",
   icon: Key,
-  description: "Blockchain compliance and digital asset management",
+  description: "Crypto-native compliance and regulatory oversight",
   roles: ["admin", "blockchain_officer", "crypto_admin", "defi_manager"],
   features: [
-    { id: "blockchain-hub", title: "Blockchain Verification", path: "/evidence-hub?tab=blockchain-verification", icon: Key },
-    { id: "mica-compliance", title: "MiCA Compliance", path: "/mica-dora-hub", icon: Scale },
-    { id: "travel-rule", title: "Travel Rule & VASP", path: "/travel-rule", icon: Shield },
-    { id: "smart-contracts", title: "Smart Contract Audits", path: "/smart-contract-audit", icon: Shield },
+    { id: "mica-compliance", featureKey: "mica_compliance", title: "MiCA Compliance", path: "/market/mica-dora?tab=incidents", icon: Scale },
+    { id: "dora-resilience", featureKey: "dora_resilience", title: "DORA Resilience", path: "/market/mica-dora?tab=sla", icon: Shield },
+    { id: "travel-rule", featureKey: "travel_rule", title: "Travel Rule Gateway", path: "/travel-rule?tab=transfers", icon: Shield },
+    { id: "vasp-network", featureKey: "vasp_network", title: "VASP (Network) Connections", path: "/travel-rule?tab=connections", icon: Globe },
+    { id: "logic-traces", featureKey: "logic_traces", title: "Autonomous Oversight", path: "/market/mica-dora?tab=oversight", icon: Zap },
+    { id: "smart-contracts", featureKey: "smart_contract_audits", title: "Smart Contract Audits", path: "/smart-contract-audit", icon: FileCheck },
   ],
 };
 
-// Domain 4: Governance & Reporting
+// Domain 4: Governance & Audit
 const governanceReportingDomain: Domain = {
   id: "governance-reporting",
-  title: "Governance & Reporting",
+  title: "Governance & Audit",
   icon: BarChart3,
-  description: "Executive oversight and compliance reporting",
+  description: "Certification readiness and executive reporting",
   roles: ["admin", "ciso", "dpo", "executive", "auditor"],
   features: [
-    { id: "executive-dashboard", title: "Executive Dashboard", path: "/executive-dashboard", icon: BarChart3 },
-    { id: "health-score", title: "Health Score", path: "/compliance-scorecard", icon: BarChart3 },
-    { id: "audit-center", title: "Audit Center", path: "/evidence-hub?tab=audit-overview", icon: FileCheck },
-    { id: "certifications", title: "Certifications", path: "/certification-hub?tab=certification-tracking", icon: FileCheck },
-    { id: "regulatory-tracker", title: "Regulatory Tracker", path: "/compliance-calendar", icon: Scale },
-    { id: "reports", title: "Reports & Analytics", path: "/reports", icon: BarChart3 },
-    { id: "roadmap", title: "Program Roadmap", path: "/roadmap", icon: BarChart3 },
-    { id: "gap-analysis", title: "Gap Analysis", path: "/assessment-hub?tab=gap", icon: BarChart3 },
-    { id: "audit-preparation", title: "Audit Preparation", path: "/evidence-hub?tab=preparation", icon: FileCheck },
-    { id: "compliance-evidence", title: "Compliance Evidence", path: "/evidence-hub?tab=evidence-portal", icon: FileCheck },
+    { id: "soc2-readiness", featureKey: "soc2_readiness", title: "SOC 2 Readiness", path: "/audit/iso?tab=soc2", icon: FileCheck },
+    { id: "iso27001-gateway", featureKey: "iso27001_gateway", title: "ISO 27001 Gateway", path: "/audit/iso?tab=iso27001", icon: Shield },
+    { id: "hipaa-compliance", featureKey: "hipaa_compliance", title: "HIPAA Compliance", path: "/audit/iso?tab=hipaa", icon: Shield },
+    { id: "readiness-autopilot", featureKey: "readiness_autopilot", title: "Readiness Autopilot", path: "/audit/journeys", icon: Zap },
+    { id: "audit-manager", featureKey: "audit_manager", title: "Audit Manager", path: "/audit/manager", icon: FileCheck },
+    { id: "regulatory-intel", featureKey: "regulatory_intel", title: "Regulatory Intelligence", path: "/ops/intel", icon: Scale },
+    { id: "reports", featureKey: "reports_analytics", title: "Reports & Analytics", path: "/reports", icon: BarChart3 },
   ],
 };
 
-// Domain 5: Audit & Certification
-const auditCertificationDomain: Domain = {
-  id: "audit-certification",
-  title: "Audit & Certification",
-  icon: FileCheck,
-  description: "ISO 27001/27701 certification and audit management",
-  roles: ["admin", "dpo", "compliance_officer", "auditor", "ciso", "privacy_manager", "security_architect"],
+// Domain 5: Resources
+const resourcesDomain: Domain = {
+  id: "resources",
+  title: "Resources",
+  icon: GraduationCap,
+  description: "Educational content and compliance guidance",
+  roles: ["admin", "auditor", "compliance_officer", "dpo", "privacy_manager", "security_architect"],
   features: [
-    { id: "audit-hub", title: "Evidence & Audit", path: "/evidence-hub", icon: FileCheck },
-    { id: "certification-hub", title: "Certification Hub", path: "/certification-hub", icon: FileCheck },
-    { id: "evidence-hub", title: "Evidence Hub", path: "/evidence-hub", icon: Shield },
-    { id: "iso-27701-gap-analysis", title: "ISO 27701 Privacy Gap Analysis", path: "/iso-27701-gap-analysis", icon: Shield },
-    { id: "audit-report-builder", title: "Audit Report Builder", path: "/audit-report-builder", icon: FileCheck },
+    { id: "compliance-guides", featureKey: "compliance_guides", title: "Compliance Guides", path: "/guidance", icon: GraduationCap },
+    { id: "policy-templates", featureKey: "policy_templates", title: "Policy Templates", path: "/guidance", icon: FileCheck },
+    { id: "education-modules", featureKey: "education_modules", title: "Education Modules", path: "/training", icon: GraduationCap },
+    { id: "glossary", featureKey: "compliance_glossary", title: "Compliance Glossary", path: "/guidance", icon: FileCheck },
   ],
 };
 
@@ -154,7 +146,7 @@ const allDomains: Domain[] = [
   technicalSecurityDomain,
   blockchainDomain,
   governanceReportingDomain,
-  auditCertificationDomain,
+  resourcesDomain,
 ];
 
 interface MegaDrawerProps {
@@ -189,14 +181,17 @@ export function MegaDrawer({ open, onClose }: MegaDrawerProps) {
     }
   }, []);
 
-  // Filter domains by user role
+  const { can } = useRoleAccess();
+
+  // Filter domains and features by user role using the central matrix
   const filteredDomains = useMemo(() => {
-    return allDomains.filter((domain) => {
-      if (!domain.roles) return true; // Show if no role restriction
-      if (!user?.role) return false;
-      return domain.roles.includes(user.role);
-    });
-  }, [user]);
+    return allDomains
+      .map(domain => ({
+        ...domain,
+        features: domain.features.filter(feature => can(feature.featureKey))
+      }))
+      .filter(domain => domain.features.length > 0);
+  }, [can]);
 
   // Search functionality
   const searchResults = useMemo(() => {

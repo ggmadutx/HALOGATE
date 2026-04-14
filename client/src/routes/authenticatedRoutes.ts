@@ -6,7 +6,7 @@ const SovereignDataEngine = lazy(() => import("@/modules/SovereignDataEngine"));
 const AuditReadyWorkspace = lazy(() => import("@/modules/AuditReadyWorkspace"));
 const MarketAccessIntelligence = lazy(() => import("@/modules/MarketAccessIntelligence"));
 const TPRMHub = lazy(() => import("@/modules/TPRMHub"));
-const OperationsIntelligence = lazy(() => import("@/modules/OperationsIntelligence"));
+const GriotIntelligence = lazy(() => import("@/modules/GriotIntelligence"));
 const SystemEnterprise = lazy(() => import("@/modules/SystemEnterprise"));
 
 // --- CORE SYSTEM & NAVIGATION ---
@@ -100,7 +100,7 @@ export const authenticatedRoutes: RouteConfig[] = [
   { path: "/audit/:tab?", component: AuditReadyWorkspace, category: "authenticated", requiresAuth: true },
   { path: "/market/:tab?", component: MarketAccessIntelligence, category: "authenticated", requiresAuth: true },
   { path: "/tprm/:tab?", component: TPRMHub, category: "authenticated", requiresAuth: true },
-  { path: "/ops/:tab?", component: OperationsIntelligence, category: "authenticated", requiresAuth: true },
+  { path: "/ops/:tab?", component: GriotIntelligence, category: "authenticated", requiresAuth: true },
   { path: "/system/:tab?", component: SystemEnterprise, category: "authenticated", requiresAuth: true },
 
   // --- 2. GLOBAL NAVIGATION & CONTROL ---

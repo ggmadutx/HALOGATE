@@ -24,6 +24,7 @@ import {
   evidenceItems,
   vendorRegistry,
   dsarRequests,
+  orgProfiles,
 } from '@shared/schema';
 import { incidentRecords } from '@shared/schema-certification-gaps';
 import { eq, and, lt, lte, isNotNull, sql, or, ne, inArray } from 'drizzle-orm';
@@ -38,6 +39,7 @@ import {
   createStalledControlEscalationTask,
 } from '../services/phase2AutomationService';
 import { notifyOrg } from '../services/complianceNotificationService';
+import { sovereignResilienceService } from '../services/sovereignResilienceService';
 
 async function checkPolicyExpiration(): Promise<void> {
   const startTime = Date.now();
@@ -755,6 +757,32 @@ async function checkStalledIncidents(): Promise<void> {
   }
 }
 
+// Gap G: Epistemic Resilience — Autonomous drift detection and self-healing
+async function checkEpistemicResilience(): Promise<void> {
+  const startTime = Date.now();
+  logger.info('[ComplianceJobs:EpistemicResilience] Starting autonomous resonance scan');
+
+  try {
+    // Fetch all active org profiles
+    const profiles = await db.select({ id: orgProfiles.id }).from(orgProfiles);
+    
+    logger.info(`[ComplianceJobs:EpistemicResilience] Scanning ${profiles.length} organization(s) for compliance drift`);
+    
+    for (const profile of profiles) {
+      try {
+        await sovereignResilienceService.monitorDrift(profile.id);
+      } catch (err: any) {
+        logger.error(`[ComplianceJobs:EpistemicResilience] Scan failed for Org ${profile.id}:`, { error: err.message });
+      }
+    }
+
+    logger.info(`[ComplianceJobs:EpistemicResilience] Check complete in ${Date.now() - startTime}ms`);
+  } catch (error) {
+    logger.error('[ComplianceJobs:EpistemicResilience] Global scan failed', { error, durationMs: Date.now() - startTime });
+    throw error;
+  }
+}
+
 export function registerComplianceJobs(): void {
   logger.info('[ComplianceJobs] Registering compliance monitoring jobs with unified scheduler...');
 
@@ -907,6 +935,21 @@ export function registerComplianceJobs(): void {
     }
   );
 
+  registerScheduledJob(
+    'epistemic-resilience-scan',
+    '0 * * * *',
+    checkEpistemicResilience,
+    {
+      id: 'epistemic-resilience-scan',
+      description: 'Autonomous "Immune System" scan for epistemic decay and drift (hourly)',
+      priority: 'high',
+      category: 'resilience',
+      timeoutMs: 600000, // 10 minutes for global scan
+      retryOnFailure: true,
+      maxRetries: 3,
+    }
+  );
+
   logger.info('[ComplianceJobs] Compliance monitoring jobs registered:');
   logger.info('  - Policy Expiration Check: daily at 2:00 AM');
   logger.info('  - Training Overdue Check: daily at 2:15 AM (now with 7d+ escalation)');
@@ -918,4 +961,5 @@ export function registerComplianceJobs(): void {
   logger.info('  - Vendor Cert Expiry Check: daily at 5:00 AM [NEW]');
   logger.info('  - Stalled Incidents Check: daily at 4:45 AM [NEW]');
   logger.info('  - Evidence Expiry Warning: daily at 3:00 AM [NEW]');
+  logger.info('  - Epistemic Resilience Scan: Hourly [NEW]');
 }

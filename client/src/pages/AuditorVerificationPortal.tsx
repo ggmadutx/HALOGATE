@@ -12,8 +12,10 @@ import {
   ExternalLink,
   Fingerprint,
   RefreshCcw,
-  Zap
+  Zap,
+  Timer
 } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { 
   AreaChart, 
   Area, 
@@ -41,13 +43,38 @@ export default function AuditorVerificationPortal() {
   const [isVerifying, setIsVerifying] = useState(false);
 
   const { data: status } = useQuery({
-    queryKey: ["/api/compliance-enforcement/status"],
-    queryFn: () => apiRequest("GET", "/api/compliance-enforcement/status").then(res => res.json()),
+    queryKey: ["/api/compliance/affirmation-status"],
+    queryFn: () => apiRequest("GET", "/api/compliance/affirmation-status").then(res => res.json()),
   });
 
-  const runManualVerification = () => {
+  const { data: ledger, refetch: refetchLedger } = useQuery({
+    queryKey: ["/api/compliance/forensic-ledger"],
+    queryFn: () => apiRequest("GET", "/api/compliance/forensic-ledger").then(res => res.json()),
+  });
+
+  const { data: integrity } = useQuery({
+    queryKey: ["/api/compliance/ledger-integrity"],
+    queryFn: () => apiRequest("GET", "/api/compliance/ledger-integrity").then(res => res.json()),
+    enabled: false
+  });
+
+  const runManualVerification = async () => {
     setIsVerifying(true);
-    setTimeout(() => setIsVerifying(false), 2000);
+    try {
+      const response = await apiRequest("GET", "/api/compliance/ledger-integrity");
+      const result = await response.json();
+      
+      if (result.valid) {
+        import("@/hooks/use-toast").then(({ useToast }) => {
+          // Toast implementation would go here, simplified for now
+          console.log("Chain Integrity Verified:", result.totalVerified);
+        });
+      }
+    } catch (err) {
+      console.error("Verification failed", err);
+    } finally {
+      setTimeout(() => setIsVerifying(false), 2000);
+    }
   };
 
   return (
@@ -201,17 +228,52 @@ export default function AuditorVerificationPortal() {
                   <th className="px-6 py-4 font-mono">Timestamp</th>
                   <th className="px-6 py-4">Forensic Action</th>
                   <th className="px-6 py-4">Resource</th>
+                  <th className="px-6 py-4">Epistemic Freshness</th>
                   <th className="px-6 py-4 bg-black/20">Integrity Hash</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-800">
-                {[1, 2, 3, 4, 5].map((i) => (
-                  <tr key={i} className="hover:bg-slate-800/30 transition-colors">
-                    <td className="px-6 py-4 text-xs font-mono text-slate-500">2026-04-08 18:{10 + i}:42</td>
-                    <td className="px-6 py-4 font-medium text-slate-300">SOVEREIGN_ROOT_VERIFICATION</td>
-                    <td className="px-6 py-4 text-slate-400">core.governance</td>
+                {(ledger || []).map((entry: any) => (
+                  <tr key={entry.id} className="hover:bg-slate-800/30 transition-colors">
+                    <td className="px-6 py-4 text-xs font-mono text-slate-500">
+                      {new Date(entry.createdAt).toLocaleString()}
+                    </td>
+                    <td className="px-6 py-4">
+                      <div className="space-y-1">
+                        <p className="font-medium text-slate-300">{entry.action}</p>
+                        {entry.details?.citations && (
+                          <div className="flex gap-2">
+                            {entry.details.citations.map((c: any, idx: number) => (
+                              <Badge key={idx} variant="outline" className="text-[9px] bg-slate-800 border-slate-700">
+                                {c.article}
+                              </Badge>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    </td>
+                    <td className="px-6 py-4 text-xs text-slate-400">
+                      {entry.resourceType || "governance.reasoning"}
+                    </td>
+                    <td className="px-6 py-4">
+                      {entry.details?.freshnessStatus ? (
+                         <Badge 
+                           className={cn(
+                             "text-[9px] font-bold",
+                             entry.details.freshnessStatus === 'verified' && "bg-emerald-500/10 text-emerald-400 border-emerald-500/20",
+                             entry.details.freshnessStatus === 'stale' && "bg-amber-500/10 text-amber-400 border-amber-500/20",
+                             entry.details.freshnessStatus === 'expired' && "bg-red-500/10 text-red-400 border-red-500/20"
+                           )}
+                         >
+                           <Timer className="w-3 h-3 mr-1" />
+                           {entry.details.freshnessStatus.toUpperCase()}
+                         </Badge>
+                      ) : (
+                         <span className="text-[10px] text-slate-500 italic">Static Reference</span>
+                      )}
+                    </td>
                     <td className="px-6 py-4 font-mono text-[10px] text-cyan-500/70 bg-black/10">
-                      0x{Math.random().toString(16).substring(2, 18).toUpperCase()}...
+                      {entry.integrityHash?.substring(0, 16)}...
                     </td>
                   </tr>
                 ))}

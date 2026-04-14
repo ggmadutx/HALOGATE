@@ -881,6 +881,13 @@ export default function GlobalMarketAccessPage() {
   const [startedPathways, setStartedPathways] = useState<string[]>([]);
   const { toast } = useToast();
 
+  const { data: meshReadiness } = useQuery({
+    queryKey: ["/api/compliance/mesh-readiness"],
+    queryFn: () => apiRequest("GET", "/api/compliance/mesh-readiness").then(res => res.json()),
+  });
+
+  const readinessScore = meshReadiness?.scores?.overallMesh || 0;
+
   useEffect(() => {
     const params = new URLSearchParams(location.split("?")[1] || "");
     const tab = params.get("tab") || "overview";
@@ -921,7 +928,7 @@ export default function GlobalMarketAccessPage() {
             <Globe2 className="h-6 w-6 text-primary" />
             <h1 className="text-2xl font-bold" data-testid="text-page-title">Jurisdiction Mapper</h1>
             <Badge className="bg-emerald-100 text-emerald-700 dark:bg-emerald-900 dark:text-emerald-300">
-              40+ Jurisdictions
+              {readinessScore}% Mesh Readiness
             </Badge>
           </div>
           <p className="text-muted-foreground text-sm max-w-2xl">

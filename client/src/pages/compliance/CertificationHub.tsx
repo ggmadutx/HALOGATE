@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { useLocation } from "wouter";
+import { useTabUrl } from "@/hooks/use-tab-url";
 import { useToast } from "@/hooks/use-toast";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -984,9 +986,12 @@ function AuditIntegrityTab() {
 }
 
 export default function CertificationHub() {
+  const [location] = useLocation();
+  const [activeTab, handleTabChange] = useTabUrl(location, "soc2", ["soc2", "iso27001", "ca-ai", "hipaa"]);
+
   return (
     <div className="flex flex-col flex-1 min-h-0" data-testid="page-certification-hub">
-      <Tabs defaultValue="soc2" className="flex flex-col flex-1">
+      <Tabs value={activeTab} onValueChange={handleTabChange} className="flex flex-col flex-1">
         <div
           className="sticky top-0 z-20 bg-background/95 backdrop-blur border-b border-border overflow-x-auto shrink-0"
           style={{ scrollbarWidth: "none" }}

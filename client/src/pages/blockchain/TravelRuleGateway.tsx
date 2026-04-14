@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { useLocation } from "wouter";
+import { useTabUrl } from "@/hooks/use-tab-url";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -135,9 +137,10 @@ function DirectionBadge({ direction }: { direction: "inbound" | "outbound" }) {
 }
 
 export default function TravelRuleGateway() {
- const [activeTab, setActiveTab] = useState("transfers");
- const [statusFilter, setStatusFilter] = useState<string>("all");
- const [showOverview, setShowOverview] = useState(false);
+  const [location] = useLocation();
+  const [activeTab, setActiveTab] = useTabUrl(location, "transfers", ["transfers", "connections"]);
+  const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [showOverview, setShowOverview] = useState(false);
 
  const { data: transfersData, isLoading: transfersLoading, isError: transfersError } = useQuery<{ transfers: Transfer[]; total: number }>({
  queryKey: ["/api/travel-rule/transfers"]});

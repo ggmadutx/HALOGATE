@@ -10,7 +10,7 @@ const EvidenceHub = lazy(() => import("@/pages/audit/EvidenceHub"));
 const AssessmentHub = lazy(() => import("@/pages/compliance/AssessmentHub"));
 const ControlsLibrary = lazy(() => import("@/pages/compliance/ControlsLibrary"));
 const ComplianceAutopilot = lazy(() => import("@/pages/compliance/ComplianceAutopilotPage"));
-const CertificationHub = lazy(() => import("@/pages/audit/CertificationHub"));
+const CertificationHub = lazy(() => import("@/pages/compliance/CertificationHub"));
 const RemediationDashboard = lazy(() => import("@/pages/operations/RemediationDashboard"));
 
 export default function AuditReadyWorkspace() {

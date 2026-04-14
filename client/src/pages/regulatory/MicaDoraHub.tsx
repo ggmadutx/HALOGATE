@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTabUrl } from "@/hooks/use-tab-url";
 import { useLocation } from "wouter";
 import { GlossaryTerm } from "@/components/ui/GlossaryTerm";
 import { useQuery } from "@tanstack/react-query";
@@ -462,9 +463,9 @@ function OversightTab() {
 }
 
 export default function MicaDoraHub() {
- const [activeTab, setActiveTab] = useState("incidents");
- const [, setLocation] = useLocation();
- const { toast } = useToast();
+  const [location] = useLocation();
+  const [activeTab, setActiveTab] = useTabUrl(location, "incidents", ["incidents", "sla", "drills", "liaison", "readiness", "oversight"]);
+  const { toast } = useToast();
 
  const { data: stats, isLoading: statsLoading, isError: isErrorStats } = useQuery<DashboardStats>({
  queryKey: ["/api/mica-dora/incidents/stats"]});
@@ -515,7 +516,9 @@ export default function MicaDoraHub() {
  subtitle="Pending submissions"
  icon={Globe}
  variant={(stats?.pendingNcaNotifications || 0) > 0 ? "warning" : "default"}
- /> </div> <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4"> <TabsList className="grid w-full grid-cols-5" data-testid="hub-tabs"> <TabsTrigger value="incidents" data-testid="tab-incidents"> <AlertTriangle className="h-4 w-4 mr-2 hidden sm:inline" /> Incidents
+ /> </div>      <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
+        <TabsList className="grid w-full grid-cols-6" data-testid="hub-tabs">
+          <TabsTrigger value="incidents" data-testid="tab-incidents"> <AlertTriangle className="h-4 w-4 mr-2 hidden sm:inline" /> Incidents
  </TabsTrigger> <TabsTrigger value="sla" data-testid="tab-sla"> <Timer className="h-4 w-4 mr-2 hidden sm:inline" /> SLA Dashboard
  </TabsTrigger> <TabsTrigger value="drills" data-testid="tab-drills"> <TestTube className="h-4 w-4 mr-2 hidden sm:inline" /> Mock Drills
  </TabsTrigger> <TabsTrigger value="liaison" data-testid="tab-liaison"> <Users className="h-4 w-4 mr-2 hidden sm:inline" /> Liaison Hub

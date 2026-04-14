@@ -1,4 +1,5 @@
-import { Suspense } from "react";
+import { useState, Suspense } from "react";
+import { useLocation } from "wouter";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { BarChart3, FileText, Users, Cookie, Link2 } from "lucide-react";
 import { ErrorBoundary } from "@/components/ui/ErrorBoundary";
@@ -14,7 +15,8 @@ import { useTabUrl } from "@/hooks/use-tab-url";
 const VALID_TABS = ["overview", "records", "preferences", "platform", "orchestration"] as const;
 
 export default function ConsentHub() {
- const [activeTab, handleTabChange] = useTabUrl("/consent-hub", "overview", VALID_TABS);
+  const [location] = useLocation();
+  const [activeTab, handleTabChange] = useTabUrl(location, "overview", VALID_TABS);
 
  return (
  <div className="space-y-6" data-testid="page-consent-hub"> <div data-testid="header-consent-hub"> <h1 className="text-2xl font-semibold" data-testid="title-consent-hub"> Consent Hub
