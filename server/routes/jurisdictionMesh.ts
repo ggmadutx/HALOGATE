@@ -30,7 +30,7 @@ import {
   getCriticalEUAccessControls,
 } from "../compliance-controls/africa-eu-bridge";
 import { getMeshFrameworks, getAfricanBridgeFrameworks } from "../../shared/regulatoryData";
-import { TaxonomyService, type Jurisdiction } from "../services/TaxonomyService";
+import { TaxonomyService, type Jurisdiction } from "../services/taxonomyService";
 import { burnInTelemetryService } from "../services/burnInTelemetryService";
 import { logger } from "../logger";
 import { isAuthenticated } from "./shared/middleware";

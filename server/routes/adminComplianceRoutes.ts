@@ -1,6 +1,6 @@
 import type { Express, Request, Response } from "express";
 import { isAuthenticated, requireRole } from "./shared/middleware";
-import { GlobalComplianceService } from "../services/GlobalComplianceService";
+import { GlobalComplianceService } from "../services/globalComplianceService";
 import { logger } from "../logger";
 
 export function registerAdminComplianceRoutes(app: Express): void {

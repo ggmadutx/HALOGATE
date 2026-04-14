@@ -1,5 +1,5 @@
 import { Octokit } from "@octokit/rest";
-import { sovereignAffirmationService } from "../services/SovereignAffirmationService";
+import { sovereignAffirmationService } from "../services/sovereignAffirmationService";
 import { forensicLedgerService } from "../services/forensicLedgerService";
 import { logger } from "../logger";
 

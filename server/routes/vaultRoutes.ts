@@ -1,6 +1,6 @@
 
 import { Request, Response, Express } from "express";
-import { regulatoryRAGService } from "../services/RegulatoryRAGService";
+import { regulatoryRAGService } from "../services/regulatoryRAGService";
 import { isAuthenticated } from "./shared/middleware";
 import { logger } from "../logger";
 

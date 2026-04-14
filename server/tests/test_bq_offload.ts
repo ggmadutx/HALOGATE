@@ -1,4 +1,4 @@
-import { BigQueryOffloadService } from "../services/BigQueryOffloadService";
+import { BigQueryOffloadService } from "../services/bigQueryOffloadService";
 import { AuditLogService } from "../services/auditLogService";
 import { logger } from "../logger";
 

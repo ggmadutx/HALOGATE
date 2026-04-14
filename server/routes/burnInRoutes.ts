@@ -8,9 +8,9 @@ import { logger } from "../logger";
 import { burnInTelemetryService } from "../services/burnInTelemetryService";
 import { analyzeRegulatoryContent } from "../services/agentLLMService";
 import { reserveMonitoringService } from "../services/reserveMonitoringService";
-import { sovereignAuditService } from "../services/SovereignAuditService";
-import { sovereignReportPdfService } from "../services/SovereignReportPdfService";
-import { sovereignAffirmationService } from "../services/SovereignAffirmationService";
+import { sovereignAuditService } from "../services/sovereignAuditService";
+import { sovereignReportPdfService } from "../services/sovereignReportPdfService";
+import { sovereignAffirmationService } from "../services/sovereignAffirmationService";
 import { testnetAnchorService } from "../services/testnetAnchor";
 import { micaStressTestService } from "../services/micaStressTestService";
 

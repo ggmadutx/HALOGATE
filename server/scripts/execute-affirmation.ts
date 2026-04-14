@@ -1,4 +1,4 @@
-import { sovereignAffirmationService } from "../services/SovereignAffirmationService";
+import { sovereignAffirmationService } from "../services/sovereignAffirmationService";
 import { logger } from "../logger";
 
 /**

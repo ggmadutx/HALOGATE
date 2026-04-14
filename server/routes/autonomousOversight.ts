@@ -11,7 +11,7 @@ import { eq, and, desc, sql } from "drizzle-orm";
 import { isAuthenticated } from "../replit_integrations/auth";
 import { getSecureOrgProfileId } from "../lib/secureOrgProfile";
 import { logger } from "../logger";
-import { HistoricalAnalysisService } from "../services/HistoricalAnalysisService";
+import { HistoricalAnalysisService } from "../services/historicalAnalysisService";
 import { sovereignPulseService } from "../services/sovereignPulseService";
 import { auditLogs, orgProfiles, evidenceChainEntries, bitcoinAnchors } from "@shared/schema";
 

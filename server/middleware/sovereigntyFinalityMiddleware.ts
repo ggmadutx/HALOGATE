@@ -1,5 +1,5 @@
 import { Request, Response, NextFunction } from "express";
-import { sovereignAffirmationService } from "../services/SovereignAffirmationService";
+import { sovereignAffirmationService } from "../services/sovereignAffirmationService";
 import { logger } from "../logger";
 
 /**

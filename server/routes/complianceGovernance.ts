@@ -11,7 +11,7 @@ import { AuditLogService } from "../services/auditLogService";
 import { sendSuccess, sendError, sendCreated, sendNotFound, sendBadRequest, DATA_CLASSIFICATION_LEVELS, maskPII } from "../services/responseHelpers";
 import { logger } from "../logger";
 import { asyncHandler } from "../asyncHandler";
-import { institutionalAuditExporter } from "../services/InstitutionalAuditExporter";
+import { institutionalAuditExporter } from "../services/institutionalAuditExporter";
 
 const ALLOWED_ROLES = ["admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager"] as const;
 
