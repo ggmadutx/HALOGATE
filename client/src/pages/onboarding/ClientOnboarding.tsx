@@ -38,7 +38,13 @@ import {
   ChevronDown,
   BookOpen,
   Bot,
-  Zap
+  Zap,
+  Target,
+  TrendingUp,
+  Award,
+  Briefcase,
+  Cpu,
+  ChevronRight,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { ROLE_ACCESS_MATRIX, isShadowRole } from "@shared/roleAccessMatrix";
@@ -46,18 +52,94 @@ import type { ClientOnboardingChecklist } from "@shared/schema-onboarding";
 import confetti from "canvas-confetti";
 
 const STEP_DEFINITIONS = [
- { id: "org_profile", title: "Organization Profile", icon: Building2, description: "Tell us about your company and industry — this helps us tailor compliance requirements to your business context" },
- { id: "regulatory_scope", title: "Regulatory Scoping", icon: Scale, description: "Define which regulations apply to you. Operating in the EU? You need GDPR. Handling crypto? You need MICA/DORA. We'll identify all applicable requirements." },
- { id: "compliance_program", title: "Compliance Program Setup", icon: Shield, description: "Configure your compliance program to align with your regulations. This is your foundation for building and managing controls." },
+ { id: "org_profile", title: "Organization Profile", icon: Building2, description: "Tell us about your company and industry — this helps us tailor compliance requirements to your business context." },
+ { id: "regulatory_scope", title: "Regulatory Scoping", icon: Scale, description: "Define which regulations apply to you. Operating in the EU? You need GDPR. Handling crypto? You need MiCA/DORA. We'll identify all applicable requirements." },
+ { id: "compliance_program", title: "Compliance Program Setup", icon: Shield, description: "Describe where your compliance program stands today. This becomes your baseline — we build your roadmap from here." },
+ { id: "target_state", title: "Compliance Target State", icon: Target, description: "Define where you want to be. Choose your certification goals and target maturity so we can generate your compliance roadmap." },
  { id: "initial_assessment", title: "Risk Assessment", icon: AlertTriangle, description: "Quick assessment of your current compliance posture. We'll identify gaps and prioritize the most critical risks." },
  { id: "evidence_setup", title: "Evidence Setup", icon: FileCheck, description: "Set up where you'll collect evidence of compliance. This helps you demonstrate compliance to auditors and regulators." },
  { id: "team_setup", title: "Team Configuration", icon: Users, description: "Invite your team members and assign roles. Delegate compliance responsibilities so everyone knows their part." },
 ];
 
 const INDUSTRIES = [
- "Financial Services", "Healthcare", "Technology", "Blockchain / Crypto",
- "E-Commerce", "Manufacturing", "Education", "Government",
- "Telecommunications", "Energy", "Real Estate", "Legal Services",
+  // Traditional Enterprise
+  "Financial Services", "Banking", "Insurance", "Asset Management",
+  "Healthcare", "Pharmaceuticals", "Life Sciences",
+  "Technology", "Software / SaaS", "Managed Services / MSSP",
+  "Manufacturing", "Aerospace & Defense", "Automotive",
+  "Telecommunications", "Energy & Utilities", "Oil & Gas",
+  "Retail & E-Commerce", "Consumer Goods", "Hospitality & Travel",
+  "Real Estate", "Construction",
+  "Government & Public Sector", "Education", "Non-Profit",
+  "Legal Services", "Professional Services", "Accounting & Audit",
+  "Media & Entertainment", "Transportation & Logistics",
+  // Digital Asset / Fintech
+  "Blockchain / Crypto", "Digital Asset Exchange", "DeFi Protocol",
+  "NFT / Web3", "Stablecoin Issuer", "Crypto Custody",
+  "Payments / Fintech", "Lending & Credit", "Wealth Management",
+];
+
+const ORG_TYPES = [
+  {
+    value: "traditional_enterprise",
+    label: "Traditional Enterprise",
+    icon: Briefcase,
+    description: "Established business in finance, healthcare, tech, manufacturing, or another regulated industry.",
+    hint: "SOC 2, ISO 27001, HIPAA, PCI DSS — your path to customer trust and audit readiness.",
+  },
+  {
+    value: "digital_asset",
+    label: "Digital Asset / Crypto-Native",
+    icon: Cpu,
+    description: "Exchange, DeFi protocol, stablecoin issuer, VASP, or other blockchain-native business.",
+    hint: "MiCA, DORA, FSCA, FinCEN — your path to regulatory authorization and market access.",
+  },
+  {
+    value: "hybrid",
+    label: "Hybrid (Both)",
+    icon: TrendingUp,
+    description: "Traditional financial institution or tech company expanding into digital assets.",
+    hint: "You need both enterprise and crypto-native compliance tracks. We cover both.",
+  },
+];
+
+const CERTIFICATION_GOALS = [
+  // Enterprise-first (door-openers per the product vision)
+  { id: "soc2_type1", label: "SOC 2 Type I", category: "enterprise", description: "Point-in-time audit of your security controls — fastest path to enterprise trust." },
+  { id: "soc2_type2", label: "SOC 2 Type II", category: "enterprise", description: "12-month operational audit — required by most enterprise procurement teams." },
+  { id: "iso27001", label: "ISO 27001 Certification", category: "enterprise", description: "International standard for information security management systems." },
+  { id: "iso27701", label: "ISO 27701 Certification", category: "enterprise", description: "Privacy extension to ISO 27001 — demonstrates GDPR/CCPA alignment." },
+  { id: "hipaa_attestation", label: "HIPAA Attestation", category: "enterprise", description: "Required for any business handling US protected health information." },
+  { id: "pci_dss", label: "PCI DSS Compliance", category: "enterprise", description: "Mandatory for businesses storing, processing, or transmitting card data." },
+  { id: "nist_csf", label: "NIST CSF Alignment", category: "enterprise", description: "Widely required by US federal contractors and financial institutions." },
+  { id: "fedramp", label: "FedRAMP Authorization", category: "enterprise", description: "Required to sell cloud services to the US federal government." },
+  // Digital asset / regulatory
+  { id: "mica_casp", label: "MiCA CASP Authorization", category: "crypto", description: "EU authorization to operate as a Crypto-Asset Service Provider." },
+  { id: "dora_compliance", label: "DORA Compliance", category: "crypto", description: "EU digital operational resilience requirements for financial entities." },
+  { id: "fsca_license", label: "FSCA License (South Africa)", category: "crypto", description: "Authorization from South Africa's Financial Sector Conduct Authority." },
+  { id: "vasp_fincen", label: "FinCEN VASP Registration", category: "crypto", description: "US federal registration as a virtual asset service provider." },
+  { id: "genius_act", label: "GENIUS Act (Stablecoin)", category: "crypto", description: "US stablecoin compliance framework readiness." },
+  // Privacy
+  { id: "gdpr_readiness", label: "GDPR Readiness", category: "privacy", description: "Demonstrate compliance with EU General Data Protection Regulation." },
+  { id: "ccpa_cpra", label: "CCPA/CPRA Compliance", category: "privacy", description: "California Consumer Privacy Act compliance program." },
+  { id: "ndpa", label: "NDPA Compliance (Nigeria)", category: "privacy", description: "Nigeria Data Protection Act 2023 compliance." },
+];
+
+const BUSINESS_DRIVERS = [
+  { value: "customer_demand", label: "Customer / Procurement Requirement", description: "Enterprise customers are asking for evidence of compliance before signing contracts." },
+  { value: "regulatory_mandate", label: "Regulatory Mandate", description: "A regulator or licensing authority requires this of your business." },
+  { value: "investor_requirement", label: "Investor / Board Requirement", description: "Investors or the board have mandated a compliance program as part of growth." },
+  { value: "market_expansion", label: "New Market Entry", description: "You're entering a new geography or regulated market segment." },
+  { value: "incident_response", label: "Post-Incident Remediation", description: "Responding to a security incident, breach, or audit finding." },
+  { value: "competitive_differentiation", label: "Competitive Differentiation", description: "Compliance certifications are a sales advantage in your market." },
+  { value: "proactive", label: "Proactive Program Build", description: "Building the right foundation before it becomes urgent." },
+];
+
+const TARGET_MATURITY_LEVELS = [
+  { value: "basic", label: "Documented Baseline", description: "Policies written, key risks identified, basic controls in place." },
+  { value: "intermediate", label: "Audit-Ready Program", description: "Documented controls, regular reviews, ready for Type I audit." },
+  { value: "advanced", label: "Continuous Compliance", description: "Automated evidence, continuous monitoring, Type II / certification ready." },
+  { value: "optimized", label: "Optimized & Certified", description: "Fully certified, board-level reporting, proactive regulatory engagement." },
 ];
 
 const COMPANY_SIZES = [
@@ -284,44 +366,53 @@ const TEAM_ROLES = Object.entries(ROLE_ACCESS_MATRIX)
  }));
 
 interface StepData {
- org_profile: {
- companyName: string;
- industry: string;
- companySize: string;
- headquarters: string;
- handlesBlockchain: boolean;
- frameworks: string[];
- };
- regulatory_scope: {
- jurisdictions: string[];
- selectedFrameworks: string[];
- };
- compliance_program: {
- maturityLevel: string;
- priorityAreas: string[];
- timeline: string;
- };
- initial_assessment: {
- answers: Record<string, boolean | null>;
- };
- evidence_setup: {
- collectionMethod: string;
- integrations: string[];
- evidenceTypes: string[];
- };
- team_setup: {
- members: { name: string; email: string; role: string }[];
- notifications: { email: boolean; slack: boolean; inApp: boolean };
- };
+  org_profile: {
+    companyName: string;
+    industry: string;
+    companySize: string;
+    headquarters: string;
+    orgType: string;
+    handlesBlockchain: boolean;
+    frameworks: string[];
+  };
+  regulatory_scope: {
+    jurisdictions: string[];
+    selectedFrameworks: string[];
+  };
+  compliance_program: {
+    maturityLevel: string;
+    priorityAreas: string[];
+    timeline: string;
+  };
+  target_state: {
+    targetMaturityLevel: string;
+    certificationGoals: string[];
+    businessDriver: string;
+    targetTimeline: string;
+  };
+  initial_assessment: {
+    answers: Record<string, boolean | null>;
+  };
+  evidence_setup: {
+    collectionMethod: string;
+    integrations: string[];
+    evidenceTypes: string[];
+  };
+  team_setup: {
+    members: { name: string; email: string; role: string }[];
+    notifications: { email: boolean; slack: boolean; inApp: boolean };
+  };
 }
 
 const defaultStepData: StepData = {
- org_profile: { companyName: "", industry: "", companySize: "", headquarters: "", handlesBlockchain: false, frameworks: [] },
- regulatory_scope: { jurisdictions: [], selectedFrameworks: [] },
- compliance_program: { maturityLevel: "", priorityAreas: [], timeline: "" },
- initial_assessment: { answers: {} },
- evidence_setup: { collectionMethod: "", integrations: [], evidenceTypes: [] },
- team_setup: { members: [], notifications: { email: true, slack: false, inApp: true } }};
+  org_profile: { companyName: "", industry: "", companySize: "", headquarters: "", orgType: "", handlesBlockchain: false, frameworks: [] },
+  regulatory_scope: { jurisdictions: [], selectedFrameworks: [] },
+  compliance_program: { maturityLevel: "", priorityAreas: [], timeline: "" },
+  target_state: { targetMaturityLevel: "", certificationGoals: [], businessDriver: "", targetTimeline: "" },
+  initial_assessment: { answers: {} },
+  evidence_setup: { collectionMethod: "", integrations: [], evidenceTypes: [] },
+  team_setup: { members: [], notifications: { email: true, slack: false, inApp: true } },
+};
 
 interface ChecklistResponse {
  steps: ClientOnboardingChecklist[];
@@ -421,43 +512,52 @@ export default function ClientOnboarding() {
  const stepId = STEP_DEFINITIONS[index].id as keyof StepData;
  const data = stepData[stepId];
 
- switch (stepId) {
- case "org_profile": {
- const d = data as StepData["org_profile"];
- if (!d.companyName.trim()) return "Company name is required";
- if (!d.industry) return "Please select an industry";
- if (!d.companySize) return "Please select company size";
- return null;
- }
- case "regulatory_scope": {
- const d = data as StepData["regulatory_scope"];
- if (d.jurisdictions.length === 0) return "Please select at least one jurisdiction";
- if (d.selectedFrameworks.length === 0) return "Please select at least one framework";
- return null;
- }
- case "compliance_program": {
- const d = data as StepData["compliance_program"];
- if (!d.maturityLevel) return "Please select a maturity level";
- if (d.priorityAreas.length === 0) return "Please select at least one priority area";
- if (!d.timeline) return "Please select a timeline";
- return null;
- }
- case "initial_assessment": {
- const d = data as StepData["initial_assessment"];
- const answered = Object.values(d.answers).filter((v) => v !== null).length;
- if (answered < RISK_QUESTIONS.length) return "Please answer all risk assessment questions";
- return null;
- }
- case "evidence_setup": {
- const d = data as StepData["evidence_setup"];
- if (!d.collectionMethod) return "Please select an evidence collection method";
- if (d.evidenceTypes.length === 0) return "Please select at least one evidence type";
- return null;
- }
- case "team_setup":
- return null;
- }
- return null;
+  switch (stepId) {
+    case "org_profile": {
+      const d = data as StepData["org_profile"];
+      if (!d.companyName.trim()) return "Company name is required";
+      if (!d.industry) return "Please select an industry";
+      if (!d.companySize) return "Please select company size";
+      if (!d.orgType) return "Please select your organization type";
+      return null;
+    }
+    case "regulatory_scope": {
+      const d = data as StepData["regulatory_scope"];
+      if (d.jurisdictions.length === 0) return "Please select at least one jurisdiction";
+      if (d.selectedFrameworks.length === 0) return "Please select at least one framework";
+      return null;
+    }
+    case "compliance_program": {
+      const d = data as StepData["compliance_program"];
+      if (!d.maturityLevel) return "Please select your current maturity level";
+      if (d.priorityAreas.length === 0) return "Please select at least one priority area";
+      if (!d.timeline) return "Please select a timeline";
+      return null;
+    }
+    case "target_state": {
+      const d = data as StepData["target_state"];
+      if (!d.targetMaturityLevel) return "Please select your target maturity level";
+      if (d.certificationGoals.length === 0) return "Please select at least one certification goal";
+      if (!d.businessDriver) return "Please select your primary business driver";
+      if (!d.targetTimeline) return "Please select a target timeline";
+      return null;
+    }
+    case "initial_assessment": {
+      const d = data as StepData["initial_assessment"];
+      const answered = Object.values(d.answers).filter((v) => v !== null).length;
+      if (answered < RISK_QUESTIONS.length) return "Please answer all risk assessment questions";
+      return null;
+    }
+    case "evidence_setup": {
+      const d = data as StepData["evidence_setup"];
+      if (!d.collectionMethod) return "Please select an evidence collection method";
+      if (d.evidenceTypes.length === 0) return "Please select at least one evidence type";
+      return null;
+    }
+    case "team_setup":
+      return null;
+  }
+  return null;
  }, [stepData]);
 
  const saveCurrentStep = useCallback(async () => {
@@ -557,12 +657,14 @@ export default function ClientOnboarding() {
  <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center shrink-0"> <Icon className="w-5 h-5 text-primary" /> </div> );
  })()}
  <div> <CardTitle>{STEP_DEFINITIONS[currentStepIndex].title}</CardTitle> <CardDescription>{STEP_DEFINITIONS[currentStepIndex].description}</CardDescription> </div> </div> <Badge variant="outline" className="self-start mt-2"> Step {currentStepIndex + 1} of {STEP_DEFINITIONS.length}
- </Badge> </CardHeader> <CardContent className="space-y-6"> {currentStepIndex === 0 && <OrgProfileStep data={stepData.org_profile} update={(f, v) => updateStepField("org_profile", f, v)} toggle={(f, i) => toggleArrayItem("org_profile", f, i)} />}
- {currentStepIndex === 1 && <RegulatoryScopeStep data={stepData.regulatory_scope} orgData={stepData.org_profile} update={(f, v) => updateStepField("regulatory_scope", f, v)} toggle={(f, i) => toggleArrayItem("regulatory_scope", f, i)} />}
- {currentStepIndex === 2 && <ComplianceProgramStep data={stepData.compliance_program} update={(f, v) => updateStepField("compliance_program", f, v)} toggle={(f, i) => toggleArrayItem("compliance_program", f, i)} />}
- {currentStepIndex === 3 && <RiskAssessmentStep data={stepData.initial_assessment} update={(f, v) => updateStepField("initial_assessment", f, v)} />}
- {currentStepIndex === 4 && <EvidenceSetupStep data={stepData.evidence_setup} update={(f, v) => updateStepField("evidence_setup", f, v)} toggle={(f, i) => toggleArrayItem("evidence_setup", f, i)} />}
- {currentStepIndex === 5 && <TeamSetupStep data={stepData.team_setup} update={(f, v) => updateStepField("team_setup", f, v)} />}
+ </Badge> </CardHeader>          <CardContent className="space-y-6">
+            {currentStepIndex === 0 && <OrgProfileStep data={stepData.org_profile} update={(f, v) => updateStepField("org_profile", f, v)} toggle={(f, i) => toggleArrayItem("org_profile", f, i)} />}
+            {currentStepIndex === 1 && <RegulatoryScopeStep data={stepData.regulatory_scope} orgData={stepData.org_profile} update={(f, v) => updateStepField("regulatory_scope", f, v)} toggle={(f, i) => toggleArrayItem("regulatory_scope", f, i)} />}
+            {currentStepIndex === 2 && <ComplianceProgramStep data={stepData.compliance_program} update={(f, v) => updateStepField("compliance_program", f, v)} toggle={(f, i) => toggleArrayItem("compliance_program", f, i)} />}
+            {currentStepIndex === 3 && <TargetStateStep data={stepData.target_state} currentMaturity={stepData.compliance_program.maturityLevel} orgType={stepData.org_profile.orgType} selectedFrameworks={stepData.regulatory_scope.selectedFrameworks} update={(f, v) => updateStepField("target_state", f, v)} toggle={(f, i) => toggleArrayItem("target_state", f, i)} />}
+            {currentStepIndex === 4 && <RiskAssessmentStep data={stepData.initial_assessment} update={(f, v) => updateStepField("initial_assessment", f, v)} />}
+            {currentStepIndex === 5 && <EvidenceSetupStep data={stepData.evidence_setup} update={(f, v) => updateStepField("evidence_setup", f, v)} toggle={(f, i) => toggleArrayItem("evidence_setup", f, i)} />}
+            {currentStepIndex === 6 && <TeamSetupStep data={stepData.team_setup} update={(f, v) => updateStepField("team_setup", f, v)} />}
 
  <div className="flex items-center justify-between gap-3 pt-4 border-t flex-wrap"> <Button
  variant="outline"
@@ -589,41 +691,138 @@ export default function ClientOnboarding() {
 }
 
 function OrgProfileStep({ data, update, toggle }: {
- data: StepData["org_profile"];
- update: (f: keyof StepData["org_profile"], v: any) => void;
- toggle: (f: keyof StepData["org_profile"], i: string) => void;
+  data: StepData["org_profile"];
+  update: (f: keyof StepData["org_profile"], v: any) => void;
+  toggle: (f: keyof StepData["org_profile"], i: string) => void;
 }) {
- return (
- <div className="space-y-5"> <div className="grid grid-cols-1 md:grid-cols-2 gap-4"> <div className="space-y-2"> <Label htmlFor="companyName">Company Name *</Label> <Input
- id="companyName"
- value={data.companyName}
- onChange={(e) => update("companyName", e.target.value)}
- placeholder="Enter company name"
- data-testid="input-company-name"
- /> </div> <div className="space-y-2"> <Label htmlFor="headquarters">Headquarters Location</Label> <Input
- id="headquarters"
- value={data.headquarters}
- onChange={(e) => update("headquarters", e.target.value)}
- placeholder="City, Country"
- data-testid="input-headquarters"
- /> </div> </div> <div className="grid grid-cols-1 md:grid-cols-2 gap-4"> <div className="space-y-2"> <Label>Industry *</Label> <Select value={data.industry} onValueChange={(v) => update("industry", v)}> <SelectTrigger data-testid="select-industry"> <SelectValue placeholder="Select industry" /> </SelectTrigger> <SelectContent> {INDUSTRIES.map((ind) => (
- <SelectItem key={ind} value={ind}>{ind}</SelectItem> ))}
- </SelectContent> </Select> </div> <div className="space-y-2"> <Label>Company Size *</Label> <Select value={data.companySize} onValueChange={(v) => update("companySize", v)}> <SelectTrigger data-testid="select-company-size"> <SelectValue placeholder="Select company size" /> </SelectTrigger> <SelectContent> {COMPANY_SIZES.map((s) => (
- <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem> ))}
- </SelectContent> </Select> </div> </div> <div className="flex items-center gap-3 p-4 rounded-md bg-muted/50"> <Checkbox
- id="blockchain"
- checked={data.handlesBlockchain}
- onCheckedChange={(checked) => update("handlesBlockchain", !!checked)}
- data-testid="checkbox-blockchain"
- /> <Label htmlFor="blockchain" className="cursor-pointer"> We handle blockchain / crypto operations
- </Label> </div> <div className="space-y-3"> <Label>Primary Regulatory Frameworks</Label> <div className="grid grid-cols-1 md:grid-cols-2 gap-2"> {FRAMEWORKS.map((fw) => (
- <div key={fw.id} className="flex items-start gap-3 p-3 rounded-md bg-muted/30"> <Checkbox
- id={`fw-${fw.id}`}
- checked={data.frameworks.includes(fw.id)}
- onCheckedChange={() => toggle("frameworks", fw.id)}
- data-testid={`checkbox-framework-${fw.id}`}
- /> <Label htmlFor={`fw-${fw.id}`} className="cursor-pointer"> <div className="font-medium text-sm">{fw.label}</div> <div className="text-xs text-muted-foreground">{fw.description}</div> </Label> </div> ))}
- </div> </div> </div> );
+  return (
+    <div className="space-y-6">
+      <div className="space-y-3">
+        <Label className="text-base font-semibold">Organization Type *</Label>
+        <p className="text-sm text-muted-foreground">This shapes your entire compliance journey — enterprise, crypto-native, or both.</p>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+          {ORG_TYPES.map((ot) => {
+            const Icon = ot.icon;
+            const selected = data.orgType === ot.value;
+            return (
+              <button
+                key={ot.value}
+                type="button"
+                onClick={() => update("orgType", ot.value)}
+                data-testid={`button-org-type-${ot.value}`}
+                className={`text-left p-4 rounded-lg border-2 transition-all space-y-2 ${
+                  selected
+                    ? "border-primary bg-primary/5 shadow-sm"
+                    : "border-border bg-muted/20 hover:border-primary/50"
+                }`}
+              >
+                <div className="flex items-center gap-2">
+                  <Icon className={`h-5 w-5 ${selected ? "text-primary" : "text-muted-foreground"}`} />
+                  <span className="font-semibold text-sm">{ot.label}</span>
+                </div>
+                <p className="text-xs text-muted-foreground leading-relaxed">{ot.description}</p>
+                {selected && (
+                  <p className="text-xs font-medium text-primary border-t border-primary/20 pt-2 mt-2">{ot.hint}</p>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="space-y-2">
+          <Label htmlFor="companyName">Company Name *</Label>
+          <Input
+            id="companyName"
+            value={data.companyName}
+            onChange={(e) => update("companyName", e.target.value)}
+            placeholder="Enter company name"
+            data-testid="input-company-name"
+          />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="headquarters">Headquarters Location</Label>
+          <Input
+            id="headquarters"
+            value={data.headquarters}
+            onChange={(e) => update("headquarters", e.target.value)}
+            placeholder="City, Country"
+            data-testid="input-headquarters"
+          />
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="space-y-2">
+          <Label>Industry *</Label>
+          <Select value={data.industry} onValueChange={(v) => update("industry", v)}>
+            <SelectTrigger data-testid="select-industry">
+              <SelectValue placeholder="Select industry" />
+            </SelectTrigger>
+            <SelectContent>
+              {INDUSTRIES.map((ind) => (
+                <SelectItem key={ind} value={ind}>{ind}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+        <div className="space-y-2">
+          <Label>Company Size *</Label>
+          <Select value={data.companySize} onValueChange={(v) => update("companySize", v)}>
+            <SelectTrigger data-testid="select-company-size">
+              <SelectValue placeholder="Select company size" />
+            </SelectTrigger>
+            <SelectContent>
+              {COMPANY_SIZES.map((s) => (
+                <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+
+      {(data.orgType === "digital_asset" || data.orgType === "hybrid") && (
+        <div className="flex items-center gap-3 p-4 rounded-md bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800">
+          <Checkbox
+            id="blockchain"
+            checked={data.handlesBlockchain}
+            onCheckedChange={(checked) => update("handlesBlockchain", !!checked)}
+            data-testid="checkbox-blockchain"
+          />
+          <Label htmlFor="blockchain" className="cursor-pointer text-sm">
+            We operate blockchain nodes, smart contracts, or on-chain transactions
+          </Label>
+        </div>
+      )}
+
+      <div className="space-y-3">
+        <Label>Known Frameworks (optional — we'll refine these in the next step)</Label>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+          {FRAMEWORKS.filter((fw) =>
+            data.orgType === "digital_asset"
+              ? fw.category === "regulatory" || fw.category === "financial"
+              : data.orgType === "traditional_enterprise"
+              ? fw.category === "security" || fw.category === "privacy"
+              : true
+          ).map((fw) => (
+            <div key={fw.id} className="flex items-start gap-3 p-3 rounded-md bg-muted/30">
+              <Checkbox
+                id={`fw-${fw.id}`}
+                checked={data.frameworks.includes(fw.id)}
+                onCheckedChange={() => toggle("frameworks", fw.id)}
+                data-testid={`checkbox-framework-${fw.id}`}
+              />
+              <Label htmlFor={`fw-${fw.id}`} className="cursor-pointer">
+                <div className="font-medium text-sm">{fw.label}</div>
+                <div className="text-xs text-muted-foreground">{fw.description}</div>
+              </Label>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
 }
 
 function RegulatoryScopeStep({ data, orgData, update, toggle }: {
@@ -773,6 +972,281 @@ function EvidenceSetupStep({ data, update, toggle }: {
  data-testid={`checkbox-evidence-${et.toLowerCase().replace(/\s+/g, "-")}`}
  /> <Label htmlFor={`et-${et}`} className="cursor-pointer text-sm">{et}</Label> </div> ))}
  </div> </div> </div> );
+}
+
+const MATURITY_RANK: Record<string, number> = {
+  starting_fresh: 0, basic: 1, intermediate: 2, advanced: 3, optimized: 4,
+};
+
+function TargetStateStep({ data, currentMaturity, orgType, selectedFrameworks, update, toggle }: {
+  data: StepData["target_state"];
+  currentMaturity: string;
+  orgType: string;
+  selectedFrameworks: string[];
+  update: (f: keyof StepData["target_state"], v: any) => void;
+  toggle: (f: keyof StepData["target_state"], i: string) => void;
+}) {
+  const currentRank = MATURITY_RANK[currentMaturity] ?? 0;
+  const targetRank = MATURITY_RANK[data.targetMaturityLevel] ?? -1;
+  const gapLevels = targetRank > currentRank ? targetRank - currentRank : 0;
+
+  const recommendedCerts = CERTIFICATION_GOALS.filter((c) => {
+    if (orgType === "traditional_enterprise") return c.category === "enterprise" || c.category === "privacy";
+    if (orgType === "digital_asset") return c.category === "crypto" || c.category === "privacy";
+    return true;
+  });
+  const otherCerts = CERTIFICATION_GOALS.filter((c) => !recommendedCerts.includes(c));
+
+  const timelineOptions = [
+    { value: "6_months", label: "6 Months", note: "Aggressive — best for SOC 2 Type I or single framework" },
+    { value: "12_months", label: "12 Months", note: "Standard — achievable for most certification programs" },
+    { value: "18_months", label: "18 Months", note: "Deliberate — appropriate for ISO 27001 or multi-framework" },
+    { value: "24_months", label: "24+ Months", note: "Long-horizon — multi-certification or CASP authorization track" },
+  ];
+
+  return (
+    <div className="space-y-7">
+      <div className="space-y-3">
+        <Label className="text-base font-semibold">Target Maturity Level *</Label>
+        <p className="text-sm text-muted-foreground">
+          {currentMaturity
+            ? `Your current baseline is "${MATURITY_LEVELS.find((m) => m.value === currentMaturity)?.label || currentMaturity}". Where do you want to be?`
+            : "Define where you want your compliance program to be."}
+        </p>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          {TARGET_MATURITY_LEVELS.map((level, idx) => {
+            const selected = data.targetMaturityLevel === level.value;
+            const isCurrent = level.value === currentMaturity;
+            const rank = MATURITY_RANK[level.value] ?? idx;
+            const isBelowCurrent = rank <= currentRank && currentMaturity;
+            return (
+              <button
+                key={level.value}
+                type="button"
+                onClick={() => !isBelowCurrent && update("targetMaturityLevel", level.value)}
+                data-testid={`button-target-maturity-${level.value}`}
+                className={`text-left p-4 rounded-lg border-2 transition-all space-y-1 ${
+                  selected
+                    ? "border-primary bg-primary/5"
+                    : isBelowCurrent
+                    ? "border-border bg-muted/10 opacity-40 cursor-not-allowed"
+                    : "border-border bg-muted/20 hover:border-primary/50 cursor-pointer"
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-semibold text-sm">{level.label}</span>
+                  <div className="flex gap-1">
+                    {isCurrent && <Badge variant="secondary" className="text-xs">Current</Badge>}
+                    {selected && <Badge className="text-xs">Target</Badge>}
+                  </div>
+                </div>
+                <p className="text-xs text-muted-foreground">{level.description}</p>
+              </button>
+            );
+          })}
+        </div>
+        {data.targetMaturityLevel && currentMaturity && gapLevels > 0 && (
+          <div className="flex items-center gap-2 p-3 rounded-md bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800">
+            <TrendingUp className="h-4 w-4 text-blue-600 dark:text-blue-400 shrink-0" />
+            <p className="text-sm text-blue-800 dark:text-blue-300">
+              <span className="font-medium">Gap: {gapLevels} maturity level{gapLevels > 1 ? "s" : ""}.</span>{" "}
+              We'll build a phased roadmap from your current baseline to this target.
+            </p>
+          </div>
+        )}
+        {data.targetMaturityLevel && currentMaturity && gapLevels === 0 && (
+          <div className="flex items-center gap-2 p-3 rounded-md bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800">
+            <Check className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+            <p className="text-sm text-emerald-800 dark:text-emerald-300">
+              <span className="font-medium">Maintaining and optimizing</span> — your target is to sustain your current level. We'll focus on evidence automation and continuous improvement.
+            </p>
+          </div>
+        )}
+      </div>
+
+      <div className="space-y-3">
+        <Label className="text-base font-semibold">Certification Goals *</Label>
+        <p className="text-sm text-muted-foreground">
+          Choose which certifications or regulatory authorizations you are working toward.
+          {orgType === "traditional_enterprise" && " Enterprise certifications are shown first based on your organization type."}
+          {orgType === "digital_asset" && " Regulatory authorizations are shown first based on your organization type."}
+        </p>
+
+        {recommendedCerts.length > 0 && (
+          <div className="space-y-2">
+            <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground flex items-center gap-1">
+              <Award className="h-3 w-3" /> Recommended for your org type
+            </p>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+              {recommendedCerts.map((cert) => (
+                <div
+                  key={cert.id}
+                  className={`flex items-start gap-3 p-3 rounded-md border transition-colors ${
+                    data.certificationGoals.includes(cert.id)
+                      ? "border-primary/40 bg-primary/5"
+                      : "border-transparent bg-muted/30"
+                  }`}
+                >
+                  <Checkbox
+                    id={`cert-${cert.id}`}
+                    checked={data.certificationGoals.includes(cert.id)}
+                    onCheckedChange={() => toggle("certificationGoals", cert.id)}
+                    data-testid={`checkbox-cert-${cert.id}`}
+                  />
+                  <Label htmlFor={`cert-${cert.id}`} className="cursor-pointer">
+                    <div className="font-medium text-sm">{cert.label}</div>
+                    <div className="text-xs text-muted-foreground">{cert.description}</div>
+                  </Label>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {otherCerts.length > 0 && (
+          <Accordion type="single" collapsible className="w-full">
+            <AccordionItem value="other-certs">
+              <AccordionTrigger className="text-sm text-muted-foreground">
+                Show additional certifications & authorizations
+              </AccordionTrigger>
+              <AccordionContent>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-2 pt-2">
+                  {otherCerts.map((cert) => (
+                    <div
+                      key={cert.id}
+                      className={`flex items-start gap-3 p-3 rounded-md border transition-colors ${
+                        data.certificationGoals.includes(cert.id)
+                          ? "border-primary/40 bg-primary/5"
+                          : "border-transparent bg-muted/30"
+                      }`}
+                    >
+                      <Checkbox
+                        id={`cert-other-${cert.id}`}
+                        checked={data.certificationGoals.includes(cert.id)}
+                        onCheckedChange={() => toggle("certificationGoals", cert.id)}
+                        data-testid={`checkbox-cert-other-${cert.id}`}
+                      />
+                      <Label htmlFor={`cert-other-${cert.id}`} className="cursor-pointer">
+                        <div className="font-medium text-sm">{cert.label}</div>
+                        <div className="text-xs text-muted-foreground">{cert.description}</div>
+                      </Label>
+                    </div>
+                  ))}
+                </div>
+              </AccordionContent>
+            </AccordionItem>
+          </Accordion>
+        )}
+      </div>
+
+      <div className="space-y-3">
+        <Label className="text-base font-semibold">Primary Business Driver *</Label>
+        <p className="text-sm text-muted-foreground">What's driving this compliance program right now? This helps us prioritize the roadmap.</p>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+          {BUSINESS_DRIVERS.map((driver) => (
+            <button
+              key={driver.value}
+              type="button"
+              onClick={() => update("businessDriver", driver.value)}
+              data-testid={`button-driver-${driver.value}`}
+              className={`text-left p-4 rounded-lg border-2 transition-all space-y-1 ${
+                data.businessDriver === driver.value
+                  ? "border-primary bg-primary/5"
+                  : "border-border bg-muted/20 hover:border-primary/50"
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-semibold text-sm">{driver.label}</span>
+                {data.businessDriver === driver.value && <Check className="h-4 w-4 text-primary shrink-0" />}
+              </div>
+              <p className="text-xs text-muted-foreground">{driver.description}</p>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="space-y-3">
+        <Label className="text-base font-semibold">Target Timeline *</Label>
+        <p className="text-sm text-muted-foreground">When do you need to achieve your certification goals?</p>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          {timelineOptions.map((t) => (
+            <button
+              key={t.value}
+              type="button"
+              onClick={() => update("targetTimeline", t.value)}
+              data-testid={`button-target-timeline-${t.value}`}
+              className={`text-left p-4 rounded-lg border-2 transition-all space-y-1 ${
+                data.targetTimeline === t.value
+                  ? "border-primary bg-primary/5"
+                  : "border-border bg-muted/20 hover:border-primary/50"
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-semibold text-sm">{t.label}</span>
+                {data.targetTimeline === t.value && <Check className="h-4 w-4 text-primary shrink-0" />}
+              </div>
+              <p className="text-xs text-muted-foreground">{t.note}</p>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {data.targetMaturityLevel && data.certificationGoals.length > 0 && data.businessDriver && data.targetTimeline && (
+        <div className="p-5 rounded-xl border-2 border-primary/20 bg-primary/5 space-y-4">
+          <div className="flex items-center gap-2">
+            <Target className="h-5 w-5 text-primary" />
+            <h3 className="font-bold text-sm text-primary">Your Compliance Roadmap Preview</h3>
+          </div>
+          <div className="space-y-3">
+            <div className="flex items-start gap-3">
+              <div className="w-6 h-6 rounded-full bg-muted flex items-center justify-center shrink-0 mt-0.5">
+                <span className="text-xs font-bold text-muted-foreground">1</span>
+              </div>
+              <div>
+                <p className="text-sm font-semibold">Baseline & Gap Analysis</p>
+                <p className="text-xs text-muted-foreground">Halogate maps your current state against selected frameworks and generates your gap register.</p>
+              </div>
+            </div>
+            <div className="flex items-start gap-3">
+              <div className="w-6 h-6 rounded-full bg-muted flex items-center justify-center shrink-0 mt-0.5">
+                <span className="text-xs font-bold text-muted-foreground">2</span>
+              </div>
+              <div>
+                <p className="text-sm font-semibold">Policy & Control Generation</p>
+                <p className="text-xs text-muted-foreground">
+                  Auto-generate policies and controls for{" "}
+                  {data.certificationGoals
+                    .slice(0, 3)
+                    .map((id) => CERTIFICATION_GOALS.find((c) => c.id === id)?.label)
+                    .filter(Boolean)
+                    .join(", ")}
+                  {data.certificationGoals.length > 3 ? ` +${data.certificationGoals.length - 3} more` : ""}.
+                </p>
+              </div>
+            </div>
+            <div className="flex items-start gap-3">
+              <div className="w-6 h-6 rounded-full bg-muted flex items-center justify-center shrink-0 mt-0.5">
+                <span className="text-xs font-bold text-muted-foreground">3</span>
+              </div>
+              <div>
+                <p className="text-sm font-semibold">Evidence & Audit Readiness</p>
+                <p className="text-xs text-muted-foreground">
+                  Continuous evidence collection tied to your certification timeline of{" "}
+                  {timelineOptions.find((t) => t.value === data.targetTimeline)?.label}.
+                </p>
+              </div>
+            </div>
+          </div>
+          <div className="pt-2 border-t border-primary/20 flex items-center gap-2">
+            <ChevronRight className="h-4 w-4 text-primary" />
+            <p className="text-xs text-primary font-medium">
+              Your full roadmap will be available on your dashboard after onboarding completes.
+            </p>
+          </div>
+        </div>
+      )}
+    </div>
+  );
 }
 
 function TeamSetupStep({ data, update }: {
