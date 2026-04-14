@@ -3,7 +3,7 @@ import { db } from "../db";
 import { auditLogs } from "@shared/schema";
 import { eq, desc } from "drizzle-orm";
 import { logger } from "../logger";
-import { BigQueryOffloadService } from "./BigQueryOffloadService";
+import { BigQueryOffloadService } from "./bigQueryOffloadService";
 
 export interface AuditLogEntry {
   orgProfileId?: number | string;

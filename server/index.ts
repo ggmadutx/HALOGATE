@@ -66,6 +66,7 @@ import { registerComplianceJobs } from "./cron/complianceJobs";
 import { registerPredictiveAnalyticsJobs } from "./cron/predictiveAnalyticsCron";
 import { registerBitcoinAnchoringJobs } from "./cron/bitcoinAnchoringJobs";
 import { registerMonthlyGovernanceJobs } from "./cron/monthlyGovernanceJobs";
+import { complianceSchedulerService } from "./services/complianceSchedulerService";
 import { RemediationAgent } from "./services/remediationAgent";
 import { evidenceCollectionAgent } from "./services/evidenceCollectionAgent";
 import { sentinelAgent } from "./services/sentinelAgent";
@@ -83,9 +84,9 @@ import { sovereignPulseService } from "./services/sovereignPulseService";
 import { governanceWorker } from "./services/governanceWorker";
 import { burnInTelemetryService } from "./services/burnInTelemetryService";
 import { forensicLedgerService } from "./services/forensicLedgerService";
-import { neuralBriefingService } from "./services/NeuralBriefingService";
-import { resolutionHistoryService } from "./services/ResolutionHistoryService";
-import { anonymizationSentinelService } from "./services/AnonymizationSentinelService";
+import { neuralBriefingService } from "./services/neuralBriefingService";
+import { resolutionHistoryService } from "./services/resolutionHistoryService";
+import { anonymizationSentinelService } from "./services/anonymizationSentinelService";
 import { griotAuditEvidenceService } from "./services/griotAuditEvidenceService";
 
 // Initialize Sentry first (before creating app)
@@ -151,8 +152,7 @@ app.use(compression({
 const httpServer = createServer(app);
 
 // SYNC-HANDSHAKE: Listen immediately to bind the port before heavy init
-const PORT_FOR_BOOT = 5000;
-process.env.PORT = "5000";
+const PORT_FOR_BOOT = parseInt(process.env.PORT || "5000", 10);
 logger.info(`[BOOT] Attempting to bind port ${PORT_FOR_BOOT}...`);
 httpServer.listen(PORT_FOR_BOOT, "0.0.0.0", () => {
   logger.info(`[BOOT] HALOGATE CORE: Bound and listening on port ${PORT_FOR_BOOT}`);
@@ -433,6 +433,7 @@ app.use((req, res, next) => {
           registerPredictiveAnalyticsJobs();
           registerMonthlyGovernanceJobs();
           governanceWorker.start();
+          complianceSchedulerService.register();
 
           await loadAnchoringSecrets();
           registerBitcoinAnchoringJobs();
@@ -579,3 +580,35 @@ app.use((req, res, next) => {
     }
   }
 })();
+
+/**
+ * [Operational Resilience] Graceful Shutdown Handlers
+ * 
+ * Enforces Rule 1 (Boot-First) and Change Management Rollback workflows
+ * by ensuring no data corruption occurs during platform termination.
+ */
+const shutdown = async (signal: string) => {
+  logger.info(`[SHUTDOWN] Received ${signal}. Initiating 30s graceful teardown...`);
+  
+  // 1. Stop accepting new HTTP connections
+  if (httpServer) {
+    httpServer.close(() => {
+      logger.info('[SHUTDOWN] HTTP server suspended.');
+    });
+  }
+
+  try {
+    // 2. Teardown background workers and scheduled jobs
+    // This waits for active jobs to reach a bounded resting state
+    await gracefulShutdown();
+    
+    logger.info(`[SHUTDOWN] HALOGATE platform reached resting state. Exiting.`);
+    process.exit(0);
+  } catch (err) {
+    logger.error('[SHUTDOWN] Error during teardown', { err });
+    process.exit(1);
+  }
+};
+
+process.on('SIGTERM', () => shutdown('SIGTERM'));
+process.on('SIGINT', () => shutdown('SIGINT'));

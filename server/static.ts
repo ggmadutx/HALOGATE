@@ -1,15 +1,19 @@
 import express, { type Express } from "express";
 import fs from "fs";
-import path from "path";
+import path, { dirname } from "path";
+import { fileURLToPath } from "url";
 import { logger } from "./logger";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
 
 export function serveStatic(app: Express) {
   logger.info("[Static] Initializing static file serving...");
-  logger.info("[Static] __dirname:", __dirname);
   logger.info("[Static] process.cwd():", process.cwd());
   
   const possiblePaths = [
     path.resolve(__dirname, "public"),
+    path.resolve(__dirname, "..", "public"),
     path.resolve(process.cwd(), "dist/public"),
     path.resolve(process.cwd(), "public"),
   ];

@@ -215,13 +215,14 @@ router.get("/taxonomy/manifest", (req, res) => {
  * POST /api/jurisdiction-mesh/taxonomy/resolve
  * Resolves regulatory collisions and proof requirements across the mesh
  */
-router.post("/taxonomy/resolve", async (req, res) => {
-  const { jurisdictions, orgProfileId } = req.body;
+router.post("/taxonomy/resolve", isAuthenticated, async (req, res) => {
+  const { jurisdictions } = req.body;
+  const orgProfileId = await getSecureOrgProfileId(req);
   if (!jurisdictions || !Array.isArray(jurisdictions)) {
     return res.status(400).json({ error: "Invalid jurisdictions array" });
   }
 
-  const resolution = TaxonomyService.getCollisionResolution(jurisdictions as Jurisdiction[]);
+  const resolution = TaxonomyService.getCollisionResolution(jurisdictions as Jurisdiction[], orgProfileId!);
   const sovereign = TaxonomyService.getSovereignMetadata(jurisdictions as Jurisdiction[]);
 
   // Log to burn-in telemetry if orgProfileId is provided

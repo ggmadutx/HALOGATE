@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { db } from "../db";
 import { anonymizedPatterns, type InsertAnonymizedPattern } from "@shared/schema/neural";
-import { anonymizationSentinelService } from "./AnonymizationSentinelService";
+import { anonymizationSentinelService } from "./anonymizationSentinelService";
 import { logger } from "../logger";
 
 /**

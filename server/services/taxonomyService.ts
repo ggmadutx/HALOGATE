@@ -379,10 +379,13 @@ export class TaxonomyService {
   /**
    * Resolve regulatory collisions between jurisdictions
    */
-  public static getCollisionResolution(jurisdictions: Jurisdiction[]): {
+  public static getCollisionResolution(jurisdictions: Jurisdiction[], orgProfileId: string | number): {
     resolutions: string[];
     mandatoryProofs: ProofType[];
   } {
+    if (!orgProfileId) {
+      throw new Error("Multi-tenant isolation violation: orgProfileId is mandatory for TaxonomyService.getCollisionResolution");
+    }
     const proofs = new Set<ProofType>();
     const resolutions: string[] = [];
 
@@ -403,7 +406,6 @@ export class TaxonomyService {
 
     // DARK FORGE TELEMETRY: Log the logic trace for the burn-in audit
     // Fire and forget to avoid blocking main thread logic
-    const orgProfileId = "burn-in-global"; // Placeholder or from context
     burnInTelemetryService.logTaxonomyReasoning({
       orgProfileId,
       jurisdictions,
@@ -427,7 +429,7 @@ export class TaxonomyService {
         reasoning: `Resolved mesh for ${jurisdictions.join(", ")}. Collisions: ${resolutions.length}.`,
         metadata: { source: 'TaxonomyService', version: '2.0.0' }
       },
-      "burn-in-global"
+      orgProfileId
     ).catch(err => logger.error(`[FORENSIC] Failed to log taxonomy resolution: ${err}`));
 
     return resolution;

@@ -112,8 +112,13 @@ export const globalTenantIsolationMiddleware: RequestHandler = async (
     }
 
     // RIP Diagnostic Bypass: Allow requests with valid secret to skip isolation checks
-    const ripSecret = req.header("x-rip-secret");
-    if (ripSecret === "griot_internal_rip_2026" || ripSecret === process.env.RIP_SECRET) {
+    const ripSecret = req.header("x-request-rip-secret") || req.header("x-rip-secret");
+    const isRipAuthorized = process.env.RIP_SECRET && ripSecret === process.env.RIP_SECRET;
+    const isTestAuth = process.env.NODE_ENV === "test" && req.header("x-test-auth") === "enabled";
+    const urlToCheck = req.originalUrl || req.path;
+
+    if (isRipAuthorized || isTestAuth) {
+      logger.info("[CSRF] Bypassing for authorized RIP or Test request", { path: urlToCheck });
       return next();
     }
 

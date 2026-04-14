@@ -1,5 +1,5 @@
 import { cache, CacheTTL } from "../lib/cache";
-import { anonymizationSentinelService } from "./AnonymizationSentinelService";
+import { anonymizationSentinelService } from "./anonymizationSentinelService";
 import { logger } from "../logger";
 
 export interface MeshSignal {
@@ -11,6 +11,7 @@ export interface MeshSignal {
   summary: string;
   timestamp: string;
   anonymizedFingerprint: any;
+  isSimulated?: boolean;
 }
 
 /**
@@ -86,7 +87,8 @@ class DistributedMeshService {
           driftScore: 0.85,
           summary: "Anonymized: Emerging consensus on AI Act Article 6 interpretation in financial sectors.",
           timestamp: new Date(Date.now() - 3600000).toISOString(),
-          anonymizedFingerprint: {}
+          anonymizedFingerprint: {},
+          isSimulated: true
         },
         {
           id: "mesh_peer_us_1",
@@ -96,7 +98,8 @@ class DistributedMeshService {
           driftScore: 0.42,
           summary: "Anonymized: SEC-harmonized disclosure patterns for RWA tokenization detected.",
           timestamp: new Date(Date.now() - 7200000).toISOString(),
-          anonymizedFingerprint: {}
+          anonymizedFingerprint: {},
+          isSimulated: true
         },
         {
           id: "mesh_peer_ng_1",
@@ -106,7 +109,8 @@ class DistributedMeshService {
           driftScore: 0.91,
           summary: "Anonymized: CBN-aligned digital asset licensing framework shift detected across fintech cluster.",
           timestamp: new Date(Date.now() - 10800000).toISOString(),
-          anonymizedFingerprint: {}
+          anonymizedFingerprint: {},
+          isSimulated: true
         }
       ];
 

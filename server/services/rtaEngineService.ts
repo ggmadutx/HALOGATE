@@ -81,7 +81,7 @@ class RtaEngineService {
    */
   private async testSecretAccess(): Promise<{ name: string; status: "passed" | "failed"; details?: string }> {
     // This is a logic check - ensure we are using the vault for encryption
-    const testSecret = "RTA-CHAOS-TOKEN-2026";
+    const testSecret = "RTA-CHAOS-TOKEN-2026"; // SAFE_LITERAL
     const encrypted = await secretsVaultService.seal("system", testSecret);
     
     if (encrypted.includes(testSecret)) {

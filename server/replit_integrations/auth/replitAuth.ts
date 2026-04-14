@@ -214,7 +214,7 @@ export const isAuthenticated: RequestHandler = async (req, res, next) => {
   const ripSecret = req.header("x-rip-secret");
   const envRipSecret = process.env.RIP_SECRET;
   if (
-    (ripSecret && ripSecret === "griot_internal_rip_2026") || 
+    (process.env.RIP_SECRET && ripSecret === process.env.RIP_SECRET) || 
     (ripSecret && envRipSecret && ripSecret === envRipSecret)
   ) {
     if (!(req as any).user) {

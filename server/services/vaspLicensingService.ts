@@ -354,9 +354,9 @@ export class VaspLicensingService {
     return this.computeMerkleRoot(nextLevel);
   }
 
-  async createSession(jurisdictions: string[], orgProfileId: number, entityName?: string, entityType?: string): Promise<VaspLicensingSession> {
+  async createSession(jurisdictions: string[], orgProfileId: number | string, entityName?: string, entityType?: string): Promise<VaspLicensingSession> {
     if (!orgProfileId) {
-      orgProfileId = "demo-public-session";
+      throw new Error("Multi-tenant isolation violation: orgProfileId is mandatory for VaspLicensingService.createSession");
     }
     const id = this.generateId();
     
@@ -390,9 +390,9 @@ export class VaspLicensingService {
     return created;
   }
 
-  async getSession(sessionId: string, orgProfileId: number): Promise<VaspLicensingSession | null> {
+  async getSession(sessionId: string, orgProfileId: number | string): Promise<VaspLicensingSession | null> {
     if (!orgProfileId) {
-      orgProfileId = "demo-public-session";
+      throw new Error("Multi-tenant isolation violation: orgProfileId is mandatory for VaspLicensingService.getSession");
     }
     const [session] = await db.select().from(vaspLicensingSessions).where(
       and(eq(vaspLicensingSessions.id, sessionId), eq(vaspLicensingSessions.orgProfileId, orgProfileId))

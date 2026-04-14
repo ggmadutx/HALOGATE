@@ -138,8 +138,7 @@ export class DaoGovernanceService {
 
   async createSession(config: DaoConfig, orgProfileId?: string | number | null): Promise<DaoGovernanceSession> {
     if (!orgProfileId) {
-      // Allow demo sessions without authentication
-      orgProfileId = "demo-public-session";
+      throw new Error("Multi-tenant isolation violation: orgProfileId is mandatory for DaoGovernanceService.createSession");
     }
     const id = this.generateId();
     const treasuryValue = parseFloat(String(config.treasuryValue)) || 0;
@@ -188,10 +187,9 @@ export class DaoGovernanceService {
     return riskScore >= 4 ? "high" : riskScore >= 2 ? "medium" : "low";
   }
 
-  async getSession(sessionId: string, orgProfileId: number): Promise<DaoGovernanceSession | null> {
+  async getSession(sessionId: string, orgProfileId: number | string): Promise<DaoGovernanceSession | null> {
     if (!orgProfileId) {
-      // Allow demo sessions without authentication
-      orgProfileId = "demo-public-session";
+      throw new Error("Multi-tenant isolation violation: orgProfileId is mandatory for DaoGovernanceService.getSession");
     }
     const [session] = await db.select().from(daoGovernanceSessions).where(
       and(eq(daoGovernanceSessions.id, sessionId), eq(daoGovernanceSessions.orgProfileId, orgProfileId))
@@ -479,10 +477,9 @@ ${proposalAnalysis?.recommendations?.map((r: string) => `- ${r}`).join('\n') || 
     return governancePolicy;
   }
 
-  async issueCertificate(sessionId: string, daoConfig: any, governancePolicy: any, orgProfileId: number): Promise<any> {
+  async issueCertificate(sessionId: string, daoConfig: any, governancePolicy: any, orgProfileId: number | string): Promise<any> {
     if (!orgProfileId) {
-      // Allow demo sessions without authentication
-      orgProfileId = "demo-public-session";
+      throw new Error("Multi-tenant isolation violation: orgProfileId is mandatory for DaoGovernanceService.issueCertificate");
     }
     const session = await this.getSession(sessionId, orgProfileId);
     if (!session) throw new Error("Session not found or access denied");

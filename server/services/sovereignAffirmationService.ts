@@ -2,7 +2,7 @@ import PDFDocument from 'pdfkit';
 import { drawHalogateHeader, drawCertificateBorder, drawCertificateFooter, HALOGATE_COLORS } from "../documents/pdfBranding";
 import { logger } from "../logger";
 import { forensicLedgerService } from "./forensicLedgerService";
-import { tenantGuardService } from "./TenantGuardService";
+import { tenantGuardService } from "./tenantGuardService";
 import { db } from "../db";
 import { governanceState } from "@shared/schema";
 import { eq, desc } from "drizzle-orm";

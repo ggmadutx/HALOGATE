@@ -19,8 +19,8 @@ import {
 } from "./middleware/security";
 import { auditorVerificationMiddleware } from "./middleware/auditorMiddleware";
 import { controlModificationGuard } from "./middleware/controlModificationGuard";
-import { griotAdvisorService } from "./services/GriotAdvisorService";
-import { forensicTimelineService } from "./services/ForensicTimelineService";
+import { griotAdvisorService } from "./services/griotAdvisorService";
+import { forensicTimelineService } from "./services/forensicTimelineService";
 import { storage } from "./storage";
 import { cache } from "./lib/cache";
 import { seedSupportTicketsOnStartup } from "./seeds/helpdeskSeedData";
@@ -1485,7 +1485,7 @@ export async function registerRoutes(
   app.use("/api", (req, res, next) => {
     // RIP Diagnostic Bypass: Allow requests with valid secret to skip final auth gate
     const ripSecret = req.header("x-rip-secret");
-    if (ripSecret === "griot_internal_rip_2026" || ripSecret === process.env.RIP_SECRET) {
+    if (ripSecret && process.env.RIP_SECRET && ripSecret === process.env.RIP_SECRET) {
       return next();
     }
 

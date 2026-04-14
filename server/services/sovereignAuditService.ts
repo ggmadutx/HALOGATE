@@ -36,6 +36,9 @@ export class SovereignAuditService {
    * Generate a summary of the current burn-in session
    */
   public async generateBurnInSummary(orgProfileId: string): Promise<AuditReport> {
+    if (!orgProfileId) {
+      throw new Error("Multi-tenant isolation violation: orgProfileId is mandatory for generateBurnInSummary");
+    }
     logger.info(`[AUDIT SERVICE] Generating burn-in summary for org ${orgProfileId}`);
 
     // Fetch all telemetry for this org
@@ -110,6 +113,9 @@ export class SovereignAuditService {
    * Specifically extract taxonomy reasoning for the Sovereign Mesh report
    */
   public async getTaxonomyAuditLog(orgProfileId: string) {
+    if (!orgProfileId) {
+      throw new Error("Multi-tenant isolation violation: orgProfileId is mandatory for getTaxonomyAuditLog");
+    }
     const logs = await db.query.burnInTelemetry.findMany({
       where: and(
         eq(burnInTelemetry.orgProfileId, orgProfileId),
@@ -152,14 +158,14 @@ export class SovereignAuditService {
    * Generates a forensic-backed certification record
    */
   public async getCertificationRecord(orgProfileId: string) {
+    if (!orgProfileId) {
+      throw new Error("Multi-tenant isolation violation: orgProfileId is mandatory for getCertificationRecord");
+    }
     const summary = await this.generateBurnInSummary(orgProfileId);
     const forensicProofs = await forensicLedgerService.getAgentDecisions("sovereign-mesh-reasoner");
     
-    // Filter forensic proofs relevant to this org (stored in context/metadata)
-    // In our seed, we used 'burn-in-global' for taxonomy
-    const relevantProofs = forensicProofs.filter(p => 
-      p.orgProfileId === orgProfileId || p.orgProfileId === "burn-in-global"
-    );
+    // Filter forensic proofs relevant to this org
+    const relevantProofs = forensicProofs.filter(p => p.orgProfileId === orgProfileId);
 
     return {
       ...summary,

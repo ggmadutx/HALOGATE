@@ -1,4 +1,4 @@
-import { distributedMeshService } from "./DistributedMeshService";
+import { distributedMeshService } from "./distributedMeshService";
 import { db } from "../db";
 import { remediationPlans, remediationTasks, complianceControls } from "@shared/schema";
 import { eq, and } from "drizzle-orm";
@@ -37,8 +37,8 @@ export class MeshEventSignalService {
 
   private async processMeshPulse() {
     try {
-      const signals = await distributedMeshService.getMeshPulse();
-      const highSeveritySignals = signals.filter(s => s.driftScore >= 0.8);
+      const pulse = await distributedMeshService.getMeshPulse();
+      const highSeveritySignals = pulse.activeSignals.filter(s => s.severity === "critical" || s.severity === "high");
 
       for (const signal of highSeveritySignals) {
         await this.translateSignalToRemediation(signal);
@@ -86,8 +86,8 @@ export class MeshEventSignalService {
    * Returns a list of actionable events derived from the Mesh.
    */
   public async getActionableEvents(orgProfileId: string) {
-    const signals = await distributedMeshService.getMeshPulse();
-    return signals.map(s => ({
+    const pulse = await distributedMeshService.getMeshPulse();
+    return pulse.activeSignals.map(s => ({
       ...s,
       actionUri: this.deriveActionUri(s.category),
       description: `Griot detected a ${s.category} signal in ${s.jurisdiction}. Remediation required to maintain ${this.getControlMapping(s.category)?.framework.toUpperCase() ?? "compliance"}.`

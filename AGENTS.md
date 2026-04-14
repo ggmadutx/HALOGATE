@@ -68,12 +68,28 @@ Halogate is an enterprise privacy compliance platform for Web3 and blockchain co
 - Keep operational changes documented where required.
 - Do not modify package scripts or workflow config unless explicitly asked.
 
+## MANDATORY OPERATIONAL RULES (DO NOT BYPASS)
+- **Rule 1: Boot-First**: The server MUST reach `status: RUNNING` on port 5000 before any commit is staged. 
+- **Rule 2: Schema-Before-Service**: Before writing or modifying a service that touches the DB, verify the schema (tables/columns) exists via `information_schema` or `shared/schema-index.ts`. Never reference columns that haven't been pushed.
+- **Rule 3: No Hardcoded Secret Literals**: Any comparison like `value === "some_literal_string"` for secrets, tokens, or keys is strictly prohibited. Use `process.env.X && value === process.env.X`.
+- **Rule 4: Singleton vs Class Verification**: When importing any service, verify whether the file exports a class `X` (requiring `getInstance()` or `new`) or a singleton instance `x`.
+- **Rule 5: No Planning Artifacts in Source Control**: Any non-production document describing what *will* be built belongs in `docs/ops/` and is `.gitignore`'d.
+- **Rule 6: Hard-Fail Isolation at Service Boundary**: Core services MUST NOT use "demo-public-session" or any default fallback for missing organizational context. If `orgProfileId` is unresolved or null, services MUST throw a hard authorization error (e.g., 403) to prevent silent cross-tenant data leakage.
+
+## Domain Split & Change Discipline
+Every commit must be scoped to **maximum 2** of the following domains to ensure bisection-ready history:
+
+| Domain | Paths |
+| :--- | :--- |
+| **Frontend** | `client/` |
+| **Backend** | `server/routes/`, `server/services/`, `server/security/`, `server/ai/`, `server/resilience/` |
+| **Schema** | `shared/` |
+| **Config/Scripts** | `scripts/`, `server/config/`, `*.config.ts`, `replit.nix` |
+
 ## Working Rules
-- Be precise and keep changes scoped.
-- Never break the application.
-- If a request is too large for a quick edit, stop and escalate appropriately.
-- After backend changes, restart the app and verify it is healthy.
-- Keep GitHub diffs narrowly scoped to the stated task; avoid unrelated churn, cross-domain refactors, and opportunistic cleanup unless explicitly requested.
-- Follow the `change-discipline` skill on every code-changing task: declare scope before starting, check regression surface, run the pre-merge checklist, and log follow-ups instead of expanding scope.
-- Never mix feature additions, bug fixes, refactors, and cleanups in a single working session.
-- Before editing server/index.ts or any startup-chain file, verify the full initialization path still completes (DB → middleware → routes → Vite).
+- Be precise and keep changes scoped using the domain table above.
+- Never break the application (Enforce Rule 1: Boot-First).
+- If a request is too large for a quick edit, split it into multiple verifiably bootable commits.
+- Follow the `change-discipline` skill: declare scope, check regression surface, and run the `pre-commit-checklist`.
+- Never mix feature additions, bug fixes, refactors, and cleanups in a single commit.
+- Before editing server/index.ts or any startup-chain file, verify the full initialization path still completes.

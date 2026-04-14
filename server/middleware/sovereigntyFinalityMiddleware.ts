@@ -13,7 +13,7 @@ export const sovereigntyFinalityMiddleware = (req: Request, res: Response, next:
   
   // RIP Diagnostic Bypass: Allow requests with valid secret to skip finality lock
   const ripSecret = req.header("x-rip-secret");
-  if (ripSecret === "griot_internal_rip_2026" || ripSecret === process.env.RIP_SECRET) {
+  if (process.env.RIP_SECRET && ripSecret === process.env.RIP_SECRET) {
     return next();
   }
 

@@ -96,8 +96,15 @@ export function GriotMorningBrief() {
         </div>
 
         <div className="flex items-center gap-1.5 flex-shrink-0">
-          <span className={cn("h-1.5 w-1.5 rounded-full", priority.dot)} />
-          <span className="text-[10px] font-mono text-amber-400/50 uppercase tracking-wider">
+          <span className={cn(
+            "h-1.5 w-1.5 rounded-full", 
+            priority.dot,
+            briefing.priority === "critical" && "animate-pulse shadow-[0_0_8px_rgba(248,113,113,0.8)]"
+          )} />
+          <span className={cn(
+            "text-[10px] font-mono uppercase tracking-wider",
+            briefing.priority === "critical" ? "text-red-400 font-bold" : "text-amber-400/50"
+          )}>
             {priority.label}
           </span>
         </div>

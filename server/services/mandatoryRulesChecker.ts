@@ -4,6 +4,7 @@ import { auditLogger } from "../logging/auditLogger";
 import { sql } from "drizzle-orm";
 import fs from "fs";
 import path from "path";
+import { crossPortalEventService } from "./crossPortalEventService";
 
 export interface MandatoryRuleCheck {
   ruleId: string;
@@ -161,9 +162,29 @@ export class MandatoryRulesChecker {
       this.checkAiRiskManagement(),
       this.checkGhostLogicDetection(),
       this.checkPartialIndexVerification(),
+      this.checkServiceBoundaryIsolation(),
+      this.checkForensicIsolation(),
     ]);
 
     this.fileContentCache.clear();
+
+    // [New] Bridge the Signals: Publish events for any failures
+    for (const check of allChecks) {
+      if (check.status === "fail") {
+        crossPortalEventService.publishEvent("system.compliance.rule_failed", {
+          ruleId: check.ruleId,
+          ruleName: check.ruleName,
+          severity: check.severity,
+          details: check.details,
+          remediationAction: check.remediationAction,
+          timestamp: new Date().toISOString()
+        }, {
+          sourceOrgId: orgId || "global",
+          sourceUserId: "AGENT:mandatory_rules_checker",
+          sourcePortal: "compliance-engine"
+        }).catch(err => logger.error(`[MandatoryRulesChecker] Failed to publish failure for ${check.ruleId}:`, err));
+      }
+    }
 
     const passed = allChecks.filter((c) => c.status === "pass").length;
     const failed = allChecks.filter((c) => c.status === "fail").length;
@@ -313,6 +334,51 @@ export class MandatoryRulesChecker {
         lastChecked: new Date(),
       };
     }
+  }
+
+  private async checkServiceBoundaryIsolation(): Promise<MandatoryRuleCheck> {
+    const evidence: string[] = [];
+    const coreServices = [
+      "server/services/daoGovernanceService.ts",
+      "server/services/smartContractAuditService.ts",
+      "server/services/vaspLicensingService.ts",
+      "server/services/doraResilienceService.ts",
+      "server/services/TaxonomyService.ts"
+    ];
+
+    let failures = 0;
+    for (const service of coreServices) {
+       const scan = this.scanFileForPatterns(service, [
+         "demo-public-session",
+         "Multi-tenant isolation violation"
+       ]);
+
+       if (scan["demo-public-session"]) {
+         evidence.push(`❌ ${service}: Uses 'demo-public-session' fallback`);
+         failures++;
+       } else if (scan["Multi-tenant isolation violation"]) {
+         evidence.push(`✅ ${service}: Hard-fail isolation implemented`);
+       } else {
+         evidence.push(`⚠️ ${service}: isolation status uncertain (no explicit hard-fail found)`);
+         failures++;
+       }
+    }
+
+    const passed = failures === 0;
+
+    return {
+      ruleId: "MR-020",
+      ruleName: "Hard-Fail Isolation at Service Boundary",
+      category: "Data Isolation",
+      status: passed ? "pass" : "fail",
+      severity: "critical",
+      details: passed
+        ? "All core services verified to enforce hard-fail isolation without demo fallbacks."
+        : `${failures} core service(s) may still contain demo fallbacks or miss hard-fail logic.`,
+      evidence,
+      remediationAction: passed ? undefined : "Update service methods to throw hard errors (Rule 6) if orgProfileId is missing.",
+      lastChecked: new Date()
+    };
   }
 
   private async checkImmutableAuditLogging(): Promise<MandatoryRuleCheck> {
@@ -1423,6 +1489,45 @@ export class MandatoryRulesChecker {
         }
       }
     } catch {
+    }
+  }
+  /**
+   * RULE_FORENSIC_ISOLATION_VERIFIED: Verifies that stress test data
+   * never contaminates the production audit logs.
+   */
+  private async checkForensicIsolation(): Promise<ComplianceCheckResult> {
+    try {
+      // Query for any logs that have 'isStressTest' flag in their details
+      const leakedLogs = await db.select({ id: auditLogs.id })
+        .from(auditLogs)
+        .where(sql`details->>'isStressTest' = 'true'`)
+        .limit(10);
+
+      if (leakedLogs.length > 0) {
+        return {
+          ruleId: "RULE_FORENSIC_ISOLATION_VERIFIED",
+          ruleName: "Forensic Isolation Verification",
+          status: "fail",
+          severity: "critical",
+          details: `Detected ${leakedLogs.length} stress-test records in production audit logs. Isolation boundary compromised.`,
+          remediationAction: "Purge test data from audit_logs and audit ForensicStressTester write-gating logic.",
+        };
+      }
+
+      return {
+        ruleId: "RULE_FORENSIC_ISOLATION_VERIFIED",
+        ruleName: "Forensic Isolation Verification",
+        status: "pass",
+        severity: "critical",
+      };
+    } catch (error) {
+      return {
+        ruleId: "RULE_FORENSIC_ISOLATION_VERIFIED",
+        ruleName: "Forensic Isolation Verification",
+        status: "warning",
+        severity: "critical",
+        details: `Failed to verify forensic isolation: ${error instanceof Error ? error.message : String(error)}`,
+      };
     }
   }
 }

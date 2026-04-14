@@ -1,3 +1,4 @@
+#!/usr/bin/env node
 import { MandatoryRulesChecker } from "../server/services/mandatoryRulesChecker";
 import { logger } from "../server/logger";
 

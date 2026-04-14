@@ -22,6 +22,10 @@ export class GovernanceWorker {
     this.processReleases().catch(err => {
       logger.error("[GovernanceWorker] Initial release processing error:", err);
     });
+    
+    // Graceful shutdown
+    process.on('SIGTERM', () => this.stop());
+    process.on('SIGINT', () => this.stop());
   }
 
   stop() {

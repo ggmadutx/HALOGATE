@@ -27,7 +27,8 @@ class NeuralBriefingService {
       "agent.remediation.plan_ready",
       "agent.remediation.activated",
       "agent.sentinel.drift_detected",
-      "regulatory.alert_published"
+      "regulatory.alert_published",
+      "system.compliance.rule_failed"
     ];
 
     for (const topic of agentTopics) {
@@ -91,8 +92,11 @@ class NeuralBriefingService {
             gte(agentEvents.timestamp, startTime)
           )
         )
-        .orderBy(desc(agentEvents.timestamp))
-        .limit(20);
+        .orderBy(
+          sql`CASE WHEN severity = 'critical' THEN 0 WHEN severity = 'high' THEN 1 ELSE 2 END`,
+          desc(agentEvents.timestamp)
+        )
+        .limit(25); // Increased limit to ensure coverage
 
       if (events.length === 0 && type === "daily") {
         logger.info("[NeuralBriefing] No significant events found for daily briefing.");

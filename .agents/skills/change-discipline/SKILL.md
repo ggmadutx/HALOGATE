@@ -13,14 +13,18 @@ Mandatory process for every code-changing task. Prevents the three main losses f
 
 ## Before Starting
 
-### Scope Declaration
+### Scope Declaration & Domain Limit
 
-Before writing any code, state the **change boundary** in 1-2 sentences:
+Before writing any code, state the **change boundary** in 1-2 sentences. 
 
-- What files/modules will be touched
-- What will NOT be touched
-
-If you discover mid-task that you need to touch something outside the declared boundary, **stop and note it as a separate follow-up** — do not silently expand scope.
+> [!IMPORTANT]
+> **2-Domain Limit (Rule enforced in AGENTS.md)**: Your commit MUST NOT touch more than 2 of the following domains simultaneously:
+> 1. **Frontend** (`client/`)
+> 2. **Backend** (`server/`)
+> 3. **Schema** (`shared/`)
+> 4. **Config/Scripts** (`scripts/`, `server/config/`, `*.config.ts`)
+>
+> If a task requires changes in 3 or more domains, **split it into separate, verifiably bootable commits.**
 
 ### Regression Surface Check
 
@@ -28,7 +32,7 @@ Identify the **3 most likely regression points** for the planned change:
 
 1. What existing feature could break?
 2. What import chain could be disrupted?
-3. What startup/initialization path could be affected?
+3. What startup/initialization path could be affected? (See **Rule 1: Boot-First**)
 
 Keep these in mind throughout implementation. Verify each one after completing the change.
 
@@ -38,41 +42,38 @@ Keep these in mind throughout implementation. Verify each one after completing t
 
 Each logical change should address exactly one concern:
 
-- **Feature addition**: Only the new feature's files (schema, service, route, UI)
+- **Feature addition**: Only the new feature's files (schema, service, route, UI) - *Watch the 2-domain limit!*
 - **Bug fix**: Only the broken code path and its direct dependencies
 - **Refactor**: Only the structural change, no behavior modifications
 - **Cleanup**: Only formatting/naming/dead-code removal, no logic changes
 
-Never mix these categories in a single working session.
+Never mix these categories in a single commit.
 
 ### File Touch Budget
 
-Before editing a file, ask: **"Is this file part of my declared scope?"**
+Before editing a file, ask: **"Is this file part of my declared scope and domain limit?"**
 
 - If YES → proceed
-- If NO but the change is required for the task → note the dependency, add the file to scope, and document why
+- If NO but the change is required for the task → evaluate if a second commit is needed to respect the domain limit.
 - If NO and it's opportunistic improvement → skip it, log it as a follow-up
 
-### Import Chain Safety
+### Import Chain Safety (Rule 4)
 
 When adding or modifying imports:
 
-1. Verify the export exists and matches (named vs default, class vs instance)
-2. Check if the imported module has side effects on import
-3. If the import is used in a startup chain (server/index.ts, route registration), verify the full chain still completes
-4. Never alias a class as an instance name (e.g., `import { MyClass as myInstance }`) — this creates confusion about whether `.initialize()` or other instance methods exist
+1. **Verify Export Type**: Check whether the file exports a class (needs `getInstance()` or `new`) or a singleton instance.
+2. Check if the imported module has side effects on import.
+3. If the import is used in a startup chain (server/index.ts, route registration), verify the full chain still completes.
 
 ## After Implementation
 
 ### Pre-Merge Checklist
 
-Run through this before considering the task complete:
+Run the [pre-commit-checklist] skill before staging any commit.
 
-1. **Startup health**: Does the server start without errors? Check for Vite middleware initialization messages.
-2. **Route registration**: Do all registered routes respond? Spot-check with curl.
-3. **Frontend render**: Does the preview load? Check for blank screens.
-4. **Regression points**: Verify the 3 regression points identified earlier.
-5. **Scope audit**: List every file you touched — does each one relate to the declared scope?
+1. **Rule 1 (Boot-First)**: Does the server reach `status: RUNNING` on port 5000?
+2. **Domain Audit**: Does this commit touch >2 domains? (If yes, split it).
+3. **Draft Audit**: Are there any planning artifacts staged? (If yes, move to `docs/ops/`).
 
 ### Diff Hygiene
 
@@ -81,7 +82,7 @@ Before finalizing:
 - Remove any formatting-only changes to files you didn't substantively edit
 - Remove any commented-out code you added "just in case"
 - Ensure no `console.log` or debug statements leaked in
-- Check that no unrelated seed data, migration, or config changes snuck in
+- **Rule 3 (No Hardcoded Secrets)**: Audit all new comparisons for literal string secrets/tokens.
 
 ### Follow-Up Log
 
@@ -98,16 +99,8 @@ This prevents the urge to "fix it while I'm here" which is the #1 cause of scope
 
 Stop and reassess if any of these are true:
 
+- **Commit bridges 3+ domains** (e.g., Schema + Backend + Frontend simultaneously)
 - You've touched more than 8 files for a single feature
 - You're editing a file you didn't plan to edit
 - You're fixing a pre-existing bug that's unrelated to your task
-- You're adding a dependency that wasn't in your scope declaration
 - Your diff includes changes to both server startup (index.ts) AND unrelated UI components
-
-## Quick Reference
-
-| Loss | Prevention | Verification |
-|------|-----------|-------------|
-| Hidden regressions | Regression surface check before starting | Pre-merge checklist after finishing |
-| Scope drift | Scope declaration + file touch budget | Diff audit: every file relates to declared scope |
-| Noisy diffs | One concern per change + follow-up log | No formatting-only or opportunistic changes |

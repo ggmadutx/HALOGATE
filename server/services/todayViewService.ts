@@ -16,7 +16,7 @@ import {
   thirdPartyVendors,
   privacyImpactAssessments
 } from "@shared/schema";
-import { neuralBriefingService } from "./NeuralBriefingService";
+import { neuralBriefingService } from "./neuralBriefingService";
 import { logger } from "../logger";
 import { generateNextActions } from "../automation/smartAutomation";
 
