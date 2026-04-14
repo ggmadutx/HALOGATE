@@ -2,7 +2,7 @@ import { lazyWithRetry as lazy } from "@/lib/lazyWithRetry";
 import { useState } from "react";
 import { useRoute, useLocation } from "wouter";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Globe, Landmark, Blocks, ArrowLeft } from "lucide-react";
+import { Globe, Landmark, Blocks, ArrowLeft, LayoutGrid } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 const RegulatoryMesh = lazy(() => import("@/pages/regulatory/RegulatorSubmissions"));
 const MicaDoraHub = lazy(() => import("@/pages/regulatory/MicaDoraHub"));
 const BlockchainCompliance = lazy(() => import("@/pages/blockchain/TravelRuleGateway"));
+const ComplianceCoverageMatrix = lazy(() => import("@/pages/regulatory/ComplianceCoverageMatrix"));
 
 export default function MarketAccessIntelligence() {
   const [, setLocation] = useLocation();
@@ -59,6 +60,10 @@ export default function MarketAccessIntelligence() {
                 <Blocks className="h-4 w-4" />
                 Blockchain Compliance
               </TabsTrigger>
+              <TabsTrigger value="matrix" className="gap-2 h-10 px-6 data-[state=active]:bg-background data-[state=active]:shadow-sm">
+                <LayoutGrid className="h-4 w-4" />
+                Coverage Matrix
+              </TabsTrigger>
             </TabsList>
           </Tabs>
         </div>
@@ -76,6 +81,9 @@ export default function MarketAccessIntelligence() {
             </TabsContent>
             <TabsContent value="blockchain" className="mt-0 ring-offset-background focus-visible:outline-none">
               <BlockchainCompliance />
+            </TabsContent>
+            <TabsContent value="matrix" className="mt-0 ring-offset-background focus-visible:outline-none">
+              <ComplianceCoverageMatrix />
             </TabsContent>
           </Tabs>
         </div>
