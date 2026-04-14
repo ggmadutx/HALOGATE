@@ -38,25 +38,48 @@ import {
   ChevronDown,
   BookOpen,
   Bot,
-  Zap
+  Zap,
+  Compass
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import type { ClientOnboardingChecklist } from "@shared/schema-onboarding";
 import confetti from "canvas-confetti";
+import {
+  PremiumCard,
+  PremiumCardContent,
+  PremiumCardHeader,
+  PremiumCardTitle,
+  PremiumCardDescription,
+} from "@/components/ui/premium/PremiumCard";
+import { cn } from "@/lib/utils";
+import { GlassyProgress } from "@/components/ui/premium/GlassyProgress";
 
 const STEP_DEFINITIONS = [
- { id: "org_profile", title: "Organization Profile", icon: Building2, description: "Tell us about your company and industry — this helps us tailor compliance requirements to your business context" },
- { id: "regulatory_scope", title: "Regulatory Scoping", icon: Scale, description: "Define which regulations apply to you. Operating in the EU? You need GDPR. Handling crypto? You need MICA/DORA. We'll identify all applicable requirements." },
- { id: "compliance_program", title: "Compliance Program Setup", icon: Shield, description: "Configure your compliance program to align with your regulations. This is your foundation for building and managing controls." },
- { id: "initial_assessment", title: "Risk Assessment", icon: AlertTriangle, description: "Quick assessment of your current compliance posture. We'll identify gaps and prioritize the most critical risks." },
- { id: "evidence_setup", title: "Evidence Setup", icon: FileCheck, description: "Set up where you'll collect evidence of compliance. This helps you demonstrate compliance to auditors and regulators." },
- { id: "team_setup", title: "Team Configuration", icon: Users, description: "Invite your team members and assign roles. Delegate compliance responsibilities so everyone knows their part." },
+  { id: "org_profile", title: "Organization Profile", icon: Building2, description: "Tell us about your company and industry — this helps us tailor compliance requirements to your business context" },
+  { id: "regulatory_scope", title: "Regulatory Scoping", icon: Scale, description: "Define which regulations apply to you. Operating in the EU? You need GDPR. Handling crypto? You need MICA/DORA. We'll identify all applicable requirements." },
+  { id: "compliance_program", title: "Compliance Program Setup", icon: Shield, description: "Configure your compliance program to align with your regulations. This is your foundation for building and managing controls." },
+  { id: "target_state", title: "Target State & Roadmap", icon: Compass, description: "Define your target maturity level and certification goals. This helps us build your multi-year compliance roadmap." },
+  { id: "initial_assessment", title: "Risk Assessment", icon: AlertTriangle, description: "Quick assessment of your current compliance posture. We'll identify gaps and prioritize the most critical risks." },
+  { id: "evidence_setup", title: "Evidence Setup", icon: FileCheck, description: "Set up where you'll collect evidence of compliance. This helps you demonstrate compliance to auditors and regulators." },
+  { id: "team_setup", title: "Team Configuration", icon: Users, description: "Invite your team members and assign roles. Delegate compliance responsibilities so everyone knows their part." },
 ];
 
 const INDUSTRIES = [
- "Financial Services", "Healthcare", "Technology", "Blockchain / Crypto",
- "E-Commerce", "Manufacturing", "Education", "Government",
- "Telecommunications", "Energy", "Real Estate", "Legal Services",
+  "Banking & Financial Services", "Insurance", "Pharmaceuticals & Biotech",
+  "Aerospace & Defense", "Government & Public Sector", "Legal Services",
+  "Manufacturing", "Healthcare & Life Sciences", "Energy & Utilities",
+  "Telecommunications", "Retail & E-Commerce", "Education & EdTech",
+  "Real Estate", "Media & Entertainment", "Transportation & Logistics",
+  "Hospitality & Tourism", "Agriculture", "Construction & Engineering",
+  "Automotive", "Professional Services (Consulting)", "Non-Profit",
+  "Digital Asset Exchange (CEX)", "Decentralized Exchange (DEX)",
+  "Custody & Wallet Provider", "NFT Marketplace", "DeFi Protocol",
+  "Layer 1/2 Blockchain Protocol", "Smart Contract Auditor",
+  "VASP (Virtual Asset Service Provider)", "Stablecoin Issuer",
+  "DAO (Decentralized Autonomous Org)", "Web3 Infrastructure",
+  "Crypto Payment Processor", "Gaming & Metaverse (Social/Web3)",
+  "Digital Identity (DID)", "Supply Chain (Blockchain-enabled)",
+  "SaaS & Cloud Services", "Cybersecurity"
 ];
 
 const COMPANY_SIZES = [
@@ -274,52 +297,64 @@ const EVIDENCE_TYPES = [
  "Encryption Certificates",
 ];
 
-const TEAM_ROLES = [
- { value: "admin", label: "Admin" },
- { value: "compliance_manager", label: "Compliance Manager" },
- { value: "auditor", label: "Auditor" },
- { value: "privacy_manager", label: "Privacy Manager" },
-];
+import { ROLE_DETAILS, isShadowRole } from "@shared/roleAccessMatrix";
+
+const TEAM_ROLES = Object.entries(ROLE_DETAILS)
+  .filter(([role]) => !isShadowRole(role) && role !== "reseller")
+  .map(([value, detail]) => ({
+    value,
+    label: detail.label,
+    description: detail.description
+  }));
 
 interface StepData {
- org_profile: {
- companyName: string;
- industry: string;
- companySize: string;
- headquarters: string;
- handlesBlockchain: boolean;
- frameworks: string[];
- };
- regulatory_scope: {
- jurisdictions: string[];
- selectedFrameworks: string[];
- };
- compliance_program: {
- maturityLevel: string;
- priorityAreas: string[];
- timeline: string;
- };
- initial_assessment: {
- answers: Record<string, boolean | null>;
- };
- evidence_setup: {
- collectionMethod: string;
- integrations: string[];
- evidenceTypes: string[];
- };
- team_setup: {
- members: { name: string; email: string; role: string }[];
- notifications: { email: boolean; slack: boolean; inApp: boolean };
- };
+  org_profile: {
+    companyName: string;
+    orgType: string;
+    industry: string;
+    companySize: string;
+    headquarters: string;
+    handlesBlockchain: boolean;
+    frameworks: string[];
+  };
+  regulatory_scope: {
+    jurisdictions: string[];
+    selectedFrameworks: string[];
+  };
+  compliance_program: {
+    maturityLevel: string;
+    priorityAreas: string[];
+    timeline: string;
+  };
+  target_state: {
+    targetMaturityLevel: string;
+    certificationGoals: string[];
+    businessDriver: string;
+    targetTimeline: string;
+  };
+  initial_assessment: {
+    answers: Record<string, boolean | null>;
+  };
+  evidence_setup: {
+    collectionMethod: string;
+    integrations: string[];
+    evidenceTypes: string[];
+  };
+  team_setup: {
+    members: { name: string; email: string; role: string }[];
+    notifications: { email: boolean; slack: boolean; inApp: boolean };
+  };
 }
 
 const defaultStepData: StepData = {
- org_profile: { companyName: "", industry: "", companySize: "", headquarters: "", handlesBlockchain: false, frameworks: [] },
- regulatory_scope: { jurisdictions: [], selectedFrameworks: [] },
- compliance_program: { maturityLevel: "", priorityAreas: [], timeline: "" },
- initial_assessment: { answers: {} },
- evidence_setup: { collectionMethod: "", integrations: [], evidenceTypes: [] },
- team_setup: { members: [], notifications: { email: true, slack: false, inApp: true } }};
+  org_profile: { companyName: "", orgType: "", industry: "", companySize: "", headquarters: "", handlesBlockchain: false, frameworks: [] },
+  regulatory_scope: { jurisdictions: [], selectedFrameworks: [] },
+  compliance_program: { maturityLevel: "", priorityAreas: [], timeline: "" },
+  target_state: { targetMaturityLevel: "", certificationGoals: [], businessDriver: "", targetTimeline: "" },
+  initial_assessment: { answers: {} },
+  evidence_setup: { collectionMethod: "", integrations: [], evidenceTypes: [] },
+  team_setup: { members: [], notifications: { email: true, slack: false, inApp: true } }
+};
 
 interface ChecklistResponse {
  steps: ClientOnboardingChecklist[];
@@ -423,8 +458,15 @@ export default function ClientOnboarding() {
  case "org_profile": {
  const d = data as StepData["org_profile"];
  if (!d.companyName.trim()) return "Company name is required";
+ if (!d.orgType) return "Please select an organization type";
  if (!d.industry) return "Please select an industry";
  if (!d.companySize) return "Please select company size";
+ return null;
+ }
+ case "target_state": {
+ const d = data as StepData["target_state"];
+ if (!d.targetMaturityLevel) return "Please select a target maturity level";
+ if (d.certificationGoals.length === 0) return "Please select at least one certification goal";
  return null;
  }
  case "regulatory_scope": {
@@ -526,160 +568,484 @@ export default function ClientOnboarding() {
  <ArrowRight className="w-4 h-4 ml-2" /> </Button> </Link> </CardContent> </Card> </div> );
  }
 
- const progressPercent = Math.round(((completedSteps.size) / STEP_DEFINITIONS.length) * 100);
- const isLastStep = currentStepIndex === STEP_DEFINITIONS.length - 1;
+  const progressPercent = Math.round(((completedSteps.size) / STEP_DEFINITIONS.length) * 100);
+  const isLastStep = currentStepIndex === STEP_DEFINITIONS.length - 1;
 
- return (
- <div className="h-full overflow-auto p-4 md:p-6"> <div className="max-w-4xl mx-auto space-y-6"> <div> <h1 className="text-2xl font-bold" data-testid="text-onboarding-title">Organization Onboarding</h1> <p className="text-muted-foreground mt-1">Complete the steps below to set up</p> </div> <Card> <CardContent className="pt-6"> <div className="flex items-center justify-between gap-4 mb-3"> <span className="text-sm font-medium">Overall Progress</span> <span className="text-sm text-muted-foreground">{progressPercent}%</span> </div> <Progress value={progressPercent} data-testid="progress-onboarding" /> </CardContent> </Card> <div className="flex gap-1 md:gap-2 overflow-x-auto pb-2"> {STEP_DEFINITIONS.map((step, idx) => {
- const isCompleted = completedSteps.has(idx);
- const isCurrent = idx === currentStepIndex;
- const StepIcon = step.icon;
- return (
- <button
- key={step.id}
- onClick={() => setCurrentStepIndex(idx)}
- className={`flex items-center gap-2 px-3 py-2 rounded-md text-sm whitespace-nowrap transition-colors shrink-0 ${
- isCurrent
- ? "bg-primary text-primary-foreground"
- : isCompleted
- ? "bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300"
- : "bg-muted text-muted-foreground"
- }`}
- data-testid={`step-indicator-${step.id}`}
- > <div className="flex items-center justify-center w-6 h-6 rounded-full shrink-0"> {isCompleted ? <Check className="w-4 h-4" /> : <StepIcon className="w-4 h-4" />}
- </div> <span className="hidden md:inline">{step.title}</span> <span className="md:hidden">{idx + 1}</span> </button> );
- })}
- </div> <Card> <CardHeader> <div className="flex items-center gap-3"> {(() => {
- const Icon = STEP_DEFINITIONS[currentStepIndex].icon;
- return (
- <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center shrink-0"> <Icon className="w-5 h-5 text-primary" /> </div> );
- })()}
- <div> <CardTitle>{STEP_DEFINITIONS[currentStepIndex].title}</CardTitle> <CardDescription>{STEP_DEFINITIONS[currentStepIndex].description}</CardDescription> </div> </div> <Badge variant="outline" className="self-start mt-2"> Step {currentStepIndex + 1} of {STEP_DEFINITIONS.length}
- </Badge> </CardHeader> <CardContent className="space-y-6"> {currentStepIndex === 0 && <OrgProfileStep data={stepData.org_profile} update={(f, v) => updateStepField("org_profile", f, v)} toggle={(f, i) => toggleArrayItem("org_profile", f, i)} />}
- {currentStepIndex === 1 && <RegulatoryScopeStep data={stepData.regulatory_scope} orgData={stepData.org_profile} update={(f, v) => updateStepField("regulatory_scope", f, v)} toggle={(f, i) => toggleArrayItem("regulatory_scope", f, i)} />}
- {currentStepIndex === 2 && <ComplianceProgramStep data={stepData.compliance_program} update={(f, v) => updateStepField("compliance_program", f, v)} toggle={(f, i) => toggleArrayItem("compliance_program", f, i)} />}
- {currentStepIndex === 3 && <RiskAssessmentStep data={stepData.initial_assessment} update={(f, v) => updateStepField("initial_assessment", f, v)} />}
- {currentStepIndex === 4 && <EvidenceSetupStep data={stepData.evidence_setup} update={(f, v) => updateStepField("evidence_setup", f, v)} toggle={(f, i) => toggleArrayItem("evidence_setup", f, i)} />}
- {currentStepIndex === 5 && <TeamSetupStep data={stepData.team_setup} update={(f, v) => updateStepField("team_setup", f, v)} />}
+  const getRefinedStatus = (stepId: string, isCompleted: boolean) => {
+    if (isCompleted) return { label: "PROVISIONED", color: "text-emerald-400" };
+    
+    // Check metadata for staged state
+    const currentChecklistStep = steps.find(s => s.stepId === stepId);
+    if (currentChecklistStep?.status === "in_progress") {
+      if (stepId === "team_setup" && (stepData.team_setup.members.length > 0)) {
+        return { label: "STAGED", color: "text-amber-400" };
+      }
+      return { label: "IN PROGRESS", color: "text-amber-400" };
+    }
+    return { label: "PENDING", color: "text-muted-foreground/30" };
+  };
 
- <div className="flex items-center justify-between gap-3 pt-4 border-t flex-wrap"> <Button
- variant="outline"
- onClick={handlePrev}
- disabled={currentStepIndex === 0 || completeMutation.isPending}
- data-testid="button-onboarding-prev"
- > <ArrowLeft className="w-4 h-4 mr-2" /> Previous
- </Button> {isLastStep ? (
- <Button
- onClick={handleComplete}
- disabled={completeMutation.isPending}
- data-testid="button-onboarding-complete"
- > {completeMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Check className="w-4 h-4 mr-2" />}
- Complete Setup
- </Button> ) : (
- <Button
- onClick={handleNext}
- disabled={completeMutation.isPending}
- data-testid="button-onboarding-next"
- > {completeMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
- Next
- <ArrowRight className="w-4 h-4 ml-2" /> </Button> )}
- </div> </CardContent> </Card> </div> </div> );
+  return (
+    <div className="h-full overflow-auto p-4 md:p-6">
+      <div className="max-w-4xl mx-auto space-y-6">
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-3xl font-black tracking-tighter" data-testid="text-onboarding-title">
+              NODE PROVISIONING
+            </h1>
+            <p className="text-muted-foreground mt-1 font-medium italic">
+              Guided platform initialization & framework alignment
+            </p>
+          </div>
+          <Badge variant="outline" className="bg-primary/5 border-primary/20 text-primary font-black px-3 py-1 text-[10px] tracking-widest uppercase">
+            v2.12 Standard
+          </Badge>
+        </div>
+
+        <PremiumCard className="overflow-hidden border-primary/10">
+          <PremiumCardContent className="pt-6">
+            <div className="flex items-center justify-between gap-4 mb-3">
+              <span className="text-xs font-black uppercase tracking-widest text-muted-foreground/70">SYNC PROGRESS</span>
+              <span className="text-xs font-black text-primary">{progressPercent}%</span>
+            </div>
+            <GlassyProgress value={progressPercent} className="h-2" data-testid="progress-onboarding" />
+          </PremiumCardContent>
+        </PremiumCard>
+
+        <div className="flex gap-2 overflow-x-auto pb-4 scrollbar-none">
+          {STEP_DEFINITIONS.map((step, idx) => {
+            const isCompleted = completedSteps.has(idx);
+            const isCurrent = idx === currentStepIndex;
+            const StepIcon = step.icon;
+            const status = getRefinedStatus(step.id, isCompleted);
+            
+            return (
+              <button
+                key={step.id}
+                onClick={() => setCurrentStepIndex(idx)}
+                className={cn(
+                  "flex flex-col gap-2 p-4 rounded-2xl min-w-[160px] border-2 transition-all group relative",
+                  isCurrent 
+                    ? "bg-primary border-primary text-primary-foreground shadow-xl shadow-primary/20 scale-105 z-10" 
+                    : isCompleted
+                      ? "bg-emerald-500/5 border-emerald-500/20 text-emerald-400 hover:border-emerald-500/40"
+                      : "bg-muted/30 border-border/50 text-muted-foreground hover:border-border"
+                )}
+                data-testid={`step-indicator-${step.id}`}
+              >
+                <div className="flex items-center justify-between w-full">
+                  <div className={cn(
+                    "p-2 rounded-xl transition-colors",
+                    isCurrent ? "bg-white/10" : "bg-muted/50"
+                  )}>
+                    <StepIcon className="w-5 h-5" />
+                  </div>
+                  {isCompleted && <Check className="w-4 h-4 text-emerald-400" />}
+                </div>
+                <div className="text-left mt-2">
+                  <p className={cn("text-xs font-black tracking-tight", isCurrent ? "text-white" : "text-foreground")}>
+                    {step.title}
+                  </p>
+                  <p className={cn("text-[9px] font-bold uppercase tracking-widest mt-0.5", isCurrent ? "text-white/70" : status.color)}>
+                    {status.label}
+                  </p>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+
+        <PremiumCard glow={true}>
+          <PremiumCardHeader className="border-b border-border/50 pb-6">
+            <div className="flex items-center gap-4">
+              {(() => {
+                const Icon = STEP_DEFINITIONS[currentStepIndex].icon;
+                return (
+                  <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center shrink-0 border border-primary/20">
+                    <Icon className="w-6 h-6 text-primary" />
+                  </div>
+                );
+              })()}
+              <div>
+                <PremiumCardTitle className="text-xl font-black tracking-tight">
+                  {STEP_DEFINITIONS[currentStepIndex].title}
+                </PremiumCardTitle>
+                <PremiumCardDescription className="text-sm">
+                  {STEP_DEFINITIONS[currentStepIndex].description}
+                </PremiumCardDescription>
+              </div>
+            </div>
+          </PremiumCardHeader>
+          <PremiumCardContent className="space-y-6 pt-6">
+            {currentStepIndex === 0 && <OrgProfileStep data={stepData.org_profile} update={(f, v) => updateStepField("org_profile", f, v)} toggle={(f, i) => toggleArrayItem("org_profile", f, i)} />}
+            {currentStepIndex === 1 && <RegulatoryScopeStep data={stepData.regulatory_scope} orgData={stepData.org_profile} update={(f, v) => updateStepField("regulatory_scope", f, v)} toggle={(f, i) => toggleArrayItem("regulatory_scope", f, i)} />}
+            {currentStepIndex === 2 && <ComplianceProgramStep data={stepData.compliance_program} update={(f, v) => updateStepField("compliance_program", f, v)} toggle={(f, i) => toggleArrayItem("compliance_program", f, i)} />}
+            {currentStepIndex === 3 && <TargetStateStep data={stepData.target_state} update={(f, v) => updateStepField("target_state", f, v)} toggle={(f, i) => toggleArrayItem("target_state", f, i)} />}
+            {currentStepIndex === 4 && <RiskAssessmentStep data={stepData.initial_assessment} update={(f, v) => updateStepField("initial_assessment", f, v)} />}
+            {currentStepIndex === 5 && <EvidenceSetupStep data={stepData.evidence_setup} update={(f, v) => updateStepField("evidence_setup", f, v)} toggle={(f, i) => toggleArrayItem("evidence_setup", f, i)} />}
+            {currentStepIndex === 6 && <TeamSetupStep data={stepData.team_setup} update={(f, v) => updateStepField("team_setup", f, v)} />}
+
+            <div className="flex items-center justify-between gap-3 pt-6 border-t border-border/50 flex-wrap">
+              <Button
+                variant="ghost"
+                onClick={handlePrev}
+                disabled={currentStepIndex === 0 || completeMutation.isPending}
+                className="font-bold text-xs uppercase tracking-widest"
+                data-testid="button-onboarding-prev"
+              >
+                <ArrowLeft className="w-4 h-4 mr-2" /> REVERT
+              </Button>
+              <div className="flex gap-3">
+                {isLastStep ? (
+                  <Button
+                    onClick={handleComplete}
+                    disabled={completeMutation.isPending}
+                    className="bg-emerald-600 hover:bg-emerald-700 text-white font-black px-8"
+                    data-testid="button-onboarding-complete"
+                  >
+                    {completeMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <Zap className="w-4 h-4 mr-2" />}
+                    FINALIZE NODE
+                  </Button>
+                ) : (
+                  <Button
+                    onClick={handleNext}
+                    disabled={completeMutation.isPending}
+                    className="font-black px-8"
+                    data-testid="button-onboarding-next"
+                  >
+                    {completeMutation.isPending && <Loader2 className="w-4 h-4 animate-spin mr-2" />}
+                    CONTINUE
+                    <ArrowRight className="w-4 h-4 ml-2" />
+                  </Button>
+                )}
+              </div>
+            </div>
+          </PremiumCardContent>
+        </PremiumCard>
+      </div>
+    </div>
+  );
 }
 
 function OrgProfileStep({ data, update, toggle }: {
- data: StepData["org_profile"];
- update: (f: keyof StepData["org_profile"], v: any) => void;
- toggle: (f: keyof StepData["org_profile"], i: string) => void;
+  data: StepData["org_profile"];
+  update: (f: keyof StepData["org_profile"], v: any) => void;
+  toggle: (f: keyof StepData["org_profile"], i: string) => void;
 }) {
- return (
- <div className="space-y-5"> <div className="grid grid-cols-1 md:grid-cols-2 gap-4"> <div className="space-y-2"> <Label htmlFor="companyName">Company Name *</Label> <Input
- id="companyName"
- value={data.companyName}
- onChange={(e) => update("companyName", e.target.value)}
- placeholder="Enter company name"
- data-testid="input-company-name"
- /> </div> <div className="space-y-2"> <Label htmlFor="headquarters">Headquarters Location</Label> <Input
- id="headquarters"
- value={data.headquarters}
- onChange={(e) => update("headquarters", e.target.value)}
- placeholder="City, Country"
- data-testid="input-headquarters"
- /> </div> </div> <div className="grid grid-cols-1 md:grid-cols-2 gap-4"> <div className="space-y-2"> <Label>Industry *</Label> <Select value={data.industry} onValueChange={(v) => update("industry", v)}> <SelectTrigger data-testid="select-industry"> <SelectValue placeholder="Select industry" /> </SelectTrigger> <SelectContent> {INDUSTRIES.map((ind) => (
- <SelectItem key={ind} value={ind}>{ind}</SelectItem> ))}
- </SelectContent> </Select> </div> <div className="space-y-2"> <Label>Company Size *</Label> <Select value={data.companySize} onValueChange={(v) => update("companySize", v)}> <SelectTrigger data-testid="select-company-size"> <SelectValue placeholder="Select company size" /> </SelectTrigger> <SelectContent> {COMPANY_SIZES.map((s) => (
- <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem> ))}
- </SelectContent> </Select> </div> </div> <div className="flex items-center gap-3 p-4 rounded-md bg-muted/50"> <Checkbox
- id="blockchain"
- checked={data.handlesBlockchain}
- onCheckedChange={(checked) => update("handlesBlockchain", !!checked)}
- data-testid="checkbox-blockchain"
- /> <Label htmlFor="blockchain" className="cursor-pointer"> We handle blockchain / crypto operations
- </Label> </div> <div className="space-y-3"> <Label>Primary Regulatory Frameworks</Label> <div className="grid grid-cols-1 md:grid-cols-2 gap-2"> {FRAMEWORKS.map((fw) => (
- <div key={fw.id} className="flex items-start gap-3 p-3 rounded-md bg-muted/30"> <Checkbox
- id={`fw-${fw.id}`}
- checked={data.frameworks.includes(fw.id)}
- onCheckedChange={() => toggle("frameworks", fw.id)}
- data-testid={`checkbox-framework-${fw.id}`}
- /> <Label htmlFor={`fw-${fw.id}`} className="cursor-pointer"> <div className="font-medium text-sm">{fw.label}</div> <div className="text-xs text-muted-foreground">{fw.description}</div> </Label> </div> ))}
- </div> </div> </div> );
+  return (
+    <div className="space-y-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="space-y-2">
+          <Label htmlFor="companyName" className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Entity Name *</Label>
+          <Input
+            id="companyName"
+            value={data.companyName}
+            onChange={(e) => update("companyName", e.target.value)}
+            placeholder="Official Registered Name"
+            className="h-11 bg-muted/20 border-border/50 focus:border-primary/50"
+            data-testid="input-company-name"
+          />
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="headquarters" className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Global Headquarters</Label>
+          <Input
+            id="headquarters"
+            value={data.headquarters}
+            onChange={(e) => update("headquarters", e.target.value)}
+            placeholder="City, Country"
+            className="h-11 bg-muted/20 border-border/50 focus:border-primary/50"
+            data-testid="input-headquarters"
+          />
+        </div>
+      </div>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="space-y-2">
+          <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Organization Type *</Label>
+          <Select value={data.orgType} onValueChange={(v) => update("orgType", v)}>
+            <SelectTrigger className="h-11 bg-muted/20 border-border/50" data-testid="select-org-type">
+              <SelectValue placeholder="Select type" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="traditional_enterprise">Traditional Enterprise</SelectItem>
+              <SelectItem value="digital_asset">Digital Asset/Web3 Native</SelectItem>
+              <SelectItem value="hybrid">Hybrid Organization</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+        <div className="space-y-2">
+          <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Operating Sector *</Label>
+          <Select value={data.industry} onValueChange={(v) => update("industry", v)}>
+            <SelectTrigger className="h-11 bg-muted/20 border-border/50" data-testid="select-industry">
+              <SelectValue placeholder="Select industry" />
+            </SelectTrigger>
+            <SelectContent>
+              {INDUSTRIES.map((ind) => (
+                <SelectItem key={ind} value={ind}>{ind}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="space-y-2">
+          <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Organization Size *</Label>
+          <Select value={data.companySize} onValueChange={(v) => update("companySize", v)}>
+            <SelectTrigger className="h-11 bg-muted/20 border-border/50" data-testid="select-company-size">
+              <SelectValue placeholder="Select scale" />
+            </SelectTrigger>
+            <SelectContent>
+              {COMPANY_SIZES.map((s) => (
+                <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+      <div className="p-4 rounded-2xl bg-primary/5 border border-primary/10 flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <div className="p-2 rounded-xl bg-primary/10">
+            <Bot className="h-5 w-5 text-primary" />
+          </div>
+          <div>
+            <p className="text-sm font-black tracking-tight">Blockchain/Crypto Operations</p>
+            <p className="text-[10px] text-muted-foreground">Enable specialized Web3 regulatory modules (MiCA/ESMA)</p>
+          </div>
+        </div>
+        <Checkbox
+          id="blockchain"
+          checked={data.handlesBlockchain}
+          onCheckedChange={(checked) => update("handlesBlockchain", !!checked)}
+          className="h-5 w-5 rounded-md"
+          data-testid="checkbox-blockchain"
+        />
+      </div>
+    </div>
+  );
 }
 
-function RegulatoryScopeStep({ data, orgData, update, toggle }: {
- data: StepData["regulatory_scope"];
- orgData: StepData["org_profile"];
- update: (f: keyof StepData["regulatory_scope"], v: any) => void;
- toggle: (f: keyof StepData["regulatory_scope"], i: string) => void;
+function TargetStateStep({ data, update, toggle }: {
+  data: StepData["target_state"];
+  update: (f: keyof StepData["target_state"], v: any) => void;
+  toggle: (f: keyof StepData["target_state"], i: string) => void;
 }) {
- const applicableFrameworkIds = new Set<string>();
- data.jurisdictions.forEach((jId) => {
- const j = JURISDICTIONS.find((x) => x.id === jId);
- if (j) j.frameworks.forEach((f) => applicableFrameworkIds.add(f));
- });
- orgData.frameworks.forEach((f) => applicableFrameworkIds.add(f));
+  return (
+    <div className="space-y-6">
+      <div className="space-y-4">
+        <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Target Maturity Level *</Label>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {MATURITY_LEVELS.map((m) => (
+            <div key={m.value}
+              onClick={() => update("targetMaturityLevel", m.value)}
+              className={cn(
+                "p-4 rounded-2xl border-2 transition-all cursor-pointer",
+                data.targetMaturityLevel === m.value ? "border-primary bg-primary/5 shadow-lg shadow-primary/10" : "border-border/50 bg-muted/20"
+              )}>
+              <div className="font-black text-sm tracking-tight">{m.label}</div>
+              <div className="text-[10px] text-muted-foreground mt-1 leading-tight">{m.description}</div>
+            </div>
+          ))}
+        </div>
+      </div>
 
- return (
- <div className="space-y-5"> <div className="space-y-3"> <Label>Applicable Jurisdictions *</Label> <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2"> {JURISDICTIONS.map((j) => (
- <div key={j.id} className="flex items-center gap-3 p-3 rounded-md bg-muted/30"> <Checkbox
- id={`j-${j.id}`}
- checked={data.jurisdictions.includes(j.id)}
- onCheckedChange={() => toggle("jurisdictions", j.id)}
- data-testid={`checkbox-jurisdiction-${j.id}`}
- /> <Label htmlFor={`j-${j.id}`} className="cursor-pointer text-sm">{j.label}</Label> </div> ))}
- </div> </div> {applicableFrameworkIds.size > 0 && (
- <div className="p-4 rounded-md bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800"> <p className="text-sm font-medium mb-2 text-blue-800 dark:text-blue-300">Applicable regulations based on your selections:</p> <div className="flex gap-2 flex-wrap"> {Array.from(applicableFrameworkIds).map((fId) => {
- const fw = FRAMEWORKS.find((x) => x.id === fId);
- return fw ? <Badge key={fId} variant="secondary">{fw.label}</Badge> : null;
- })}
- </div> </div> )}
+      <div className="space-y-3">
+        <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Certification Goals *</Label>
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
+          {FRAMEWORKS.map((fw) => (
+            <div key={fw.id} className="flex items-center gap-3 p-3 rounded-xl bg-muted/30 border border-transparent hover:border-primary/20 transition-all">
+              <Checkbox
+                id={`cert-${fw.id}`}
+                checked={data.certificationGoals.includes(fw.id)}
+                onCheckedChange={() => toggle("certificationGoals", fw.id)}
+                data-testid={`checkbox-cert-goal-${fw.id}`}
+              />
+              <Label htmlFor={`cert-${fw.id}`} className="cursor-pointer text-xs font-bold">{fw.label}</Label>
+            </div>
+          ))}
+        </div>
+      </div>
 
- <div className="space-y-3"> <Label>Select Frameworks to Include *</Label> <p className="text-sm text-muted-foreground">Choose the frameworks you want to be assessed on. Select any framework to see the documents you'll need.</p> <div className="grid grid-cols-1 md:grid-cols-2 gap-2"> {FRAMEWORKS.map((fw) => {
- const isApplicable = applicableFrameworkIds.has(fw.id);
- return (
- <div key={fw.id} className={`flex items-start gap-3 p-3 rounded-md ${isApplicable ? "bg-blue-50/50 dark:bg-blue-900/10" : "bg-muted/30"}`}> <Checkbox
- id={`sf-${fw.id}`}
- checked={data.selectedFrameworks.includes(fw.id)}
- onCheckedChange={() => toggle("selectedFrameworks", fw.id)}
- data-testid={`checkbox-scope-framework-${fw.id}`}
- /> <Label htmlFor={`sf-${fw.id}`} className="cursor-pointer"> <div className="font-medium text-sm flex items-center gap-2 flex-wrap"> {fw.label}
- {isApplicable && <Badge variant="secondary" className="text-xs">Recommended</Badge>}
- </div> <div className="text-xs text-muted-foreground">{fw.description}</div> </Label> </div> );
- })}
- </div> </div>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="space-y-2">
+          <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Primary Business Driver</Label>
+          <Select value={data.businessDriver} onValueChange={(v) => update("businessDriver", v)}>
+            <SelectTrigger className="h-11 bg-muted/20 border-border/50" data-testid="select-business-driver">
+              <SelectValue placeholder="Select driver" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="regulatory_mandate">Regulatory Mandate</SelectItem>
+              <SelectItem value="customer_trust">Customer Trust & Sales</SelectItem>
+              <SelectItem value="risk_reduction">Risk Reduction</SelectItem>
+              <SelectItem value="investor_requirement">Investor Requirement</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+        <div className="space-y-2">
+          <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Target Compliance Timeline</Label>
+          <Select value={data.targetTimeline} onValueChange={(v) => update("targetTimeline", v)}>
+            <SelectTrigger className="h-11 bg-muted/20 border-border/50" data-testid="select-target-timeline">
+              <SelectValue placeholder="Select timeline" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="3_months">3 Months (Aggressive)</SelectItem>
+              <SelectItem value="6_months">6 Months (Standard)</SelectItem>
+              <SelectItem value="12_months">12 Months (Organic)</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+    </div>
+  );
+}
 
- {data.selectedFrameworks.length > 0 && (
- <div className="space-y-3"> <div className="flex items-center gap-2"> <FileText className="h-4 w-4 text-primary" /> <Label className="text-base font-semibold">Required Assessment Documents</Label> </div> <p className="text-sm text-muted-foreground">Based on your selected frameworks, here are the documents you'll need to prepare or provide. Halogate can generate many of these automatically — visit the <Link href="/policy-workspace" className="text-primary underline underline-offset-2" data-testid="link-template-library">Template Library</Link> after onboarding.</p> <Accordion type="multiple" className="w-full"> {data.selectedFrameworks.map((fwId) => {
- const fw = FRAMEWORKS.find((x) => x.id === fwId);
- const docs = FRAMEWORK_REQUIRED_DOCUMENTS[fwId];
- if (!fw || !docs) return null;
- return (
- <AccordionItem key={fwId} value={fwId} data-testid={`accordion-docs-${fwId}`}> <AccordionTrigger className="text-sm"> <div className="flex items-center gap-2"> <Badge variant="outline" className="text-xs">{docs.length} docs</Badge> {fw.label} — Required Documents
- </div> </AccordionTrigger> <AccordionContent> <div className="space-y-2 pl-1"> {docs.map((doc, idx) => (
- <div key={idx} className="flex items-start gap-3 p-2 rounded bg-muted/30"> <FileText className="h-4 w-4 mt-0.5 text-muted-foreground shrink-0" /> <div> <p className="text-sm font-medium">{doc.name}</p> <p className="text-xs text-muted-foreground">{doc.description}</p> </div> </div> ))}
- </div> </AccordionContent> </AccordionItem> );
- })}
- </Accordion> </div> )}
 
- <div className="p-4 rounded-md border bg-muted/20 space-y-3"> <div className="flex items-center gap-2"> <HelpCircle className="h-4 w-4 text-primary" /> <span className="text-sm font-semibold">Need help along the way?</span> </div> <p className="text-sm text-muted-foreground">These tools are available to you at any time during and after onboarding.</p> <div className="grid grid-cols-1 sm:grid-cols-3 gap-3"> <Link href="/support" className="p-3 rounded-md border bg-background space-y-1.5 hover:border-primary/50 transition-colors block" data-testid="link-help-center"> <div className="flex items-center gap-2"> <BookOpen className="h-4 w-4 text-blue-600" /> <span className="text-sm font-medium">Help Center</span> </div> <p className="text-xs text-muted-foreground">Knowledge base, guides, and support tickets</p> </Link> <Link href="/policy-workspace" className="p-3 rounded-md border bg-background space-y-1.5 hover:border-primary/50 transition-colors block" data-testid="link-policy-workspace"> <div className="flex items-center gap-2"> <FileText className="h-4 w-4 text-emerald-600" /> <span className="text-sm font-medium">Template Library</span> </div> <p className="text-xs text-muted-foreground">AI-powered document generation for your frameworks</p> </Link> <Link href="/ai-assistant" className="p-3 rounded-md border bg-background space-y-1.5 hover:border-primary/50 transition-colors block" data-testid="link-ai-copilot"> <div className="flex items-center gap-2"> <Bot className="h-4 w-4 text-purple-600" /> <span className="text-sm font-medium">Halo</span> </div> <p className="text-xs text-muted-foreground">Ask questions about compliance in plain language</p> </Link> </div> <div className="flex items-center gap-2 text-xs text-muted-foreground pt-1"> <Zap className="h-3 w-3" /> <span>Tip: Press {typeof navigator !== 'undefined' && /Mac|iPod|iPhone|iPad/.test(navigator.userAgent) ? '⌘K' : 'Ctrl+K'} anytime to search all features instantly</span> </div> </div>
+function RegulatoryScopeStep({ data, orgData, update, toggle }: {
+  data: StepData["regulatory_scope"];
+  orgData: StepData["org_profile"];
+  update: (f: keyof StepData["regulatory_scope"], v: any) => void;
+  toggle: (f: keyof StepData["regulatory_scope"], i: string) => void;
+}) {
+  const applicableFrameworkIds = new Set<string>();
+  data.jurisdictions.forEach((jId) => {
+    const j = JURISDICTIONS.find((x) => x.id === jId);
+    if (j) j.frameworks.forEach((f) => applicableFrameworkIds.add(f));
+  });
+  orgData.frameworks.forEach((f) => applicableFrameworkIds.add(f));
+
+  return (
+    <div className="space-y-6">
+      <div className="space-y-3">
+        <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Active Jurisdictions *</Label>
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
+          {JURISDICTIONS.map((j) => (
+            <div key={j.id} className="flex items-center gap-3 p-3 rounded-xl bg-muted/30 border border-transparent hover:border-primary/20 transition-all">
+              <Checkbox
+                id={`j-${j.id}`}
+                checked={data.jurisdictions.includes(j.id)}
+                onCheckedChange={() => toggle("jurisdictions", j.id)}
+                data-testid={`checkbox-jurisdiction-${j.id}`}
+              />
+              <Label htmlFor={`j-${j.id}`} className="cursor-pointer text-xs font-bold">{j.label}</Label>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {applicableFrameworkIds.size > 0 && (
+        <div className="p-4 rounded-2xl bg-blue-50 dark:bg-blue-900/10 border border-blue-200 dark:border-blue-800/50">
+          <p className="text-[10px] font-black uppercase tracking-widest text-blue-800 dark:text-blue-300 mb-3">
+            Recommended Frameworks
+          </p>
+          <div className="flex gap-2 flex-wrap">
+            {Array.from(applicableFrameworkIds).map((fId) => {
+              const fw = FRAMEWORKS.find((x) => x.id === fId);
+              return fw ? <Badge key={fId} variant="secondary" className="text-[10px] font-bold">{fw.label}</Badge> : null;
+            })}
+          </div>
+        </div>
+      )}
+
+      <div className="space-y-4">
+        <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Select Platform Frameworks *</Label>
+        <p className="text-xs text-muted-foreground font-medium italic">Framework selection determines your evidence collection schemas and audit verification nodes.</p>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          {FRAMEWORKS.map((fw) => {
+            const isApplicable = applicableFrameworkIds.has(fw.id);
+            return (
+              <div key={fw.id} className={cn(
+                "flex items-start gap-3 p-4 rounded-2xl transition-all border",
+                isApplicable ? "bg-blue-500/5 border-blue-500/20" : "bg-muted/20 border-border/50"
+              )}>
+                <Checkbox
+                  id={`sf-${fw.id}`}
+                  checked={data.selectedFrameworks.includes(fw.id)}
+                  onCheckedChange={() => toggle("selectedFrameworks", fw.id)}
+                  data-testid={`checkbox-scope-framework-${fw.id}`}
+                  className="mt-1"
+                />
+                <Label htmlFor={`sf-${fw.id}`} className="cursor-pointer">
+                  <div className="font-black text-sm flex items-center gap-2 flex-wrap tracking-tight">
+                    {fw.label}
+                    {isApplicable && <Badge className="text-[8px] bg-blue-500 text-white font-black uppercase tracking-tighter h-3 py-0">Target</Badge>}
+                  </div>
+                  <div className="text-[10px] text-muted-foreground font-medium italic mt-0.5">{fw.description}</div>
+                </Label>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {data.selectedFrameworks.length > 0 && (
+        <div className="space-y-3">
+          <div className="flex items-center gap-2">
+            <FileText className="h-4 w-4 text-primary" />
+            <Label className="text-base font-semibold">Required Assessment Documents</Label>
+          </div>
+          <p className="text-sm text-muted-foreground">Based on your selected frameworks, here are the documents you'll need to prepare or provide. Halogate can generate many of these automatically — visit the <Link href="/policy-workspace" className="text-primary underline underline-offset-2" data-testid="link-template-library">Template Library</Link> after onboarding.</p>
+          <Accordion type="multiple" className="w-full">
+            {data.selectedFrameworks.map((fwId) => {
+              const fw = FRAMEWORKS.find((x) => x.id === fwId);
+              const docs = FRAMEWORK_REQUIRED_DOCUMENTS[fwId];
+              if (!fw || !docs) return null;
+              return (
+                <AccordionItem key={fwId} value={fwId} data-testid={`accordion-docs-${fwId}`}>
+                  <AccordionTrigger className="text-sm">
+                    <div className="flex items-center gap-2">
+                      <Badge variant="outline" className="text-xs">{docs.length} docs</Badge> {fw.label} — Required Documents
+                    </div>
+                  </AccordionTrigger>
+                  <AccordionContent>
+                    <div className="space-y-2 pl-1">
+                      {docs.map((doc, idx) => (
+                        <div key={idx} className="flex items-start gap-3 p-2 rounded bg-muted/30">
+                          <FileText className="h-4 w-4 mt-0.5 text-muted-foreground shrink-0" />
+                          <div>
+                            <p className="text-sm font-medium">{doc.name}</p>
+                            <p className="text-xs text-muted-foreground">{doc.description}</p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </AccordionContent>
+                </AccordionItem>
+              );
+            })}
+          </Accordion>
+        </div>
+      )}
+
+      <div className="p-4 rounded-2xl border bg-muted/20 space-y-4">
+        <div className="flex items-center gap-2">
+          <HelpCircle className="h-4 w-4 text-primary" />
+          <span className="text-xs font-black uppercase tracking-widest">Support Nodes</span>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <Link href="/support" className="p-4 rounded-2xl border bg-background space-y-2 hover:border-primary/50 transition-colors block">
+            <div className="flex items-center gap-2">
+              <BookOpen className="h-4 w-4 text-blue-600" />
+              <span className="text-xs font-black uppercase tracking-tight">Knowledge</span>
+            </div>
+            <p className="text-[10px] text-muted-foreground font-medium italic leading-tight">Regulatory guides & support tickets</p>
+          </Link>
+          <Link href="/policy-workspace" className="p-4 rounded-2xl border bg-background space-y-2 hover:border-primary/50 transition-colors block">
+            <div className="flex items-center gap-2">
+              <FileText className="h-4 w-4 text-emerald-600" />
+              <span className="text-xs font-black uppercase tracking-tight">Templates</span>
+            </div>
+            <p className="text-[10px] text-muted-foreground font-medium italic leading-tight">AI-powered document generation</p>
+          </Link>
+          <Link href="/ai-assistant" className="p-4 rounded-2xl border bg-background space-y-2 hover:border-primary/50 transition-colors block">
+            <div className="flex items-center gap-2">
+              <Bot className="h-4 w-4 text-purple-600" />
+              <span className="text-xs font-black uppercase tracking-tight">Halo AI</span>
+            </div>
+            <p className="text-[10px] text-muted-foreground font-medium italic leading-tight">Plain language compliance analysis</p>
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}
 
  </div> );
 }
