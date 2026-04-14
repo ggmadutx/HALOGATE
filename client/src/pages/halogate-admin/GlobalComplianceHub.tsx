@@ -262,34 +262,8 @@ export default function GlobalComplianceHub() {
           </CardContent>
         </Card>
 
-        {/* Systemic Risks Sidebar (Repositioned) */}
-        <Card className="col-span-3 premium-glass shadow-lg border-none h-[400px] flex flex-col">
-          <CardHeader className="bg-primary/5 border-b border-primary/10">
-            <CardTitle className="text-lg flex items-center gap-2">
-              <AlertTriangle className="h-5 w-5 text-amber-500" /> Systemic Control Stress
-            </CardTitle>
-            <CardDescription>Most pressured controls across the mesh.</CardDescription>
-          </CardHeader>
-          <CardContent className="flex-1 overflow-y-auto pt-6">
-            <div className="space-y-4">
-              {driftLoading ? (
-                Array(5).fill(0).map((_, i) => <Skeleton key={i} className="h-12 w-full" />)
-              ) : (
-                driftHeatmap?.systemicRisks.map((risk: any) => (
-                  <div key={risk.controlId} className="flex items-center justify-between p-3 rounded-xl border bg-muted/30">
-                    <div className="space-y-1">
-                      <p className="text-xs font-mono font-bold text-primary">{risk.controlId}</p>
-                      <p className="text-[10px] text-muted-foreground uppercase">Mesh Intensity: {risk.intensity}</p>
-                    </div>
-                    <Badge variant="outline" className="border-amber-500/20 text-amber-600 bg-amber-500/10">
-                      STRESSED
-                    </Badge>
-                  </div>
-                ))
-              )}
-            </div>
-          </CardContent>
-        </Card>
+        {/* Platform Mandatory Rules Status */}
+        <PlatformGuardStatus />
       </div>
 
       {/* Global Regulatory Drift Heatmap & Leaderboard Row */}
@@ -417,5 +391,89 @@ export default function GlobalComplianceHub() {
         );
       })()}
     </div>
+  );
+}
+
+function PlatformGuardStatus() {
+  const { data: report, isLoading } = useQuery({
+    queryKey: ["/api/mandatory-rules/latest"],
+  });
+
+  if (isLoading) {
+    return (
+      <Card className="col-span-3 premium-glass shadow-lg border-none h-[400px] flex flex-col">
+        <CardHeader className="bg-primary/5 border-b border-primary/10">
+          <Skeleton className="h-6 w-32" />
+        </CardHeader>
+        <CardContent className="flex-1 p-6">
+          <Skeleton className="h-full w-full" />
+        </CardContent>
+      </Card>
+    );
+  }
+
+  const compliance = report?.overallCompliance ?? 0;
+  const statusColor = compliance >= 95 ? "text-green-500" : compliance >= 80 ? "text-amber-500" : "text-destructive";
+
+  return (
+    <Card className="col-span-3 premium-glass shadow-lg border-none h-[400px] flex flex-col">
+      <CardHeader className="bg-primary/5 border-b border-primary/10">
+        <div className="flex items-center justify-between">
+          <div>
+            <CardTitle className="text-lg flex items-center gap-2">
+              <ShieldCheck className="h-5 w-5 text-primary" /> Platform Guard
+            </CardTitle>
+            <CardDescription>Integrity score for mandatory security rules.</CardDescription>
+          </div>
+          <Badge variant={compliance >= 95 ? "outline" : "destructive"} className={cn("font-mono", compliance >= 95 && "text-green-500 border-green-500/20")}>
+            {compliance}%
+          </Badge>
+        </div>
+      </CardHeader>
+      <CardContent className="flex-1 overflow-y-auto p-6 space-y-6">
+        <div className="space-y-2">
+          <div className="flex items-center justify-between text-xs">
+            <span className="text-muted-foreground uppercase tracking-widest font-bold">Hygiene Level</span>
+            <span className={cn("font-bold", statusColor)}>
+              {compliance >= 95 ? "EXCELLENT" : compliance >= 80 ? "STABLE" : "AT RISK"}
+            </span>
+          </div>
+          <Progress value={compliance} className="h-2" />
+        </div>
+
+        <div className="space-y-3">
+          <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest">Priority Remediation</p>
+          <div className="space-y-2">
+            {report?.criticalFailures && report.criticalFailures.length > 0 ? (
+              report.criticalFailures.slice(0, 4).map((failure: any, i: number) => (
+                <div key={i} className="flex items-start gap-3 p-3 rounded-xl border border-destructive/20 bg-destructive/5">
+                  <AlertTriangle className="h-4 w-4 text-destructive flex-shrink-0 mt-0.5" />
+                  <div className="space-y-1">
+                    <p className="text-xs font-bold text-destructive">{failure.ruleName}</p>
+                    <p className="text-[10px] text-muted-foreground leading-tight">{failure.details}</p>
+                  </div>
+                </div>
+              ))
+            ) : (
+              <div className="flex flex-col items-center justify-center py-8 text-center space-y-2">
+                <div className="p-3 rounded-full bg-green-500/10">
+                  <ShieldCheck className="h-6 w-6 text-green-500" />
+                </div>
+                <p className="text-xs font-medium">All mandatory controls verified.</p>
+                <p className="text-[10px] text-muted-foreground">Platform is operating within high-hygiene boundaries.</p>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {report?.runAt && (
+          <div className="pt-4 border-t border-primary/10">
+            <p className="text-[9px] text-muted-foreground text-center">
+              LAST COMPREHENSIVE SCAN: {format(new Date(report.runAt), "PPP p")}
+            </p>
+          </div>
+        )}
+      </CardContent>
+    </Card>
   );
 }
