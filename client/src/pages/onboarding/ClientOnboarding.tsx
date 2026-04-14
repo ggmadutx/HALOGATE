@@ -41,6 +41,7 @@ import {
   Zap
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { ROLE_ACCESS_MATRIX, isShadowRole } from "@shared/roleAccessMatrix";
 import type { ClientOnboardingChecklist } from "@shared/schema-onboarding";
 import confetti from "canvas-confetti";
 
@@ -274,12 +275,13 @@ const EVIDENCE_TYPES = [
  "Encryption Certificates",
 ];
 
-const TEAM_ROLES = [
- { value: "admin", label: "Admin" },
- { value: "compliance_manager", label: "Compliance Manager" },
- { value: "auditor", label: "Auditor" },
- { value: "privacy_manager", label: "Privacy Manager" },
-];
+const TEAM_ROLES = Object.entries(ROLE_ACCESS_MATRIX)
+ .filter(([role]) => !isShadowRole(role))
+ .filter(([role]) => role !== "reseller_admin" && role !== "reseller_member")
+ .map(([value, access]) => ({
+  value,
+  label: access.label,
+ }));
 
 interface StepData {
  org_profile: {

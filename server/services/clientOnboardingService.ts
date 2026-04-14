@@ -4,8 +4,11 @@ import { logger } from "../logger";
 import { storage } from "../storage";
 import {
   clientOnboardingChecklists,
+  insertClientInvitationSchema,
+  clientInvitations,
   type ClientOnboardingChecklist,
 } from "@shared/schema-onboarding";
+import { randomBytes } from "crypto";
 
 const ONBOARDING_STEPS = [
   {
@@ -145,6 +148,24 @@ export class ClientOnboardingService {
     };
     if (completedBy) updateValues.completedBy = completedBy;
     if (metadata) updateValues.metadata = metadata;
+    if (stepId === "team_setup" && metadata?.members?.length) {
+      const invites = metadata.members
+        .filter((member: any) => member?.email)
+        .map((member: any) => ({
+          orgProfileId,
+          email: member.email,
+          firstName: member.name?.split?.(" ")?.[0] || null,
+          lastName: member.name?.split?.(" ")?.slice?.(1)?.join(" ") || null,
+          role: member.role,
+          token: randomBytes(24).toString("hex"),
+          status: "pending_delivery",
+          expiresAt: new Date(Date.now() + 1000 * 60 * 60 * 24 * 14),
+          notes: "Queued during onboarding; pending admin-triggered delivery.",
+        }));
+      if (invites.length) {
+        await db.insert(clientInvitations).values(invites as any);
+      }
+    }
 
     const [updated] = await db
       .update(clientOnboardingChecklists)

@@ -137,8 +137,8 @@ export default function OrganizationsManagement() {
     mutationFn: async (data: CreateOrgFormData) => {
       return await apiRequest("POST", "/api/lifecycle/org-profiles", {
         ...data,
-        jurisdictions: ["united_states"],
-        regulations: ["gdpr", "ccpa"],
+        jurisdictions: data.jurisdictions,
+        regulations: data.regulations,
       });
     },
     onSuccess: () => {
