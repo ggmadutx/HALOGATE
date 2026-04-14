@@ -42,19 +42,22 @@ class ForensicStressTester {
             isStressTest: true
           },
           orgProfileId,
-          { confidence: 0.9 + (Math.random() * 0.1) }
+          { 
+            confidence: 0.9 + (Math.random() * 0.1),
+            shouldPersist: false // GATE: Do not contaminate production ledger
+          }
         );
 
         if (i % 25 === 0) {
-          logger.debug(`[StressTester] Commited ${i} blocks...`);
+          logger.debug(`[StressTester] Commited ${i} ephemeral blocks...`);
         }
       }
 
-      // 2. Verification phase
-      const verification = await forensicLedgerService.verifyChainIntegrity();
+      // 2. Verification phase (using the buffered test data)
+      const verification = await forensicLedgerService.verifyChainIntegrity(true);
       
-      // 3. Coherence phase
-      const coherence = await forensicLedgerService.verifyCoherence(iterations);
+      // 3. Coherence phase (using the buffered test data)
+      const coherence = await forensicLedgerService.verifyCoherence(iterations, true);
       anomalyCount = coherence.anomalies.length;
 
       const duration = Date.now() - start;

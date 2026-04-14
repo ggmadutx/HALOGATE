@@ -10,6 +10,8 @@ description: "MISSION-CRITICAL: Multi-tenant data isolation, cross-tenant preven
 ## The Rule
 
 > Multi-tenant isolation and data cross-contamination prevention MUST be integrated in EVERY new implementation, build, or add-on. Security and privacy are of utmost importance.
+>
+> **Core Rule: No Demo Fallbacks.** Services MUST NOT use "demo-public-session" or any default fallback for missing organizational context. If `orgProfileId` is unresolved or null, services MUST throw a hard authorization error (e.g., 403) to prevent silent cross-tenant data leakage. This is enforced at the service boundary (Rule 6).
 
 **If a feature can leak data between tenants, it is a security incident — not a bug.**
 

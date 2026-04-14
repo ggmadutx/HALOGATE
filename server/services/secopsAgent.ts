@@ -41,6 +41,7 @@ class SecOpsAgent {
     this.assignRole("triage_supervisor", "SECURITY_ADMIN");
     this.assignRole("remediation_agent", "READ_WRITE");
     this.assignRole("sovereignty_pulse", "READ_WRITE");
+    this.assignRole("mandatory_rules_checker", "SECURITY_ADMIN");
     this.assignRole("system", "SECURITY_ADMIN");
   }
 
