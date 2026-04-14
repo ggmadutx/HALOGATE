@@ -7,6 +7,7 @@ import partnerOnboardingService from "../services/partnerOnboardingService";
 import { isAuthenticated } from "../replit_integrations/auth";
 import { logger } from "../logger";
 import { asyncHandler } from "../asyncHandler";
+import { isShadowRole } from "@shared/roleAccessMatrix";
 
 const router = Router();
 
@@ -70,8 +71,17 @@ router.get("/tasks", asyncHandler(async (req, res) => {
 router.post("/tasks/:taskId/complete", asyncHandler(async (req, res) => {
   try {
     const { taskId } = req.params;
+    const partnerId = req.user?.partnerId;
 
-    const task = await partnerOnboardingService.completeOnboardingTask(taskId);
+    if (!partnerId) {
+      return res.status(403).json({ error: "Partner access required" });
+    }
+
+    const task = await partnerOnboardingService.completeOnboardingTask(taskId, partnerId);
+
+    if (!task) {
+      return res.status(404).json({ error: "Onboarding task not found or unauthorized" });
+    }
 
     res.json(task);
   } catch (error: any) {
@@ -133,8 +143,8 @@ router.patch("/status", asyncHandler(async (req, res) => {
  */
 router.post("/admin/trigger/:partnerId", asyncHandler(async (req, res) => {
   try {
-    if (req.user?.role !== "admin") {
-      return res.status(403).json({ error: "Admin access required" });
+    if (!isShadowRole(req.user?.role)) {
+      return res.status(403).json({ error: "Platform admin access required" });
     }
 
     const { partnerId } = req.params;
@@ -166,8 +176,8 @@ router.post("/admin/trigger/:partnerId", asyncHandler(async (req, res) => {
  */
 router.patch("/admin/status/:partnerId", asyncHandler(async (req, res) => {
   try {
-    if (req.user?.role !== "admin") {
-      return res.status(403).json({ error: "Admin access required" });
+    if (!isShadowRole(req.user?.role)) {
+      return res.status(403).json({ error: "Platform admin access required" });
     }
 
     const { partnerId } = req.params;
@@ -191,8 +201,8 @@ router.patch("/admin/status/:partnerId", asyncHandler(async (req, res) => {
  */
 router.post("/admin/generate-code", asyncHandler(async (req, res) => {
   try {
-    if (req.user?.role !== "admin") {
-      return res.status(403).json({ error: "Admin access required" });
+    if (!isShadowRole(req.user?.role)) {
+      return res.status(403).json({ error: "Platform admin access required" });
     }
 
     const { companyName } = req.body;

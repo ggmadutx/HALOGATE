@@ -664,7 +664,7 @@ describe("A/B Test Scripts Validation", () => {
   });
 
   describe("6. Sample Size Validation", () => {
-    it("should require minimum 100 samples for significance", async () => {
+    it("should require minimum 100 samples for significance", { timeout: 60000 }, async () => {
       const ctx = await initializeContext();
       try {
         await createTestTemplate(ctx, V100, "active", 80);

@@ -41,6 +41,7 @@ export const SCHEMA_MANIFEST = {
   },
   OPERATIONAL: {
     onboarding: "@shared/schema-onboarding.ts",
+    enterpriseOrg: "@shared/schema/enterprise-org.ts",
     questionnaire: "@shared/questionnaire-data.ts",
     custody: "@shared/schema-custody.ts",
     kms: "@shared/schema-kms.ts",

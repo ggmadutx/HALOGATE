@@ -1015,96 +1015,6 @@ class PredictiveComplianceAgentService {
     }
   }
 
-  async getStats(orgId: string): Promise<PredictiveAgentStats> {
-    try {
-      if (!orgId) throw new Error("orgId required");
-      const [alerts, models] = await Promise.all([
-        this.getAlerts(orgId),
-        this.getModels(),
-      ]);
-
-      const oneWeekAgo = new Date();
-      oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
-
-      const alertsBySeverity = {
-        low: alerts.filter((a) => a.severity === "low").length,
-        medium: alerts.filter((a) => a.severity === "medium").length,
-        high: alerts.filter((a) => a.severity === "high").length,
-        critical: alerts.filter((a) => a.severity === "critical").length,
-      };
-
-      const alertsByType: Record<PredictionType, number> = {
-        regulatory_change: alerts.filter((a) => a.predictionType === "regulatory_change").length,
-        control_drift: alerts.filter((a) => a.predictionType === "control_drift").length,
-        audit_deadline: alerts.filter((a) => a.predictionType === "audit_deadline").length,
-        evidence_expiration: alerts.filter((a) => a.predictionType === "evidence_expiration").length,
-        framework_update: alerts.filter((a) => a.predictionType === "framework_update").length,
-        vendor_risk: alerts.filter((a) => a.predictionType === "vendor_risk").length,
-      };
-
-      const alertsByStatus = {
-        new: alerts.filter((a) => a.status === "new").length,
-        acknowledged: alerts.filter((a) => a.status === "acknowledged").length,
-        resolved: alerts.filter((a) => a.status === "resolved").length,
-        dismissed: alerts.filter((a) => a.status === "dismissed").length,
-      };
-
-      const avgConfidence =
-        alerts.length > 0
-          ? Math.round(
-              alerts.reduce((sum, a) => sum + a.predictionConfidence, 0) / alerts.length
-            )
-          : 0;
-
-      const resolvedThisWeek = alerts.filter(
-        (a) => a.resolvedAt && new Date(a.resolvedAt) >= oneWeekAgo
-      ).length;
-
-      const activeModels = models.filter((m) => m.isActive).length;
-      const modelsWithPredictions = models.filter(
-        (m) => m.isActive && (m.totalPredictions || 0) > 0
-      );
-      const overallAccuracy =
-        modelsWithPredictions.length > 0
-          ? Math.round(
-              modelsWithPredictions.reduce(
-                (sum, m) => sum + (m.accuracyScore || 0),
-                0
-              ) / modelsWithPredictions.length
-            )
-          : 0;
-
-      return {
-        totalAlerts: alerts.length,
-        alertsBySeverity,
-        alertsByType,
-        alertsByStatus,
-        avgConfidence,
-        resolvedThisWeek,
-        activeModels,
-        overallAccuracy,
-      };
-    } catch (error) {
-      logger.error("[PredictiveAgent] Error calculating stats:", error);
-      return {
-        totalAlerts: 0,
-        alertsBySeverity: { low: 0, medium: 0, high: 0, critical: 0 },
-        alertsByType: {
-          regulatory_change: 0,
-          control_drift: 0,
-          audit_deadline: 0,
-          evidence_expiration: 0,
-          framework_update: 0,
-          vendor_risk: 0,
-        },
-        alertsByStatus: { new: 0, acknowledged: 0, resolved: 0, dismissed: 0 },
-        avgConfidence: 0,
-        resolvedThisWeek: 0,
-        activeModels: 0,
-        overallAccuracy: 0,
-      };
-    }
-  }
 
   /**
    * Run a full analysis pass. Queries real org data for each prediction type,
@@ -1251,7 +1161,27 @@ class PredictiveComplianceAgentService {
             })
             .returning();
 
-          if (alert) newAlerts.push(alert);
+          if (alert) {
+            newAlerts.push(alert);
+            
+            // Increment total predictions for the active model
+            const [activeModel] = await db.select().from(predictionModels).where(eq(predictionModels.modelType, prediction.type)).limit(1);
+            if (activeModel) {
+              await db.update(predictionModels)
+                .set({ totalPredictions: (activeModel.totalPredictions || 0) + 1, updatedAt: new Date() })
+                .where(eq(predictionModels.id, activeModel.id));
+            }
+
+            // Emit event for self-healing service
+            await crossPortalEventService.publishEvent("predictive.alert_generated", {
+              alertId: alert.id,
+              orgId: alert.orgId,
+              type: alert.predictionType,
+              severity: alert.severity,
+              confidence: alert.predictionConfidence,
+              title: alert.title
+            }, { sourcePortal: "predictive-engine", sourceOrgId: alert.orgId || undefined });
+          }
         } catch (err) {
           logger.error(`[PredictiveAgent] Failed to generate/save ${candidate.type} prediction:`, err);
         }
@@ -1275,8 +1205,126 @@ class PredictiveComplianceAgentService {
       isRunning: this.isRunning,
       lastAnalysis: this.lastAnalysis,
       agentType: "predictive_compliance" as const,
-      version: "2.0.0",
+      version: "2.1.0 (Maturity Level 5)",
     };
+  }
+
+  /**
+   * Maturity Level 5: Resolve alert with authoritative HITL feedback.
+   * Updates model accuracy based on whether the user confirmed the prediction.
+   */
+  async resolveAlert(
+    id: string,
+    orgId: string,
+    isCorrect: boolean,
+    userId?: string
+  ): Promise<PredictiveAlert | null> {
+    try {
+      if (!orgId) return null;
+      
+      const [alert] = await db.select().from(predictiveAlerts).where(and(eq(predictiveAlerts.id, id), eq(predictiveAlerts.orgId, orgId))).limit(1);
+      if (!alert) return null;
+
+      const [updated] = await db
+        .update(predictiveAlerts)
+        .set({ 
+          status: "resolved", 
+          resolvedAt: new Date(), 
+          resolvedBy: userId, 
+          updatedAt: new Date() 
+        })
+        .where(eq(predictiveAlerts.id, id))
+        .returning();
+
+      if (updated) {
+        await this.recordHITLFeedback(alert.predictionType, isCorrect);
+      }
+
+      return updated || null;
+    } catch (error) {
+      logger.error("[PredictiveAgent] Error resolving alert:", error);
+      return null;
+    }
+  }
+
+  /**
+   * Updates model performance metrics based on terminal Resolve event.
+   */
+  private async recordHITLFeedback(type: string, isCorrect: boolean): Promise<void> {
+    try {
+      const [model] = await db.select().from(predictionModels).where(eq(predictionModels.modelType, type)).limit(1);
+      if (!model) return;
+
+      const correct = isCorrect ? (model.correctPredictions || 0) + 1 : (model.correctPredictions || 0);
+      const total = (model.totalPredictions || 0); // Total is incremented at generation
+      const accuracy = total > 0 ? Math.round((correct / total) * 100) : 0;
+
+      await db.update(predictionModels)
+        .set({
+          correctPredictions: correct,
+          accuracyScore: accuracy,
+          updatedAt: new Date()
+        })
+        .where(eq(predictionModels.id, model.id));
+
+      logger.info(`[PredictiveAgent] Accuracy loop closed for ${type}. New accuracy: ${accuracy}%`);
+    } catch (error) {
+      logger.error("[PredictiveAgent] Error recording HITL feedback:", error);
+    }
+  }
+
+  async getStats(orgId: string): Promise<PredictiveAgentStats> {
+    try {
+      const alerts = await db.select().from(predictiveAlerts).where(eq(predictiveAlerts.orgId, orgId));
+      const models = await db.select().from(predictionModels);
+
+      const stats: PredictiveAgentStats = {
+        totalAlerts: alerts.length,
+        alertsBySeverity: { low: 0, medium: 0, high: 0, critical: 0 },
+        alertsByType: {
+          regulatory_change: 0,
+          control_drift: 0,
+          audit_deadline: 0,
+          evidence_expiration: 0,
+          framework_update: 0,
+          vendor_risk: 0,
+          cross_border_impact: 0
+        },
+        alertsByStatus: { new: 0, acknowledged: 0, resolved: 0 },
+        avgConfidence: alerts.length > 0 ? Math.round(alerts.reduce((acc, curr) => acc + curr.predictionConfidence, 0) / alerts.length) : 0,
+        resolvedThisWeek: alerts.filter(a => a.status === 'resolved' && a.resolvedAt && a.resolvedAt > new Date(Date.now() - 7 * 24 * 60 * 60 * 1000)).length,
+        activeModels: models.filter(m => m.isActive).length,
+        overallAccuracy: models.length > 0 ? Math.round(models.reduce((acc, curr) => acc + (curr.accuracyScore || 0), 0) / models.length) : 0
+      };
+
+      alerts.forEach(a => {
+        stats.alertsBySeverity[a.severity]++;
+        stats.alertsByType[a.predictionType]++;
+        stats.alertsByStatus[a.status || 'new']++;
+      });
+
+      return stats;
+    } catch (error) {
+      logger.error("[PredictiveAgent] Error calculating stats:", error);
+      return {
+        totalAlerts: 0,
+        alertsBySeverity: { low: 0, medium: 0, high: 0, critical: 0 },
+        alertsByType: {
+          regulatory_change: 0,
+          control_drift: 0,
+          audit_deadline: 0,
+          evidence_expiration: 0,
+          framework_update: 0,
+          vendor_risk: 0,
+          cross_border_impact: 0
+        },
+        alertsByStatus: {},
+        avgConfidence: 0,
+        resolvedThisWeek: 0,
+        activeModels: 0,
+        overallAccuracy: 0
+      };
+    }
   }
 
   /**

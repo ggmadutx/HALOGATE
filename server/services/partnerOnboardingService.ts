@@ -720,7 +720,8 @@ export async function getOnboardingTasks(
 }
 
 export async function completeOnboardingTask(
-  taskId: string
+  taskId: string,
+  partnerId: string
 ): Promise<PartnerOnboardingTask> {
   const [updated] = await db
     .update(partnerOnboardingTasks)
@@ -729,7 +730,12 @@ export async function completeOnboardingTask(
       completedAt: new Date(),
       updatedAt: new Date(),
     })
-    .where(eq(partnerOnboardingTasks.id, taskId))
+    .where(
+      and(
+        eq(partnerOnboardingTasks.id, taskId),
+        eq(partnerOnboardingTasks.partnerId, partnerId)
+      )
+    )
     .returning();
 
   return updated;

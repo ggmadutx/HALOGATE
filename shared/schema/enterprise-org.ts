@@ -99,6 +99,8 @@ export const orgProfiles = pgTable("org_profiles", {
   targetMaturityLevel: varchar("target_maturity_level"),
   maturityLevel: orgMaturityEnum("maturity_level").default("nascent"),
   priorityAreas: text("priority_areas").array(), // dsar_management, incident_response, etc.
+  businessDriver: text("business_driver"), // Stored from target_state step
+  targetTimeline: varchar("target_timeline"), // Stored from target_state step
   
   // Lifecycle State
   currentStage: lifecycleStageEnum("current_stage").default("onboarding"),

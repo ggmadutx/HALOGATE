@@ -6,6 +6,8 @@ import {
   clientOnboardingChecklists,
   type ClientOnboardingChecklist,
 } from "@shared/schema-onboarding";
+import { clientInvitations } from "@shared/schema/enterprise-platform";
+import { nanoid } from "nanoid";
 
 const ONBOARDING_STEPS = [
   {
@@ -33,11 +35,19 @@ const ONBOARDING_STEPS = [
     automatedAction: "Compliance program auto-generated with policies and controls",
   },
   {
+    stepId: "target_state",
+    stepTitle: "Target State & Roadmap",
+    stepDescription: "Define your target maturity level and certification goals. This helps us build your multi-year compliance roadmap.",
+    category: "compliance",
+    orderIndex: 4,
+    automatedAction: "Strategic roadmap and target state defined",
+  },
+  {
     stepId: "initial_assessment",
     stepTitle: "Initial Risk Assessment",
     stepDescription: "Auto-seed your risk register based on your industry profile and blockchain exposure. Identifies key risk areas to address.",
     category: "compliance",
-    orderIndex: 4,
+    orderIndex: 5,
     automatedAction: "Initial risk assessment populated based on industry profile",
   },
   {
@@ -45,7 +55,7 @@ const ONBOARDING_STEPS = [
     stepTitle: "Evidence Collection Setup",
     stepDescription: "Configure evidence collection channels and set up your initial evidence library for audit readiness.",
     category: "evidence",
-    orderIndex: 5,
+    orderIndex: 6,
     automatedAction: "Evidence collection channels configured",
   },
   {
@@ -53,7 +63,7 @@ const ONBOARDING_STEPS = [
     stepTitle: "Team & Access Setup",
     stepDescription: "Invite team members and assign compliance roles to establish your organization's governance structure.",
     category: "team",
-    orderIndex: 6,
+    orderIndex: 7,
     automatedAction: "Team roles and access configured",
   },
 ];
@@ -159,6 +169,97 @@ export class ClientOnboardingService {
 
     if (!updated) {
       throw new Error(`Step ${stepId} not found for org ${orgProfileId}`);
+    }
+
+    // Phase 12: Harden Backend Persistence for Onboarding Metadata
+    try {
+      if (metadata) {
+        const updatePayload: any = {};
+        
+        switch (stepId) {
+          case "org_profile":
+            if (metadata.orgType) updatePayload.companyType = metadata.orgType;
+            if (metadata.companyName) updatePayload.name = metadata.companyName;
+            if (metadata.industry) updatePayload.industry = metadata.industry;
+            if (metadata.companySize) updatePayload.size = metadata.companySize;
+            if (metadata.headquarters) updatePayload.headquarters = metadata.headquarters;
+            break;
+            
+          case "compliance_program":
+            if (metadata.maturityLevel) updatePayload.currentMaturityLevel = metadata.maturityLevel;
+            if (metadata.priorityAreas) updatePayload.priorityAreas = metadata.priorityAreas;
+            break;
+            
+          case "target_state":
+            if (metadata.targetMaturityLevel) updatePayload.targetMaturityLevel = metadata.targetMaturityLevel;
+            if (metadata.certificationGoals) updatePayload.certifications = metadata.certificationGoals;
+            if (metadata.businessDriver) updatePayload.businessDriver = metadata.businessDriver;
+            if (metadata.targetTimeline) updatePayload.targetTimeline = metadata.targetTimeline;
+            break;
+        }
+        
+        if (Object.keys(updatePayload).length > 0) {
+          logger.info("[ClientOnboardingService] Syncing metadata to org profile", { 
+            orgProfileId, 
+            stepId,
+            fields: Object.keys(updatePayload)
+          });
+          await storage.updateOrgProfile(orgProfileId, updatePayload);
+        }
+      }
+    } catch (syncError) {
+      // Non-blocking sync per instructions
+      logger.error("[ClientOnboardingService] Failed to sync metadata to org profile", {
+        orgProfileId,
+        stepId,
+        error: syncError
+      });
+    }
+
+    // Task 2: Real Invitation Provisioning for team_setup
+    if (stepId === "team_setup" && metadata?.members && Array.isArray(metadata.members)) {
+      logger.info("[ClientOnboardingService] Provisioning team invitations from onboarding metadata", { 
+        orgProfileId, 
+        memberCount: metadata.members.length 
+      });
+
+      for (const member of metadata.members) {
+        try {
+          // Check if invitation already exists for this email and org to avoid duplicates
+          const existing = await db
+            .select()
+            .from(clientInvitations)
+            .where(
+              and(
+                eq(clientInvitations.orgProfileId, orgProfileId),
+                eq(clientInvitations.email, member.email)
+              )
+            );
+
+          if (existing.length === 0) {
+            await db.insert(clientInvitations).values({
+              orgProfileId,
+              email: member.email,
+              firstName: member.name?.split(' ')[0] || "",
+              lastName: member.name?.split(' ').slice(1).join(' ') || "",
+              role: member.role || "viewer",
+              token: nanoid(48),
+              status: "pending", // Pending Delivery per user instruction
+              invitedByUserId: completedBy || null,
+              expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000), // 7 days expiration
+              notes: "Auto-provisioned via onboarding checklist",
+            });
+            logger.info("[ClientOnboardingService] Invitation provisioned", { email: member.email, orgProfileId });
+          }
+        } catch (inviteError) {
+          logger.error("[ClientOnboardingService] Failed to provision invitation", { 
+            email: member.email, 
+            orgProfileId, 
+            error: inviteError 
+          });
+          // Continue with other members even if one fails
+        }
+      }
     }
 
     const allSteps = await db
