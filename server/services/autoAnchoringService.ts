@@ -7,7 +7,21 @@
 
 import crypto from 'crypto';
 import { testnetAnchorService } from './testnetAnchor';
-import { platformEvents, PLATFORM_EVENTS, PlatformEventData } from '../events/events';
+import { 
+  platformEvents, 
+  PLATFORM_EVENTS, 
+  PlatformEventData,
+  DSAREventData,
+  ConsentEventData,
+  IncidentEventData,
+  ReadinessPathEventData,
+  PlaybookEventData,
+  CryptoShredEventData,
+  TravelRuleEventData,
+  ReserveProofEventData,
+  AuditReadinessEventData,
+  ControlEventData
+} from '../events/events';
 import { db } from '../db';
 import { chainEvidence as chainEvidenceTable } from '@shared/schema';
 import { evidenceChainEntries } from '@shared/schema-audit-phase4';
@@ -132,7 +146,7 @@ class AutoAnchoringService {
   private async handleDSARCompleted(event: PlatformEventData): Promise<void> {
     if (!this.config.enabled || !this.config.anchorDSAR) return;
 
-    const data = event.data as any;
+    const data = event.data as unknown as DSAREventData;
     logger.info(`[AutoAnchoring] DSAR completed - anchoring proof for request ${data.ticketNumber || data.id}`);
 
     try {
@@ -155,7 +169,7 @@ class AutoAnchoringService {
   private async handleConsentRecorded(event: PlatformEventData): Promise<void> {
     if (!this.config.enabled || !this.config.anchorConsent) return;
 
-    const data = event.data as any;
+    const data = event.data as unknown as ConsentEventData;
     logger.info(`[AutoAnchoring] Consent recorded - anchoring proof for ${data.id || 'new consent'}`);
 
     try {
@@ -178,7 +192,7 @@ class AutoAnchoringService {
   private async handleConsentWithdrawn(event: PlatformEventData): Promise<void> {
     if (!this.config.enabled || !this.config.anchorConsent) return;
 
-    const data = event.data as any;
+    const data = event.data as unknown as ConsentEventData;
     logger.info(`[AutoAnchoring] Consent withdrawn - anchoring proof for ${data.id || 'consent withdrawal'}`);
 
     try {
@@ -201,7 +215,7 @@ class AutoAnchoringService {
   private async handleIncidentResolved(event: PlatformEventData): Promise<void> {
     if (!this.config.enabled || !this.config.anchorIncidents) return;
 
-    const data = event.data as any;
+    const data = event.data as unknown as IncidentEventData;
     logger.info(`[AutoAnchoring] Incident resolved - anchoring proof for ${data.id}`);
 
     try {
@@ -229,9 +243,9 @@ class AutoAnchoringService {
   private async handleControlVerified(event: PlatformEventData): Promise<void> {
     if (!this.config.enabled || !this.config.anchorControlVerification) return;
 
-    const data = event.data as any;
-    const controlId = data.controlId || data.gapId || data.id;
-    const controlName = data.controlName || data.title || data.name;
+    const data = event.data as unknown as ControlEventData;
+    const controlId = data.controlId || (data as any).gapId || data.id;
+    const controlName = data.controlName || (data as any).title || (data as any).name;
     const status = data.status || 'verified';
     
     logger.info(`[AutoAnchoring] Control verified - anchoring proof for ${controlId || 'control'}`);
@@ -262,7 +276,7 @@ class AutoAnchoringService {
   private async handleReadinessCompleted(event: PlatformEventData): Promise<void> {
     if (!this.config.enabled || !this.config.anchorAuditEvents) return;
 
-    const data = event.data as any;
+    const data = event.data as unknown as ReadinessPathEventData;
     logger.info(`[AutoAnchoring] Readiness path completed - anchoring proof for ${data.pathName}`);
 
     try {
@@ -290,7 +304,7 @@ class AutoAnchoringService {
   private async handlePlaybookCompleted(event: PlatformEventData): Promise<void> {
     if (!this.config.enabled || !this.config.anchorAuditEvents) return;
 
-    const data = event.data as any;
+    const data = event.data as unknown as PlaybookEventData;
     logger.info(`[AutoAnchoring] Playbook completed - anchoring proof for ${data.playbookName}`);
 
     try {
@@ -318,7 +332,7 @@ class AutoAnchoringService {
   private async handleCryptoShredCompleted(event: PlatformEventData): Promise<void> {
     if (!this.config.enabled || !this.config.anchorCryptoShred) return;
 
-    const data = event.data as any;
+    const data = event.data as unknown as CryptoShredEventData;
     logger.info(`[AutoAnchoring] Crypto-shred completed - anchoring proof for key ${data.keyId}`);
 
     try {
@@ -340,7 +354,7 @@ class AutoAnchoringService {
   private async handleTravelRuleVerified(event: PlatformEventData): Promise<void> {
     if (!this.config.enabled) return;
 
-    const data = event.data as any;
+    const data = event.data as unknown as TravelRuleEventData;
     logger.info(`[AutoAnchoring] Travel Rule verified - anchoring proof for transfer ${data.transferId}`);
 
     try {
@@ -364,7 +378,7 @@ class AutoAnchoringService {
   private async handleReserveProofAttested(event: PlatformEventData): Promise<void> {
     if (!this.config.enabled) return;
 
-    const data = event.data as any;
+    const data = event.data as unknown as ReserveProofEventData;
     logger.info(`[AutoAnchoring] Reserve proof attested - anchoring proof for ${data.attestationId}`);
 
     try {

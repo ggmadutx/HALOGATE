@@ -601,11 +601,21 @@ export const customerSuccessService = new CustomerSuccessService();
 export function initializeCustomerSuccessService(): void {
   logger.info("[CustomerSuccess] Customer Success Service initialized");
   
-  setInterval(() => {
+  const churnInterval = setInterval(() => {
     customerSuccessService.runDailyChurnRiskCalculation();
   }, 24 * 60 * 60 * 1000);
   
-  setInterval(() => {
+  const inactivityInterval = setInterval(() => {
     customerSuccessService.checkInactivityAlerts();
   }, 6 * 60 * 60 * 1000);
+
+  // Graceful shutdown
+  const cleanup = () => {
+    clearInterval(churnInterval);
+    clearInterval(inactivityInterval);
+    logger.info("[CustomerSuccess] Service shutdown: cleared intervals");
+  };
+
+  process.on('SIGTERM', cleanup);
+  process.on('SIGINT', cleanup);
 }

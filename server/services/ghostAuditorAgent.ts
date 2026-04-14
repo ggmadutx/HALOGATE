@@ -41,6 +41,10 @@ class GhostAuditorAgent {
     crossPortalEventService.subscribe("security.trigger_penetration_audit", async () => {
       await this.conductPenetrationAudit();
     });
+
+    // Graceful shutdown
+    process.on('SIGTERM', () => this.stop());
+    process.on('SIGINT', () => this.stop());
   }
 
   /**

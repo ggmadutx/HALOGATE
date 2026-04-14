@@ -12,6 +12,7 @@ import crypto from "crypto";
  */
 class ForensicLedgerService {
   private lastHash: string | null = null;
+  private testBuffer: any[] = []; // Ephemeral buffer for stress tests
 
   constructor() {
     this.initialize();
@@ -37,8 +38,9 @@ class ForensicLedgerService {
     action: string, 
     decision: any, 
     orgProfileId?: string,
-    metadata: { confidence?: number; logicBranch?: string } = {}
+    metadata: { confidence?: number; logicBranch?: string; shouldPersist?: boolean } = {}
   ): Promise<string> {
+    const shouldPersist = metadata.shouldPersist !== false;
     logger.info(`[ForensicLedger] Committing immutable block for Agent [${agentId}]: ${action} [Conf: ${metadata.confidence || 1.0}]`);
 
     const enrichedDecision = {
@@ -63,11 +65,39 @@ class ForensicLedgerService {
     });
 
     const currentHash = crypto.createHash("sha256").update(dataToHash).digest("hex");
+    const timestamp = new Date();
 
-    try {
-      await db.insert(auditLogs).values({
-        orgProfileId: orgProfileId,
-        userId: `AGENT:${agentId}`,
+    if (shouldPersist) {
+      try {
+        await db.insert(auditLogs).values({
+          orgProfileId: orgProfileId,
+          userId: `AGENT:${agentId}`,
+          action: `AGENT_DECISION:${action}`,
+          resourceType: "AGENTIC_AUTONOMY",
+          resourceId: agentId,
+          details: enrichedDecision,
+          beforeState,
+          afterState,
+          integrityHash: currentHash,
+          previousHash: this.lastHash,
+          severity: metadata.confidence && metadata.confidence < 0.7 ? "warning" : "info",
+        });
+      } catch (dbError: any) {
+        logger.error("[ForensicLedger] Database insertion failed", {
+          error: dbError.message,
+          detail: dbError.detail,
+          constraint: dbError.constraint,
+          code: dbError.code,
+          agentId,
+          action
+        });
+        throw dbError;
+      }
+    } else {
+      // Store in memory for verification without DB contamination
+      this.testBuffer.push({
+        id: `TEST_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+        orgProfileId,
         action: `AGENT_DECISION:${action}`,
         resourceType: "AGENTIC_AUTONOMY",
         resourceId: agentId,
@@ -76,18 +106,10 @@ class ForensicLedgerService {
         afterState,
         integrityHash: currentHash,
         previousHash: this.lastHash,
+        createdAt: timestamp,
         severity: metadata.confidence && metadata.confidence < 0.7 ? "warning" : "info",
       });
-    } catch (dbError: any) {
-      logger.error("[ForensicLedger] Database insertion failed", {
-        error: dbError.message,
-        detail: dbError.detail,
-        constraint: dbError.constraint,
-        code: dbError.code,
-        agentId,
-        action
-      });
-      throw dbError;
+      logger.info(`[ForensicLedger] Buffered ephemeral block [Test Mode]`);
     }
 
     this.lastHash = currentHash;
@@ -98,8 +120,8 @@ class ForensicLedgerService {
    * Performs an automated coherence check on recent decisions
    * Detects logic loops, hallucinations, or cascading low confidence.
    */
-  public async verifyCoherence(limit: number = 20): Promise<{ healthy: boolean; anomalies: any[] }> {
-    const recent = await this.getGlobalDecisions(limit);
+  public async verifyCoherence(limit: number = 20, useBuffer: boolean = false): Promise<{ healthy: boolean; anomalies: any[] }> {
+    const recent = useBuffer ? this.testBuffer.slice(-limit).reverse() : await this.getGlobalDecisions(limit);
     const anomalies = [];
 
     // 1. Identify low confidence clusters
@@ -171,13 +193,13 @@ class ForensicLedgerService {
   /**
    * Verifies the cryptographic integrity of the entire ledger chain
    */
-  public async verifyChainIntegrity(): Promise<{ 
+  public async verifyChainIntegrity(useBuffer: boolean = false): Promise<{ 
     valid: boolean; 
     corruptedBlockId?: string;
     totalVerified: number;
   }> {
     try {
-      const logs = await db.select().from(auditLogs).orderBy(desc(auditLogs.createdAt));
+      const logs = useBuffer ? [...this.testBuffer].reverse() : await db.select().from(auditLogs).orderBy(desc(auditLogs.createdAt));
       let verifiedCount = 0;
 
       for (const log of logs) {
@@ -243,6 +265,14 @@ class ForensicLedgerService {
       activeBranches: Array.from(branches),
       decisionCount
     };
+  }
+
+  /**
+   * Clears the ephemeral test buffer
+   */
+  public clearTestBuffer(): void {
+    this.testBuffer = [];
+    logger.info("[ForensicLedger] Ephemeral test buffer cleared.");
   }
 }
 

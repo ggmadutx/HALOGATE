@@ -61,7 +61,7 @@ router.post(
   "/run-chaos-test",
   (req, res, next) => {
     const ripSecret = req.header("x-rip-secret");
-    if (ripSecret === "griot_internal_rip_2026" || ripSecret === process.env.RIP_SECRET) {
+    if (process.env.RIP_SECRET && ripSecret === process.env.RIP_SECRET) {
       (req as any).user = {
         id: "burn-in-ghost-admin",
         role: "admin",
@@ -104,7 +104,7 @@ router.post(
   "/execute-affirmation",
   (req, res, next) => {
     const ripSecret = req.header("x-rip-secret");
-    if (ripSecret === "griot_internal_rip_2026" || ripSecret === process.env.RIP_SECRET) {
+    if (process.env.RIP_SECRET && ripSecret === process.env.RIP_SECRET) {
       (req as any).user = {
         id: "burn-in-ghost-admin",
         role: "admin",

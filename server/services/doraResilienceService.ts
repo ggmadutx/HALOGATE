@@ -70,9 +70,9 @@ function generateHash(data: string): string {
 }
 
 export const doraResilienceService = {
-  async createSession(entityType: string, orgProfileId: number, entityName?: string): Promise<DoraResilienceSession> {
+  async createSession(entityType: string, orgProfileId: number | string, entityName?: string): Promise<DoraResilienceSession> {
     if (!orgProfileId) {
-      orgProfileId = "demo-public-session";
+      throw new Error("Multi-tenant isolation violation: orgProfileId is mandatory for doraResilienceService.createSession");
     }
     const sessionId = generateSessionId();
     const details = ENTITY_DETAILS[entityType] || ENTITY_DETAILS.CREDIT_INSTITUTION;
@@ -90,9 +90,9 @@ export const doraResilienceService = {
     return created;
   },
 
-  async getSession(sessionId: string, orgProfileId: number): Promise<DoraResilienceSession | null> {
+  async getSession(sessionId: string, orgProfileId: number | string): Promise<DoraResilienceSession | null> {
     if (!orgProfileId) {
-      orgProfileId = "demo-public-session";
+      throw new Error("Multi-tenant isolation violation: orgProfileId is mandatory for doraResilienceService.getSession");
     }
     const [session] = await db.select().from(doraResilienceSessions).where(
       and(eq(doraResilienceSessions.id, sessionId), eq(doraResilienceSessions.orgProfileId, orgProfileId))
@@ -381,9 +381,9 @@ export const doraResilienceService = {
     return stressTestResults;
   },
 
-  async generateCertificate(sessionId: string, orgProfileId: number): Promise<any> {
+  async generateCertificate(sessionId: string, orgProfileId: number | string): Promise<any> {
     if (!orgProfileId) {
-      orgProfileId = "demo-public-session";
+      throw new Error("Multi-tenant isolation violation: orgProfileId is mandatory for doraResilienceService.generateCertificate");
     }
     const session = await this.getSession(sessionId, orgProfileId);
     if (!session) {

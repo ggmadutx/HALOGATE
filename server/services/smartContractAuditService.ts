@@ -184,9 +184,9 @@ export class SmartContractAuditService {
     return crypto.createHash('sha256').update(jsonStr).digest('hex');
   }
 
-  async createSession(contractName: string, language: string, contractCode: string, orgProfileId: number): Promise<SmartContractAuditSession> {
+  async createSession(contractName: string, language: string, contractCode: string, orgProfileId: number | string): Promise<SmartContractAuditSession> {
     if (!orgProfileId) {
-      orgProfileId = "demo-public-session";
+      throw new Error("Multi-tenant isolation violation: orgProfileId is mandatory for SmartContractAuditService.createSession");
     }
     const id = this.generateId();
     
@@ -205,9 +205,9 @@ export class SmartContractAuditService {
     return created;
   }
 
-  async getSession(sessionId: string, orgProfileId: number): Promise<SmartContractAuditSession | null> {
+  async getSession(sessionId: string, orgProfileId: number | string): Promise<SmartContractAuditSession | null> {
     if (!orgProfileId) {
-      orgProfileId = "demo-public-session";
+      throw new Error("Multi-tenant isolation violation: orgProfileId is mandatory for SmartContractAuditService.getSession");
     }
     const [session] = await db.select().from(smartContractAuditSessions).where(
       and(eq(smartContractAuditSessions.id, sessionId), eq(smartContractAuditSessions.orgProfileId, orgProfileId))
