@@ -102,14 +102,14 @@ class AISovereigntyService {
   private async logViolation(orgProfileId: string, agentId: string, violationType: string, detail: string) {
     logger.warn(`[AISovereignty] ${violationType}: ${detail}`);
     
-    await auditLogService.logEvent({
+    await AuditLogService.log({
       orgProfileId,
       userId: "SYSTEM:AI_SOVEREIGNTY",
       action: "SOVEREIGNTY_CHECK_FAILED",
       resourceType: "ai_agent",
       resourceId: agentId,
-      status: "failure",
-      metadata: {
+      severity: 'warning',
+      details: {
         violationType,
         detail,
         timestamp: new Date().toISOString()
