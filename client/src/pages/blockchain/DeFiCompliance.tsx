@@ -133,7 +133,7 @@ function formatTVL(tvl: number): string {
  return `$${tvl.toFixed(2)}`;
 }
 
-const DEFI_VALID_TABS = ["protocols", "transactions", "yield-farming", "liquidity-pools"] as const;
+const DEFI_VALID_TABS = ["protocols", "liquidity", "flash-loans", "mev", "restaking"] as const;
 
 export default function DeFiCompliance() {
  const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);

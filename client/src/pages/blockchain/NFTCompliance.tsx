@@ -253,7 +253,7 @@ function NFTTab() {
  </DialogContent> </Dialog> </div> );
 }
 
-const NFT_VALID_TABS = ["nft", "token-launch", "maturity", "airdrop", "carf-tax"] as const;
+const NFT_VALID_TABS = ["nft", "token-launch", "maturity", "airdrop"] as const;
 
 export default function NFTCompliance() {
  const [activeTab, handleTabChange] = useTabUrl("/nft-compliance", "nft", NFT_VALID_TABS);

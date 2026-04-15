@@ -62,7 +62,7 @@ const privacyOperationsDomain: Domain = {
     { id: "dsar", title: "DSAR Management", path: "/dsar", icon: Shield, featureKey: "dsar_management" },
     { id: "consent-hub", title: "Consent Management", path: "/consent-hub", icon: Shield, featureKey: "consent_management" },
     { id: "data-inventory", title: "Data Inventory", path: "/data-inventory", icon: Shield, featureKey: "data_inventory" },
-    { id: "privacy-assessments", title: "Privacy Assessments", path: "/pia", icon: Shield, featureKey: "privacy_assessments" },
+    { id: "privacy-assessments", title: "Privacy Assessments", path: "/privacy-assessments", icon: Shield, featureKey: "privacy_assessments" },
     { id: "incident-hub", title: "Incident Response & Breach Management", path: "/incident-hub", icon: Shield, featureKey: "incident_response" },
     { id: "policies", title: "Policy Library", path: "/policies", icon: FileCheck, featureKey: "policy_management" },
     { id: "training", title: "Training Portal", path: "/training", icon: GraduationCap, featureKey: "training" },
