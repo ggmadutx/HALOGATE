@@ -23,6 +23,7 @@ export function PartnerLayout({ children }: PartnerLayoutProps) {
       <div className="flex h-screen w-full overflow-hidden bg-background relative">
         <PartnerSidebar />
         <div className="flex flex-col flex-1 overflow-hidden relative">
+          <div className="h-0.5 bg-gradient-to-r from-indigo-500 via-purple-500 to-indigo-400 shrink-0" />
           <header className="sticky top-0 z-40 bg-background/95 backdrop-blur-sm border-b border-border shadow-sm px-3 lg:px-5 h-14 flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
               <SidebarTrigger className="h-8 w-8 shrink-0" data-testid="button-partner-sidebar-trigger" />

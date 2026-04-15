@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
+import { useQuery } from "@tanstack/react-query";
 import { openCommandPalette } from "@/components/ui/CommandInterface";
 import { KeyboardShortcuts } from "@/components/ui/KeyboardShortcuts";
 import { AdminContextualHelp } from "@/components/admin/AdminContextualHelp";
@@ -189,6 +190,20 @@ export default function AdminCommandCenter({ children }: AdminCommandCenterProps
   const [activeGroup, setActiveGroup] = useState<string | null>("command-center");
   const { selectedArchetype, showAllFeatures } = useAdminArchetype();
 
+  const { data: criticalItems } = useQuery<{
+    pendingPartnerApplications: number;
+    pendingCommissions: number;
+    pendingDemoRequests: number;
+    pendingMdfRequests: number;
+  }>({ queryKey: ["/api/admin/quick-actions/summary"] });
+
+  const criticalStrip = [
+    { label: "Partner Applications", count: criticalItems?.pendingPartnerApplications ?? 0, href: "/halogate-admin/partner-applications", urgency: "amber" },
+    { label: "Demo Requests", count: criticalItems?.pendingDemoRequests ?? 0, href: "/halogate-admin/demo-requests", urgency: "blue" },
+    { label: "Commissions", count: criticalItems?.pendingCommissions ?? 0, href: "/halogate-admin/commissions", urgency: "amber" },
+    { label: "MDF Claims", count: criticalItems?.pendingMdfRequests ?? 0, href: "/halogate-admin/mdf", urgency: "blue" },
+  ].filter(item => item.count > 0);
+
   const filteredIntentGroups = intentGroups.filter((group) =>
     showAllFeatures || !selectedArchetype
       ? true
@@ -307,6 +322,28 @@ export default function AdminCommandCenter({ children }: AdminCommandCenterProps
           ))}
         </nav>
       </header>
+
+      {criticalStrip.length > 0 && (
+        <div className="flex items-center gap-2 px-4 lg:px-6 py-2 bg-rose-500/5 border-b border-rose-500/20 overflow-x-auto hide-scrollbar">
+          <span className="text-[10px] font-bold uppercase tracking-widest text-rose-600 dark:text-rose-400 shrink-0 flex items-center gap-1">
+            <AlertTriangle className="h-3 w-3" /> Needs attention
+          </span>
+          <div className="h-3 w-px bg-rose-500/20 shrink-0" />
+          {criticalStrip.map((item) => (
+            <Link key={item.href} href={item.href}>
+              <span className={cn(
+                "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border cursor-pointer transition-colors whitespace-nowrap",
+                item.urgency === "amber"
+                  ? "bg-amber-500/10 border-amber-500/30 text-amber-700 dark:text-amber-400 hover:bg-amber-500/20"
+                  : "bg-blue-500/10 border-blue-500/30 text-blue-700 dark:text-blue-400 hover:bg-blue-500/20"
+              )}>
+                <span className="font-bold tabular-nums">{item.count}</span>
+                {item.label}
+              </span>
+            </Link>
+          ))}
+        </div>
+      )}
 
       {activeGroup && activeItems.length > 0 && (
         <div className="flex items-center gap-2 px-4 lg:px-6 py-2 bg-muted/30 border-b border-border overflow-x-auto hide-scrollbar">

@@ -290,7 +290,9 @@
       "Bash(sed -n '1,10p' /home/runner/workspace/client/src/pages/incidents/Incidents.tsx)",
       "Bash(sed -n '600,640p' /home/runner/workspace/client/src/pages/compliance/ControlsLibrary.tsx)",
       "Bash(sed -n '1,12p' /home/runner/workspace/client/src/pages/compliance/PolicyWorkspace.tsx)",
-      "Bash(sed -n '620,720p' /home/runner/workspace/client/src/pages/compliance/PolicyWorkspace.tsx)"
+      "Bash(sed -n '620,720p' /home/runner/workspace/client/src/pages/compliance/PolicyWorkspace.tsx)",
+      "Bash(npx --no-install tsc --noEmit)",
+      "Bash(bun build *)"
     ]
   }
 }

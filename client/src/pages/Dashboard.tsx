@@ -387,8 +387,11 @@ function ActionItemsCard({ stats, upcomingDeadlines }: { stats?: DashboardStats;
             <Link href={item.href} key={index}>
               <div
                 className={cn(
-                  "flex items-center gap-3 p-3 rounded-lg border-l-2 hover:bg-accent/50 transition-all group",
-                  priorityColors[item.priority]
+                  "flex items-center gap-3 p-3 rounded-lg border-l-2 transition-all group",
+                  priorityColors[item.priority],
+                  item.priority === "high"
+                    ? "bg-red-500/5 dark:bg-red-500/10 hover:bg-red-500/10 dark:hover:bg-red-500/15"
+                    : "hover:bg-accent/50"
                 )}
                 data-testid={`action-item-${index}`}
               >
@@ -1091,19 +1094,32 @@ export default function Dashboard() {
   if (statsLoading) {
     return (
       <div className="max-w-6xl mx-auto space-y-4" data-testid="page-dashboard-loading">
+        {/* Header row */}
         <div className="flex items-center justify-between">
-          <div className="space-y-1">
-            <Skeleton className="h-8 w-64" />
-            <Skeleton className="h-4 w-48" />
+          <div className="space-y-1.5">
+            <Skeleton className="h-7 w-56" />
+            <Skeleton className="h-4 w-40" />
           </div>
-          <Skeleton className="h-24 w-24 rounded-full" />
+          <div className="flex items-center gap-3">
+            <Skeleton className="h-8 w-20 rounded-full" />
+            <Skeleton className="h-9 w-9 rounded-full" />
+          </div>
         </div>
-        <div className="grid gap-3 grid-cols-5">
-          {[1, 2, 3, 4, 5].map((i) => <Skeleton key={i} className="h-24 rounded-xl" />)}
+        {/* MiCA banner */}
+        <Skeleton className="h-14 w-full rounded-lg" />
+        {/* Signal-first: action items | feed */}
+        <div className="grid gap-4 lg:grid-cols-5">
+          <Skeleton className="h-72 lg:col-span-2 rounded-xl" />
+          <Skeleton className="h-72 lg:col-span-3 rounded-xl" />
         </div>
-        <div className="grid gap-6 lg:grid-cols-5">
+        {/* Intelligence | mission control */}
+        <div className="grid gap-4 lg:grid-cols-5">
           <Skeleton className="h-64 lg:col-span-3 rounded-xl" />
           <Skeleton className="h-64 lg:col-span-2 rounded-xl" />
+        </div>
+        {/* Key metrics row */}
+        <div className="grid gap-3 grid-cols-2 sm:grid-cols-4">
+          {[1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-24 rounded-xl" />)}
         </div>
       </div>
     );
@@ -1169,12 +1185,13 @@ export default function Dashboard() {
         />
       )}
 
+      {/* Signal-first: action items lead, then live feed alongside */}
       <div className="grid gap-4 lg:grid-cols-5">
+        <div className="lg:col-span-2">
+          <ActionItemsCard stats={stats} upcomingDeadlines={upcomingDeadlines} />
+        </div>
         <div className="lg:col-span-3">
           <AutomatedFeedCard />
-        </div>
-        <div className="lg:col-span-2">
-          <MissionControlCard />
         </div>
       </div>
 
@@ -1183,7 +1200,7 @@ export default function Dashboard() {
           <SovereignIntelligenceCenter />
         </div>
         <div className="lg:col-span-2">
-          <ActionItemsCard stats={stats} upcomingDeadlines={upcomingDeadlines} />
+          <MissionControlCard />
         </div>
       </div>
 

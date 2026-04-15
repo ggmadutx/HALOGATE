@@ -181,11 +181,11 @@ export function CustomerSidebar({ onOpenMegaDrawer }: { onOpenMegaDrawer: () => 
   const { state } = useSidebar();
   const [filterText, setFilterText] = useState("");
   const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({
-    "corridor-mesh": true,
+    "corridor-mesh": false,
     "compliance": true,
     "audit-evidence": true,
-    "privacy-data": false,
-    "risk-governance": true,
+    "privacy-data": true,
+    "risk-governance": false,
     "ai-automation": false,
     "tools": false,
   });
@@ -206,6 +206,11 @@ export function CustomerSidebar({ onOpenMegaDrawer }: { onOpenMegaDrawer: () => 
   const { data: orgProfile } = useQuery<OrgProfile>({
     queryKey: ["/api/org-profile"],
   });
+
+  const { data: healthData } = useQuery<{ score: number }>({
+    queryKey: ["/api/dashboard/health-score"],
+  });
+  const healthScore = healthData?.score ?? null;
 
   const orgName = orgProfile?.company_name || "Organization";
 
@@ -438,6 +443,35 @@ export function CustomerSidebar({ onOpenMegaDrawer }: { onOpenMegaDrawer: () => 
             );
           })}
         </SidebarContent>
+
+        {/* Readiness Pulse — always visible */}
+        {healthScore !== null && (
+          <Link href="/dashboard" className="group-data-[collapsible=icon]:hidden mx-3 mb-1 block" data-testid="link-readiness-pulse">
+            <div className={cn(
+              "flex items-center justify-between px-3 py-2 rounded-lg border text-xs transition-colors hover:opacity-90 cursor-pointer",
+              healthScore >= 80
+                ? "bg-emerald-500/5 border-emerald-500/20 text-emerald-700 dark:text-emerald-400"
+                : healthScore >= 50
+                ? "bg-amber-500/5 border-amber-500/20 text-amber-700 dark:text-amber-400"
+                : "bg-red-500/5 border-red-500/20 text-red-700 dark:text-red-400"
+            )}>
+              <div className="flex items-center gap-2">
+                <span className="relative flex h-2 w-2">
+                  <span className={cn(
+                    "animate-ping absolute inline-flex h-full w-full rounded-full opacity-60",
+                    healthScore >= 80 ? "bg-emerald-400" : healthScore >= 50 ? "bg-amber-400" : "bg-red-400"
+                  )} />
+                  <span className={cn(
+                    "relative inline-flex rounded-full h-2 w-2",
+                    healthScore >= 80 ? "bg-emerald-500" : healthScore >= 50 ? "bg-amber-500" : "bg-red-500"
+                  )} />
+                </span>
+                <span className="font-semibold">Readiness Pulse</span>
+              </div>
+              <span className="font-bold tabular-nums">{healthScore}%</span>
+            </div>
+          </Link>
+        )}
 
         <SecurityHeartbeat isCollapsed={state === "collapsed"} className="mx-3 mb-2 group-data-[collapsible=icon]:mx-1" />
         <SidebarRail />

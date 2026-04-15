@@ -144,11 +144,20 @@ export function PartnerSidebar() {
         data-testid="partner-sidebar"
       >
         <SidebarHeader className="p-0">
-          <div className="flex items-center gap-3 px-4 py-4 border-b border-border">
-            <img src={halogateLogoUrl} className="h-8 w-8 rounded-lg object-cover shrink-0" alt="Halogate" />
-            <div className="min-w-0 group-data-[collapsible=icon]:hidden">
-              <p className="text-sm font-semibold text-foreground truncate">Halogate</p>
-              <p className="text-xs text-muted-foreground truncate">Partner Portal</p>
+          <div className="flex items-center justify-between px-4 py-3 border-b border-border bg-indigo-500/5 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-2">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="relative shrink-0">
+                <img src={halogateLogoUrl} className="h-8 w-8 rounded-lg object-cover" alt="Halogate" />
+                <div className="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-indigo-500 border-2 border-background group-data-[collapsible=icon]:hidden" />
+              </div>
+              <div className="min-w-0 group-data-[collapsible=icon]:hidden">
+                <p className="text-sm font-semibold text-foreground truncate">Partner Business</p>
+                <div className="flex items-center gap-1.5 mt-0.5">
+                  <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 font-semibold border border-indigo-500/20 capitalize">
+                    {currentTier}
+                  </span>
+                </div>
+              </div>
             </div>
           </div>
         </SidebarHeader>
@@ -174,7 +183,7 @@ export function PartnerSidebar() {
                           className={cn(
                             "h-9 px-3 gap-3 rounded-md text-sm font-medium transition-colors",
                             active
-                              ? "bg-primary/10 text-primary font-semibold"
+                              ? "bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 font-semibold"
                               : "text-foreground/70 hover:text-foreground hover:bg-accent",
                             isGated && "opacity-40 cursor-not-allowed"
                           )}
