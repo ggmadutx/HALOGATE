@@ -14,6 +14,8 @@ import {
   dismissAlert as dismissAgentAlert,
 } from "../ai/autonomousAgents";
 import { getUsageStats } from "../services/agentLLMService";
+import { aiSovereigntyService } from "../services/AISovereigntyService";
+import { getSecureOrgProfileId } from "../lib/secureOrgProfile";
 
 export function registerAutonomousAgentRoutes(app: Express): void {
 
@@ -62,6 +64,24 @@ export function registerAutonomousAgentRoutes(app: Express): void {
   app.post("/api/agents/:agentId/run", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const { agentId } = req.params;
+      const orgProfileId = getSecureOrgProfileId(req);
+
+      if (!orgProfileId) {
+        return res.status(403).json({ error: "Organization context required" });
+      }
+
+      // [Phase 28] Sovereignty Guardrail Enforcement
+      const sovereigntyResult = await aiSovereigntyService.validateSovereignty(agentId, orgProfileId);
+      if (!sovereigntyResult.compliant) {
+        logger.warn(`[AIGovernance] Sovereignty block for agent ${agentId} in org ${orgProfileId}: ${sovereigntyResult.message}`);
+        return res.status(403).json({
+          success: false,
+          error: "SOVEREIGNTY_VIOLATION",
+          message: sovereigntyResult.message,
+          remedy: sovereigntyResult.remedy
+        });
+      }
+
       const result = await runAgent(agentId);
       res.json({ success: true, data: result });
     } catch (error: any) {

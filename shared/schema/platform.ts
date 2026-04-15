@@ -22,7 +22,7 @@ import { z } from "zod";
 import { nanoid } from "nanoid";
 
 
-import { aiAgentAccessScopeEnum, aiAgentRiskLevelEnum, aiAgentStatusEnum, aiAgentTypeEnum, diagramTypeEnum, tenantDataExportStatusEnum, workflowModeUsageEnum } from './core';
+import { aiAgentAccessScopeEnum, aiAgentRiskLevelEnum, aiAgentSovereigntyStatusEnum, aiAgentStatusEnum, aiAgentTypeEnum, diagramTypeEnum, tenantDataExportStatusEnum, workflowModeUsageEnum } from './core';
 import { orgProfiles } from './enterprise';
 
 
@@ -298,6 +298,9 @@ export const aiAgents = pgTable(
     dataAccessDescription: text("data_access_description"),
     dataClassification: varchar("data_classification"),
     capabilities: text("capabilities").array(),
+    hostedRegion: varchar("hosted_region"), // e.g., us-east-1, eu-central-1
+    prohibitedJurisdictions: text("prohibited_jurisdictions").array(), // Jurisdictions where this agent is barred
+    sovereigntyComplianceStatus: aiAgentSovereigntyStatusEnum("sovereignty_compliance_status").default("compliant"),
     frameworksMapped: text("frameworks_mapped").array(),
     lastAssessmentDate: timestamp("last_assessment_date"),
     nextReviewDate: timestamp("next_review_date"),
@@ -1111,3 +1114,70 @@ export const insertSyntheticMonitoringResultSchema = createInsertSchema(syntheti
 export type InsertSyntheticMonitoringResult = z.infer<typeof insertSyntheticMonitoringResultSchema>;
 export type SyntheticMonitoringResult = typeof syntheticMonitoringResults.$inferSelect;
 
+// ============================================================================
+// AI Governance Enforcement - Platform-wide Active Guardrails (MILA Stage 2)
+// ============================================================================
+
+export const platformPolicyRuleTypeEnum = pgEnum("platform_policy_rule_type", [
+  "model_restrict", "topic_deny", "jurisdiction_restrict", "sensitivity_trigger"
+]);
+
+export const platformEnforcementTierEnum = pgEnum("platform_enforcement_tier", [
+  "log_only", "advisory", "justification_required", "hard_block"
+]);
+
+export const platformFailureModeEnum = pgEnum("platform_failure_mode", [
+  "fail_open", "fail_closed"
+]);
+
+export const platformGovernancePolicies = pgTable("platform_governance_policies", {
+  id: varchar("id", { length: 255 }).primaryKey().$defaultFn(() => nanoid()),
+  name: varchar("name", { length: 255 }).notNull(),
+  ruleType: platformPolicyRuleTypeEnum("rule_type").notNull(),
+  enforcementTier: platformEnforcementTierEnum("enforcement_tier").notNull().default("log_only"),
+  failureMode: platformFailureModeEnum("failure_mode").notNull().default("fail_open"),
+  configuration: jsonb("configuration").notNull().default({}),
+  isActive: boolean("is_active").default(true).notNull(),
+  isDryRun: boolean("is_dry_run").default(false).notNull(),
+  description: text("description"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+}, (table) => ({
+  ruleTypeIdx: index("idx_platform_policy_rule_type").on(table.ruleType),
+  tierIdx: index("idx_platform_policy_tier").on(table.enforcementTier),
+  activeIdx: index("idx_platform_policy_active").on(table.isActive),
+}));
+
+export const policyViolationLogs = pgTable("policy_violation_logs", {
+  id: varchar("id", { length: 255 }).primaryKey().$defaultFn(() => nanoid()),
+  policyId: varchar("policy_id", { length: 255 }).references(() => platformGovernancePolicies.id),
+  orgProfileId: varchar("org_profile_id", { length: 255 }).references(() => orgProfiles.id),
+  userId: varchar("user_id", { length: 255 }),
+  agentType: varchar("agent_type", { length: 100 }).notNull(),
+  actionAttempted: text("action_attempted").notNull(),
+  enforcementAction: platformEnforcementTierEnum("enforcement_action").notNull(),
+  justification: text("justification"),
+  isOverride: boolean("is_override").default(false),
+  metadata: jsonb("metadata"),
+  occurredAt: timestamp("occurred_at").defaultNow().notNull(),
+}, (table) => ({
+  policyIdx: index("idx_violation_policy").on(table.policyId),
+  orgIdx: index("idx_violation_org").on(table.orgProfileId),
+  occurredIdx: index("idx_violation_occurred").on(table.occurredAt),
+}));
+
+export const insertPlatformGovernancePolicySchema = createInsertSchema(platformGovernancePolicies).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertPolicyViolationLogSchema = createInsertSchema(policyViolationLogs).omit({
+  id: true,
+  occurredAt: true,
+});
+
+export type PlatformGovernancePolicy = typeof platformGovernancePolicies.$inferSelect;
+export type InsertPlatformGovernancePolicy = z.infer<typeof insertPlatformGovernancePolicySchema>;
+export type PolicyViolationLog = typeof policyViolationLogs.$inferSelect;
+export type InsertPolicyViolationLog = z.infer<typeof insertPolicyViolationLogSchema>;

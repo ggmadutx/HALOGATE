@@ -275,6 +275,9 @@ export function registerAiAgentGovernanceRoutes(app: Express): void {
           frameworksMapped: ["SOC 2", "ISO 27001", "GDPR", "ISO 42001", "EU AI Act"],
           controlsImplemented: 22,
           controlsTotal: 30,
+          hostedRegion: "us-east-1",
+          prohibitedJurisdictions: ["NG", "ZA"],
+          sovereigntyComplianceStatus: "compliant" as const,
         },
         {
           orgProfileId,
@@ -294,6 +297,9 @@ export function registerAiAgentGovernanceRoutes(app: Express): void {
           frameworksMapped: ["GDPR", "CCPA", "HIPAA", "EU AI Act"],
           controlsImplemented: 24,
           controlsTotal: 32,
+          hostedRegion: "eu-central-1",
+          prohibitedJurisdictions: [],
+          sovereigntyComplianceStatus: "compliant" as const,
         },
         {
           orgProfileId,
@@ -313,6 +319,9 @@ export function registerAiAgentGovernanceRoutes(app: Express): void {
           frameworksMapped: ["SOC 2", "ISO 27001", "ISO 42001"],
           controlsImplemented: 14,
           controlsTotal: 18,
+          hostedRegion: "us-west-2",
+          prohibitedJurisdictions: ["EU"],
+          sovereigntyComplianceStatus: "warning" as const,
         },
         {
           orgProfileId,
@@ -332,6 +341,9 @@ export function registerAiAgentGovernanceRoutes(app: Express): void {
           frameworksMapped: ["MiCA", "DORA", "GDPR", "EU AI Act"],
           controlsImplemented: 12,
           controlsTotal: 20,
+          hostedRegion: "us-east-1",
+          prohibitedJurisdictions: [],
+          sovereigntyComplianceStatus: "compliant" as const,
         },
         {
           orgProfileId,
@@ -351,6 +363,9 @@ export function registerAiAgentGovernanceRoutes(app: Express): void {
           frameworksMapped: ["SOC 2", "NIST CSF", "ISO 42001", "EU AI Act"],
           controlsImplemented: 19,
           controlsTotal: 26,
+          hostedRegion: "eu-west-1",
+          prohibitedJurisdictions: ["NG"],
+          sovereigntyComplianceStatus: "prohibited" as const,
         },
       ];
 

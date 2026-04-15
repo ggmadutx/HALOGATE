@@ -3001,6 +3001,12 @@ export const aiAgentTypeEnum = pgEnum("ai_agent_type", [
   "multi_agent",
 ]);
 
+export const aiAgentSovereigntyStatusEnum = pgEnum("ai_agent_sovereignty_status", [
+  "compliant",
+  "warning",
+  "prohibited",
+]);
+
 export const aiAgentAccessScopeEnum = pgEnum("ai_agent_access_scope", [
   "full_system",
   "department",

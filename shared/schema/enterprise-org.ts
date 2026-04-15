@@ -101,38 +101,10 @@ export const orgProfiles = pgTable("org_profiles", {
   priorityAreas: text("priority_areas").array(), // dsar_management, incident_response, etc.
   businessDriver: text("business_driver"), // Stored from target_state step
   targetTimeline: varchar("target_timeline"), // Stored from target_state step
-  
   // Lifecycle State
   currentStage: lifecycleStageEnum("current_stage").default("onboarding"),
   onboardingCompleted: boolean("onboarding_completed").default(false),
   onboardingCompletedAt: timestamp("onboarding_completed_at"),
-  onboardingMode: onboardingModeEnum("onboarding_mode"), // automated or manual program building
-  
-  // Subscription & Billing
-  subscriptionTier: subscriptionTierEnum("subscription_tier").default("essentials_us"),
-  subscriptionStartedAt: timestamp("subscription_started_at"),
-  trialEndsAt: timestamp("trial_ends_at"),
-  
-  // Operation Hard-Cap: Subscription Limits
-  walletLimit: integer("wallet_limit").default(5),
-  frameworkLimit: integer("framework_limit").default(1),
-  nodeLimit: integer("node_limit").default(0),
-  allowedFrameworks: text("allowed_frameworks").array().default([]),
-  
-  // White-label Options (Enterprise/Institutional feature)
-  whiteLabel: boolean("white_label").default(false), // Customer can remove Halogate branding
-  customBrandingName: varchar("custom_branding_name"), // Custom company name for documents
-  customBrandingLogo: text("custom_branding_logo"), // Custom logo URL for documents
-  
-  // Usage Tracking (for DIY tier limits)
-  policyExportsThisMonth: integer("policy_exports_this_month").default(0),
-  aiQuestionsThisMonth: integer("ai_questions_this_month").default(0),
-  lastUsageResetAt: timestamp("last_usage_reset_at"),
-  
-  // Nudge Tracking (no-pressure approach)
-  firstActivityAt: timestamp("first_activity_at"), // For 7-day grace period
-  lastNudgeShownAt: timestamp("last_nudge_shown_at"),
-  nudgesDismissedPermanently: text("nudges_dismissed_permanently").array(), // Array of nudge IDs user opted out of
   
   // Reseller Partner Linkage
   resellerPartnerId: varchar("reseller_partner_id").references(() => resellerPartners.id),
@@ -142,7 +114,6 @@ export const orgProfiles = pgTable("org_profiles", {
   // Program Generation
   programGenerated: boolean("program_generated").default(false),
   programGeneratedAt: timestamp("program_generated_at"),
-  generationManifest: jsonb("generation_manifest"), // Stores what was auto-generated
   
   // Progress Tracking
   overallProgress: integer("overall_progress").default(0),
@@ -163,9 +134,18 @@ export const orgProfiles = pgTable("org_profiles", {
   bqLocation: varchar("bq_location").default("US"),
   bqEnabled: boolean("bq_enabled").default(false),
 
-  // [Phase 8] Autonomous Healing Settings
-  autoRemediationEnabled: boolean("auto_remediation_enabled").default(false),
-  driftThreshold: numeric("drift_threshold").default("0.6"), // Threshold for auto-activation (0-1)
+  // [Phase 28] AI Sovereignty & Regional Guardrails
+  aiSovereigntySettings: jsonb("ai_sovereignty_settings").$type<{
+    enforcementMode: 'hard_block' | 'warning';
+    restrictedVendors: string[];
+    allowedRegions: string[];
+    requireLocalInference: boolean;
+  }>().default({
+    enforcementMode: 'hard_block',
+    restrictedVendors: [],
+    allowedRegions: [],
+    requireLocalInference: false,
+  }),
 
   createdBy: varchar("created_by").references(() => users.id),
   createdAt: timestamp("created_at").defaultNow(),
