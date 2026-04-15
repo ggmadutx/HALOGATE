@@ -48,6 +48,8 @@ interface ComplianceAgent {
  nextRun: string | null;
  config: Record<string, unknown>;
  metrics: AgentMetrics;
+ hostedRegion?: string;
+ sovereigntyComplianceStatus?: 'compliant' | 'warning' | 'prohibited';
 }
 
 interface AgentAlert {
@@ -95,6 +97,15 @@ function getStatusColor(status: string) {
  }
 }
 
+function getSovereigntyColor(status: string) {
+ switch (status) {
+ case 'compliant': return 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-200/50';
+ case 'warning': return 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-200/50';
+ case 'prohibited': return 'bg-red-500/10 text-red-600 dark:text-red-400 border-red-200/50';
+ default: return 'bg-sky-500/10 text-sky-600 dark:text-sky-400';
+ }
+}
+
 function getSeverityColor(severity: string) {
  switch (severity) {
  case 'critical': return 'destructive';
@@ -126,19 +137,26 @@ function AgentCard({ agent, onRun, onToggle, isRunning, isToggling }: {
  const Icon = getAgentIcon(agent.type);
  
  return (
- <Card data-testid={`card-agent-${agent.id}`}> <CardHeader className="flex flex-row items-start justify-between gap-4 space-y-0 pb-2"> <div className="flex items-start gap-3"> <div className="flex items-center justify-center w-10 h-10 rounded-md bg-primary/10"> <Icon className="w-5 h-5 text-primary" /> </div> <div className="space-y-1"> <CardTitle className="text-base">{agent.name}</CardTitle> <Badge 
+ <Card data-testid={`card-agent-${agent.id}`}> <CardHeader className="flex flex-row items-start justify-between gap-4 space-y-0 pb-2"> <div className="flex items-start gap-3"> <div className="flex items-center justify-center w-10 h-10 rounded-md bg-primary/10"> <Icon className="w-5 h-5 text-primary" /> </div> <div className="space-y-1"> <CardTitle className="text-base">{agent.name}</CardTitle> <div className="flex flex-wrap gap-1"> <Badge 
  variant="outline" 
  className={getStatusColor(agent.status)}
  data-testid={`badge-status-${agent.id}`}
  > {agent.status}
- </Badge> </div> </div> <div className="flex items-center gap-2"> <Switch 
+ </Badge> {agent.sovereigntyComplianceStatus && (
+ <Badge 
+ variant="outline" 
+ className={getSovereigntyColor(agent.sovereigntyComplianceStatus)}
+ data-testid={`badge-sovereignty-${agent.id}`}
+ > {agent.sovereigntyComplianceStatus}
+ </Badge> )}
+ </div> </div> </div> <div className="flex items-center gap-2"> <Switch 
  checked={agent.status === 'active'}
  onCheckedChange={onToggle}
  disabled={isToggling}
  data-testid={`switch-toggle-${agent.id}`}
  /> </div> </CardHeader> <CardContent className="space-y-4"> <CardDescription className="text-sm">{agent.description}</CardDescription> <div className="grid grid-cols-2 gap-4 text-sm"> <div className="space-y-1"> <p className="text-muted-foreground">Last Run</p> <p className="font-medium" data-testid={`text-lastrun-${agent.id}`}> {agent.lastRun ? formatDistanceToNow(new Date(agent.lastRun), { addSuffix: true }) : 'Never'}
  </p> </div> <div className="space-y-1"> <p className="text-muted-foreground">Findings</p> <p className="font-medium" data-testid={`text-findings-${agent.id}`}> {agent.metrics.issuesDetected}
- </p> </div> <div className="space-y-1"> <p className="text-muted-foreground">Total Runs</p> <p className="font-medium">{agent.metrics.totalRuns.toLocaleString()}</p> </div> <div className="space-y-1"> <p className="text-muted-foreground">Auto Remediations</p> <p className="font-medium">{agent.metrics.autoRemediations}</p> </div> </div> <Button 
+ </p> </div> <div className="space-y-1"> <p className="text-muted-foreground">Region</p> <p className="font-medium text-xs font-mono">{agent.hostedRegion || 'Global'}</p> </div> <div className="space-y-1"> <p className="text-muted-foreground">Auto Remediations</p> <p className="font-medium">{agent.metrics.autoRemediations}</p> </div> </div> <Button 
  onClick={onRun} 
  disabled={isRunning || agent.status !== 'active'}
  className="w-full gap-2"
@@ -239,31 +257,48 @@ export default function AutonomousAgents() {
   refetchInterval: 30000,
  });
 
- const runAgentMutation = useMutation({
- mutationFn: async (agentId: string) => {
- setRunningAgents(prev => new Set(prev).add(agentId));
- const res = await apiRequest('POST', `/api/agents/${agentId}/run`);
- return res.json();
- },
- onSuccess: (_, agentId) => {
- setRunningAgents(prev => {
- const next = new Set(prev);
- next.delete(agentId);
- return next;
- });
- queryClient.invalidateQueries({ queryKey: ['/api/agents'] });
- queryClient.invalidateQueries({ queryKey: ['/api/agents/alerts/all'] });
- queryClient.invalidateQueries({ queryKey: ['/api/agents/metrics/aggregate'] });
- toast({ title: 'Agent run completed', description: 'The agent has finished executing.' });
- },
- onError: (error, agentId) => {
- setRunningAgents(prev => {
- const next = new Set(prev);
- next.delete(agentId);
- return next;
- });
- toast({ title: 'Error', description: 'Failed to run agent.', variant: 'destructive' });
- }});
+const runAgentMutation = useMutation({
+  mutationFn: async (agentId: string) => {
+    setRunningAgents(prev => new Set(prev).add(agentId));
+    const res = await apiRequest('POST', `/api/agents/${agentId}/run`);
+    return res.json();
+  },
+  onSuccess: (_, agentId) => {
+    setRunningAgents(prev => {
+      const next = new Set(prev);
+      next.delete(agentId);
+      return next;
+    });
+    queryClient.invalidateQueries({ queryKey: ['/api/agents'] });
+    queryClient.invalidateQueries({ queryKey: ['/api/agents/alerts/all'] });
+    queryClient.invalidateQueries({ queryKey: ['/api/agents/metrics/aggregate'] });
+    toast({ title: 'Agent run completed', description: 'The agent has finished executing.' });
+  },
+  onError: async (error: any, agentId) => {
+    let errorMessage = "Failed to run agent.";
+    let title = "Error";
+
+    try {
+      const data = await error.json();
+      if (data.error === "SOVEREIGNTY_VIOLATION") {
+        title = "Sovereignty Violation";
+        errorMessage = data.message || "Regional compliance block prevented this action.";
+      }
+    } catch (e) {}
+
+    setRunningAgents(prev => {
+      const next = new Set(prev);
+      next.delete(agentId);
+      return next;
+    });
+
+    toast({ 
+      title, 
+      description: errorMessage, 
+      variant: 'destructive' 
+    });
+  }
+});
 
  const toggleAgentMutation = useMutation({
  mutationFn: async ({ agentId, status }: { agentId: string; status: 'active' | 'paused' }) => {

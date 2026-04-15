@@ -66,6 +66,7 @@ import { SovereignIntelligenceCenter } from "@/components/dashboard/SovereignInt
 import { WorkflowModeActivator } from "@/components/dashboard/WorkflowContextPanel";
 import { MeshHealthWidget } from "@/components/dashboard/MeshHealthWidget";
 import { SovereignHealthPulse } from "@/components/dashboard/SovereignHealthPulse";
+import { AISovereigntyGuardrailWidget } from "@/components/dashboard/AISovereigntyGuardrailWidget";
 
 const priorityLabels: Record<string, string> = {
  high: "High",
@@ -293,8 +294,16 @@ function ProgressMilestone({ progress, phases, getPhaseProgress }: {
   );
 }
 
-function ActionItemsCard({ stats, upcomingDeadlines }: { stats?: DashboardStats; upcomingDeadlines: UpcomingDeadline[] }) {
-  const items: { title: string; description: string; href: string; icon: React.ElementType; priority: "high" | "medium" | "low"; typeLabel?: string }[] = [];
+function ActionItemsCard({ 
+  stats, 
+  upcomingDeadlines, 
+  roadmapTasks 
+}: { 
+  stats?: DashboardStats; 
+  upcomingDeadlines: UpcomingDeadline[];
+  roadmapTasks?: RoadmapTask[];
+}) {
+  const items: { title: string; description: string; href: string; icon: React.ElementType; priority: "high" | "medium" | "low"; typeLabel?: string; isAiDraft?: boolean; isLocked?: boolean }[] = [];
 
   if (stats?.openIncidents && stats.openIncidents > 0) {
     items.push({
@@ -348,6 +357,22 @@ function ActionItemsCard({ stats, upcomingDeadlines }: { stats?: DashboardStats;
     });
   });
 
+  // Add AI-generated drafts awaiting authorization
+  if (roadmapTasks) {
+    const aiDrafts = roadmapTasks.filter(t => t.isAiGenerated && t.validationStatus === 'draft_only' && !t.isCompleted);
+    aiDrafts.forEach((task) => {
+      items.push({
+        title: task.title,
+        description: "Awaiting AI Governance Authorization",
+        href: "/compliance-governance?tab=approvals",
+        icon: Sparkles,
+        priority: "high",
+        isAiDraft: true,
+        isLocked: task.isLocked
+      });
+    });
+  }
+
   if (items.length === 0) {
     return (
       <Card data-testid="card-action-items-empty">
@@ -397,12 +422,20 @@ function ActionItemsCard({ stats, upcomingDeadlines }: { stats?: DashboardStats;
                   "flex items-center justify-center w-8 h-8 rounded-lg shrink-0",
                   item.priority === "high" ? "bg-red-500/10 text-red-500"
                     : item.priority === "medium" ? "bg-amber-500/10 text-amber-500"
-                    : "bg-blue-500/10 text-blue-500"
+                    : "bg-blue-500/10 text-blue-500",
+                  item.isLocked && "bg-muted text-muted-foreground opacity-60"
                 )}>
-                  <ItemIcon className="w-4 h-4" />
+                  {item.isLocked ? <Lock className="w-4 h-4" /> : <ItemIcon className="w-4 h-4" />}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium truncate">{item.title}</p>
+                  <div className="flex items-center gap-2">
+                    <p className="text-sm font-medium truncate">{item.title}</p>
+                    {item.isAiDraft && (
+                      <Badge variant="outline" className="h-4 p-0 px-1 text-[8px] bg-primary/10 text-primary border-primary/20">
+                        AI Draft
+                      </Badge>
+                    )}
+                  </div>
                   <p className="text-xs text-muted-foreground truncate">
                     {item.typeLabel ? `${item.typeLabel} · ` : ""}{item.description}
                   </p>
@@ -1184,7 +1217,11 @@ export default function Dashboard() {
           <SovereignIntelligenceCenter />
         </div>
         <div className="lg:col-span-2">
-          <ActionItemsCard stats={stats} upcomingDeadlines={upcomingDeadlines} />
+          <ActionItemsCard 
+            stats={stats} 
+            upcomingDeadlines={upcomingDeadlines} 
+            roadmapTasks={roadmapTasks}
+          />
         </div>
       </div>
 
@@ -1203,6 +1240,7 @@ export default function Dashboard() {
           <SmartRecommendations />
           <MeshHealthWidget />
           <SovereignHealthPulse />
+          <AISovereigntyGuardrailWidget />
         </div>
         <div className="lg:col-span-2 space-y-4">
           <ProgressMilestone
