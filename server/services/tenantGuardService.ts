@@ -35,27 +35,27 @@ class TenantGuardService {
     
     // Probe core sensitive tables
     const tablesToAudit = [
-      { name: "audit_logs", table: auditLogs },
-      { name: "evidence_packages", table: evidencePackages },
-      { name: "policy_workspace", table: policyWorkspace }
+      { name: "audit_logs", table: auditLogs, tenantColumn: "orgProfileId" },
+      { name: "evidence_packages", table: evidencePackages, tenantColumn: "orgProfileId" },
+      { name: "policy_workspace", table: policyWorkspace, tenantColumn: "orgId" }
     ];
 
     let totalOrphans = 0;
 
-    for (const { name, table } of tablesToAudit) {
+    for (const { name, table, tenantColumn } of tablesToAudit) {
       try {
-        // Find rows where orgProfileId is null (orphaned data in a multi-tenant system)
+        // Find rows where the tenant identifier is null (orphaned data in a multi-tenant system)
         const [orphans] = await db
           .select({ count: sql<number>`count(*)` })
           .from(table)
-          .where(isNull((table as any).orgProfileId));
+          .where(isNull((table as any)[tenantColumn]));
 
         if (orphans.count > 0) {
           findings.push({ table: name, orphans: Number(orphans.count) });
           totalOrphans += Number(orphans.count);
         }
       } catch (err: any) {
-        logger.error(`[TenantGuard] Audit failed for table ${name}`, { error: err.message });
+        logger.error(`[TenantGuard] Audit failed for table ${name} (column: ${tenantColumn})`, { error: err.message });
       }
     }
 
