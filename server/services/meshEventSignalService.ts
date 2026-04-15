@@ -89,8 +89,8 @@ export class MeshEventSignalService {
     const pulse = await distributedMeshService.getMeshPulse();
     return pulse.activeSignals.map(s => ({
       ...s,
-      actionUri: this.deriveActionUri(s.type),
-      description: `Griot detected a ${s.type} in ${s.originNode}. Remediation required to maintain ${this.getControlMapping(s.type)?.framework.toUpperCase()} compliance.`
+      actionUri: this.deriveActionUri(s.category),
+      description: `Griot detected a ${s.category} signal in ${s.jurisdiction}. Remediation required to maintain ${this.getControlMapping(s.category)?.framework.toUpperCase() ?? "compliance"}.`
     }));
   }
 

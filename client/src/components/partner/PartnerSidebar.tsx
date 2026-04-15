@@ -31,7 +31,7 @@ import {
   ShieldCheck,
   UserPlus,
   TrendingUp,
-  Link2,
+  BookOpen,
   GraduationCap,
   DollarSign,
   Headphones,
@@ -39,6 +39,12 @@ import {
   ChevronUp,
   Briefcase,
   Gauge,
+  Award,
+  BarChart3,
+  Calendar,
+  Swords,
+  Gift,
+  FileText,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { GriotSideSheet } from "@/components/halogate-ui/GriotSideSheet";
@@ -70,15 +76,23 @@ const partnerNavItems: NavItem[] = [
 
   { id: "governance", title: "Governance Builder", href: "/partners/governance-builder", icon: Building2, category: "Pipeline" },
   { id: "deals", title: "Deal Pipeline", href: "/partners/deals", icon: TrendingUp, category: "Pipeline" },
-  { id: "demo-access", title: "Demo Access", href: "/partners/demo-access", icon: Link2, category: "Pipeline" },
+  { id: "demo-access", title: "Demo Access", href: "/partners/demo-access", icon: Gauge, category: "Pipeline" },
   { id: "managed-services", title: "Managed Services", href: "/partners/managed-services", icon: Briefcase, category: "Pipeline" },
 
-  { id: "revenue", title: "Revenue", href: "/partners/revenue", icon: DollarSign, category: "Earnings" },
+  { id: "commissions", title: "Commissions", href: "/partners/commissions", icon: DollarSign, category: "Earnings" },
+  { id: "profitability", title: "Profitability", href: "/partners/profitability", icon: BarChart3, category: "Earnings" },
+  { id: "mdf", title: "MDF Claims", href: "/partners/mdf", icon: Gift, category: "Earnings" },
 
   { id: "command-center", title: "Command Center", href: "/partners/command-center", icon: Gauge, category: "Operations" },
-  { id: "training", title: "Training & Certs", href: "/partners/training", icon: GraduationCap, category: "Enablement" },
+  { id: "qbr", title: "Quarterly Review", href: "/partners/qbr", icon: Calendar, category: "Operations" },
+  { id: "escalations", title: "Escalations", href: "/partners/escalations", icon: FileText, category: "Operations" },
 
-  { id: "resources", title: "Resources & Docs", href: "/partners/resources", icon: Link2, category: "Resources" },
+  { id: "training", title: "Training & Certs", href: "/partners/training", icon: GraduationCap, category: "Enablement" },
+  { id: "battlecard", title: "Sales Battlecard", href: "/partners/battlecard", icon: Swords, category: "Enablement" },
+  { id: "tier", title: "Tier Progress", href: "/partners/tier", icon: Award, category: "Enablement" },
+  { id: "onboarding", title: "Onboarding Checklist", href: "/partners/onboarding", icon: ShieldCheck, category: "Enablement" },
+
+  { id: "resources", title: "Resources & Docs", href: "/partners/resources", icon: BookOpen, category: "Resources" },
   { id: "support", title: "Support", href: "/partners/support", icon: Headphones, category: "Resources" },
 ];
 
@@ -130,11 +144,20 @@ export function PartnerSidebar() {
         data-testid="partner-sidebar"
       >
         <SidebarHeader className="p-0">
-          <div className="flex items-center gap-3 px-4 py-4 border-b border-border">
-            <img src={halogateLogoUrl} className="h-8 w-8 rounded-lg object-cover shrink-0" alt="Halogate" />
-            <div className="min-w-0 group-data-[collapsible=icon]:hidden">
-              <p className="text-sm font-semibold text-foreground truncate">Halogate</p>
-              <p className="text-xs text-muted-foreground truncate">Partner Portal</p>
+          <div className="flex items-center justify-between px-4 py-3 border-b border-border bg-indigo-500/5 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-2">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="relative shrink-0">
+                <img src={halogateLogoUrl} className="h-8 w-8 rounded-lg object-cover" alt="Halogate" />
+                <div className="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-indigo-500 border-2 border-background group-data-[collapsible=icon]:hidden" />
+              </div>
+              <div className="min-w-0 group-data-[collapsible=icon]:hidden">
+                <p className="text-sm font-semibold text-foreground truncate">Partner Business</p>
+                <div className="flex items-center gap-1.5 mt-0.5">
+                  <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 font-semibold border border-indigo-500/20 capitalize">
+                    {currentTier}
+                  </span>
+                </div>
+              </div>
             </div>
           </div>
         </SidebarHeader>
@@ -160,7 +183,7 @@ export function PartnerSidebar() {
                           className={cn(
                             "h-9 px-3 gap-3 rounded-md text-sm font-medium transition-colors",
                             active
-                              ? "bg-primary/10 text-primary font-semibold"
+                              ? "bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 font-semibold"
                               : "text-foreground/70 hover:text-foreground hover:bg-accent",
                             isGated && "opacity-40 cursor-not-allowed"
                           )}

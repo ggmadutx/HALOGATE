@@ -22,11 +22,11 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import { cn } from "@/lib/utils";
 
 interface GriotOnboardingModalProps {
-  isOpen: boolean;
+  open: boolean;
   onClose: () => void;
 }
 
-export function GriotOnboardingModal({ isOpen, onClose }: GriotOnboardingModalProps) {
+export function GriotOnboardingModal({ open, onClose }: GriotOnboardingModalProps) {
   const [step, setStep] = useState(1);
 
   const completeOnboardingMutation = useMutation({
@@ -48,7 +48,7 @@ export function GriotOnboardingModal({ isOpen, onClose }: GriotOnboardingModalPr
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={(open) => !open && completeOnboardingMutation.mutate()}>
+    <Dialog open={open} onOpenChange={(o) => !o && completeOnboardingMutation.mutate()}>
       <DialogContent className="max-w-2xl p-0 overflow-hidden bg-background border-primary/20 shadow-2xl transition-all duration-500">
         <div className="relative">
           {/* Top Decorative Banner */}

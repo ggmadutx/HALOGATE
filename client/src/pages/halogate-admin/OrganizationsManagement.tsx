@@ -164,6 +164,8 @@ export default function OrganizationsManagement() {
       // Logic: Preserve IDs unchanged, use form data for regions/regs
       return await apiRequest("POST", "/api/lifecycle/org-profiles", {
         ...data,
+        jurisdictions: data.jurisdictions,
+        regulations: data.regulations,
       });
     },
     onSuccess: () => {

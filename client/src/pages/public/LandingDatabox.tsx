@@ -275,7 +275,7 @@ export default function LandingDatabox() {
   }, []);
 
   useEffect(() => {
-    document.title = "Halogate | SOC 2, ISO 27001 & HIPAA Compliance — Half the Price of Vanta";
+    document.title = "Halogate | Cross-Border Compliance for Africa → EU → US";
 
     const setMetaTag = (property: string, content: string, isProperty = true) => {
       const attr = isProperty ? "property" : "name";
@@ -288,8 +288,8 @@ export default function LandingDatabox() {
       meta.setAttribute("content", content);
     };
 
-    setMetaTag("description", "Get SOC 2 Type II, ISO 27001, or HIPAA certified at half the cost of Vanta or Drata. Bitcoin-anchored evidence, automated control monitoring, and built-in cross-border intelligence for Africa, EU, and US.", false);
-    setMetaTag("og:title", "Halogate | SOC 2, ISO 27001 & HIPAA Compliance Platform");
+    setMetaTag("description", "Halogate is the compliance platform built for the Africa → EU → US corridor. Map regulatory overlap between NDPA, POPIA, GDPR, MiCA, SOC 2, and FinCEN — and see exactly where compliance transfers between markets.", false);
+    setMetaTag("og:title", "Halogate | Cross-Border Compliance for Africa → EU → US");
     setMetaTag("og:description", "SOC 2 Type II, ISO 27001, and HIPAA at half the Vanta price. Bitcoin-anchored evidence no auditor can dispute. Cross-border corridors built in for when you expand globally.");
     setMetaTag("og:type", "website");
     setMetaTag("og:url", "https://halogate.io");
@@ -321,41 +321,31 @@ export default function LandingDatabox() {
             transform: heroVisible ? "translateY(0)" : "translateY(16px)",
           }}
         >
-          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-teal-500/10 border border-teal-500/20 mb-8">
-            <span className="text-xs font-medium text-teal-600 dark:text-teal-400 font-mono">SOC 2 · ISO 27001 · HIPAA · AFRICA–EU–US</span>
+          {/* Corridor pill — geography first */}
+          <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-teal-500/10 border border-teal-500/20 mb-8">
+            <span className="text-sm font-semibold text-teal-600 dark:text-teal-400">🇳🇬 Africa</span>
+            <ArrowRight className="h-3.5 w-3.5 text-teal-500/60" />
+            <span className="text-sm font-semibold text-teal-600 dark:text-teal-400">🇪🇺 EU</span>
+            <ArrowRight className="h-3.5 w-3.5 text-teal-500/60" />
+            <span className="text-sm font-semibold text-teal-600 dark:text-teal-400">🇺🇸 US</span>
+            <span className="text-[10px] font-mono text-teal-600/60 dark:text-teal-400/60 ml-1 uppercase tracking-wider">compliance corridor</span>
           </div>
-          <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold leading-[1.1] tracking-tight mb-8">
-            {"Get certified. "}
-            <span style={{ background: "linear-gradient(135deg, #2dd4bf 0%, #14b8a6 50%, #64FFDA 100%)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text" }}>Then go global.</span>
+
+          <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold leading-[1.1] tracking-tight mb-6">
+            {"Cross-border compliance "}
+            <span style={{ background: "linear-gradient(135deg, #2dd4bf 0%, #14b8a6 50%, #64FFDA 100%)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text" }}>built for Africa → EU → US.</span>
           </h1>
-          <p className="text-xl text-gray-600 dark:text-gray-400 max-w-2xl mx-auto mb-10">
-            SOC 2 Type II, ISO 27001, and HIPAA at half the cost of Vanta or Drata — with Bitcoin-anchored evidence no auditor can dispute. When you're ready to expand to the EU or Africa, the cross-border infrastructure is already built in.
+
+          <p className="text-xl text-gray-600 dark:text-gray-400 max-w-2xl mx-auto mb-4">
+            African fintechs and digital asset firms expanding into Europe and the US navigate three disconnected regulatory regimes. Halogate maps the full corridor — and shows exactly where compliance transfers between markets and where the gaps are.
           </p>
-          <div className="flex flex-wrap items-center justify-center gap-3 mb-4">
-            {[
-              { flag: "🇺🇸", label: "US", arrow: true },
-              { flag: "🇬🇧", label: "UK", arrow: true },
-              { flag: "🇪🇺", label: "EU", arrow: false },
-            ].map((j, i) => (
-              <div key={i} className="flex items-center gap-1.5">
-                <span className="text-lg">{j.flag}</span>
-                <span className="text-xs text-gray-500 dark:text-gray-400">{j.label}</span>
-                {j.arrow && <ArrowRight className="h-3 w-3 text-teal-500/50 ml-1" />}
-              </div>
-            ))}
-            <span className="text-xs text-gray-400 mx-1">→</span>
-            {[
-              { flag: "🇳🇬", label: "Nigeria" },
-              { flag: "🇿🇦", label: "S. Africa" },
-              { flag: "🇰🇪", label: "Kenya" },
-            ].map((j, i) => (
-              <div key={i} className="flex items-center gap-1.5">
-                <span className="text-lg">{j.flag}</span>
-                <span className="text-xs text-gray-500 dark:text-gray-400">{j.label}</span>
-              </div>
-            ))}
+
+          {/* The core insight */}
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-md bg-gray-100 dark:bg-white/[0.05] border border-gray-200 dark:border-white/10 mb-8 text-sm text-gray-600 dark:text-gray-400">
+            <span className="font-bold text-teal-600 dark:text-teal-400">~70%</span>
+            of your compliance transfers between corridors — we show you what doesn't
           </div>
-          <p className="text-sm text-gray-500 dark:text-gray-500 mb-6">SOC 2 · ISO 27001 · HIPAA · FinCEN · MiCA — and {BRIDGE_CORRIDORS.length} cross-border corridors when you expand.</p>
+
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-6">
             <Button
               size="lg"
@@ -363,22 +353,50 @@ export default function LandingDatabox() {
               data-testid="button-hero-request-demo"
               asChild
             >
-              <Link href="/certifications">Start Your SOC 2 Pathway<ArrowRight className="w-5 h-5 ml-2" /></Link>
+              <Link href="/request-demo">Request a Demo<ArrowRight className="w-5 h-5 ml-2" /></Link>
             </Button>
             <Button
               size="lg"
               variant="outline"
-              className="border-amber-500/40 text-amber-600 dark:text-amber-400 hover:bg-amber-500/10 hover:border-amber-500/60 h-13 px-8 text-base"
-              data-testid="button-mica-assessment"
+              className="border-teal-500/40 text-teal-600 dark:text-teal-400 hover:bg-teal-500/10 hover:border-teal-500/60 h-13 px-8 text-base"
+              data-testid="button-corridor-gap"
               asChild
             >
-              <Link href="/mica-assessment">Expanding into the EU? Free MiCA assessment →</Link>
+              <Link href="/cross-border-bridge">Map your Africa → EU gap →</Link>
             </Button>
           </div>
-          <p className="text-sm text-gray-500 dark:text-gray-500 mb-16">
+          <p className="text-sm text-gray-500 dark:text-gray-500 mb-8">
             {"We use Halogate ourselves. "}
             <Link href="/trust" className="text-teal-600 dark:text-teal-400 hover:underline" data-testid="link-hero-trust-center">See our Trust Center →</Link>
           </p>
+
+          {/* Framework trust strip */}
+          <div className="mb-10" data-testid="section-trust-strip">
+            <p className="text-[10px] uppercase tracking-widest text-gray-400 dark:text-gray-500 mb-4 font-semibold">Frameworks covered</p>
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              {[
+                { label: "MiCA", region: "EU" },
+                { label: "DORA", region: "EU" },
+                { label: "SOC 2", region: "US" },
+                { label: "ISO 27001", region: "Global" },
+                { label: "HIPAA", region: "US" },
+                { label: "GDPR", region: "EU" },
+                { label: "NDPA", region: "Nigeria" },
+                { label: "POPIA", region: "S.Africa" },
+                { label: "FATF", region: "Global" },
+                { label: "FSCA", region: "S.Africa" },
+              ].map((fw) => (
+                <span
+                  key={fw.label}
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gray-100 dark:bg-white/[0.05] border border-gray-200 dark:border-white/10 text-xs font-mono text-gray-600 dark:text-gray-400"
+                  data-testid={`trust-badge-${fw.label.toLowerCase().replace(/\s/g, "-")}`}
+                >
+                  {fw.label}
+                  <span className="text-[9px] text-gray-400 dark:text-gray-600">{fw.region}</span>
+                </span>
+              ))}
+            </div>
+          </div>
 
           {/* Dashboard mockup — jurisdiction-focused */}
           <div className="max-w-4xl mx-auto rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-white/[0.02] overflow-hidden shadow-2xl shadow-black/5 dark:shadow-black/30">
@@ -433,6 +451,45 @@ export default function LandingDatabox() {
                   </div>
                 ))}
               </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── Three-column differentiator ── */}
+      <section className="py-16 px-6 border-t border-gray-200 dark:border-white/5 relative z-10" aria-label="Why Halogate" data-testid="section-differentiators">
+        <div className="max-w-5xl mx-auto">
+          <div className="text-center mb-12">
+            <p className="text-xs font-bold uppercase tracking-widest text-teal-600 dark:text-teal-400 mb-3">Why Halogate</p>
+            <h2 className="text-2xl md:text-3xl font-bold text-foreground">Built different from the ground up</h2>
+          </div>
+          <div className="grid md:grid-cols-3 gap-6">
+            <div className="rounded-xl border border-gray-200 dark:border-white/10 bg-white dark:bg-white/[0.02] p-6 hover:border-teal-500/30 transition-all" data-testid="diff-cross-border">
+              <div className="p-2.5 rounded-lg bg-teal-500/10 border border-teal-500/20 w-fit mb-4">
+                <Globe className="w-5 h-5 text-teal-600 dark:text-teal-400" />
+              </div>
+              <h3 className="font-semibold text-foreground mb-2">Cross-border coverage</h3>
+              <p className="text-sm text-gray-600 dark:text-gray-400">
+                Africa → EU → US in one platform. {BRIDGE_CORRIDORS.length} corridors mapped, 75+ frameworks, 40+ jurisdictions. Enter a new market and see your gap analysis instantly.
+              </p>
+            </div>
+            <div className="rounded-xl border border-gray-200 dark:border-white/10 bg-white dark:bg-white/[0.02] p-6 hover:border-indigo-500/30 transition-all" data-testid="diff-griot-ai">
+              <div className="p-2.5 rounded-lg bg-indigo-500/10 border border-indigo-500/20 w-fit mb-4">
+                <Search className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
+              </div>
+              <h3 className="font-semibold text-foreground mb-2">Griot AI</h3>
+              <p className="text-sm text-gray-600 dark:text-gray-400">
+                An AI compliance advisor trained on every framework we cover. Answers "what controls do I need for MiCA?" in seconds — not days of consultant time.
+              </p>
+            </div>
+            <div className="rounded-xl border border-gray-200 dark:border-white/10 bg-white dark:bg-white/[0.02] p-6 hover:border-amber-500/30 transition-all" data-testid="diff-traditional-crypto">
+              <div className="p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/20 w-fit mb-4">
+                <Network className="w-5 h-5 text-amber-600 dark:text-amber-400" />
+              </div>
+              <h3 className="font-semibold text-foreground mb-2">Traditional + crypto</h3>
+              <p className="text-sm text-gray-600 dark:text-gray-400">
+                SOC 2, ISO 27001, HIPAA for traditional enterprise — plus MiCA, DORA, CARF, and CASP licensing pathways for digital asset firms. One platform covers both.
+              </p>
             </div>
           </div>
         </div>

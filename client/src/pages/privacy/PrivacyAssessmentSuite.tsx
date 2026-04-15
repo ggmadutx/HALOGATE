@@ -1,15 +1,16 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { GlossaryTerm } from "@/components/ui/GlossaryTerm";
-import { Brain, Globe, Scale } from "lucide-react";
+import { Brain, Globe, Scale, ShieldCheck } from "lucide-react";
 import { TransferImpactTab } from "./TransferImpactAssessment";
 import { LegitimateInterestTab } from "./LegitimateInterestAssessment";
 import { AIImpactAssessmentTab } from "./AIImpactAssessmentTab";
+import { PIADPIATab } from "./PIADPIATab";
 import { useTabUrl } from "@/hooks/use-tab-url";
 
-const VALID_TABS = ["transfer-impact", "ai-impact", "legitimate-interest"] as const;
+const VALID_TABS = ["pia-dpia", "transfer-impact", "ai-impact", "legitimate-interest"] as const;
 
 export default function PrivacyAssessmentSuite() {
-  const [activeTab, handleTabChange] = useTabUrl("/privacy-assessment-suite", "transfer-impact", VALID_TABS);
+  const [activeTab, handleTabChange] = useTabUrl("/privacy-assessment-suite", "pia-dpia", VALID_TABS);
 
   return (
     <div className="space-y-6">
@@ -18,12 +19,15 @@ export default function PrivacyAssessmentSuite() {
           Privacy Assessment Suite
         </h1>
         <p className="text-muted-foreground mt-1" data-testid="description-privacy-assessment-suite">
-          <GlossaryTerm termKey="gdpr">GDPR</GlossaryTerm> transfer impact assessments, AI impact assessments, and <GlossaryTerm termKey="schrems">Schrems II</GlossaryTerm> safeguard documentation
+          PIA / DPIA, <GlossaryTerm termKey="gdpr">GDPR</GlossaryTerm> transfer impact assessments, AI impact assessments, and <GlossaryTerm termKey="schrems">Schrems II</GlossaryTerm> safeguard documentation
         </p>
       </div>
 
       <Tabs value={activeTab} onValueChange={handleTabChange}>
         <TabsList data-testid="tabs-privacy-assessment-suite">
+          <TabsTrigger value="pia-dpia" data-testid="tab-pia-dpia">
+            <ShieldCheck className="h-4 w-4 mr-1" /> PIA / DPIA
+          </TabsTrigger>
           <TabsTrigger value="transfer-impact" data-testid="tab-transfer-impact">
             <Globe className="h-4 w-4 mr-1" /> Transfer Impact
           </TabsTrigger>
@@ -34,6 +38,10 @@ export default function PrivacyAssessmentSuite() {
             <Scale className="h-4 w-4 mr-1" /> Legitimate Interest
           </TabsTrigger>
         </TabsList>
+
+        <TabsContent value="pia-dpia">
+          <PIADPIATab />
+        </TabsContent>
 
         <TabsContent value="transfer-impact">
           <TransferImpactTab />

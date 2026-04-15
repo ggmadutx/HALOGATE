@@ -6,7 +6,7 @@ import {
   clientOnboardingChecklists,
   type ClientOnboardingChecklist,
 } from "@shared/schema-onboarding";
-import { clientInvitations } from "@shared/schema/enterprise-platform";
+import { clientInvitations } from "@shared/schema";
 import { nanoid } from "nanoid";
 
 const ONBOARDING_STEPS = [
@@ -28,11 +28,19 @@ const ONBOARDING_STEPS = [
   },
   {
     stepId: "compliance_program",
-    stepTitle: "Compliance Program Generation",
-    stepDescription: "Auto-generate initial policies and controls based on your selected frameworks. This creates a tailored compliance program foundation.",
+    stepTitle: "Current Compliance Baseline",
+    stepDescription: "Capture your current maturity level, priority areas, and program timeline. This becomes the baseline from which your roadmap is generated.",
     category: "compliance",
     orderIndex: 3,
-    automatedAction: "Compliance program auto-generated with policies and controls",
+    automatedAction: "Compliance baseline recorded — roadmap generation queued",
+  },
+  {
+    stepId: "target_state",
+    stepTitle: "Compliance Target State",
+    stepDescription: "Define certification goals, target maturity, and business driver. Halogate uses this to generate your phased compliance roadmap.",
+    category: "compliance",
+    orderIndex: 4,
+    automatedAction: "Target state recorded — compliance roadmap generated",
   },
   {
     stepId: "target_state",
@@ -155,6 +163,57 @@ export class ClientOnboardingService {
     };
     if (completedBy) updateValues.completedBy = completedBy;
     if (metadata) updateValues.metadata = metadata;
+    if (stepId === "compliance_program" && metadata) {
+      try {
+        await storage.updateOrgProfile(orgProfileId, {
+          currentMaturityLevel: metadata.maturityLevel || undefined,
+          priorityAreas: metadata.priorityAreas || undefined,
+        });
+      } catch (profileError) {
+        logger.warn("[ClientOnboardingService] Non-blocking: failed to persist compliance baseline to org profile", { orgProfileId, profileError });
+      }
+    }
+
+    if (stepId === "target_state" && metadata) {
+      try {
+        await storage.updateOrgProfile(orgProfileId, {
+          targetMaturityLevel: metadata.targetMaturityLevel || undefined,
+          certifications: metadata.certificationGoals || undefined,
+        });
+      } catch (profileError) {
+        logger.warn("[ClientOnboardingService] Non-blocking: failed to persist target state to org profile", { orgProfileId, profileError });
+      }
+    }
+
+    if (stepId === "org_profile" && metadata) {
+      try {
+        await storage.updateOrgProfile(orgProfileId, {
+          companyType: metadata.orgType || undefined,
+          hasBlockchainOperations: metadata.handlesBlockchain ?? undefined,
+        });
+      } catch (profileError) {
+        logger.warn("[ClientOnboardingService] Non-blocking: failed to persist org type to org profile", { orgProfileId, profileError });
+      }
+    }
+
+    if (stepId === "team_setup" && metadata?.members?.length) {
+      const invites = metadata.members
+        .filter((member: any) => member?.email)
+        .map((member: any) => ({
+          orgProfileId,
+          email: member.email,
+          firstName: member.name?.split?.(" ")?.[0] || null,
+          lastName: member.name?.split?.(" ")?.slice?.(1)?.join(" ") || null,
+          role: member.role,
+          token: nanoid(48),
+          status: "pending_delivery",
+          expiresAt: new Date(Date.now() + 1000 * 60 * 60 * 24 * 14),
+          notes: "Queued during onboarding; pending admin-triggered delivery.",
+        }));
+      if (invites.length) {
+        await db.insert(clientInvitations).values(invites as any);
+      }
+    }
 
     const [updated] = await db
       .update(clientOnboardingChecklists)

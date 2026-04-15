@@ -334,7 +334,7 @@ export function AdminKillSwitchCard() {
 
       {pendingAction && (
         <AffirmationModal
-          isOpen={!!pendingAction}
+          open={!!pendingAction}
           onClose={() => setPendingAction(null)}
           onConfirm={() => {
             executeToggle(pendingAction.id, pendingAction.status);

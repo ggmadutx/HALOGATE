@@ -38,8 +38,8 @@ export function MissionControlLayout({ children }: MissionControlLayoutProps) {
       <SidebarFocusCollapser />
       <CustomerSidebar onOpenMegaDrawer={() => {}} />
       <div className="flex flex-col flex-1 overflow-hidden min-w-0">
-        <header className="sticky top-0 z-40 bg-background/95 backdrop-blur-sm border-b border-border px-3 lg:px-6 h-12 flex items-center justify-between shrink-0">
-          <div className="flex items-center gap-1.5 min-w-0">
+        <header className="sticky top-0 z-40 bg-background/95 backdrop-blur-sm border-b border-border shadow-sm px-3 lg:px-5 h-14 flex items-center justify-between shrink-0">
+          <div className="flex items-center gap-2 min-w-0">
             {!focusMode && (
               <SidebarTrigger
                 className="h-8 w-8 shrink-0 text-muted-foreground hover:text-foreground"
@@ -48,11 +48,11 @@ export function MissionControlLayout({ children }: MissionControlLayoutProps) {
             )}
             <PageNavigation className="text-sm" />
           </div>
-          <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+          <div className="flex items-center gap-1.5 shrink-0">
             <Button
               variant="outline"
               size="sm"
-              className="hidden md:flex items-center gap-2 h-8 px-3 text-xs text-muted-foreground border-border"
+              className="hidden md:flex items-center gap-2 h-8 px-3 text-xs text-muted-foreground border-border hover:border-primary/30 hover:text-foreground transition-colors"
               onClick={openCommandPalette}
               data-testid="button-search"
             >
@@ -72,14 +72,19 @@ export function MissionControlLayout({ children }: MissionControlLayoutProps) {
               <Search className="h-4 w-4" />
             </Button>
             {showAdminLink && !focusMode && (
-              <Button variant="ghost" size="sm" asChild className="hidden sm:flex h-8 text-xs gap-1.5" data-testid="link-admin">
+              <Button variant="ghost" size="sm" asChild className="hidden sm:flex h-8 text-xs gap-1.5 text-muted-foreground hover:text-foreground" data-testid="link-admin">
                 <Link href="/halogate-admin">
                   <Settings className="h-3.5 w-3.5" />
                   <span className="hidden lg:inline">Admin</span>
                 </Link>
               </Button>
             )}
-            <span className="hidden sm:flex">{!focusMode && <PortalSwitcher variant="header" />}</span>
+            {!focusMode && (
+              <span className="hidden sm:flex items-center">
+                <div className="h-4 w-px bg-border mx-0.5" />
+                <PortalSwitcher variant="header" />
+              </span>
+            )}
             <span className="hidden sm:flex"><FocusModeToggle /></span>
             <span className="hidden sm:flex"><ThemeToggle /></span>
             <NotificationBell />
@@ -92,8 +97,8 @@ export function MissionControlLayout({ children }: MissionControlLayoutProps) {
           role="main"
         >
           {!focusMode && <RecentPagesBar portal="customer" />}
-          <div className="animate-in fade-in duration-500 flex flex-col min-h-full">
-            <div className="flex-1 p-4 lg:p-6">
+          <div className="animate-in fade-in duration-300 flex flex-col min-h-full">
+            <div className="flex-1 p-4 lg:p-6 max-w-[1600px] w-full mx-auto">
               {children}
             </div>
           </div>

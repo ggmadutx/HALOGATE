@@ -1,4 +1,4 @@
-import { forensicTimelineService } from "../services/ForensicTimelineService";
+import { forensicTimelineService } from "../services/forensicTimelineService";
 import { logger } from "../logger";
 
 /**

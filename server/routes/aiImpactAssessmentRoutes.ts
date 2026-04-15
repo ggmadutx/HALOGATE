@@ -1,7 +1,7 @@
 import { Express, Request, Response } from "express";
 import { isAuthenticated } from "../replit_integrations/auth";
 import { requireRole, validateBody, logAuditEvent } from "./helpers";
-import { AiImpactAssessmentService } from "../services/AiImpactAssessmentService";
+import { AiImpactAssessmentService } from "../services/aiImpactAssessmentService";
 import { logger } from "../logger";
 import { aiImpactAssessmentsInsertSchema } from "@shared/schema";
 import { getSecureOrgProfileIdFromDb } from "../lib/secureOrgProfile";

@@ -947,7 +947,7 @@ export type StakingComplianceEvents = typeof stakingComplianceEvents.$inferSelec
  * Defines the entities and assets being monitored for reserve backing
  */
 export const reserveMonitors = pgTable("reserve_monitors", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  id: serial("id").primaryKey(),
   orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id),
   entityName: varchar("entity_name").notNull(),
   entityType: varchar("entity_type", { length: 50 }).notNull(), // stablecoin, exchange, custodian, defi
@@ -971,9 +971,9 @@ export const reserveMonitors = pgTable("reserve_monitors", {
  * Immutable record of point-in-time solvency and reserve checks
  */
 export const reserveAttestations = pgTable("reserve_attestations", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  id: serial("id").primaryKey(),
   orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id),
-  monitorId: varchar("monitor_id").references(() => reserveMonitors.id),
+  monitorId: integer("monitor_id").references(() => reserveMonitors.id),
   attestationType: varchar("attestation_type").notNull(), // merkle, chainlink, automated
   totalReserves: numeric("total_reserves").notNull(),
   totalLiabilities: numeric("total_liabilities").notNull(),

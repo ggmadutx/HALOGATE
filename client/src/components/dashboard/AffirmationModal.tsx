@@ -16,14 +16,14 @@ import { useToast } from "@/hooks/use-toast";
 const REQUIRED_AFFIRMATION = "I accept full liability for the security gaps created by this action.";
 
 interface AffirmationModalProps {
-  isOpen: boolean;
+  open: boolean;
   onClose: () => void;
   onConfirm: () => void;
   moduleName: string;
 }
 
 export function AffirmationModal({
-  isOpen,
+  open,
   onClose,
   onConfirm,
   moduleName,
@@ -57,7 +57,7 @@ export function AffirmationModal({
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
+    <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-w-md border-destructive/50 shadow-2xl">
         <DialogHeader>
           <div className="flex items-center gap-2 text-destructive mb-2">

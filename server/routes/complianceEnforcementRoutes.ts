@@ -1,8 +1,8 @@
 import { Router } from "express";
 import { isAuthenticated, requireRole } from "./shared/middleware";
-import { tenantGuardService } from "../services/TenantGuardService";
+import { tenantGuardService } from "../services/tenantGuardService";
 import { forensicLedgerService } from "../services/forensicLedgerService";
-import { sovereignAffirmationService } from "../services/SovereignAffirmationService";
+import { sovereignAffirmationService } from "../services/sovereignAffirmationService";
 import { meshReadinessCalculator } from "../services/meshReadinessCalculator";
 import { sovereignResilienceService } from "../services/sovereignResilienceService";
 import { logger } from "../logger";

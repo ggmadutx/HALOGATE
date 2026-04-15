@@ -17,6 +17,7 @@
 
 import { db } from "../db";
 import { privacyControls, controlEvidence, complianceScoreHistory } from "@shared/schema";
+import { DEFAULT_EPISTEMIC_DECAY_POLICY, getEpistemicFreshnessStatus, getFreshnessAgeDays, getStalenessThresholdDays } from "@shared/epistemicDecay";
 import { policies } from "@shared/schema/training";
 import { vendorRegistry, incidents } from "@shared/schema/compliance";
 import { eq, and, sql, inArray, desc, gte, count as drizzleCount, lt } from "drizzle-orm";
@@ -580,10 +581,16 @@ function calculateScore(
     const provided = Math.min(control.evidenceCount, requiredCount);
     evidenceProvided += provided;
 
-    const daysSinceUpdate = control.lastEvidenceDate
-      ? Math.floor((now.getTime() - new Date(control.lastEvidenceDate).getTime()) / (1000 * 60 * 60 * 24))
-      : 365;
-    freshEvidenceProvided += provided * evidenceFreshnessMultiplier(daysSinceUpdate);
+    const freshnessStatus = getEpistemicFreshnessStatus({
+      verifiedAt: control.lastEvidenceDate,
+      expiresAt: control.lastEvidenceExpiry,
+      isVerified: status === "verified",
+      status,
+    }, DEFAULT_EPISTEMIC_DECAY_POLICY, now);
+    const daysSinceUpdate = getFreshnessAgeDays(control.lastEvidenceDate, now) ?? 365;
+    const threshold = getStalenessThresholdDays(getControlCriticality(control.domain) === "critical", DEFAULT_EPISTEMIC_DECAY_POLICY);
+    const freshnessMultiplier = freshnessStatus === "expired" ? 0 : freshnessStatus === "stale" || daysSinceUpdate >= threshold ? 0.5 : 1;
+    freshEvidenceProvided += provided * freshnessMultiplier;
 
     if (isAutomatable(control.domain)) {
       automatableControls++;
@@ -630,7 +637,7 @@ function calculateScore(
     riskFactors.push("Less than 50% of required evidence has been uploaded");
   }
   if (freshnessDecay > 1) {
-    riskFactors.push("Stale evidence detected — freshness decay applied to evidence score");
+    riskFactors.push("Stale or expired evidence detected — canonical freshness decay applied to evidence score");
   }
   if (automatableControls > 0 && automatedControls / automatableControls < 0.3) {
     riskFactors.push("Low automation coverage — consider enabling continuous monitoring");

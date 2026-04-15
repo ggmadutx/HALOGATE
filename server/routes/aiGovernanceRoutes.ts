@@ -1,7 +1,7 @@
 import { Express, Request, Response } from "express";
 import { isAuthenticated } from "../replit_integrations/auth";
 import { requireRole, validateBody, logAuditEvent } from "./helpers";
-import { AiGovernanceService } from "../services/AiGovernanceService";
+import { AiGovernanceService } from "../services/aiGovernanceService";
 import { logger } from "../logger";
 import { 
   insertAiSystemSchema, 

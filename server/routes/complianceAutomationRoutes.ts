@@ -30,7 +30,7 @@ import {
   regulatorSubmissionJobs,
 } from "@shared/schema";
 import { asyncHandler } from "../asyncHandler";
-import { TodayViewService } from "../services/TodayViewService";
+import { TodayViewService } from "../services/todayViewService";
 
 const handleAuditFileUpload = multer({ storage: multer.memoryStorage() }).single("file");
 

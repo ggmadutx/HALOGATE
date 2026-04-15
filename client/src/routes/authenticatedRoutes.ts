@@ -47,6 +47,7 @@ const LogicTraceHistory = lazy(() => import("@/pages/regulatory/LogicTraceHistor
 const TravelRuleGateway = lazy(() => import("@/pages/blockchain/TravelRuleGateway"));
 const SmartContractAudit = lazy(() => import("@/pages/blockchain/SmartContractAudit"));
 const DeFiCompliance = lazy(() => import("@/pages/blockchain/DeFiCompliance"));
+const L2BridgeMonitoring = lazy(() => import("@/pages/blockchain/L2BridgeMonitoring"));
 const DAOGovernance = lazy(() => import("@/pages/blockchain/DAOGovernance"));
 const StablecoinReserves = lazy(() => import("@/pages/blockchain/StablecoinReserves"));
 const ProofOfReserves = lazy(() => import("@/pages/blockchain/ProofOfReserves"));
@@ -137,6 +138,7 @@ export const authenticatedRoutes: RouteConfig[] = [
   { path: "/travel-rule", component: TravelRuleGateway, category: "authenticated", requiresAuth: true },
   { path: "/smart-contract-audit", component: SmartContractAudit, category: "authenticated", requiresAuth: true },
   { path: "/defi-compliance", component: DeFiCompliance, category: "authenticated", requiresAuth: true },
+  { path: "/l2-bridge-monitoring", component: L2BridgeMonitoring, category: "authenticated", requiresAuth: true },
   { path: "/dao-governance", component: DAOGovernance, category: "authenticated", requiresAuth: true },
   { path: "/stablecoin-reserves", component: StablecoinReserves, category: "authenticated", requiresAuth: true },
   { path: "/proof-of-reserves", component: ProofOfReserves, category: "authenticated", requiresAuth: true },

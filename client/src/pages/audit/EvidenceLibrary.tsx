@@ -60,12 +60,14 @@ import {
   ArrowRight,
   Hash,
   ShieldCheck,
-  Fingerprint
+  Fingerprint,
+  Leaf
 } from "lucide-react";
 import type { EvidenceItem, EvidenceControlLink, EvidenceRequirement, PrivacyControl } from "@shared/schema";
 import { insertEvidenceItemSchema, insertEvidenceControlLinkSchema, insertEvidenceRequirementSchema } from "@shared/schema";
 import { z } from "zod";
-import { format, addDays, isBefore } from "date-fns";
+import { format, addDays, isBefore, differenceInDays } from "date-fns";
+import { getFreshnessState, getFreshnessTextColor, getFreshnessBgColor, getFreshnessLabel } from "@/lib/colorUtils";
 
 const evidenceFormSchema = insertEvidenceItemSchema.extend({
  title: z.string().min(1, "Title is required"),
@@ -193,6 +195,7 @@ function EvidenceLibraryInner({ showPageChrome = true }: { showPageChrome?: bool
  const [typeFilter, setTypeFilter] = useState<string>("all");
  const [statusFilter, setStatusFilter] = useState<string>("all");
  const [expiryFilter, setExpiryFilter] = useState<string>("all");
+ const [freshnessFilter, setFreshnessFilter] = useState<string>("all");
  const [evidencePage, setEvidencePage] = useState(0);
  const EVIDENCE_PAGE_SIZE = 50;
  const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
@@ -362,11 +365,12 @@ function EvidenceLibraryInner({ showPageChrome = true }: { showPageChrome?: bool
  const matchesStatus = statusFilter === "all" || item.status === statusFilter;
  const itemExpiryStatus = (item as any).expiryStatus ?? computeExpiryStatus(item);
  const matchesExpiry = expiryFilter === "all" || itemExpiryStatus === expiryFilter;
- return matchesSearch && matchesType && matchesStatus && matchesExpiry;
+ const matchesFreshness = freshnessFilter === "all" || getFreshnessState(computeFreshnessDays(item)) === freshnessFilter;
+ return matchesSearch && matchesType && matchesStatus && matchesExpiry && matchesFreshness;
  }) || [];
 
  // Reset to page 0 whenever filters change
- useEffect(() => { setEvidencePage(0); }, [searchQuery, typeFilter, statusFilter, expiryFilter]);
+ useEffect(() => { setEvidencePage(0); }, [searchQuery, typeFilter, statusFilter, expiryFilter, freshnessFilter]);
 
  // Page slice
  const evidencePageStart = evidencePage * EVIDENCE_PAGE_SIZE;
@@ -383,6 +387,11 @@ function EvidenceLibraryInner({ showPageChrome = true }: { showPageChrome?: bool
  return "ok";
  }
 
+ function computeFreshnessDays(item: any): number {
+ if (!item.uploadedAt) return 999;
+ return differenceInDays(new Date(), new Date(item.uploadedAt));
+ }
+
  const totalEvidence = evidenceItems?.length || 0;
  const linkedCount = evidenceItems?.filter(item => item.status === "active").length || 0;
  const expiringCount = evidenceItems?.filter(item => {
@@ -393,6 +402,11 @@ function EvidenceLibraryInner({ showPageChrome = true }: { showPageChrome?: bool
  }).length || 0;
  const requirementsDueCount = requirements?.filter(r => r.status === "due_soon" || r.status === "overdue"
  ).length || 0;
+
+ const freshCount = evidenceItems?.filter(item => getFreshnessState(computeFreshnessDays(item)) === "fresh").length || 0;
+ const agingCount = evidenceItems?.filter(item => getFreshnessState(computeFreshnessDays(item)) === "aging").length || 0;
+ const staleCount = evidenceItems?.filter(item => getFreshnessState(computeFreshnessDays(item)) === "stale").length || 0;
+ const freshnessExpiredCount = evidenceItems?.filter(item => getFreshnessState(computeFreshnessDays(item)) === "expired").length || 0;
 
  const onSubmitEvidence = (data: EvidenceFormValues) => {
  createEvidenceMutation.mutate(data);
@@ -433,7 +447,11 @@ function EvidenceLibraryInner({ showPageChrome = true }: { showPageChrome?: bool
  <div className={showPageChrome ? "container mx-auto p-6 space-y-6" : "space-y-6"}> {showPageChrome && (
  <> <PageBreadcrumb className="mb-4" /> <div className="flex flex-col gap-2"> <h1 className="text-2xl font-semibold" data-testid="page-title">Evidence Library</h1> <p className="text-muted-foreground">Manage compliance evidence, link to controls,</p> </div> </> )}
 
- <div className="grid grid-cols-1 md:grid-cols-4 gap-4"> <Card data-testid="card-total-evidence"> <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 pb-2"> <CardTitle className="text-sm font-medium">Total Evidence</CardTitle> <FolderOpen className="h-4 w-4 text-muted-foreground" /> </CardHeader> <CardContent> <div className="text-2xl font-bold">{totalEvidence}</div> <p className="text-xs text-muted-foreground">documents in library</p> </CardContent> </Card> <Card data-testid="card-linked-controls"> <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 pb-2"> <CardTitle className="text-sm font-medium">Active Evidence</CardTitle> <Link2 className="h-4 w-4 text-muted-foreground" /> </CardHeader> <CardContent> <div className="text-2xl font-bold">{linkedCount}</div> <p className="text-xs text-muted-foreground">available for controls</p> </CardContent> </Card> <Card data-testid="card-expiring-soon"> <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 pb-2"> <CardTitle className="text-sm font-medium">Expiring Soon</CardTitle> <Clock className="h-4 w-4 text-muted-foreground" /> </CardHeader> <CardContent> <div className="text-2xl font-bold text-yellow-600 dark:text-yellow-400">{expiringCount}</div> <p className="text-xs text-muted-foreground">within 30 days</p> </CardContent> </Card> <Card data-testid="card-requirements-due"> <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 pb-2"> <CardTitle className="text-sm font-medium">Requirements Due</CardTitle> <AlertTriangle className="h-4 w-4 text-muted-foreground" /> </CardHeader> <CardContent> <div className="text-2xl font-bold text-red-600 dark:text-red-400">{requirementsDueCount}</div> <p className="text-xs text-muted-foreground">need attention</p> </CardContent> </Card> </div> {attestationStats && (
+ <div className="grid grid-cols-1 md:grid-cols-4 gap-4"> <Card data-testid="card-total-evidence"> <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 pb-2"> <CardTitle className="text-sm font-medium">Total Evidence</CardTitle> <FolderOpen className="h-4 w-4 text-muted-foreground" /> </CardHeader> <CardContent> <div className="text-2xl font-bold">{totalEvidence}</div> <p className="text-xs text-muted-foreground">documents in library</p> </CardContent> </Card> <Card data-testid="card-linked-controls"> <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 pb-2"> <CardTitle className="text-sm font-medium">Active Evidence</CardTitle> <Link2 className="h-4 w-4 text-muted-foreground" /> </CardHeader> <CardContent> <div className="text-2xl font-bold">{linkedCount}</div> <p className="text-xs text-muted-foreground">available for controls</p> </CardContent> </Card> <Card data-testid="card-expiring-soon"> <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 pb-2"> <CardTitle className="text-sm font-medium">Expiring Soon</CardTitle> <Clock className="h-4 w-4 text-muted-foreground" /> </CardHeader> <CardContent> <div className="text-2xl font-bold text-yellow-600 dark:text-yellow-400">{expiringCount}</div> <p className="text-xs text-muted-foreground">within 30 days</p> </CardContent> </Card> <Card data-testid="card-requirements-due"> <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 pb-2"> <CardTitle className="text-sm font-medium">Requirements Due</CardTitle> <AlertTriangle className="h-4 w-4 text-muted-foreground" /> </CardHeader> <CardContent> <div className="text-2xl font-bold text-red-600 dark:text-red-400">{requirementsDueCount}</div> <p className="text-xs text-muted-foreground">need attention</p> </CardContent> </Card> </div>
+
+ <div className="grid grid-cols-2 md:grid-cols-4 gap-4" data-testid="freshness-stats-banner"> <Card data-testid="card-fresh"> <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 pb-2"> <CardTitle className="text-sm font-medium">Fresh</CardTitle> <Leaf className="h-4 w-4 text-emerald-600 dark:text-emerald-400" /> </CardHeader> <CardContent> <div className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">{freshCount}</div> <p className="text-xs text-muted-foreground">updated &lt;30 days</p> </CardContent> </Card> <Card data-testid="card-aging"> <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 pb-2"> <CardTitle className="text-sm font-medium">Aging</CardTitle> <Clock className="h-4 w-4 text-amber-600 dark:text-amber-400" /> </CardHeader> <CardContent> <div className="text-2xl font-bold text-amber-600 dark:text-amber-400">{agingCount}</div> <p className="text-xs text-muted-foreground">30–60 days old</p> </CardContent> </Card> <Card data-testid="card-stale"> <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 pb-2"> <CardTitle className="text-sm font-medium">Stale</CardTitle> <AlertTriangle className="h-4 w-4 text-orange-600 dark:text-orange-400" /> </CardHeader> <CardContent> <div className="text-2xl font-bold text-orange-600 dark:text-orange-400">{staleCount}</div> <p className="text-xs text-muted-foreground">60–90 days old</p> </CardContent> </Card> <Card data-testid="card-freshness-expired"> <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 pb-2"> <CardTitle className="text-sm font-medium">Overdue Refresh</CardTitle> <AlertTriangle className="h-4 w-4 text-red-600 dark:text-red-400" /> </CardHeader> <CardContent> <div className="text-2xl font-bold text-red-600 dark:text-red-400">{freshnessExpiredCount}</div> <p className="text-xs text-muted-foreground">90+ days old</p> </CardContent> </Card> </div>
+
+ {attestationStats && (
  <div className="grid grid-cols-1 md:grid-cols-5 gap-4" data-testid="attestation-stats-banner"> <Card data-testid="card-attestation-total"> <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 pb-2"> <CardTitle className="text-sm font-medium">Total Items</CardTitle> <FolderOpen className="h-4 w-4 text-muted-foreground" /> </CardHeader> <CardContent> <div className="text-2xl font-bold">{attestationStats.total}</div> </CardContent> </Card> <Card data-testid="card-attestation-anchored"> <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 pb-2"> <CardTitle className="text-sm font-medium">Attested</CardTitle> <ShieldCheck className="h-4 w-4 text-green-600 dark:text-green-400" /> </CardHeader> <CardContent> <div className="text-2xl font-bold text-green-600 dark:text-green-400">{attestationStats.anchored}</div> </CardContent> </Card> <Card data-testid="card-attestation-unattested"> <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 pb-2"> <CardTitle className="text-sm font-medium">Unattested</CardTitle> <Fingerprint className="h-4 w-4 text-muted-foreground" /> </CardHeader> <CardContent> <div className="text-2xl font-bold">{attestationStats.unattested}</div> </CardContent> </Card> <Card data-testid="card-attestation-pending"> <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 pb-2"> <CardTitle className="text-sm font-medium">Pending</CardTitle> <Clock className="h-4 w-4 text-yellow-600 dark:text-yellow-400" /> </CardHeader> <CardContent> <div className="text-2xl font-bold text-yellow-600 dark:text-yellow-400">{attestationStats.pending}</div> </CardContent> </Card> <Card data-testid="card-attestation-failed"> <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 pb-2"> <CardTitle className="text-sm font-medium">Failed</CardTitle> <AlertTriangle className="h-4 w-4 text-red-600 dark:text-red-400" /> </CardHeader> <CardContent> <div className="text-2xl font-bold text-red-600 dark:text-red-400">{attestationStats.failed}</div> </CardContent> </Card> </div> )}
 
  <Tabs value={selectedTab} onValueChange={setSelectedTab} className="space-y-4"> <div className="flex flex-wrap items-center justify-between gap-4"> <TabsList> <TabsTrigger value="items" data-testid="tab-items">Evidence Items</TabsTrigger> <TabsTrigger value="requirements" data-testid="tab-requirements">Requirements</TabsTrigger> </TabsList> {selectedTab === "items" && (
@@ -456,8 +474,8 @@ function EvidenceLibraryInner({ showPageChrome = true }: { showPageChrome?: bool
  data-testid="input-search-evidence"
  /> </div> <Select value={typeFilter} onValueChange={setTypeFilter}> <SelectTrigger className="w-[180px]" data-testid="select-type-filter"> <SelectValue placeholder="Document type" /> </SelectTrigger> <SelectContent> <SelectItem value="all">All Types</SelectItem> {DOCUMENT_TYPES.map(type => (
  <SelectItem key={type.value} value={type.value}>{type.label}</SelectItem> ))}
- </SelectContent> </Select> <Select value={statusFilter} onValueChange={setStatusFilter}> <SelectTrigger className="w-[150px]" data-testid="select-status-filter"> <SelectValue placeholder="Status" /> </SelectTrigger> <SelectContent> <SelectItem value="all">All Status</SelectItem> <SelectItem value="active">Active</SelectItem> <SelectItem value="archived">Archived</SelectItem> <SelectItem value="expired">Expired</SelectItem> </SelectContent> </Select> <Select value={expiryFilter} onValueChange={setExpiryFilter}> <SelectTrigger className="w-[160px]" data-testid="select-expiry-filter"> <SelectValue placeholder="Expiry Risk" /> </SelectTrigger> <SelectContent> <SelectItem value="all">All Expiry</SelectItem> <SelectItem value="expired">Expired</SelectItem> <SelectItem value="critical">Critical (≤7d)</SelectItem> <SelectItem value="expiring_soon">Expiring Soon (≤30d)</SelectItem> <SelectItem value="ok">OK</SelectItem> <SelectItem value="no_expiry">No Expiry</SelectItem> </SelectContent> </Select> </div> <Card> <Table> <TableHeader> <TableRow> <TableHead>Document</TableHead> <TableHead>Type</TableHead> <TableHead>Status</TableHead> <TableHead>Integrity</TableHead> <TableHead>Uploaded</TableHead> <TableHead>Expiration</TableHead> <TableHead className="text-right">Actions</TableHead> </TableRow> </TableHeader> <TableBody> {filteredItems.length === 0 ? (
- <TableRow> <TableCell colSpan={7} className="text-center py-8 text-muted-foreground"> No evidence items found
+ </SelectContent> </Select> <Select value={statusFilter} onValueChange={setStatusFilter}> <SelectTrigger className="w-[150px]" data-testid="select-status-filter"> <SelectValue placeholder="Status" /> </SelectTrigger> <SelectContent> <SelectItem value="all">All Status</SelectItem> <SelectItem value="active">Active</SelectItem> <SelectItem value="archived">Archived</SelectItem> <SelectItem value="expired">Expired</SelectItem> </SelectContent> </Select> <Select value={expiryFilter} onValueChange={setExpiryFilter}> <SelectTrigger className="w-[160px]" data-testid="select-expiry-filter"> <SelectValue placeholder="Expiry Risk" /> </SelectTrigger> <SelectContent> <SelectItem value="all">All Expiry</SelectItem> <SelectItem value="expired">Expired</SelectItem> <SelectItem value="critical">Critical (≤7d)</SelectItem> <SelectItem value="expiring_soon">Expiring Soon (≤30d)</SelectItem> <SelectItem value="ok">OK</SelectItem> <SelectItem value="no_expiry">No Expiry</SelectItem> </SelectContent> </Select> <Select value={freshnessFilter} onValueChange={setFreshnessFilter}> <SelectTrigger className="w-[160px]" data-testid="select-freshness-filter"> <SelectValue placeholder="Freshness" /> </SelectTrigger> <SelectContent> <SelectItem value="all">All Freshness</SelectItem> <SelectItem value="fresh">Fresh (&lt;30d)</SelectItem> <SelectItem value="aging">Aging (30–60d)</SelectItem> <SelectItem value="stale">Stale (60–90d)</SelectItem> <SelectItem value="expired">Expired (90d+)</SelectItem> </SelectContent> </Select> </div> <Card> <Table> <TableHeader> <TableRow> <TableHead>Document</TableHead> <TableHead>Type</TableHead> <TableHead>Status</TableHead> <TableHead>Integrity</TableHead> <TableHead>Uploaded</TableHead> <TableHead>Freshness</TableHead> <TableHead>Expiration</TableHead> <TableHead className="text-right">Actions</TableHead> </TableRow> </TableHeader> <TableBody> {filteredItems.length === 0 ? (
+ <TableRow> <TableCell colSpan={8} className="text-center py-8 text-muted-foreground"> No evidence items found
  </TableCell> </TableRow> ) : (
  paginatedEvidenceItems.map((item) => (
  <TableRow key={item.id} data-testid={`row-evidence-${item.id}`}> <TableCell> <div className="flex items-center gap-3"> <div className="p-2 bg-muted rounded-md"> <DocumentTypeIcon type={item.documentType} /> </div> <div> <div className="font-medium">{item.title}</div> <div className="text-sm text-muted-foreground line-clamp-1"> {item.description || item.fileName || "No description"}
@@ -479,7 +497,7 @@ function EvidenceLibraryInner({ showPageChrome = true }: { showPageChrome?: bool
  </div> );
  })()}
  </TableCell> <TableCell> {item.uploadedAt ? format(new Date(item.uploadedAt), "MMM d, yyyy") : "-"}
- </TableCell> <TableCell> {item.expirationDate ? (
+ </TableCell> <TableCell>{(() => { if (!item.uploadedAt) return <span className="text-muted-foreground text-xs">—</span>; const st = getFreshnessState(computeFreshnessDays(item)); return <Badge variant="outline" className={`${getFreshnessBgColor(st)} ${getFreshnessTextColor(st)}`} data-testid={`badge-freshness-${item.id}`}>{getFreshnessLabel(st)}</Badge>; })()}</TableCell> <TableCell> {item.expirationDate ? (
  <div className="flex flex-col gap-0.5"> <span>{format(new Date(item.expirationDate), "MMM d, yyyy")}</span> {(() => {
  const es = (item as any).expiryStatus ?? computeExpiryStatus(item);
  const badgeMap: Record<string, { cls: string; label: string }> = {
