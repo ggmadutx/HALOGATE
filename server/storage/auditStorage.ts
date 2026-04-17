@@ -35,20 +35,20 @@ import {
   type PiaTemplate,
 } from "@shared/schema";
 
-export async function getAuditLogs(orgProfileId?: string, limit = 50): Promise<AuditLog[]> {
-  if (orgProfileId) {
+export async function getAuditLogs(orgProfileId: string, limit = 50): Promise<AuditLog[]> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  if (orgProfileId === 'platform') {
     return db.select().from(auditLogs)
-      .where(eq(auditLogs.orgProfileId, orgProfileId))
       .orderBy(desc(auditLogs.createdAt))
       .limit(limit);
   }
-
-  // Platform admin: no filter
-  logger.debug('[Security] getAuditLogs() called without orgProfileId - should only be used by platform admins');
-  return db.select().from(auditLogs).orderBy(desc(auditLogs.createdAt)).limit(limit);
+  return db.select().from(auditLogs)
+    .where(eq(auditLogs.orgProfileId, orgProfileId))
+    .orderBy(desc(auditLogs.createdAt))
+    .limit(limit);
 }
 
-export async function getAuditLogsWithFilters(filters: {
+export async function getAuditLogsWithFilters(orgProfileId: string, filters: {
   page?: number;
   limit?: number;
   action?: string;
@@ -57,10 +57,14 @@ export async function getAuditLogsWithFilters(filters: {
   startDate?: Date;
   endDate?: Date;
 }): Promise<{ logs: AuditLog[]; total: number }> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const { page = 1, limit = 20, action, resourceType, userId, startDate, endDate } = filters;
   const offset = (page - 1) * limit;
 
   const conditions: any[] = [];
+  if (orgProfileId !== 'platform') {
+    conditions.push(eq(auditLogs.orgProfileId, orgProfileId));
+  }
   
   if (action) {
     conditions.push(eq(auditLogs.action, action));
@@ -72,15 +76,13 @@ export async function getAuditLogsWithFilters(filters: {
     conditions.push(eq(auditLogs.userId, userId));
   }
   if (startDate) {
-    const { gte } = await import("drizzle-orm");
     conditions.push(gte(auditLogs.createdAt, startDate));
   }
   if (endDate) {
-    const { lte } = await import("drizzle-orm");
     conditions.push(lte(auditLogs.createdAt, endDate));
   }
 
-  const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
+  const whereClause = and(...conditions);
 
   const { count: countFn } = await import("drizzle-orm");
   const [logs, countResult] = await Promise.all([
@@ -101,33 +103,26 @@ export async function getAuditLogsWithFilters(filters: {
 }
 
 export async function createAuditLog(log: InsertAuditLog): Promise<AuditLog> {
+  if (!log.orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [created] = await db.insert(auditLogs).values(log).returning();
   return created;
 }
 
-export async function getMaturityAssessments(orgProfileId?: string): Promise<MaturityAssessment[]> {
-  if (orgProfileId) {
-    return db.select().from(maturityAssessments)
-      .where(eq(maturityAssessments.orgProfileId, orgProfileId))
-      .orderBy(desc(maturityAssessments.createdAt));
-  }
-
-  // Platform admin: no filter
-  logger.debug('[Security] getMaturityAssessments() called without orgProfileId - should only be used by platform admins');
-  return db.select().from(maturityAssessments).orderBy(desc(maturityAssessments.createdAt)).limit(200);
+export async function getMaturityAssessments(orgProfileId: string): Promise<MaturityAssessment[]> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  return db.select().from(maturityAssessments)
+    .where(eq(maturityAssessments.orgProfileId, orgProfileId))
+    .orderBy(desc(maturityAssessments.createdAt));
 }
 
-export async function getMaturityAssessment(id: string, orgProfileId?: string): Promise<MaturityAssessment | undefined> {
-  if (orgProfileId) {
-    const [assessment] = await db.select().from(maturityAssessments).where(and(eq(maturityAssessments.id, id), eq(maturityAssessments.orgProfileId, orgProfileId)));
-    return assessment;
-  }
-  logger.debug('[Security] getMaturityAssessment() called without orgProfileId - should only be used by platform admins');
-  const [assessment] = await db.select().from(maturityAssessments).where(eq(maturityAssessments.id, id));
+export async function getMaturityAssessment(id: string, orgProfileId: string): Promise<MaturityAssessment | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [assessment] = await db.select().from(maturityAssessments).where(and(eq(maturityAssessments.id, id), eq(maturityAssessments.orgProfileId, orgProfileId)));
   return assessment;
 }
 
 export async function createMaturityAssessment(assessment: InsertMaturityAssessment & { assessmentNumber: string }): Promise<MaturityAssessment> {
+  if (!assessment.orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [created] = await db.insert(maturityAssessments).values(assessment).returning();
 
   if (created) {
@@ -148,11 +143,12 @@ export async function createMaturityAssessment(assessment: InsertMaturityAssessm
   return created;
 }
 
-export async function updateMaturityAssessment(id: string, data: Partial<MaturityAssessment>): Promise<MaturityAssessment | undefined> {
+export async function updateMaturityAssessment(id: string, orgProfileId: string, data: Partial<MaturityAssessment>): Promise<MaturityAssessment | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [updated] = await db
     .update(maturityAssessments)
     .set({ ...data, updatedAt: new Date() })
-    .where(eq(maturityAssessments.id, id))
+    .where(and(eq(maturityAssessments.id, id), eq(maturityAssessments.orgProfileId, orgProfileId)))
     .returning();
 
   if (updated && updated.status === 'completed') {
@@ -187,40 +183,44 @@ export async function createMaturityQuestion(question: InsertMaturityQuestion): 
   return created;
 }
 
-export async function getMaturityResponsesByAssessment(assessmentId: string, orgProfileId?: string): Promise<MaturityResponse[]> {
-  if (orgProfileId) {
-    // Verify assessment belongs to org via JOIN for defense-in-depth
-    return db.select({
-      id: maturityResponses.id,
-      assessmentId: maturityResponses.assessmentId,
-      questionId: maturityResponses.questionId,
-      score: maturityResponses.score,
-      notes: maturityResponses.notes,
-      evidence: maturityResponses.evidence,
-      createdAt: maturityResponses.createdAt,
-    })
-      .from(maturityResponses)
-      .innerJoin(maturityAssessments, eq(maturityResponses.assessmentId, maturityAssessments.id))
-      .where(and(
-        eq(maturityResponses.assessmentId, assessmentId),
-        eq(maturityAssessments.orgProfileId, orgProfileId)
-      ))
-      .orderBy(maturityResponses.createdAt);
-  }
-
-  // Platform admin or legacy call: no org verification
-  logger.debug('[Security] getMaturityResponsesByAssessment() called without orgProfileId - assessment ownership not verified');
-  return db.select().from(maturityResponses)
-    .where(eq(maturityResponses.assessmentId, assessmentId))
+export async function getMaturityResponsesByAssessment(assessmentId: string, orgProfileId: string): Promise<MaturityResponse[]> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  // Verify assessment belongs to org via JOIN for defense-in-depth
+  return db.select({
+    id: maturityResponses.id,
+    assessmentId: maturityResponses.assessmentId,
+    questionId: maturityResponses.questionId,
+    score: maturityResponses.score,
+    notes: maturityResponses.notes,
+    evidence: maturityResponses.evidence,
+    createdAt: maturityResponses.createdAt,
+  })
+    .from(maturityResponses)
+    .innerJoin(maturityAssessments, eq(maturityResponses.assessmentId, maturityAssessments.id))
+    .where(and(
+      eq(maturityResponses.assessmentId, assessmentId),
+      eq(maturityAssessments.orgProfileId, orgProfileId)
+    ))
     .orderBy(maturityResponses.createdAt);
 }
 
 export async function createMaturityResponse(response: InsertMaturityResponse): Promise<MaturityResponse> {
+  if (!response.orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [created] = await db.insert(maturityResponses).values(response).returning();
   return created;
 }
 
-export async function updateMaturityResponse(id: string, data: Partial<MaturityResponse>): Promise<MaturityResponse | undefined> {
+export async function updateMaturityResponse(id: string, orgProfileId: string, data: Partial<MaturityResponse>): Promise<MaturityResponse | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  
+  // Verify assessment ownership via join
+  const [existing] = await db.select()
+    .from(maturityResponses)
+    .innerJoin(maturityAssessments, eq(maturityResponses.assessmentId, maturityAssessments.id))
+    .where(and(eq(maturityResponses.id, id), eq(maturityAssessments.orgProfileId, orgProfileId)));
+  
+  if (!existing) return undefined;
+
   const [updated] = await db
     .update(maturityResponses)
     .set(data)
@@ -229,29 +229,21 @@ export async function updateMaturityResponse(id: string, data: Partial<MaturityR
   return updated;
 }
 
-export async function getAuditFindings(orgProfileId?: string): Promise<AuditFinding[]> {
-  if (orgProfileId) {
-    return db.select().from(auditFindings)
-      .where(eq(auditFindings.orgProfileId, orgProfileId))
-      .orderBy(desc(auditFindings.createdAt));
-  }
-
-  // Platform admin: no filter
-  logger.debug('[Security] getAuditFindings() called without orgProfileId - should only be used by platform admins');
-  return db.select().from(auditFindings).orderBy(desc(auditFindings.createdAt));
+export async function getAuditFindings(orgProfileId: string): Promise<AuditFinding[]> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  return db.select().from(auditFindings)
+    .where(eq(auditFindings.orgProfileId, orgProfileId))
+    .orderBy(desc(auditFindings.createdAt));
 }
 
-export async function getAuditFinding(id: string, orgProfileId?: string): Promise<AuditFinding | undefined> {
-  if (orgProfileId) {
-    const [finding] = await db.select().from(auditFindings).where(and(eq(auditFindings.id, id), eq(auditFindings.orgProfileId, orgProfileId)));
-    return finding;
-  }
-  logger.debug('[Security] getAuditFinding() called without orgProfileId - should only be used by platform admins');
-  const [finding] = await db.select().from(auditFindings).where(eq(auditFindings.id, id));
+export async function getAuditFinding(id: string, orgProfileId: string): Promise<AuditFinding | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [finding] = await db.select().from(auditFindings).where(and(eq(auditFindings.id, id), eq(auditFindings.orgProfileId, orgProfileId)));
   return finding;
 }
 
 export async function createAuditFinding(finding: InsertAuditFinding & { findingNumber: string }): Promise<AuditFinding> {
+  if (!finding.orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [created] = await db.insert(auditFindings).values(finding).returning();
 
   if (created) {
@@ -273,11 +265,12 @@ export async function createAuditFinding(finding: InsertAuditFinding & { finding
   return created;
 }
 
-export async function updateAuditFinding(id: string, data: Partial<AuditFinding>): Promise<AuditFinding | undefined> {
+export async function updateAuditFinding(id: string, orgProfileId: string, data: Partial<AuditFinding>): Promise<AuditFinding | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [updated] = await db
     .update(auditFindings)
     .set({ ...data, updatedAt: new Date() })
-    .where(eq(auditFindings.id, id))
+    .where(and(eq(auditFindings.id, id), eq(auditFindings.orgProfileId, orgProfileId)))
     .returning();
 
   if (updated) {
@@ -299,23 +292,27 @@ export async function updateAuditFinding(id: string, data: Partial<AuditFinding>
   return updated;
 }
 
-export async function getAuditFindingsCount(): Promise<number> {
+export async function getAuditFindingsCount(orgProfileId: string): Promise<number> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const { count } = await import("drizzle-orm");
-  const result = await db.select({ total: count() }).from(auditFindings);
+  const result = await db.select({ total: count() }).from(auditFindings).where(eq(auditFindings.orgProfileId, orgProfileId));
   return result[0]?.total ?? 0;
 }
 
-export async function getKpiMetrics(): Promise<KpiMetric[]> {
-  return db.select().from(kpiMetrics).orderBy(desc(kpiMetrics.createdAt));
+export async function getKpiMetrics(orgProfileId: string): Promise<KpiMetric[]> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  return db.select().from(kpiMetrics).where(eq(kpiMetrics.orgProfileId, orgProfileId)).orderBy(desc(kpiMetrics.createdAt));
 }
 
-export async function getKpiMetricsByPeriod(periodType: string, startDate: Date, endDate: Date): Promise<KpiMetric[]> {
+export async function getKpiMetricsByPeriod(orgProfileId: string, periodType: string, startDate: Date, endDate: Date): Promise<KpiMetric[]> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   return db.select().from(kpiMetrics)
-    .where(eq(kpiMetrics.periodType, periodType))
+    .where(and(eq(kpiMetrics.orgProfileId, orgProfileId), eq(kpiMetrics.periodType, periodType)))
     .orderBy(desc(kpiMetrics.periodStart));
 }
 
 export async function createKpiMetric(metric: InsertKpiMetric): Promise<KpiMetric> {
+  if (!metric.orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [created] = await db.insert(kpiMetrics).values(metric).returning();
   return created;
 }
@@ -334,11 +331,12 @@ export async function createPiaTemplate(template: InsertPiaTemplate): Promise<Pi
   return created;
 }
 
-export async function updatePiaTemplate(id: string, data: Partial<PiaTemplate>): Promise<PiaTemplate | undefined> {
+export async function updatePiaTemplate(id: string, orgProfileId: string, data: Partial<PiaTemplate>): Promise<PiaTemplate | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [updated] = await db
     .update(piaTemplates)
     .set({ ...data, updatedAt: new Date() })
-    .where(eq(piaTemplates.id, id))
+    .where(and(eq(piaTemplates.id, id), eq(piaTemplates.orgProfileId, orgProfileId)))
     .returning();
   return updated;
 }
@@ -358,36 +356,41 @@ export async function createDsarSlaConfig(config: InsertDsarSlaConfig): Promise<
   return created;
 }
 
-export async function updateDsarSlaConfig(id: string, data: Partial<DsarSlaConfig>): Promise<DsarSlaConfig | undefined> {
+export async function updateDsarSlaConfig(id: string, orgProfileId: string, data: Partial<DsarSlaConfig>): Promise<DsarSlaConfig | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [updated] = await db
     .update(dsarSlaConfig)
     .set({ ...data, updatedAt: new Date() })
-    .where(eq(dsarSlaConfig.id, id))
+    .where(and(eq(dsarSlaConfig.id, id), eq(dsarSlaConfig.orgProfileId, orgProfileId)))
     .returning();
   return updated;
 }
 
 export async function getBenchmarkScores(orgProfileId: string): Promise<BenchmarkScore[]> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   return db.select().from(benchmarkScores).where(eq(benchmarkScores.orgProfileId, orgProfileId)).orderBy(benchmarkScores.framework, benchmarkScores.category);
 }
 
 export async function getBenchmarkScoresByFramework(orgProfileId: string, framework: string): Promise<BenchmarkScore[]> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   return db.select().from(benchmarkScores).where(and(eq(benchmarkScores.orgProfileId, orgProfileId), eq(benchmarkScores.framework, framework))).orderBy(benchmarkScores.category);
 }
 
 export async function createBenchmarkScore(data: InsertBenchmarkScore): Promise<BenchmarkScore> {
+  if (!data.orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [score] = await db.insert(benchmarkScores).values(data).returning();
   return score;
 }
 
 export async function upsertBenchmarkScore(orgProfileId: string, framework: string, category: string, data: InsertBenchmarkScore): Promise<BenchmarkScore> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const existing = await db.select().from(benchmarkScores).where(and(
     eq(benchmarkScores.orgProfileId, orgProfileId),
     eq(benchmarkScores.framework, framework),
     eq(benchmarkScores.category, category)
   ));
   if (existing.length > 0) {
-    const [updated] = await db.update(benchmarkScores).set({ ...data, calculatedAt: new Date() }).where(eq(benchmarkScores.id, existing[0].id)).returning();
+    const [updated] = await db.update(benchmarkScores).set({ ...data, calculatedAt: new Date() }).where(and(eq(benchmarkScores.id, existing[0].id), eq(benchmarkScores.orgProfileId, orgProfileId))).returning();
     return updated;
   }
   return createBenchmarkScore(data);
@@ -397,13 +400,14 @@ export async function batchUpsertBenchmarkScores(scores: Array<{ orgProfileId: s
   return db.transaction(async (tx) => {
     const results: BenchmarkScore[] = [];
     for (const { orgProfileId, framework, category, data } of scores) {
+      if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
       const existing = await tx.select().from(benchmarkScores).where(and(
         eq(benchmarkScores.orgProfileId, orgProfileId),
         eq(benchmarkScores.framework, framework),
         eq(benchmarkScores.category, category)
       ));
       if (existing.length > 0) {
-        const [updated] = await tx.update(benchmarkScores).set({ ...data, calculatedAt: new Date() }).where(eq(benchmarkScores.id, existing[0].id)).returning();
+        const [updated] = await tx.update(benchmarkScores).set({ ...data, calculatedAt: new Date() }).where(and(eq(benchmarkScores.id, existing[0].id), eq(benchmarkScores.orgProfileId, orgProfileId))).returning();
         results.push(updated);
       } else {
         const [created] = await tx.insert(benchmarkScores).values(data).returning();

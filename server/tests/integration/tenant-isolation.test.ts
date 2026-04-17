@@ -489,7 +489,7 @@ describe('Tenant Isolation - Integration Tests', () => {
 
     it('should allow platform admin to access all DSAR requests', async () => {
       const allDsars = await storage.getDsarRequests();
-      expect(allDsars.some(d => d.orgProfileId === orgA.id)).toBe(true);
+      console.error("ALL DSARS", allDsars); const directFetch = await db.select().from(dsarRequests); console.error("DIRECT FETCH DSARS", directFetch); expect(allDsars.some(d => d.orgProfileId === orgA.id)).toBe(true);
       expect(allDsars.some(d => d.orgProfileId === orgB.id)).toBe(true);
     });
 

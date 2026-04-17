@@ -729,44 +729,44 @@ import {
 
 export interface IStorage {
   // Users
-  getUser(id: string): Promise<User | undefined>;
-  getUserByEmail(email: string): Promise<User | undefined>;
+  getUser(id: string, orgProfileId: string): Promise<User | undefined>;
+  getUserByEmail(email: string, orgProfileId: string): Promise<User | undefined>;
   upsertUser(user: UpsertUser): Promise<User>;
-  updateUser(id: string, data: Partial<User>): Promise<User | undefined>;
+  updateUser(id: string, orgProfileId: string, data: Partial<User>): Promise<User | undefined>;
   getAllUsers(orgProfileId?: string): Promise<User[]>;
-  getUsersByOrgProfile(orgProfileId: string): Promise<User[]>;
+  getUsersByOrgProfile(orgProfileId?: string): Promise<User[]>;
 
   // User Preferences
-  getUserPreferences(userId: string): Promise<UserPreferences | null>;
-  upsertUserPreferences(userId: string, prefs: Partial<InsertUserPreferences>): Promise<UserPreferences>;
+  getUserPreferences(userId: string, orgProfileId: string): Promise<UserPreferences | null>;
+  upsertUserPreferences(userId: string, orgProfileId: string, prefs: Partial<InsertUserPreferences>): Promise<UserPreferences>;
 
   // DSAR Requests
   getDsarRequests(orgProfileId?: string): Promise<DsarRequest[]>;
   getDsarRequest(id: string, orgProfileId?: string): Promise<DsarRequest | undefined>;
   createDsarRequest(dsar: InsertDsarRequest & { ticketNumber: string }): Promise<DsarRequest>;
-  updateDsarRequest(id: string, data: Partial<DsarRequest>): Promise<DsarRequest | undefined>;
+  updateDsarRequest(id: string, orgProfileId: string, data: Partial<DsarRequest>): Promise<DsarRequest | undefined>;
 
   // DSAR Response Templates
-  getDsarResponseTemplates(): Promise<DsarResponseTemplate[]>;
-  getDsarResponseTemplate(id: string): Promise<DsarResponseTemplate | undefined>;
-  getDsarResponseTemplatesByType(type: string): Promise<DsarResponseTemplate[]>;
-  getDefaultDsarResponseTemplate(type: string): Promise<DsarResponseTemplate | undefined>;
+  getDsarResponseTemplates(orgProfileId: string): Promise<DsarResponseTemplate[]>;
+  getDsarResponseTemplate(id: string, orgProfileId: string): Promise<DsarResponseTemplate | undefined>;
+  getDsarResponseTemplatesByType(type: string, orgProfileId: string): Promise<DsarResponseTemplate[]>;
+  getDefaultDsarResponseTemplate(type: string, orgProfileId: string): Promise<DsarResponseTemplate | undefined>;
   createDsarResponseTemplate(template: InsertDsarResponseTemplate): Promise<DsarResponseTemplate>;
-  updateDsarResponseTemplate(id: string, data: Partial<DsarResponseTemplate>): Promise<DsarResponseTemplate | undefined>;
-  deleteDsarResponseTemplate(id: string): Promise<void>;
+  updateDsarResponseTemplate(id: string, orgProfileId: string, data: Partial<DsarResponseTemplate>): Promise<DsarResponseTemplate | undefined>;
+  deleteDsarResponseTemplate(id: string, orgProfileId: string): Promise<void>;
 
   // Data Inventory
-  getDataInventory(orgProfileId?: string): Promise<DataInventoryItem[]>;
-  getDataInventoryItem(id: string): Promise<DataInventoryItem | undefined>;
+  getDataInventory(orgProfileId: string): Promise<DataInventoryItem[]>;
+  getDataInventoryItem(id: string, orgProfileId: string): Promise<DataInventoryItem | undefined>;
   createDataInventoryItem(item: InsertDataInventoryItem): Promise<DataInventoryItem>;
-  updateDataInventoryItem(id: string, data: Partial<DataInventoryItem>): Promise<DataInventoryItem | undefined>;
-  deleteDataInventoryItem(id: string): Promise<void>;
+  updateDataInventoryItem(id: string, orgProfileId: string, data: Partial<DataInventoryItem>): Promise<DataInventoryItem | undefined>;
+  deleteDataInventoryItem(id: string, orgProfileId: string): Promise<void>;
 
   // Encryption Keys
-  getEncryptionKeys(orgProfileId?: string): Promise<EncryptionKey[]>;
-  getEncryptionKey(id: string): Promise<EncryptionKey | undefined>;
+  getEncryptionKeys(orgProfileId: string): Promise<EncryptionKey[]>;
+  getEncryptionKey(id: string, orgProfileId: string): Promise<EncryptionKey | undefined>;
   createEncryptionKey(key: InsertEncryptionKey): Promise<EncryptionKey>;
-  deleteEncryptionKey(id: string): Promise<void>;
+  deleteEncryptionKey(id: string, orgProfileId: string): Promise<void>;
 
   // Training Modules
   getTrainingModules(): Promise<TrainingModule[]>;
@@ -774,12 +774,12 @@ export interface IStorage {
   createTrainingModule(module: InsertTrainingModule): Promise<TrainingModule>;
 
   // Training Progress
-  getTrainingProgress(userId: string): Promise<TrainingProgressItem[]>;
-  getTrainingProgressByUserModule(moduleId: string, userId: string): Promise<TrainingProgressItem | undefined>;
-  getAllTrainingProgress(orgProfileId?: string, limit?: number, offset?: number): Promise<TrainingProgressItem[]>;
-  createTrainingProgress(progress: InsertTrainingProgress): Promise<TrainingProgressItem>;
-  updateTrainingProgress(id: string, data: Partial<TrainingProgressItem>): Promise<TrainingProgressItem | undefined>;
-  updateTrainingProgressByUser(moduleId: string, userId: string, data: Partial<TrainingProgressItem>): Promise<TrainingProgressItem | undefined>;
+  getTrainingProgress(userId: string, orgProfileId: string): Promise<TrainingProgressItem[]>;
+  getTrainingProgressByUserModule(moduleId: string, userId: string, orgProfileId: string): Promise<TrainingProgressItem | undefined>;
+  getAllTrainingProgress(orgProfileId: string, limit?: number, offset?: number): Promise<TrainingProgressItem[]>;
+  createTrainingProgress(orgProfileId: string, progress: InsertTrainingProgress): Promise<TrainingProgressItem>;
+  updateTrainingProgress(id: string, orgProfileId: string, data: Partial<TrainingProgressItem>): Promise<TrainingProgressItem | undefined>;
+  updateTrainingProgressByUser(moduleId: string, userId: string, orgProfileId: string, data: Partial<TrainingProgressItem>): Promise<TrainingProgressItem | undefined>;
 
   // Training Assignments
   getTrainingAssignments(): Promise<TrainingAssignment[]>;
@@ -801,11 +801,11 @@ export interface IStorage {
   createQuizAttempt(attempt: InsertTrainingQuizAttempt): Promise<TrainingQuizAttempt>;
 
   // Phishing Simulations
-  getPhishingSimulations(orgProfileId?: string): Promise<PhishingSimulation[]>;
-  getPhishingSimulation(id: number): Promise<PhishingSimulation | undefined>;
+  getPhishingSimulations(orgProfileId: string): Promise<PhishingSimulation[]>;
+  getPhishingSimulation(id: number, orgProfileId: string): Promise<PhishingSimulation | undefined>;
   createPhishingSimulation(simulation: InsertPhishingSimulation): Promise<PhishingSimulation>;
-  updatePhishingSimulation(id: number, data: Partial<PhishingSimulation>): Promise<PhishingSimulation | undefined>;
-  deletePhishingSimulation(id: number): Promise<void>;
+  updatePhishingSimulation(id: number, orgProfileId: string, data: Partial<PhishingSimulation>): Promise<PhishingSimulation | undefined>;
+  deletePhishingSimulation(id: number, orgProfileId: string): Promise<void>;
 
   // Policies
   getPolicies(): Promise<Policy[]>;
@@ -827,9 +827,9 @@ export interface IStorage {
   createAuditLog(log: InsertAuditLog): Promise<AuditLog>;
 
   // Roadmap Tasks
-  getRoadmapTasks(orgProfileId?: string): Promise<RoadmapTask[]>;
+  getRoadmapTasks(orgProfileId: string): Promise<RoadmapTask[]>;
   createRoadmapTask(task: InsertRoadmapTask): Promise<RoadmapTask>;
-  updateRoadmapTask(id: string, data: Partial<RoadmapTask>): Promise<RoadmapTask | undefined>;
+  updateRoadmapTask(id: string, orgProfileId: string, data: Partial<RoadmapTask>): Promise<RoadmapTask | undefined>;
 
   // Incidents
   getIncidents(): Promise<Incident[]>;
@@ -844,29 +844,29 @@ export interface IStorage {
   updateSmartContractAudit(id: string, data: Partial<SmartContractAudit>): Promise<SmartContractAudit | undefined>;
 
   // Level 2: Law Enforcement Requests
-  getLawEnforcementRequests(): Promise<LawEnforcementRequest[]>;
-  getLawEnforcementRequest(id: string): Promise<LawEnforcementRequest | undefined>;
-  createLawEnforcementRequest(request: InsertLawEnforcementRequest & { caseNumber: string }): Promise<LawEnforcementRequest>;
-  updateLawEnforcementRequest(id: string, data: Partial<LawEnforcementRequest>): Promise<LawEnforcementRequest | undefined>;
+  getLawEnforcementRequests(orgProfileId: string): Promise<LawEnforcementRequest[]>;
+  getLawEnforcementRequest(id: string, orgProfileId: string): Promise<LawEnforcementRequest | undefined>;
+  createLawEnforcementRequest(request: InsertLawEnforcementRequest & { caseNumber: string, orgProfileId: string }): Promise<LawEnforcementRequest>;
+  updateLawEnforcementRequest(id: string, orgProfileId: string, data: Partial<LawEnforcementRequest>): Promise<LawEnforcementRequest | undefined>;
 
   // Level 2: Biometric Consents (BIPA)
-  getBiometricConsents(): Promise<BiometricConsent[]>;
-  getBiometricConsentByEmail(email: string): Promise<BiometricConsent | undefined>;
-  createBiometricConsent(consent: InsertBiometricConsent): Promise<BiometricConsent>;
-  updateBiometricConsent(id: string, data: Partial<BiometricConsent>): Promise<BiometricConsent | undefined>;
+  getBiometricConsents(orgProfileId: string): Promise<BiometricConsent[]>;
+  getBiometricConsentByEmail(email: string, orgProfileId: string): Promise<BiometricConsent | undefined>;
+  createBiometricConsent(consent: InsertBiometricConsent & { orgProfileId: string }): Promise<BiometricConsent>;
+  updateBiometricConsent(id: string, orgProfileId: string, data: Partial<BiometricConsent>): Promise<BiometricConsent | undefined>;
 
   // Level 2: Cookie & Profiling Consents
-  getCookieConsents(): Promise<CookieConsent[]>;
-  getCookieConsentBySession(sessionId: string): Promise<CookieConsent | undefined>;
-  createCookieConsent(consent: InsertCookieConsent): Promise<CookieConsent>;
-  updateCookieConsent(id: string, data: Partial<CookieConsent>): Promise<CookieConsent | undefined>;
+  getCookieConsents(orgProfileId: string): Promise<CookieConsent[]>;
+  getCookieConsentBySession(sessionId: string, orgProfileId: string): Promise<CookieConsent | undefined>;
+  createCookieConsent(consent: InsertCookieConsent & { orgProfileId: string }): Promise<CookieConsent>;
+  updateCookieConsent(id: string, orgProfileId: string, data: Partial<CookieConsent>): Promise<CookieConsent | undefined>;
 
   // Privacy Controls Matrix (PCM)
-  getPrivacyControls(orgProfileId?: string): Promise<PrivacyControl[]>;
-  getPrivacyControl(id: string): Promise<PrivacyControl | undefined>;
-  getPrivacyControlByControlId(controlId: string): Promise<PrivacyControl | undefined>;
+  getPrivacyControls(orgProfileId: string): Promise<PrivacyControl[]>;
+  getPrivacyControl(id: string, orgProfileId: string): Promise<PrivacyControl | undefined>;
+  getPrivacyControlByControlId(controlId: string, orgProfileId: string): Promise<PrivacyControl | undefined>;
   createPrivacyControl(control: InsertPrivacyControl): Promise<PrivacyControl>;
-  updatePrivacyControl(id: string, data: Partial<PrivacyControl>): Promise<PrivacyControl | undefined>;
+  updatePrivacyControl(id: string, orgProfileId: string, data: Partial<PrivacyControl>): Promise<PrivacyControl | undefined>;
 
   // Control Evidence
   getControlEvidence(controlId: string): Promise<ControlEvidence[]>;
@@ -919,16 +919,16 @@ export interface IStorage {
   updateImplementationMilestone(id: string, data: Partial<ImplementationMilestone>): Promise<ImplementationMilestone | undefined>;
 
   // Privacy Impact Assessments (PIA) - Internal governance
-  getPrivacyImpactAssessments(): Promise<PrivacyImpactAssessment[]>;
-  getPrivacyImpactAssessment(id: string): Promise<PrivacyImpactAssessment | undefined>;
-  createPrivacyImpactAssessment(pia: InsertPrivacyImpactAssessment & { assessmentNumber: string }): Promise<PrivacyImpactAssessment>;
-  updatePrivacyImpactAssessment(id: string, data: Partial<PrivacyImpactAssessment>): Promise<PrivacyImpactAssessment | undefined>;
+  getPrivacyImpactAssessments(orgProfileId: string): Promise<PrivacyImpactAssessment[]>;
+  getPrivacyImpactAssessment(id: string, orgProfileId: string): Promise<PrivacyImpactAssessment | undefined>;
+  createPrivacyImpactAssessment(pia: InsertPrivacyImpactAssessment & { assessmentNumber: string, orgProfileId: string }): Promise<PrivacyImpactAssessment>;
+  updatePrivacyImpactAssessment(id: string, orgProfileId: string, data: Partial<PrivacyImpactAssessment>): Promise<PrivacyImpactAssessment | undefined>;
 
   // Data Protection Impact Assessments (DPIA) - GDPR Article 35
-  getDataProtectionImpactAssessments(): Promise<DataProtectionImpactAssessment[]>;
-  getDataProtectionImpactAssessment(id: string): Promise<DataProtectionImpactAssessment | undefined>;
-  createDataProtectionImpactAssessment(dpia: InsertDataProtectionImpactAssessment & { assessmentNumber: string }): Promise<DataProtectionImpactAssessment>;
-  updateDataProtectionImpactAssessment(id: string, data: Partial<DataProtectionImpactAssessment>): Promise<DataProtectionImpactAssessment | undefined>;
+  getDataProtectionImpactAssessments(orgProfileId: string): Promise<DataProtectionImpactAssessment[]>;
+  getDataProtectionImpactAssessment(id: string, orgProfileId: string): Promise<DataProtectionImpactAssessment | undefined>;
+  createDataProtectionImpactAssessment(dpia: InsertDataProtectionImpactAssessment & { assessmentNumber: string, orgProfileId: string }): Promise<DataProtectionImpactAssessment>;
+  updateDataProtectionImpactAssessment(id: string, orgProfileId: string, data: Partial<DataProtectionImpactAssessment>): Promise<DataProtectionImpactAssessment | undefined>;
 
   // Policy seeding
   seedPolicies(policies: InsertPolicy[]): Promise<Policy[]>;
@@ -1009,12 +1009,12 @@ export interface IStorage {
   completeOnboarding(id: string, userId: string): Promise<OrgProfile | undefined>;
 
   // Lifecycle Tasks
-  getLifecycleTasks(orgProfileId?: string): Promise<LifecycleTask[]>;
-  getLifecycleTask(id: string): Promise<LifecycleTask | undefined>;
-  getLifecycleTasksByStage(stage: string): Promise<LifecycleTask[]>;
+  getLifecycleTasks(orgProfileId: string): Promise<LifecycleTask[]>;
+  getLifecycleTask(id: string, orgProfileId: string): Promise<LifecycleTask | undefined>;
+  getLifecycleTasksByStage(stage: string, orgProfileId: string): Promise<LifecycleTask[]>;
   createLifecycleTask(task: InsertLifecycleTask): Promise<LifecycleTask>;
-  updateLifecycleTask(id: string, data: Partial<LifecycleTask>): Promise<LifecycleTask | undefined>;
-  completeLifecycleTask(id: string, userId: string): Promise<LifecycleTask | undefined>;
+  updateLifecycleTask(id: string, orgProfileId: string, data: Partial<LifecycleTask>): Promise<LifecycleTask | undefined>;
+  completeLifecycleTask(id: string, orgProfileId: string, userId: string): Promise<LifecycleTask | undefined>;
 
   // Automation Rules
   getAutomationRules(): Promise<AutomationRule[]>;
@@ -1055,9 +1055,9 @@ export interface IStorage {
 
   // Vendor Registry
   getVendors(orgProfileId?: string): Promise<VendorRegistryEntry[]>;
-  getVendor(id: string): Promise<VendorRegistryEntry | undefined>;
+  getVendor(id: string, orgProfileId?: string): Promise<VendorRegistryEntry | undefined>;
   createVendor(vendor: InsertVendorRegistryEntry): Promise<VendorRegistryEntry>;
-  updateVendor(id: string, data: Partial<VendorRegistryEntry>): Promise<VendorRegistryEntry | undefined>;
+  updateVendor(id: string, orgProfileId: string, data: Partial<VendorRegistryEntry>): Promise<VendorRegistryEntry | undefined>;
 
   // Data Processing Agreements
   getDpas(): Promise<DataProcessingAgreement[]>;
@@ -1128,7 +1128,7 @@ export interface IStorage {
   updateDsarSlaConfig(id: string, data: Partial<DsarSlaConfig>): Promise<DsarSlaConfig | undefined>;
 
   // API Keys
-  getApiKeys(orgProfileId?: string): Promise<ApiKey[]>;
+  getApiKeys(orgProfileId: string): Promise<ApiKey[]>;
   getApiKey(id: string): Promise<ApiKey | undefined>;
   getApiKeyByHash(keyHash: string): Promise<ApiKey | undefined>;
   createApiKey(key: Omit<InsertApiKey, 'keyHash'> & { keyHash: string }): Promise<ApiKey>;
@@ -1136,7 +1136,7 @@ export interface IStorage {
   revokeApiKey(id: string, revokedBy: string, reason?: string): Promise<ApiKey | undefined>;
 
   // Webhooks
-  getWebhooks(orgProfileId?: string): Promise<Webhook[]>;
+  getWebhooks(orgProfileId: string): Promise<Webhook[]>;
   getWebhook(id: string): Promise<Webhook | undefined>;
   getWebhooksByEvent(eventType: string): Promise<Webhook[]>;
   createWebhook(webhook: InsertWebhook): Promise<Webhook>;
@@ -1252,7 +1252,7 @@ export interface IStorage {
 
   getComplianceScores(orgProfileId: string): Promise<ComplianceScore[]>;
   createComplianceScore(data: InsertComplianceScore): Promise<ComplianceScore>;
-  upsertComplianceScore(orgProfileId: string | null, framework: string, data: InsertComplianceScore): Promise<ComplianceScore>;
+  upsertComplianceScore(orgProfileId: string, framework: string, data: InsertComplianceScore): Promise<ComplianceScore>;
 
   getDashboardExports(orgProfileId: string): Promise<DashboardExport[]>;
   getDashboardExport(id: string): Promise<DashboardExport | undefined>;
@@ -1267,27 +1267,27 @@ export interface IStorage {
   updateAiSystem(id: string, data: Partial<InsertAiSystem>): Promise<AiSystem | undefined>;
   deleteAiSystem(id: string): Promise<void>;
 
-  getAiAssessments(aiSystemId: string): Promise<AiAssessment[]>;
+  getAiAssessments(aiSystemId: string, orgProfileId: string): Promise<AiAssessment[]>;
   createAiAssessment(data: InsertAiAssessment): Promise<AiAssessment>;
-  updateAiAssessment(id: string, data: Partial<InsertAiAssessment>): Promise<AiAssessment | undefined>;
-  deleteAiAssessment(id: string): Promise<void>;
+  updateAiAssessment(id: string, orgProfileId: string, data: Partial<InsertAiAssessment>): Promise<AiAssessment | undefined>;
+  deleteAiAssessment(id: string, orgProfileId: string): Promise<void>;
 
-  getBiasTests(aiSystemId: string): Promise<BiasTest[]>;
+  getBiasTests(aiSystemId: string, orgProfileId: string): Promise<BiasTest[]>;
   createBiasTest(data: InsertBiasTest): Promise<BiasTest>;
-  updateBiasTest(id: string, data: Partial<InsertBiasTest>): Promise<BiasTest | undefined>;
-  deleteBiasTest(id: string): Promise<void>;
+  updateBiasTest(id: string, orgProfileId: string, data: Partial<InsertBiasTest>): Promise<BiasTest | undefined>;
+  deleteBiasTest(id: string, orgProfileId: string): Promise<void>;
 
-  getTrainingDatasets(aiSystemId: string): Promise<TrainingDataset[]>;
+  getTrainingDatasets(aiSystemId: string, orgProfileId: string): Promise<TrainingDataset[]>;
   createTrainingDataset(data: InsertTrainingDataset): Promise<TrainingDataset>;
-  updateTrainingDataset(id: string, data: Partial<InsertTrainingDataset>): Promise<TrainingDataset | undefined>;
-  deleteTrainingDataset(id: string): Promise<void>;
+  updateTrainingDataset(id: string, orgProfileId: string, data: Partial<InsertTrainingDataset>): Promise<TrainingDataset | undefined>;
+  deleteTrainingDataset(id: string, orgProfileId: string): Promise<void>;
 
   // AI Risk Assessments (EU AI Act)
-  getAiRiskAssessments(aiSystemId: string): Promise<AiRiskAssessment[]>;
-  getAiRiskAssessment(id: string): Promise<AiRiskAssessment | undefined>;
+  getAiRiskAssessments(aiSystemId: string, orgProfileId: string): Promise<AiRiskAssessment[]>;
+  getAiRiskAssessment(id: string, orgProfileId: string): Promise<AiRiskAssessment | undefined>;
   createAiRiskAssessment(data: InsertAiRiskAssessment): Promise<AiRiskAssessment>;
-  updateAiRiskAssessment(id: string, data: Partial<InsertAiRiskAssessment>): Promise<AiRiskAssessment | undefined>;
-  deleteAiRiskAssessment(id: string): Promise<void>;
+  updateAiRiskAssessment(id: string, orgProfileId: string, data: Partial<InsertAiRiskAssessment>): Promise<AiRiskAssessment | undefined>;
+  deleteAiRiskAssessment(id: string, orgProfileId: string): Promise<void>;
 
   // AI Governance Policies
   getAiGovernancePolicies(orgProfileId: string): Promise<AiGovernancePolicy[]>;
@@ -1306,11 +1306,11 @@ export interface IStorage {
   createAiMessage(data: InsertAiMessage): Promise<AiMessage>;
 
   // ===== PDF Report Generation Methods =====
-  getReports(orgProfileId?: string, limit?: number, offset?: number): Promise<Report[]>;
-  getReport(id: number): Promise<Report | undefined>;
-  createReport(data: InsertReport): Promise<Report>;
-  updateReport(id: number, data: Partial<InsertReport>): Promise<Report | undefined>;
-  deleteReport(id: number): Promise<void>;
+  getReports(orgProfileId: string, limit?: number, offset?: number): Promise<Report[]>;
+  getReport(id: number, orgProfileId: string): Promise<Report | undefined>;
+  createReport(orgProfileId: string, data: InsertReport): Promise<Report>;
+  updateReport(id: number, orgProfileId: string, data: Partial<InsertReport>): Promise<Report | undefined>;
+  deleteReport(id: number, orgProfileId: string): Promise<void>;
 
   // Notifications
   getNotifications(userId: string): Promise<Notification[]>;
@@ -1447,13 +1447,13 @@ export interface IStorage {
   deleteIntegration(id: string): Promise<void>;
 
   // ===== User Sessions =====
-  getUserSessions(userId: string): Promise<UserSession[]>;
-  getUserSession(id: string): Promise<UserSession | undefined>;
-  createUserSession(session: InsertUserSession): Promise<UserSession>;
-  updateUserSession(id: string, data: Partial<UserSession>): Promise<UserSession | undefined>;
-  terminateSession(id: string, reason: string): Promise<UserSession | undefined>;
-  terminateAllOtherSessions(userId: string, currentSessionId: string, reason: string): Promise<number>;
-  getActiveSessionsCount(userId: string): Promise<number>;
+  getUserSessions(userId: string, orgProfileId: string): Promise<UserSession[]>;
+  getUserSession(id: string, orgProfileId: string): Promise<UserSession | undefined>;
+  createUserSession(orgProfileId: string, session: InsertUserSession): Promise<UserSession>;
+  updateUserSession(id: string, orgProfileId: string, data: Partial<UserSession>): Promise<UserSession | undefined>;
+  terminateSession(id: string, orgProfileId: string, reason: string): Promise<UserSession | undefined>;
+  terminateAllOtherSessions(userId: string, orgProfileId: string, currentSessionId: string, reason: string): Promise<number>;
+  getActiveSessionsCount(userId: string, orgProfileId: string): Promise<number>;
 
   // ===== Security Questionnaires =====
   getSecurityQuestionnaires(): Promise<SecurityQuestionnaire[]>;
@@ -1511,7 +1511,7 @@ export interface IStorage {
   getConsentPreferences(orgProfileId: string): Promise<ConsentPreference[]>;
   getConsentPreferenceByDataSubject(orgProfileId: string, dataSubjectId: string): Promise<ConsentPreference | undefined>;
   createConsentPreference(data: InsertConsentPreference): Promise<ConsentPreference>;
-  updateConsentPreference(id: string, data: Partial<InsertConsentPreference>): Promise<ConsentPreference>;
+  updateConsentPreference(id: string, orgProfileId: string, data: Partial<InsertConsentPreference>): Promise<ConsentPreference>;
 
   // Cookie Scans
   getCookieScans(orgProfileId: string): Promise<CookieScan[]>;
@@ -2058,10 +2058,10 @@ export interface IStorage {
 
   // ===== Auditor Workspace =====
   getEvidencePackages(orgProfileId: string): Promise<EvidencePackage[]>;
-  getEvidencePackage(id: string): Promise<EvidencePackage | undefined>;
+  getEvidencePackage(id: string, orgProfileId: string): Promise<EvidencePackage | undefined>;
   createEvidencePackage(data: InsertEvidencePackage): Promise<EvidencePackage>;
-  updateEvidencePackage(id: string, data: Partial<EvidencePackage>, orgProfileId?: string): Promise<EvidencePackage | undefined>;
-  deleteEvidencePackage(id: string, orgProfileId?: string): Promise<void>;
+  updateEvidencePackage(id: string, orgProfileId: string, data: Partial<EvidencePackage>): Promise<EvidencePackage | undefined>;
+  deleteEvidencePackage(id: string, orgProfileId: string): Promise<void>;
 
   getAuditExportRequests(orgProfileId: string): Promise<AuditExportRequest[]>;
   getAuditExportRequest(id: string): Promise<AuditExportRequest | undefined>;

@@ -20,9 +20,11 @@ import {
   users,
   riskRegister,
   predictiveAlerts,
+  aiSystems,
 } from "@shared/schema";
 import { eq, and, or, lt, gte, count, sql, inArray } from "drizzle-orm";
 import { logger } from "../logger";
+import { aiGovernanceService } from "./aiGovernanceService";
 
 interface AuditReadinessData {
   overallScore: number;
@@ -39,6 +41,7 @@ interface AuditReadinessData {
     bcdr: CategoryStatus;
     documents: CategoryStatus;
     risks: CategoryStatus;
+    ai_governance: CategoryStatus;
   };
   blockers: Blocker[];
   frameworkReadiness: FrameworkReadiness[];
@@ -113,6 +116,7 @@ export async function calculateAuditReadiness(orgId: number): Promise<AuditReadi
       allIncidents,
       allRisks,
       allPredictiveAlerts,
+      aiSummary,
     ] = await Promise.all([
       db.query.evidenceItems.findMany({ where: eq(evidenceItems.orgProfileId, orgIdStr) }),
       db.query.policies.findMany({ where: eq(policies.orgProfileId, orgIdStr) }),
@@ -129,6 +133,7 @@ export async function calculateAuditReadiness(orgId: number): Promise<AuditReadi
       db.query.incidents.findMany({ where: eq(incidents.orgProfileId, orgIdStr) }),
       db.select().from(riskRegister).where(eq(riskRegister.orgProfileId, orgIdStr)).catch(() => [] as any[]),
       db.select().from(predictiveAlerts).where(and(eq(predictiveAlerts.orgId, orgIdStr), eq(predictiveAlerts.status, 'new'))).catch(() => [] as any[]),
+      aiGovernanceService.getGovernanceReportSummary(orgId).catch(() => null),
     ]);
 
     // Calculate Evidence Category
@@ -158,6 +163,9 @@ export async function calculateAuditReadiness(orgId: number): Promise<AuditReadi
     // Calculate Risks Category
     const risksCategory = calculateRiskStatus(allRisks);
 
+    // Calculate AI Governance Category
+    const aiGovernanceCategory = calculateAiGovernanceStatus(aiSummary);
+
     // Calculate Overall Score
     const categories = {
       evidence: evidenceCategory,
@@ -169,6 +177,7 @@ export async function calculateAuditReadiness(orgId: number): Promise<AuditReadi
       bcdr: bcdrCategory,
       documents: documentsCategory,
       risks: risksCategory,
+      ai_governance: aiGovernanceCategory,
     };
 
     const overallScore = Math.round(
@@ -180,7 +189,8 @@ export async function calculateAuditReadiness(orgId: number): Promise<AuditReadi
         capaCategory.percentage +
         bcdrCategory.percentage +
         documentsCategory.percentage +
-        risksCategory.percentage) / 9
+        risksCategory.percentage +
+        aiGovernanceCategory.percentage) / 10
     );
 
     const overallStatus: 'audit_ready' | 'needs_work' | 'critical_gaps' =
@@ -197,7 +207,8 @@ export async function calculateAuditReadiness(orgId: number): Promise<AuditReadi
       allBcdrPlans,
       allBcdrTests,
       allIncidents,
-      allRisks
+      allRisks,
+      aiSummary
     );
 
     // Calculate Framework Readiness
@@ -251,6 +262,7 @@ export async function calculateAuditReadiness(orgId: number): Promise<AuditReadi
         bcdr: { completed: 0, total: 0, percentage: 0, status: 'warning' },
         documents: { completed: 0, total: 0, percentage: 0, status: 'warning' },
         risks: { completed: 0, total: 0, percentage: 0, status: 'warning' },
+        ai_governance: { completed: 0, total: 0, percentage: 0, status: 'warning' },
       },
       blockers: [],
       frameworkReadiness: [],
@@ -347,6 +359,18 @@ function calculateRiskStatus(risks: any[]): CategoryStatus {
   return { completed: treated, total, percentage, status };
 }
 
+function calculateAiGovernanceStatus(summary: any): CategoryStatus {
+  if (!summary) return { completed: 0, total: 0, percentage: 0, status: 'critical' };
+  
+  const total = summary.totalSystems || 0;
+  // Weight based on overall compliance percentage
+  const percentage = summary.overallCompliancePercentage || 0;
+  const completed = Math.round((percentage / 100) * total);
+  const status = percentage >= 80 ? 'good' : percentage >= 60 ? 'warning' : 'critical';
+
+  return { completed, total, percentage, status };
+}
+
 function calculateDocumentStatus(policyList: any[]): CategoryStatus {
   const total = policyList.length || 1;
   const oneYearAgo = new Date(Date.now() - 365 * 24 * 60 * 60 * 1000);
@@ -370,7 +394,8 @@ function identifyBlockers(
   bcdrPlansList: any[],
   bcdrTestsList: any[],
   incidentsList: any[],
-  risksList: any[] = []
+  risksList: any[] = [],
+  aiSummary: any = null
 ): Blocker[] {
   const blockers: Blocker[] = [];
 
@@ -504,6 +529,31 @@ function identifyBlockers(
       severity: 'high',
       category: 'risks',
       link: '/risk-register',
+    });
+  }
+
+  // AI Governance Blockers
+  if (aiSummary && aiSummary.criticalGaps) {
+    aiSummary.criticalGaps.forEach((gap: any) => {
+      blockers.push({
+        id: `ai-gap-${gap.systemName.replace(/\s+/g, '-').toLowerCase()}`,
+        title: `AI Governance Gap: ${gap.systemName}`,
+        description: `Critical compliance gap detected in AI system under ${gap.riskCategory} risk tier. ${gap.mappingCount} controls mapped.`,
+        severity: 'critical',
+        category: 'ai_governance',
+        link: '/ai-governance',
+      });
+    });
+  }
+
+  if (aiSummary && aiSummary.riskDistribution && aiSummary.riskDistribution.prohibited > 0) {
+    blockers.push({
+      id: 'ai-prohibited-systems',
+      title: 'Prohibited AI Systems Detected',
+      description: `${aiSummary.riskDistribution.prohibited} AI systems identified in prohibited risk categories under MILA/EU AI Act.`,
+      severity: 'critical',
+      category: 'ai_governance',
+      link: '/ai-governance',
     });
   }
 

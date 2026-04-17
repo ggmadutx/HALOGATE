@@ -8,6 +8,7 @@ import {
   boolean,
   pgEnum,
   real,
+  index,
   jsonb,
 } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
@@ -54,7 +55,11 @@ export const griotPredictiveAlerts = pgTable("griot_predictive_alerts", {
   driftScore: integer("drift_score").default(0),
   status: griotPredictiveAlertStatusEnum("status").default("ACTIVE"),
   createdAt: timestamp("created_at").defaultNow(),
-});
+}, (table) => ({
+  tenantStatusIdx: index("griot_alerts_tenant_status_idx")
+    .on(table.tenantId, table.status)
+    .where(sql`${table.tenantId} IS NOT NULL`),
+}));
 
 export const insertRawRegulatoryIngestionSchema = createInsertSchema(rawRegulatoryIngestion).omit({
   id: true,

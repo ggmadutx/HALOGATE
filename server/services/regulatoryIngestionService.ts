@@ -6,7 +6,8 @@ import {
   type RawRegulatoryIngestion,
   type InsertRawRegulatoryIngestion,
   type GriotPredictiveAlert,
-  type InsertGriotPredictiveAlert 
+  type InsertGriotPredictiveAlert,
+  orgProfiles 
 } from "@shared/schema";
 import { analyzeRegulatoryContent } from "./agentLLMService";
 import { logger } from "../logger";
@@ -100,27 +101,76 @@ export class RegulatoryIngestionService {
   }
 
   /**
-   * Generate predictive early-warning alerts for customers
+   * Generate predictive early-warning alerts for customers using Smart Targeting.
    */
   private async generatePredictiveAlerts(regulation: RawRegulatoryIngestion): Promise<void> {
     const summary = regulation.griotSummary as any;
     if (!summary) return;
 
-    logger.info(`[RIP] Generating predictive alerts for regulation ${regulation.id}`);
+    logger.info(`[RIP] Generating predictive alerts for regulation ${regulation.id} (Jurisdiction: ${regulation.jurisdiction})`);
 
-    // Create a global alert for now (tenantId is null)
-    // In a multi-tenant production system, we would loop through affected tenants
-    const alertData: InsertGriotPredictiveAlert = {
+    // 1. Identification: Who is affected?
+    let targetTenants: string[] = [];
+    
+    // Global Fallback: If regulation is Global, everyone gets it
+    if (regulation.jurisdiction?.toLowerCase() === "global") {
+      const allTenants = await db.select({ id: orgProfiles.id }).from(orgProfiles);
+      targetTenants = allTenants.map(t => t.id);
+      logger.info(`[RIP] Global regulation detected. Targeting all ${targetTenants.length} tenants.`);
+    } else {
+      // SMART Targeting: Match by jurisdiction array
+      // Strict Industry Filtering: Only if summary specifically defines target segments
+      const targetedSegments = summary.target_segment?.toLowerCase().split(",").map((s: string) => s.trim()) || [];
+      
+      const query = db.select({ id: orgProfiles.id, companyType: orgProfiles.companyType })
+        .from(orgProfiles)
+        .where(
+          sql`${regulation.jurisdiction} = ANY(${orgProfiles.jurisdictions})`
+        );
+        
+      const matchedTenants = await query;
+      
+      // Strict Industry-level filtering (User confirmed: MUST be strictly enforced)
+      if (targetedSegments.length > 0 && !targetedSegments.includes("global") && !targetedSegments.includes("general compliance")) {
+        targetTenants = matchedTenants
+          .filter(t => {
+            const tenantType = t.companyType?.toLowerCase() || "";
+            return targetedSegments.some((seg: string) => tenantType.includes(seg) || seg.includes(tenantType));
+          })
+          .map(t => t.id);
+        logger.info(`[RIP] Strict industry filtering applied for segments: ${targetedSegments}. Matched ${targetTenants.length}/${matchedTenants.length} regional tenants.`);
+      } else {
+        targetTenants = matchedTenants.map(t => t.id);
+        logger.info(`[RIP] Jurisdiction-level matching: Found ${targetTenants.length} tenants in ${regulation.jurisdiction}.`);
+      }
+    }
+
+    if (targetTenants.length === 0) {
+      logger.warn(`[RIP] No target tenants identified for regulation ${regulation.id}`);
+      return;
+    }
+
+    // 2. Batch Generation
+    const batchAlerts: InsertGriotPredictiveAlert[] = targetTenants.map(tenantId => ({
       regulationId: regulation.id,
-      tenantId: null, // Global early warning
+      tenantId,
       headline: summary.summary,
       griotAdvice: summary.griot_advice,
       probabilityOfEnactment: summary.probability || 0.5,
       driftScore: summary.drift_score || 0,
       status: "ACTIVE",
-    };
+    }));
 
-    await db.insert(griotPredictiveAlerts).values(alertData);
+    // In a massive multi-tenant system, we'd use a background queue or batching. 
+    // Here we use Drizzle batch insert.
+    await db.insert(griotPredictiveAlerts).values(batchAlerts);
+    
+    // 3. Update the Raw Record with accurate impact counts
+    await db.update(rawRegulatoryIngestion)
+      .set({ affectedTenantCount: targetTenants.length })
+      .where(eq(rawRegulatoryIngestion.id, regulation.id));
+
+    logger.info(`[RIP] Successfully broadcasted predictive alerts to ${targetTenants.length} targeted tenants.`);
   }
 
   /**

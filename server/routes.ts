@@ -84,6 +84,7 @@ import { seedDoraCompletionData } from "./seeds/doraCompletionSeed";
 import { registerMicaCompletionRoutes } from "./routes/micaCompletionRoutes";
 import { registerResellerPipelineRoutes } from "./routes/resellerPipeline";
 import { registerAwsServiceRoutes } from "./routes/awsServices";
+import { registerAwsMarketplaceRoutes } from "./routes/awsMarketplaceRoutes";
 import { registerMicaPersistentDemoRoutes } from "./routes/micaPersistentDemo";
 import { registerHelpdeskRoutes } from "./routes/helpdesk";
 import { registerClientCommunicationsRoutes } from "./routes/clientCommunications";
@@ -1650,6 +1651,7 @@ export async function registerRoutes(
   registerMicaCompletionRoutes(app);
   registerResellerPipelineRoutes(app);
   registerAwsServiceRoutes(app);
+  registerAwsMarketplaceRoutes(app);
   registerMicaPersistentDemoRoutes(app);
   registerHelpdeskRoutes(app);
   registerClientCommunicationsRoutes(app);

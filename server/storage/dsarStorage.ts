@@ -18,35 +18,30 @@ import {
   type InsertDsarSlaConfig,
 } from "@shared/schema";
 
-export async function getDsarRequests(orgProfileId?: string): Promise<DsarRequest[]> {
-  if (orgProfileId) {
+export async function getDsarRequests(orgProfileId?: string): Promise<DsarRequest[]> { console.error("RUNNING GETDSARREQUESTS WITH:", orgProfileId);
+  if (!orgProfileId || orgProfileId === 'platform') {
     return db.select().from(dsarRequests)
-      .where(eq(dsarRequests.orgProfileId, orgProfileId))
       .orderBy(desc(dsarRequests.createdAt));
   }
-  logger.debug('[Security] getDsarRequests() called without orgProfileId - should only be used by platform admins');
-  return db.select().from(dsarRequests).orderBy(desc(dsarRequests.createdAt));
+  return db.select().from(dsarRequests)
+    .where(eq(dsarRequests.orgProfileId, orgProfileId))
+    .orderBy(desc(dsarRequests.createdAt));
 }
 
 export async function getDsarRequest(id: string, orgProfileId?: string): Promise<DsarRequest | undefined> {
-  if (orgProfileId) {
-    const [dsar] = await db.select().from(dsarRequests)
-      .where(and(
-        eq(dsarRequests.id, id),
-        eq(dsarRequests.orgProfileId, orgProfileId)
-      ));
-    return dsar;
-  }
-  logger.debug('[Security] getDsarRequest() called without orgProfileId - should only be used by platform admins');
-  const [dsar] = await db.select().from(dsarRequests).where(eq(dsarRequests.id, id));
+  const whereClause = orgProfileId && orgProfileId !== 'platform'
+    ? and(eq(dsarRequests.id, id), eq(dsarRequests.orgProfileId, orgProfileId))
+    : eq(dsarRequests.id, id);
+
+  const [dsar] = await db.select().from(dsarRequests).where(whereClause);
   return dsar;
 }
 
 export async function createDsarRequest(dsar: InsertDsarRequest & { ticketNumber: string }): Promise<DsarRequest> {
+  if (!dsar.orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [created] = await db.insert(dsarRequests).values(dsar).returning();
 
-  // Wire: DSAR → Lifecycle Tasks — auto-create a processing task so the
-  // compliance team has a tracked work item from the moment of submission.
+  // Wire: DSAR → Lifecycle Tasks
   createDsarSubmissionTask({
     id: created.id,
     ticketNumber: created.ticketNumber,
@@ -59,16 +54,11 @@ export async function createDsarRequest(dsar: InsertDsarRequest & { ticketNumber
   return created;
 }
 
-export async function updateDsarRequest(id: string, data: Partial<DsarRequest>, orgProfileId?: string): Promise<DsarRequest | undefined> {
-  const query = db.update(dsarRequests).set({ ...data, updatedAt: new Date() });
-  
-  if (orgProfileId) {
-    query.where(and(eq(dsarRequests.id, id), eq(dsarRequests.orgProfileId, orgProfileId)));
-  } else {
-    query.where(eq(dsarRequests.id, id));
-  }
-
-  const [updated] = await query.returning();
+export async function updateDsarRequest(id: string, orgProfileId: string, data: Partial<DsarRequest>): Promise<DsarRequest | undefined> {
+  const [updated] = await db.update(dsarRequests)
+    .set({ ...data, updatedAt: new Date() })
+    .where(and(eq(dsarRequests.id, id), eq(dsarRequests.orgProfileId, orgProfileId)))
+    .returning();
   
   if (updated && data.status === 'completed') {
     emitPlatformEvent(PLATFORM_EVENTS.DSAR_COMPLETED, updated.orgProfileId || 'default', {
@@ -83,109 +73,91 @@ export async function updateDsarRequest(id: string, data: Partial<DsarRequest>, 
   return updated;
 }
 
-export async function getDsarResponseTemplates(orgProfileId?: string): Promise<DsarResponseTemplate[]> {
-  if (orgProfileId) {
-    return db.select().from(dsarResponseTemplates)
-      .where(eq(dsarResponseTemplates.orgProfileId, orgProfileId))
-      .orderBy(desc(dsarResponseTemplates.createdAt));
-  }
-  logger.debug('[Security] getDsarResponseTemplates() called without orgProfileId - should only be used by platform admins');
+export async function getDsarResponseTemplates(orgProfileId: string): Promise<DsarResponseTemplate[]> {
   return db.select().from(dsarResponseTemplates)
+    .where(eq(dsarResponseTemplates.orgProfileId, orgProfileId))
     .orderBy(desc(dsarResponseTemplates.createdAt));
 }
 
-export async function getDsarResponseTemplate(id: string, orgProfileId?: string): Promise<DsarResponseTemplate | undefined> {
-  if (orgProfileId) {
-    const [template] = await db.select().from(dsarResponseTemplates).where(and(eq(dsarResponseTemplates.id, id), eq(dsarResponseTemplates.orgProfileId, orgProfileId)));
-    return template;
-  }
-  const [template] = await db.select().from(dsarResponseTemplates).where(eq(dsarResponseTemplates.id, id));
+export async function getDsarResponseTemplate(id: string, orgProfileId: string): Promise<DsarResponseTemplate | undefined> {
+  const [template] = await db.select().from(dsarResponseTemplates).where(and(eq(dsarResponseTemplates.id, id), eq(dsarResponseTemplates.orgProfileId, orgProfileId)));
   return template;
 }
 
-export async function getDsarResponseTemplatesByType(type: string, orgProfileId?: string): Promise<DsarResponseTemplate[]> {
-  if (orgProfileId) {
-    return db.select().from(dsarResponseTemplates)
-      .where(and(
-        eq(dsarResponseTemplates.type, type as any),
-        eq(dsarResponseTemplates.orgProfileId, orgProfileId)
-      ))
-      .orderBy(desc(dsarResponseTemplates.createdAt));
-  }
-  logger.debug('[Security] getDsarResponseTemplatesByType() called without orgProfileId - should only be used by platform admins');
+export async function getDsarResponseTemplatesByType(type: string, orgProfileId: string): Promise<DsarResponseTemplate[]> {
   return db.select().from(dsarResponseTemplates)
-    .where(eq(dsarResponseTemplates.type, type as any))
+    .where(and(
+      eq(dsarResponseTemplates.type, type as any),
+      eq(dsarResponseTemplates.orgProfileId, orgProfileId)
+    ))
     .orderBy(desc(dsarResponseTemplates.createdAt));
 }
 
-export async function getDefaultDsarResponseTemplate(type: string): Promise<DsarResponseTemplate | undefined> {
-  const [template] = await db.select().from(dsarResponseTemplates).where(and(eq(dsarResponseTemplates.type, type as any), eq(dsarResponseTemplates.isDefault, true)));
+export async function getDefaultDsarResponseTemplate(type: string, orgProfileId: string): Promise<DsarResponseTemplate | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [template] = await db.select().from(dsarResponseTemplates).where(and(
+    eq(dsarResponseTemplates.type, type as any), 
+    eq(dsarResponseTemplates.isDefault, true),
+    eq(dsarResponseTemplates.orgProfileId, orgProfileId)
+  ));
   return template;
 }
 
 export async function createDsarResponseTemplate(template: InsertDsarResponseTemplate): Promise<DsarResponseTemplate> {
+  if (!template.orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [created] = await db.insert(dsarResponseTemplates).values(template).returning();
   return created;
 }
 
-export async function updateDsarResponseTemplate(id: string, data: Partial<DsarResponseTemplate>, orgProfileId?: string): Promise<DsarResponseTemplate | undefined> {
-  const query = db.update(dsarResponseTemplates).set({ ...data, updatedAt: new Date() });
-  
-  if (orgProfileId) {
-    query.where(and(eq(dsarResponseTemplates.id, id), eq(dsarResponseTemplates.orgProfileId, orgProfileId)));
-  } else {
-    query.where(eq(dsarResponseTemplates.id, id));
-  }
-
-  const [updated] = await query.returning();
+export async function updateDsarResponseTemplate(id: string, orgProfileId: string, data: Partial<DsarResponseTemplate>): Promise<DsarResponseTemplate | undefined> {
+  const [updated] = await db.update(dsarResponseTemplates)
+    .set({ ...data, updatedAt: new Date() })
+    .where(and(eq(dsarResponseTemplates.id, id), eq(dsarResponseTemplates.orgProfileId, orgProfileId)))
+    .returning();
   return updated;
 }
 
-export async function deleteDsarResponseTemplate(id: string, orgProfileId?: string): Promise<void> {
-  const query = db.delete(dsarResponseTemplates);
-  if (orgProfileId) {
-    query.where(and(eq(dsarResponseTemplates.id, id), eq(dsarResponseTemplates.orgProfileId, orgProfileId)));
-  } else {
-    query.where(eq(dsarResponseTemplates.id, id));
-  }
-  await query;
+export async function deleteDsarResponseTemplate(id: string, orgProfileId: string): Promise<void> {
+  await db.delete(dsarResponseTemplates)
+    .where(and(eq(dsarResponseTemplates.id, id), eq(dsarResponseTemplates.orgProfileId, orgProfileId)));
 }
 
-export async function getPublicDsarRequests(orgProfileId: string): Promise<PublicDsarRequest[]> {
+export async function getPublicDsarRequests(orgProfileId?: string): Promise<PublicDsarRequest[]> {
+  if (!orgProfileId || orgProfileId === 'platform') {
+    return db.select().from(publicDsarRequests)
+      .orderBy(desc(publicDsarRequests.createdAt));
+  }
   return db.select().from(publicDsarRequests)
     .where(eq(publicDsarRequests.orgProfileId, orgProfileId))
     .orderBy(desc(publicDsarRequests.createdAt));
 }
 
-export async function getPublicDsarRequest(id: string, orgProfileId?: string): Promise<PublicDsarRequest | undefined> {
-  if (orgProfileId) {
-    const [request] = await db.select().from(publicDsarRequests).where(and(eq(publicDsarRequests.id, id), eq(publicDsarRequests.orgProfileId, orgProfileId)));
-    return request;
-  }
-  const [request] = await db.select().from(publicDsarRequests).where(eq(publicDsarRequests.id, id));
+export async function getPublicDsarRequest(id: string, orgProfileId: string): Promise<PublicDsarRequest | undefined> {
+  const [request] = await db.select().from(publicDsarRequests)
+    .where(and(eq(publicDsarRequests.id, id), eq(publicDsarRequests.orgProfileId, orgProfileId)));
   return request;
 }
 
-export async function getPublicDsarRequestByTrackingCode(trackingCode: string): Promise<PublicDsarRequest | undefined> {
-  const [request] = await db.select().from(publicDsarRequests).where(eq(publicDsarRequests.trackingCode, trackingCode));
+export async function getPublicDsarRequestByTrackingCode(trackingCode: string, orgProfileId: string): Promise<PublicDsarRequest | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [request] = await db.select().from(publicDsarRequests).where(and(
+    eq(publicDsarRequests.trackingCode, trackingCode),
+    eq(publicDsarRequests.orgProfileId, orgProfileId)
+  ));
   return request;
 }
 
 export async function createPublicDsarRequest(request: InsertPublicDsarRequest): Promise<PublicDsarRequest> {
+  if (!request.orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [created] = await db.insert(publicDsarRequests).values(request).returning();
   return created;
 }
 
-export async function updatePublicDsarRequest(id: string, data: Partial<PublicDsarRequest>, orgProfileId?: string): Promise<PublicDsarRequest | undefined> {
-  const query = db.update(publicDsarRequests).set({ ...data, updatedAt: new Date() });
-  
-  if (orgProfileId) {
-    query.where(and(eq(publicDsarRequests.id, id), eq(publicDsarRequests.orgProfileId, orgProfileId)));
-  } else {
-    query.where(eq(publicDsarRequests.id, id));
-  }
-
-  const [updated] = await query.returning();
+export async function updatePublicDsarRequest(id: string, orgProfileId: string, data: Partial<PublicDsarRequest>): Promise<PublicDsarRequest | undefined> {
+  const [updated] = await db.update(publicDsarRequests)
+    .set({ ...data, updatedAt: new Date() })
+    .where(and(eq(publicDsarRequests.id, id), eq(publicDsarRequests.orgProfileId, orgProfileId)))
+    .returning();
   return updated;
 }
 
@@ -195,6 +167,7 @@ export async function getDsarSlaConfig(orgProfileId: string): Promise<DsarSlaCon
 }
 
 export async function upsertDsarSlaConfig(config: InsertDsarSlaConfig): Promise<DsarSlaConfig> {
+  if (!config.orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [result] = await db
     .insert(dsarSlaConfig)
     .values(config)
