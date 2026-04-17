@@ -23,6 +23,7 @@ import { storage } from '../storage';
 import { nanoid } from 'nanoid';
 import { logger } from '../logger';
 import { asyncHandler } from '../asyncHandler';
+import { getTenantContext } from '../lib/asyncTenantContext';
 
 const router = Router();
 
@@ -198,7 +199,8 @@ router.get('/findings', isAuthenticated, requireRole('admin', 'owner'), asyncHan
     if (!awsMacieService.isInitialized()) {
       logger.warn('[MacieRoutes] Macie not available - returning local data discovery findings (degraded mode)');
       const user = req.user as any;
-      const orgProfileId = user?.orgProfileId || user?.claims?.org_id || 'global';
+      const orgProfileId = user?.claims?.org_id || getTenantContext()?.organizationId;
+      if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
       const localFilters: any = {};
       if (req.query.severity) localFilters.severity = (req.query.severity as string).toLowerCase();
       if (req.query.category) localFilters.dataType = req.query.category as string;
@@ -260,7 +262,8 @@ router.get('/findings/:id', isAuthenticated, requireRole('admin', 'owner'), asyn
     if (!awsMacieService.isInitialized()) {
       logger.warn('[MacieRoutes] Macie not available - checking local findings (degraded mode)');
       const user = req.user as any;
-      const orgProfileId = user?.orgProfileId || user?.claims?.org_id || 'global';
+      const orgProfileId = user?.claims?.org_id || getTenantContext()?.organizationId;
+      if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
       const localFindings = await storage.getDataDiscoveryFindings(orgProfileId);
       const localFinding = localFindings.find((f: any) => f.id === req.params.id || f.scanId === req.params.id);
       if (localFinding) {
@@ -324,7 +327,8 @@ router.get('/summary', isAuthenticated, requireRole('admin', 'owner'), asyncHand
     if (!awsMacieService.isInitialized()) {
       logger.warn('[MacieRoutes] Macie not available - returning local data discovery summary (degraded mode)');
       const user = req.user as any;
-      const orgProfileId = user?.orgProfileId || user?.claims?.org_id || 'global';
+      const orgProfileId = user?.claims?.org_id || getTenantContext()?.organizationId;
+      if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
       const localFindings = await storage.getDataDiscoveryFindings(orgProfileId);
       const piiPatterns = piiProtectionService.getPatterns();
 

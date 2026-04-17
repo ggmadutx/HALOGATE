@@ -11,6 +11,7 @@ import { insertAuditFindingSchema, insertDsarSlaConfigSchema, insertKpiMetricSch
 import { phase2AutomationService } from "../services/phase2AutomationService";
 import { asyncHandler } from "../asyncHandler";
 import { onFindingRemediated } from "../services/operationalEvidenceCaptureService";
+import { getTenantContext } from "../lib/asyncTenantContext";
 
 export function registerDpaDatasetMonitoringRoutes(app: Express) {
 // --- DPA Expiry Monitoring (HIGH FIX #5: GDPR Article 28 Compliance) ---
@@ -375,7 +376,8 @@ app.patch("/api/transfer-impact-assessments/:id", isAuthenticated, requireRole("
 app.get("/api/privacy-risks", isAuthenticated, async (req: Request, res: Response) => {
   try {
     const user = req.user as any;
-    const orgProfileId = user?.orgProfileId || 'global';
+    const orgProfileId = user?.claims?.org_id || getTenantContext()?.organizationId;
+    if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
     const cacheKey = `privacy-risks:list:${orgProfileId}`;
 
     // Try to get from cache

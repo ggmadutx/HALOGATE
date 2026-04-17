@@ -834,11 +834,12 @@ export default function RCSAControlsDashboard({ orgProfileId }: RCSAControlsDash
                   {controlsData?.controls?.length === 0 ? (
                     <TableRow>
                       <TableCell colSpan={11} className="p-0 border-none">
-                        <EmptyState
-                          title="No controls found"
-                          description="No RCSA controls match your current filters."
-                          variant="inline"
-                          className="border-none shadow-none bg-transparent"
+                        <EmptyState 
+                           variant="inline"
+                           icon={Shield}
+                           title="No Controls Found"
+                           description="No RCSA controls match your current filter criteria."
+                           className="border-none shadow-none bg-transparent"
                         />
                       </TableCell>
                     </TableRow>

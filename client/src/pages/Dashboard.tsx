@@ -471,6 +471,7 @@ interface MetricDefinition {
   getTrend?: (stats?: DashboardStats, extras?: DashboardExtras) => string | undefined;
 }
 
+const METRIC_OPTIONS: MetricDefinition[] = [
   {
     id: "active-dsars",
     label: "Sovereignty Requests",

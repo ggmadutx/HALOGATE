@@ -11,6 +11,7 @@ import { eq, and, or, desc, ne, count } from "drizzle-orm";
 import { paginateArray, createPaginatedResponse } from "../security/inputValidation";
 import { asyncHandler } from "../asyncHandler";
 import { auditLogger } from "../logging/auditLogger";
+import { getTenantContext } from "../lib/asyncTenantContext";
 import { awsSESService } from "../services/awsSESService";
 import OpenAI from "openai";
 import * as path from "path";
@@ -212,7 +213,8 @@ app.post("/api/evidence-library/items/:id/links", isAuthenticated, requireRole("
     await logAuditEvent(req, "CREATE", "evidence_control_link", link.id, `Linked evidence to control: ${req.body.controlId}`);
 
     // Cache invalidation: Clear evidence library cache for this control
-    const orgProfileId = evidence.orgProfileId || 'global';
+    const orgProfileId = user?.claims?.org_id || getTenantContext()?.organizationId;
+    if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
     const { invalidateEvidenceLibraryCaches } = await import("../lib/cache-invalidation");
     await invalidateEvidenceLibraryCaches(req.body.controlId, orgProfileId);
 
@@ -235,7 +237,9 @@ app.delete("/api/evidence-library/items/:evidenceId/links/:id", isAuthenticated,
 
     // Cache invalidation: Clear evidence library cache for this control
     if (link && evidence) {
-      const orgProfileId = evidence.orgProfileId || 'global';
+      const user = req.user as any;
+      const orgProfileId = user?.claims?.org_id || getTenantContext()?.organizationId;
+      if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
       const { invalidateEvidenceLibraryCaches } = await import("../lib/cache-invalidation");
       await invalidateEvidenceLibraryCaches(link.controlId, orgProfileId);
     }
@@ -253,7 +257,8 @@ app.delete("/api/evidence-library/items/:evidenceId/links/:id", isAuthenticated,
 app.get("/api/evidence-library/controls/:controlId/evidence", isAuthenticated, async (req: Request, res: Response) => {
   try {
     const user = req.user as any;
-    const orgProfileId = user?.orgProfileId || 'global';
+    const orgProfileId = user?.claims?.org_id || getTenantContext()?.organizationId;
+    if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
     const cacheKey = `evidence-library:control:${req.params.controlId}:${orgProfileId}`;
 
     // Try to get from cache
@@ -498,7 +503,8 @@ app.post("/api/evidence-library/seed", isAuthenticated, async (req: Request, res
 app.get("/api/data-inventory", isAuthenticated, async (req: Request, res: Response) => {
   try {
     const user = req.user as any;
-    const orgProfileId = user?.orgProfileId || 'global';
+    const orgProfileId = user?.claims?.org_id || getTenantContext()?.organizationId;
+    if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
     const cacheKey = `data-inventory:list:${orgProfileId}`;
 
     // Try to get from cache

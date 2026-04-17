@@ -175,3 +175,22 @@ export function CertificationPageHeader({
   );
 }
 
+export function CertificationEmptyState({
+  title,
+  description,
+  actionLabel,
+  onAction,
+  steps,
+  variant = "inline"
+}: any) {
+  return (
+    <EmptyState
+      title={title}
+      description={description}
+      actions={actionLabel ? [{ label: actionLabel, onClick: onAction }] : []}
+      steps={steps}
+      variant={variant}
+    />
+  );
+}
+
