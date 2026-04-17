@@ -32,6 +32,7 @@ import {
   X,
 } from "lucide-react";
 import { GriotSideSheet } from "@/components/halogate-ui/GriotSideSheet";
+import { useBridge } from "@/hooks/useBridge";
 import type { GriotPredictiveAlert } from "@shared/schema";
 
 interface NeuralBriefing {

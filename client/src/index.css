@@ -11,44 +11,44 @@
     --card-foreground: 240 10% 3.9%;
     --popover: 0 0% 100%;
     --popover-foreground: 240 10% 3.9%;
-    /* Halogate Cyan — brand primary (electric teal from logo) */
-    --primary: 188 90% 38%;
+    /* Halogate Teal — brand primary (teal-green from logo circuit lines) */
+    --primary: 176 85% 34%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 188 20% 95%;
-    --secondary-foreground: 188 30% 12%;
-    --muted: 188 10% 95%;
+    --secondary: 176 18% 95%;
+    --secondary-foreground: 176 25% 12%;
+    --muted: 176 8% 95%;
     --muted-foreground: 220 9% 46%;
-    --accent: 188 20% 95%;
-    --accent-foreground: 188 30% 12%;
+    --accent: 176 18% 94%;
+    --accent-foreground: 176 25% 12%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
     --border: 220 13% 89%;
     --input: 220 13% 89%;
-    --ring: 188 90% 38%;
+    --ring: 176 85% 34%;
     --radius: 0.5rem;
 
     /* Halogate Branding tokens */
-    --emerald-primary: 160 84% 39%;
-    --cyan-primary: 188 90% 42%;
+    --teal-primary: 176 85% 38%;
+    --emerald-secondary: 160 84% 39%;
     --indigo-secondary: 239 84% 62%;
 
     /* Chart colors — Recharts data visualization */
-    --chart-1: 188 90% 38%;
+    --chart-1: 176 85% 34%;
     --chart-2: 160 84% 39%;
     --chart-3: 239 84% 62%;
     --chart-4: 45 93% 47%;
     --chart-5: 0 84% 60%;
 
-    /* Sidebar (light) — slightly cool tint for visual hierarchy vs page background */
-    --sidebar: 188 15% 97%;
-    --sidebar-border: 188 12% 91%;
+    /* Sidebar (light) — faint teal wash, distinct from white page background */
+    --sidebar: 176 14% 97%;
+    --sidebar-border: 176 10% 91%;
     --sidebar-foreground: 220 20% 12%;
-    --sidebar-primary: 188 90% 38%;
+    --sidebar-primary: 176 85% 34%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 188 20% 94%;
-    --sidebar-accent-foreground: 188 30% 12%;
-    --sidebar-border: 188 12% 90%;
-    --sidebar-ring: 188 90% 38%;
+    --sidebar-accent: 176 18% 93%;
+    --sidebar-accent-foreground: 176 25% 12%;
+    --sidebar-border: 176 10% 90%;
+    --sidebar-ring: 176 85% 34%;
 
     /* Obsidian tokens */
     --obsidian-deep: 240 10% 2%;
@@ -64,8 +64,8 @@
     --card-foreground: 0 0% 98%;
     --popover: 240 10% 4%;
     --popover-foreground: 0 0% 98%;
-    /* Halogate Cyan — brand primary (bright for obsidian dark bg) */
-    --primary: 188 90% 52%;
+    /* Halogate Teal — brand primary (bright teal on obsidian dark bg) */
+    --primary: 176 85% 48%;
     --primary-foreground: 220 20% 6%;
     --secondary: 220 10% 14%;
     --secondary-foreground: 0 0% 98%;
@@ -77,24 +77,24 @@
     --destructive-foreground: 0 0% 98%;
     --border: 220 8% 13%;
     --input: 220 8% 14%;
-    --ring: 188 90% 52%;
+    --ring: 176 85% 48%;
 
     /* Chart colors (dark) */
-    --chart-1: 188 90% 52%;
+    --chart-1: 176 85% 48%;
     --chart-2: 160 84% 55%;
     --chart-3: 239 84% 72%;
     --chart-4: 45 93% 55%;
     --chart-5: 0 84% 70%;
 
-    /* Sidebar (dark) */
-    --sidebar: 220 15% 5%;
+    /* Sidebar (dark) — deep navy matching logo shield background */
+    --sidebar: 222 20% 5%;
     --sidebar-foreground: 0 0% 92%;
-    --sidebar-primary: 188 90% 52%;
+    --sidebar-primary: 176 85% 48%;
     --sidebar-primary-foreground: 220 20% 6%;
-    --sidebar-accent: 220 10% 12%;
+    --sidebar-accent: 220 12% 11%;
     --sidebar-accent-foreground: 0 0% 92%;
     --sidebar-border: 220 8% 12%;
-    --sidebar-ring: 188 90% 52%;
+    --sidebar-ring: 176 85% 48%;
   }
 
   * {
