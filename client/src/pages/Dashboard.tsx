@@ -67,7 +67,7 @@ import { WorkflowModeActivator } from "@/components/dashboard/WorkflowContextPan
 import { MeshHealthWidget } from "@/components/dashboard/MeshHealthWidget";
 import { SovereignHealthPulse } from "@/components/dashboard/SovereignHealthPulse";
 import { AISovereigntyGuardrailWidget } from "@/components/dashboard/AISovereigntyGuardrailWidget";
-
+import AiGovernanceCard from "@/components/AiGovernanceCard";
 const priorityLabels: Record<string, string> = {
  high: "High",
  medium: "Medium",
@@ -818,6 +818,15 @@ function AutomatedFeedCard() {
             {[1, 2, 3].map((i) => <Skeleton key={i} className="h-12 w-full" />)}
           </div>
         ) : (
+          feedItems.map((item) => (
+            <Link href={item.href} key={item.id}>
+              <div className="flex items-start gap-3 p-2.5 rounded-lg hover:bg-accent/50 transition-all group" data-testid={`feed-item-${item.id}`}>
+                <div className="flex items-center justify-center w-7 h-7 rounded-full bg-primary/10 shrink-0 mt-0.5">
+                  <Activity className="w-3.5 h-3.5 text-primary" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-xs">
+                    <span className="font-semibold text-primary">{item.agent}</span>
                     {" "}{item.action}.
                   </p>
                   <div className="flex items-center gap-2 mt-1">
@@ -1220,6 +1229,7 @@ export default function Dashboard() {
       )}
 
       {/* Signal-first: action items lead, then live feed alongside */}
+      <div className="grid gap-4 lg:grid-cols-5">
           <ActionItemsCard 
             stats={stats} 
             upcomingDeadlines={upcomingDeadlines} 
@@ -1247,7 +1257,6 @@ export default function Dashboard() {
           jurisdictionsActive={jurisdictionsActive}
           frameworksMapped={frameworksMapped}
           micaReadiness={micaReadiness}
-          aiCompliance={aiSummary?.avgCompliance}
         />
       </div>
 

@@ -61,9 +61,7 @@ import {
   ClipboardCheck,
   ArrowRight,
   History,
-  FileCheck,
   AlertOctagon,
-  UserCheck,
   Lock,
   ShieldCheck
 } from "lucide-react";
@@ -81,94 +79,59 @@ const RISK_CATEGORY_COLORS: Record<string, { bg: string; text: string }> = {
  minimal: { bg: "bg-green-500/10 dark:bg-green-500/20", text: "text-green-700 dark:text-green-400" }};
 
 const EU_AI_ACT_REQUIREMENTS: Record<string, { title: string; requirements: string[] }> = {
-  high: {
-    title: "High-Risk AI System Requirements",
-    requirements: [
-      "Risk management system established and maintained",
-      "Data governance and management practices documented",
-      "Technical documentation created and kept up-to-date",
-      "Record-keeping and logging capabilities implemented",
-      "Transparency and information provision to users",
-      "Human oversight measures in place",
-      "Accuracy, robustness and cybersecurity ensured",
-      "Conformity assessment completed",
-      "CE marking affixed (where applicable)",
-      "Quality management system implemented",
-    ]
-  },
-  limited: {
-    title: "Limited Risk AI System Requirements",
-    requirements: [
-      "Transparency obligations met (users informed of AI interaction)",
-      "Documentation of AI system capabilities and limitations",
-      "User information about emotion recognition or biometric categorization (if applicable)",
-    ]
-  },
-  minimal: {
-    title: "Minimal Risk AI System Requirements",
-    requirements: [
-      "Voluntary codes of conduct may be adopted",
-      "Basic documentation recommended",
-    ]
-  },
-  unacceptable: {
-    title: "Unacceptable Risk - PROHIBITED",
-    requirements: [
-      "This AI system is prohibited under the EU AI Act",
-      "Immediate action required: discontinue use or reclassify if assessment was incorrect",
-      "Document justification if system is claimed to be misclassified",
-    ]
-  }
-};
-
-const NIST_AI_RMF_REQUIREMENTS = [
-  "GOVERN 1: Policies and processes established",
-  "GOVERN 2: Culture of risk management fostered",
-  "GOVERN 3: Roles and responsibilities documented",
-  "GOVERN 4: Supply chain risk management implemented",
-  "MAP 1: Context is established and understood",
-  "MAP 2: AI system trustworthiness categorized",
-  "MEASURE 1: Trustworthiness metrics identified",
-  "MEASURE 2: AI system baseline measured",
-  "MANAGE 1: AI risks prioritized and managed",
-  "MANAGE 2: AI risks mitigated through controls"
-];
-
-const ISO_42001_REQUIREMENTS = [
-  "Clause 4: Context of the organization",
-  "Clause 5: Leadership and commitment",
-  "Clause 6: Planning for AI Management System",
-  "Clause 7: Support and resource allocation",
-  "Clause 8: Operation and AI life cycle",
-  "Clause 9: Performance evaluation (Monitoring/Audit)",
-  "Clause 10: Continual improvement",
-  "Annex A.1: AI specific policies",
-  "Annex A.2: Internal governance and oversight",
-  "Annex A.3: Data for AI systems (Quality/Quantity)"
-];
+ high: {
+ title: "High-Risk AI System Requirements",
+ requirements: [
+ "Risk management system established and maintained",
+ "Data governance and management practices documented",
+ "Technical documentation created and kept up-to-date",
+ "Record-keeping and logging capabilities implemented",
+ "Transparency and information provision to users",
+ "Human oversight measures in place",
+ "Accuracy, robustness and cybersecurity ensured",
+ "Conformity assessment completed",
+ "CE marking affixed (where applicable)",
+ "Quality management system implemented",
+ ]},
+ limited: {
+ title: "Limited Risk AI System Requirements",
+ requirements: [
+ "Transparency obligations met (users informed of AI interaction)",
+ "Documentation of AI system capabilities and limitations",
+ "User information about emotion recognition or biometric categorization (if applicable)",
+ ]},
+ minimal: {
+ title: "Minimal Risk AI System Requirements",
+ requirements: [
+ "Voluntary codes of conduct may be adopted",
+ "Basic documentation recommended",
+ ]},
+ unacceptable: {
+ title: "Unacceptable Risk - PROHIBITED",
+ requirements: [
+ "This AI system is prohibited under the EU AI Act",
+ "Immediate action required: discontinue use or reclassify if assessment was incorrect",
+ "Document justification if system is claimed to be misclassified",
+ ]}};
 
 const systemFormSchema = insertAiSystemSchema.extend({
-  name: z.string().min(1, "Name is required"),
-  purpose: z.string().min(1, "Purpose is required"),
-  riskCategory: z.enum(["unacceptable", "high", "limited", "minimal"]),
-  aiType: z.enum(["machine_learning", "deep_learning", "nlp", "computer_vision", "generative_ai", "other"]).optional(),
-  deploymentStatus: z.enum(["development", "testing", "production", "retired"]).optional(),
-  transparencyMeasures: z.string().optional(),
-  humanOversight: z.boolean().optional(),
-  humanOversightDescription: z.string().optional()
-});
+ name: z.string().min(1, "Name is required"),
+ purpose: z.string().min(1, "Purpose is required"),
+ riskCategory: z.enum(["unacceptable", "high", "limited", "minimal"]),
+ aiType: z.enum(["machine_learning", "deep_learning", "nlp", "computer_vision", "generative_ai", "other"]).optional(),
+ deploymentStatus: z.enum(["development", "testing", "production", "retired"]).optional(),
+ transparencyMeasures: z.string().optional(),
+ humanOversight: z.boolean().optional(),
+ humanOversightDescription: z.string().optional()});
 
 const assessmentFormSchema = insertAiAssessmentSchema.extend({
-  assessmentType: z.string().min(1, "Assessment type is required")
-});
+ assessmentType: z.string().min(1, "Assessment type is required")});
 
 const biasTestFormSchema = insertBiasTestSchema.extend({
-  testName: z.string().min(1, "Test name is required")
-});
+ testName: z.string().min(1, "Test name is required")});
 
 const datasetFormSchema = insertTrainingDatasetSchema.extend({
-  name: z.string().min(1, "Dataset name is required")
-});
+ name: z.string().min(1, "Dataset name is required")});
 
 type SystemFormValues = z.infer<typeof systemFormSchema>;
 type AssessmentFormValues = z.infer<typeof assessmentFormSchema>;
@@ -176,175 +139,173 @@ type BiasTestFormValues = z.infer<typeof biasTestFormSchema>;
 type DatasetFormValues = z.infer<typeof datasetFormSchema>;
 
 function RiskCategoryBadge({ category }: { category: string }) {
-  const colors = RISK_CATEGORY_COLORS[category] || RISK_CATEGORY_COLORS.minimal;
-  return (
-    <Badge 
-      variant="outline" 
-      className={`${colors.bg} ${colors.text} capitalize border-0`}
-      data-testid={`badge-risk-${category}`}
-    > {category}
-    </Badge> 
-  );
+ const colors = RISK_CATEGORY_COLORS[category] || RISK_CATEGORY_COLORS.minimal;
+ return (
+ <Badge 
+ variant="outline" 
+ className={`${colors.bg} ${colors.text} capitalize border-0`}
+ data-testid={`badge-risk-${category}`}
+ > {category}
+ </Badge> );
 }
 
 function StatusBadge({ status }: { status: string | null | undefined }) {
-  const statusValue = status || "draft";
-  const statusColors: Record<string, string> = {
-    draft: "bg-zinc-500/10 text-zinc-600 dark:text-zinc-400 border-zinc-200",
-    pending_review: "bg-blue-500/10 text-blue-700 dark:text-blue-400 border-blue-200",
-    approved: "bg-green-500/10 text-green-700 dark:text-green-400 border-green-200",
-    active: "bg-green-500/10 text-green-700 dark:text-green-400 border-green-200",
-    rejected: "bg-red-500/10 text-red-700 dark:text-red-400 border-red-200",
-    retired: "bg-muted text-muted-foreground border-transparent"
-  };
-  return (
-    <Badge 
-      variant="outline" 
-      className={`${statusColors[statusValue] || statusColors.draft} border-0 capitalize`}
-      data-testid={`badge-status-${statusValue}`}
-    > {statusValue.replace("_", " ")}
-    </Badge> 
-  );
+ const statusValue = status || "active";
+ const isActive = statusValue === "active";
+ return (
+ <Badge 
+ variant="outline" 
+ className={isActive 
+ ? "bg-green-500/10 dark:bg-green-500/20 text-green-700 dark:text-green-400 border-0" 
+ : "bg-muted text-muted-foreground border-0"
+ }
+ data-testid={`badge-status-${statusValue}`}
+ > {statusValue}
+ </Badge> );
 }
 
 function PassedBadge({ passed }: { passed: boolean | null | undefined }) {
-  if (passed === null || passed === undefined) {
-    return <Badge variant="outline" className="border-0 bg-muted text-muted-foreground">Pending</Badge>;
-  }
-  return passed ? (
-    <Badge variant="outline" className="border-0 bg-green-500/10 dark:bg-green-500/20 text-green-700 dark:text-green-400"> <CheckCircle2 className="w-3 h-3 mr-1" /> Passed
-    </Badge> ) : (
-    <Badge variant="outline" className="border-0 bg-red-500/10 dark:bg-red-500/20 text-red-700 dark:text-red-400"> <XCircle className="w-3 h-3 mr-1" /> Failed
-    </Badge> 
-  );
+ if (passed === null || passed === undefined) {
+ return <Badge variant="outline" className="border-0 bg-muted text-muted-foreground">Pending</Badge>;
+ }
+ return passed ? (
+ <Badge variant="outline" className="border-0 bg-green-500/10 dark:bg-green-500/20 text-green-700 dark:text-green-400"> <CheckCircle2 className="w-3 h-3 mr-1" /> Passed
+ </Badge> ) : (
+ <Badge variant="outline" className="border-0 bg-red-500/10 dark:bg-red-500/20 text-red-700 dark:text-red-400"> <XCircle className="w-3 h-3 mr-1" /> Failed
+ </Badge> );
 }
 
 export default function AIGovernance() {
-  const { toast } = useToast();
-  const { user } = useAuth();
-  const [, setLocation] = useLocation();
-  const [selectedSystem, setSelectedSystem] = useState<AiSystem | null>(null);
-  const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
-  const [isAssessmentDialogOpen, setIsAssessmentDialogOpen] = useState(false);
-  const [isBiasTestDialogOpen, setIsBiasTestDialogOpen] = useState(false);
-  const [isDatasetDialogOpen, setIsDatasetDialogOpen] = useState(false);
-  const [isRiskAssessmentDialogOpen, setIsRiskAssessmentDialogOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [riskFilter, setRiskFilter] = useState("all");
+ const { toast } = useToast();
+ const { user } = useAuth();
+ const [, setLocation] = useLocation();
+ const [searchQuery, setSearchQuery] = useState("");
+ const [riskFilter, setRiskFilter] = useState<string>("all");
+ const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
+ const [selectedSystem, setSelectedSystem] = useState<AiSystem | null>(null);
+ const [isAssessmentDialogOpen, setIsAssessmentDialogOpen] = useState(false);
+ const [isBiasTestDialogOpen, setIsBiasTestDialogOpen] = useState(false);
+ const [isDatasetDialogOpen, setIsDatasetDialogOpen] = useState(false);
+ const [isRiskAssessmentDialogOpen, setIsRiskAssessmentDialogOpen] = useState(false);
+ const [complianceChecked, setComplianceChecked] = useState<Record<string, boolean>>({});
 
-  const { data: systems, isLoading: systemsLoading, error: systemsError } = useQuery<AiSystem[]>({
-    queryKey: ["/api/ai-governance/systems"],
-  });
+ const isGovernanceRole = user && ["admin", "compliance_officer", "dpo", "security_architect", "halogate_admin"].includes(user.role);
 
-  const { data: assessments } = useQuery<AiAssessment[]>({
-    queryKey: ["/api/ai-governance/systems", selectedSystem?.id, "assessments"],
-    enabled: !!selectedSystem,
-  });
+ const { data: systems, isLoading: systemsLoading, isError: systemsError } = useQuery<AiSystem[]>({
+ queryKey: ["/api/ai-governance/systems"]});
 
-  const { data: biasTests } = useQuery<BiasTest[]>({
-    queryKey: ["/api/ai-governance/systems", selectedSystem?.id, "bias-tests"],
-    enabled: !!selectedSystem,
-  });
+ const { data: assessments } = useQuery<AiAssessment[]>({
+ queryKey: ["/api/ai-governance/systems", selectedSystem?.id, "assessments"],
+ enabled: !!selectedSystem});
 
-  const { data: datasets } = useQuery<TrainingDataset[]>({
-    queryKey: ["/api/ai-governance/systems", selectedSystem?.id, "datasets"],
-    enabled: !!selectedSystem,
-  });
+ const { data: biasTests } = useQuery<BiasTest[]>({
+ queryKey: ["/api/ai-governance/systems", selectedSystem?.id, "bias-tests"],
+ enabled: !!selectedSystem});
 
-  const { data: riskAssessments } = useQuery<AiRiskAssessment[]>({
-    queryKey: ["/api/ai-governance/systems", selectedSystem?.id, "risk-assessments"],
-    enabled: !!selectedSystem,
-  });
+ const { data: datasets } = useQuery<TrainingDataset[]>({
+ queryKey: ["/api/ai-governance/systems", selectedSystem?.id, "datasets"],
+ enabled: !!selectedSystem});
 
-  const { data: controlMappings } = useQuery<any[]>({
-    queryKey: ["/api/ai-governance/systems", selectedSystem?.id, "control-mappings"],
-    enabled: !!selectedSystem,
-  });
+ const { data: riskAssessments } = useQuery<AiRiskAssessment[]>({
+ queryKey: ["/api/ai-governance/systems", selectedSystem?.id, "risk-assessments"],
+ enabled: !!selectedSystem});
 
-  const isGovernanceRole = user && ["admin", "compliance_officer", "dpo", "security_architect", "halogate_admin"].includes(user.role);
+ const { data: controlMappings } = useQuery<any[]>({
+ queryKey: ["/api/ai-governance/systems", selectedSystem?.id, "control-mappings"],
+ enabled: !!selectedSystem});
 
-  // Persistence Mutations
-  const updateControlMappingMutation = useMutation({
-    mutationFn: async ({ mappingId, updates }: { mappingId?: string; updates: any }) => {
-      if (mappingId) {
-        return apiRequest("PATCH", `/api/ai-governance/control-mappings/${mappingId}`, updates);
-      } else {
-        return apiRequest("POST", `/api/ai-governance/control-mappings`, {
-          ...updates,
-          aiSystemId: selectedSystem?.id
-        });
-      }
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/ai-governance/systems", selectedSystem?.id, "control-mappings"] });
-    }
-  });
+ const updateControlMappingMutation = useMutation({
+   mutationFn: async ({ mappingId, updates }: { mappingId?: string; updates: any }) => {
+     if (mappingId) {
+       return apiRequest("PATCH", `/api/ai-governance/control-mappings/${mappingId}`, updates);
+     } else {
+       return apiRequest("POST", `/api/ai-governance/control-mappings`, {
+         ...updates,
+         aiSystemId: selectedSystem?.id
+       });
+     }
+   },
+   onSuccess: () => {
+     queryClient.invalidateQueries({ queryKey: ["/api/ai-governance/systems", selectedSystem?.id, "control-mappings"] });
+   }
+ });
+
+ const submitForReviewMutation = useMutation({
+   mutationFn: async () => apiRequest("PATCH", `/api/ai-governance/systems/${selectedSystem?.id}/submit`, {}),
+   onSuccess: (updated) => {
+     queryClient.invalidateQueries({ queryKey: ["/api/ai-governance/systems"] });
+     setSelectedSystem(updated);
+     toast({ title: "System Submitted", description: "Governance review has been triggered." });
+   }
+ });
+
+ const approveMutation = useMutation({
+   mutationFn: async (notes: string) => apiRequest("POST", `/api/ai-governance/systems/${selectedSystem?.id}/approve`, { notes }),
+   onSuccess: (updated) => {
+     queryClient.invalidateQueries({ queryKey: ["/api/ai-governance/systems"] });
+     setSelectedSystem(updated);
+     toast({ title: "System Approved", description: "The AI system is now authorized for production." });
+   }
+ });
+
+ const rejectMutation = useMutation({
+   mutationFn: async (notes: string) => apiRequest("POST", `/api/ai-governance/systems/${selectedSystem?.id}/reject`, { notes }),
+   onSuccess: (updated) => {
+     queryClient.invalidateQueries({ queryKey: ["/api/ai-governance/systems"] });
+     setSelectedSystem(updated);
+     toast({ title: "System Rejected", description: "The AI system has been rejected/blocked." });
+   }
+ });
+
+ const createRiskAssessmentMutation = useMutation({
+   mutationFn: async (data: any) => apiRequest("POST", `/api/ai-governance/systems/${selectedSystem?.id}/risk-assessments`, { ...data, aiSystemId: selectedSystem?.id }),
+   onSuccess: () => {
+     queryClient.invalidateQueries({ queryKey: ["/api/ai-governance/systems", selectedSystem?.id, "risk-assessments"] });
+     setIsRiskAssessmentDialogOpen(false);
+     toast({ title: "Risk Assessment Logged", description: "Granular risk metrics have been recorded." });
+   }
+ });
 
   const systemForm = useForm<SystemFormValues>({
-    resolver: zodResolver(systemFormSchema),
-    defaultValues: {
-      name: "",
-      purpose: "",
-      riskCategory: "minimal",
-      aiType: "other",
-      deploymentStatus: "development",
-      vendor: "",
-      isThirdParty: false,
-      humanOversight: true,
-      humanOversightDescription: "",
-      transparencyMeasures: ""
-    }
-  });
+ resolver: zodResolver(systemFormSchema),
+ defaultValues: {
+ name: "",
+ purpose: "",
+ riskCategory: "minimal",
+ aiType: "other",
+ deploymentStatus: "development",
+ vendor: "",
+ isThirdParty: false,
+ humanOversight: true,
+ humanOversightDescription: "",
+ transparencyMeasures: ""}});
 
-  const assessmentForm = useForm<AssessmentFormValues>({
-    resolver: zodResolver(assessmentFormSchema),
-    defaultValues: {
-      assessmentType: "",
-      status: "pending",
-      findings: "",
-      recommendations: ""
-    }
-  });
+ const assessmentForm = useForm<AssessmentFormValues>({
+ resolver: zodResolver(assessmentFormSchema),
+ defaultValues: {
+ assessmentType: "",
+ status: "pending",
+ findings: "",
+ recommendations: ""}});
 
-  const biasTestForm = useForm<BiasTestFormValues>({
-    resolver: zodResolver(biasTestFormSchema),
-    defaultValues: {
-      testName: "",
-      testType: "",
-      protectedAttribute: "",
-      disparityScore: "",
-      passed: undefined,
-      evidence: ""
-    }
-  });
+ const biasTestForm = useForm<BiasTestFormValues>({
+ resolver: zodResolver(biasTestFormSchema),
+ defaultValues: {
+ testName: "",
+ testType: "",
+ protectedAttribute: "",
+ disparityScore: "",
+ passed: undefined,
+ evidence: ""}});
 
-  const datasetForm = useForm<DatasetFormValues>({
-    resolver: zodResolver(datasetFormSchema),
-    defaultValues: {
-      name: "",
-      source: "",
-      size: "",
-      containsPii: false,
-      consentBasis: ""
-    }
-  });
-
-  const riskAssessmentForm = useForm<any>({
-    resolver: zodResolver(insertAiRiskAssessmentSchema),
-    defaultValues: {
-      assessmentDate: new Date().toISOString(),
-      governanceModel: "EU_AI_ACT",
-      riskLevel: "minimal",
-      fundamentalRightsImpact: 0,
-      safetyImpact: 0,
-      discriminationRisk: 0,
-      transparencyCompliance: 0,
-      humanOversightAdequacy: 0,
-      dataGovernanceScore: 0,
-      robustnessScore: 0,
-      status: "pending"
-    }
-  });
+ const datasetForm = useForm<DatasetFormValues>({
+ resolver: zodResolver(datasetFormSchema),
+ defaultValues: {
+ name: "",
+ source: "",
+ size: "",
+ containsPii: false,
+ consentBasis: ""}});
 
  const createSystemMutation = useMutation({
  mutationFn: async (data: SystemFormValues) => {
@@ -433,54 +394,6 @@ export default function AIGovernance() {
  variant: "destructive"});
  }});
 
- // Lifecycle Mutations
- const submitForReviewMutation = useMutation({
-   mutationFn: async () => {
-     return apiRequest("PATCH", `/api/ai-governance/systems/${selectedSystem?.id}/submit`, {});
-   },
-   onSuccess: (updated) => {
-     queryClient.invalidateQueries({ queryKey: ["/api/ai-governance/systems"] });
-     setSelectedSystem(updated);
-     toast({ title: "System Submitted", description: "Governance review has been triggered." });
-   }
- });
-
- const approveMutation = useMutation({
-   mutationFn: async (notes: string) => {
-     return apiRequest("POST", `/api/ai-governance/systems/${selectedSystem?.id}/approve`, { notes });
-   },
-   onSuccess: (updated) => {
-     queryClient.invalidateQueries({ queryKey: ["/api/ai-governance/systems"] });
-     setSelectedSystem(updated);
-     toast({ title: "System Approved", description: "The AI system is now authorized for production." });
-   }
- });
-
- const rejectMutation = useMutation({
-   mutationFn: async (notes: string) => {
-     return apiRequest("POST", `/api/ai-governance/systems/${selectedSystem?.id}/reject`, { notes });
-   },
-   onSuccess: (updated) => {
-     queryClient.invalidateQueries({ queryKey: ["/api/ai-governance/systems"] });
-     setSelectedSystem(updated);
-     toast({ title: "System Rejected", description: "The AI system has been rejected/blocked." });
-   }
- });
-
- const createRiskAssessmentMutation = useMutation({
-   mutationFn: async (data: any) => {
-     return apiRequest("POST", `/api/ai-governance/systems/${selectedSystem?.id}/risk-assessments`, {
-       ...data,
-       aiSystemId: selectedSystem?.id
-     });
-   },
-   onSuccess: () => {
-     queryClient.invalidateQueries({ queryKey: ["/api/ai-governance/systems", selectedSystem?.id, "risk-assessments"] });
-     setIsRiskAssessmentDialogOpen(false);
-     toast({ title: "Risk Assessment Logged", description: "Granular risk metrics have been recorded." });
-   }
- });
-
  const onSubmitSystem = (data: SystemFormValues) => {
  createSystemMutation.mutate(data);
  };
@@ -504,19 +417,12 @@ export default function AIGovernance() {
  return matchesSearch && matchesRisk;
  }) || [];
 
-  const getComplianceProgress = (system: AiSystem, specificMappings?: any[]) => {
-    const requirements = EU_AI_ACT_REQUIREMENTS[system.riskCategory || "minimal"]?.requirements || [];
-    if (requirements.length === 0) return 100;
-    
-    if (specificMappings) {
-      const checkedCount = requirements.filter(req => 
-        specificMappings.some(m => m.controlTitle === req && m.implementationStatus === 'implemented')
-      ).length;
-      return Math.round((checkedCount / requirements.length) * 100);
-    }
-    
-    return 0; // Default if no mappings loaded yet for this system
-  };
+ const getComplianceProgress = (system: AiSystem) => {
+ const requirements = EU_AI_ACT_REQUIREMENTS[system.riskCategory || "minimal"]?.requirements || [];
+ if (requirements.length === 0) return 100;
+ const checkedCount = requirements.filter((_, i) => complianceChecked[`${system.id}-${i}`]).length;
+ return Math.round((checkedCount / requirements.length) * 100);
+ };
 
  if (systemsLoading) {
  return (
@@ -532,29 +438,9 @@ export default function AIGovernance() {
  );
  }
 
-  return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between gap-4 flex-wrap">
-        <div>
-          <h1 className="text-2xl font-semibold" data-testid="text-page-title">AI Governance</h1>
-          <p className="text-muted-foreground">Manage AI systems, risk assessments, and EU AI Act compliance</p>
-        </div>
-        <div className="flex gap-3">
-          <Button 
-            variant="outline" 
-            className="border-indigo-500/30 text-indigo-600 hover:bg-indigo-50"
-            onClick={() => setLocation("/ops/ai-report")}
-          >
-            <ShieldCheck className="w-4 h-4 mr-2" />
-            View Enforcement Report
-          </Button>
-          <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
-            <DialogTrigger asChild>
-              <Button data-testid="button-register-ai-system">
-                <Plus className="w-4 h-4 mr-2" /> Register AI System
-              </Button>
-            </DialogTrigger>
-            <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+ return (
+ <div className="space-y-6"> <div className="flex items-center justify-between gap-4 flex-wrap"> <div> <h1 className="text-2xl font-semibold" data-testid="text-page-title">AI Governance</h1> <p className="text-muted-foreground">Manage AI systems, risk assessments, and EU AI</p> </div> <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}> <DialogTrigger asChild><Button data-testid="button-register-ai-system"> <Plus className="w-4 h-4 mr-2" /> Register AI System
+ </Button></DialogTrigger> <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto"> <DialogHeader> <DialogTitle>Register AI System</DialogTitle> <DialogDescription> Add a new AI system to the governance registry
  </DialogDescription> </DialogHeader> <Form {...systemForm}> <form onSubmit={systemForm.handleSubmit(onSubmitSystem)} className="space-y-4"> <FormField
  control={systemForm.control}
  name="name"
@@ -623,8 +509,8 @@ export default function AIGovernance() {
  </Button> </DialogFooter> </form> </Form> </DialogContent> </Dialog> </div> {/* Dashboard Stats */}
  <div className="grid gap-4 md:grid-cols-4"> <Card> <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 pb-2"> <CardTitle className="text-sm font-medium">Total AI Systems</CardTitle> <Brain className="h-4 w-4 text-muted-foreground" /> </CardHeader> <CardContent> <div className="text-2xl font-bold" data-testid="text-total-systems">{systems?.length || 0}</div> </CardContent> </Card> <Card> <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 pb-2"> <CardTitle className="text-sm font-medium">High Risk Systems</CardTitle> <AlertTriangle className="h-4 w-4 text-red-500" /> </CardHeader> <CardContent> <div className="text-2xl font-bold text-red-600 dark:text-red-400" data-testid="text-high-risk-count"> {systems?.filter(s => s.riskCategory === "high" || s.riskCategory === "unacceptable").length || 0}
  </div> </CardContent> </Card> <Card> <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 pb-2"> <CardTitle className="text-sm font-medium">Assessments Due</CardTitle> <ClipboardCheck className="h-4 w-4 text-orange-500" /> </CardHeader> <CardContent> <div className="text-2xl font-bold text-orange-600 dark:text-orange-400" data-testid="text-assessments-due"> {systems?.filter(s => s.riskCategory === "high" && !assessments?.length).length || 0}
- </div> </CardContent> </Card> <Card className="mt-6"> <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 pb-2"> <CardTitle className="text-sm font-medium">Compliance Score</CardTitle> <Shield className="h-4 w-4 text-green-500" /> </CardHeader> <CardContent> <div className="text-2xl font-bold text-green-600 dark:text-green-400" data-testid="text-compliance-score"> {selectedSystem ? getComplianceProgress(selectedSystem, controlMappings) : 0}%
-  </div> <p className="text-xs text-muted-foreground">Maintained via Forensic Ledger</p> </CardContent> </Card> </div> {/* EU AI Act Risk Classification Pyramid */}
+ </div> </CardContent> </Card> <Card> <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 pb-2"> <CardTitle className="text-sm font-medium">Compliance Score</CardTitle> <Shield className="h-4 w-4 text-green-500" /> </CardHeader> <CardContent> <div className="text-2xl font-bold text-green-600 dark:text-green-400" data-testid="text-compliance-score"> {systems?.length ? Math.round(systems.reduce((acc, s) => acc + getComplianceProgress(s), 0) / systems.length) : 0}%
+ </div> <p className="text-xs text-muted-foreground">Average EU AI Act compliance</p> </CardContent> </Card> </div> {/* EU AI Act Risk Classification Pyramid */}
  <Card> <CardHeader> <CardTitle>EU AI Act Risk Classification</CardTitle> <CardDescription>AI systems are classified into four risk levels under the EU AI Act — each level carries different compliance obligations and documentation requirements</CardDescription> </CardHeader> <CardContent> <div className="flex flex-col items-center gap-2 py-4"> {/* Unacceptable Risk - Prohibited */}
  <div 
  className="w-40 h-16 bg-black dark:bg-zinc-800 rounded-t-lg flex flex-col items-center justify-center text-white cursor-pointer hover:opacity-90 transition-opacity"
@@ -674,137 +560,93 @@ export default function AIGovernance() {
  </CardContent> </Card> <Sheet open={!!selectedSystem} onOpenChange={(open) => !open && setSelectedSystem(null)}> <SheetContent className="w-full sm:max-w-2xl overflow-y-auto"> {selectedSystem && (
  <> <SheetHeader> <SheetTitle className="flex items-center gap-2"> <Brain className="w-5 h-5" /> {selectedSystem.name}
  </SheetTitle> <SheetDescription> AI System Details and Compliance
- </SheetDescription> </SheetHeader> <div className="mt-6 space-y-6"> <div className="grid grid-cols-2 gap-4"> <div> <Label className="text-muted-foreground text-xs">Risk Category</Label> <div className="mt-1"> <RiskCategoryBadge category={selectedSystem.riskCategory || "minimal"} /> </div> </div> <div> <Label className="text-muted-foreground text-xs">Status</Label> <div className="mt-1"> <StatusBadge status={selectedSystem.status} /> </div> </div> <div> <Label className="text-muted-foreground text-xs">Vendor</Label> <p className="mt-1 text-sm">{selectedSystem.vendor || "Internal"}</p> </div> <div> <Label className="text-muted-foreground text-xs">Third Party</Label> <p className="mt-1 text-sm">{selectedSystem.isThirdParty ? "Yes" : "No"}</p> </div> </div> {selectedSystem.purpose && (
+ </SheetDescription> </SheetHeader> <div className="mt-6 space-y-6">
+  {isGovernanceRole && (
+    <div className="p-4 border border-purple-500/20 bg-purple-500/5 rounded-lg space-y-3" data-testid="governance-console">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <ShieldCheck className="h-4 w-4 text-purple-600" />
+          <span className="font-semibold text-sm">Governance Lifecycle Console</span>
+        </div>
+        <Badge variant="outline" className="bg-purple-500/10 text-purple-700 dark:text-purple-400 border-0 text-[10px]">
+          Authority: {user?.role?.replace('_', ' ')}
+        </Badge>
+      </div>
+      
+      {selectedSystem.status === 'testing' || selectedSystem.status === 'development' ? (
+        <div className="flex flex-col gap-2">
+          <p className="text-[10px] text-muted-foreground italic leading-tight">System is in {selectedSystem.status}. Submit for formal certification to authorize production deployment.</p>
+          <Button 
+            size="sm" 
+            className="w-full bg-purple-600 hover:bg-purple-700 text-xs h-8"
+            onClick={() => submitForReviewMutation.mutate()}
+            disabled={submitForReviewMutation.isPending}
+            data-testid="button-submit-review"
+          >
+            {submitForReviewMutation.isPending ? "Submitting..." : "Submit for Governance Review"}
+          </Button>
+        </div>
+      ) : selectedSystem.status === 'pending_review' ? (
+        <div className="grid grid-cols-2 gap-2">
+          <Button 
+            variant="outline" 
+            size="sm"
+            className="border-green-500/50 text-green-600 hover:bg-green-50 text-xs h-8"
+            onClick={() => {
+              const notes = prompt("Enter approval notes (Mila Ledger):");
+              if (notes) approveMutation.mutate(notes);
+            }}
+            disabled={approveMutation.isPending}
+            data-testid="button-approve-system"
+          >
+            Approve System
+          </Button>
+          <Button 
+            variant="outline" 
+            size="sm"
+            className="border-red-500/50 text-red-600 hover:bg-red-50 text-xs h-8"
+            onClick={() => {
+              const notes = prompt("Enter rejection reason (Security Block):");
+              if (notes) rejectMutation.mutate(notes);
+            }}
+            disabled={rejectMutation.isPending}
+            data-testid="button-reject-system"
+          >
+            Reject & Block
+          </Button>
+        </div>
+      ) : selectedSystem.status === 'approved' || selectedSystem.status === 'active' ? (
+        <div className="bg-green-500/10 p-2.5 rounded border border-green-500/20 flex items-center gap-2 text-green-700 text-xs" data-testid="status-certified">
+          <CheckCircle2 className="h-3 w-3" />
+          <span className="font-medium Italics">Certified for Production (Mila Verified)</span>
+        </div>
+      ) : null}
+    </div>
+  )}
+
+  <div className="grid grid-cols-2 gap-4"> <div> <Label className="text-muted-foreground text-xs">Risk Category</Label> <div className="mt-1"> <RiskCategoryBadge category={selectedSystem.riskCategory || "minimal"} /> </div> </div> <div> <Label className="text-muted-foreground text-xs">Status</Label> <div className="mt-1"> <StatusBadge status={selectedSystem.status} /> </div> </div> <div> <Label className="text-muted-foreground text-xs">Vendor</Label> <p className="mt-1 text-sm">{selectedSystem.vendor || "Internal"}</p> </div> <div> <Label className="text-muted-foreground text-xs">Third Party</Label> <p className="mt-1 text-sm">{selectedSystem.isThirdParty ? "Yes" : "No"}</p> </div> </div> {selectedSystem.purpose && (
  <div> <Label className="text-muted-foreground text-xs">Purpose</Label> <p className="mt-1 text-sm">{selectedSystem.purpose}</p> </div> )}
 
  {selectedSystem.humanOversight && (
- <div> <Label className="text-muted-foreground text-xs">Human Oversight</Label> <p className="mt-1 text-sm">{selectedSystem.humanOversightDescription || "Human oversight measures active."}</p> </div> )}
+ <div> <Label className="text-muted-foreground text-xs">Human Oversight</Label> <p className="mt-1 text-sm">{selectedSystem.humanOversight}</p> </div> )}
 
- {/* Governance Lifecycle Console */}
- <Card className="border-primary/20 bg-primary/5">
-   <CardHeader className="py-3">
-     <CardTitle className="text-sm flex items-center gap-2">
-       <Shield className="w-4 h-4 text-primary" /> Governance Lifecycle Console
-     </CardTitle>
-   </CardHeader>
-   <CardContent className="space-y-4 py-3">
-     <div className="flex items-center justify-between">
-       <span className="text-sm">Current State: <StatusBadge status={selectedSystem.status} /></span>
-       {selectedSystem.status === 'draft' || selectedSystem.status === 'rejected' ? (
-         <Button size="sm" onClick={() => submitForReviewMutation.mutate()} disabled={submitForReviewMutation.isPending}>
-           Submit for Review
-         </Button>
-       ) : selectedSystem.status === 'pending_review' && isGovernanceRole ? (
-         <div className="flex gap-2">
-           <Button size="sm" variant="outline" className="text-red-600" onClick={() => {
-             const notes = prompt("Enter rejection notes:");
-             if (notes) rejectMutation.mutate(notes);
-           }}>Reject</Button>
-           <Button size="sm" onClick={() => {
-             const notes = prompt("Enter approval notes (optional):");
-             approveMutation.mutate(notes || "");
-           }}>Approve</Button>
-         </div>
-       ) : (
-         <span className="text-xs text-muted-foreground flex items-center gap-1">
-           <Lock className="w-3 h-3" /> Immutable State
-         </span>
-       )}
-     </div>
-
-     {(selectedSystem.approvedAt || selectedSystem.rejectedAt) && (
-       <div className="mt-2 text-xs text-muted-foreground space-y-1">
-         <p>{selectedSystem.status === 'approved' ? 'Approved' : 'Rejected'} at: {format(new Date(selectedSystem.approvedAt || selectedSystem.rejectedAt!), "PPP")}</p>
-         {selectedSystem.reviewNotes && <p>Reviewer Notes: {selectedSystem.reviewNotes}</p>}
-       </div>
-     )}
-   </CardContent>
- </Card>
-
- <Collapsible defaultOpen> <CollapsibleTrigger className="flex items-center justify-between w-full p-3 bg-muted/50 rounded-md"> <div className="flex items-center gap-2"> <Shield className="w-4 h-4" /> <span className="font-medium">EU AI Act Compliance</span> </div> <div className="flex items-center gap-2"> <span className="text-sm text-muted-foreground"> {getComplianceProgress(selectedSystem, controlMappings)}%
-  </span> <ChevronDown className="w-4 h-4" /> </div></CollapsibleTrigger> <CollapsibleContent className="mt-3 space-y-3"> <Progress value={getComplianceProgress(selectedSystem, controlMappings)} className="h-2" /> <div className="space-y-2"> {EU_AI_ACT_REQUIREMENTS[selectedSystem.riskCategory || "minimal"]?.requirements.map((req, i) => {
-    const existingMapping = controlMappings?.find(m => m.controlTitle === req && m.framework === 'eu-ai-act');
-    const isChecked = existingMapping?.implementationStatus === 'implemented';
-    
-    return (
-      <div key={i} className="flex items-start gap-2"> <Checkbox
-      id={`req-${selectedSystem.id}-${i}`}
-      checked={isChecked}
-      onCheckedChange={(checked) => {
-        updateControlMappingMutation.mutate({
-          mappingId: existingMapping?.id,
-          updates: {
-            framework: 'eu-ai-act',
-            controlId: `EU_AI_${i}`,
-            controlTitle: req,
-            implementationStatus: checked ? 'implemented' : 'not_started'
-          }
-        });
-      }}
-      disabled={updateControlMappingMutation.isPending}
-      data-testid={`checkbox-compliance-${i}`}
-      /> <Label 
-      htmlFor={`req-${selectedSystem.id}-${i}`}
-      className="text-sm font-normal leading-tight cursor-pointer"
-      > {req}
-      </Label> </div>
-    );
-  })}
-   </CollapsibleContent> </Collapsible>
-
- <Collapsible> <CollapsibleTrigger className="flex items-center justify-between w-full p-3 bg-muted/50 rounded-md"> <div className="flex items-center gap-2"> <Shield className="w-4 h-4 text-indigo-500" /> <span className="font-medium">NIST AI RMF Compliance</span> </div> <div className="flex items-center gap-2"> <ChevronDown className="w-4 h-4" /> </div></CollapsibleTrigger> <CollapsibleContent className="mt-3 space-y-3"> <div className="space-y-2"> {NIST_AI_RMF_REQUIREMENTS.map((req, i) => {
-    const existingMapping = controlMappings?.find(m => m.controlTitle === req && m.framework === 'nist-ai-rmf');
-    const isChecked = existingMapping?.implementationStatus === 'implemented';
-    return (
-      <div key={i} className="flex items-start gap-2"> <Checkbox
-      id={`nist-req-${selectedSystem.id}-${i}`}
-      checked={isChecked}
-      onCheckedChange={(checked) => {
-        updateControlMappingMutation.mutate({
-          mappingId: existingMapping?.id,
-          updates: {
-            framework: 'nist-ai-rmf',
-            controlId: `NIST_AI_${i}`,
-            controlTitle: req,
-            implementationStatus: checked ? 'implemented' : 'not_started'
-          }
-        });
-      }}
-      disabled={updateControlMappingMutation.isPending}
-      /> <Label htmlFor={`nist-req-${selectedSystem.id}-${i}`} className="text-sm font-normal leading-tight cursor-pointer">{req}</Label> </div>
-    );
-  })}
-   </div></CollapsibleContent> </Collapsible>
-
- <Collapsible> <CollapsibleTrigger className="flex items-center justify-between w-full p-3 bg-muted/50 rounded-md"> <div className="flex items-center gap-2"> <Shield className="w-4 h-4 text-cyan-500" /> <span className="font-medium">ISO/IEC 42001 Compliance</span> </div> <div className="flex items-center gap-2"> <ChevronDown className="w-4 h-4" /> </div></CollapsibleTrigger> <CollapsibleContent className="mt-3 space-y-3"> <div className="space-y-2"> {ISO_42001_REQUIREMENTS.map((req, i) => {
-    const existingMapping = controlMappings?.find(m => m.controlTitle === req && m.framework === 'iso-42001');
-    const isChecked = existingMapping?.implementationStatus === 'implemented';
-    return (
-      <div key={i} className="flex items-start gap-2"> <Checkbox
-      id={`iso-req-${selectedSystem.id}-${i}`}
-      checked={isChecked}
-      onCheckedChange={(checked) => {
-        updateControlMappingMutation.mutate({
-          mappingId: existingMapping?.id,
-          updates: {
-            framework: 'iso-42001',
-            controlId: `ISO_42001_${i}`,
-            controlTitle: req,
-            implementationStatus: checked ? 'implemented' : 'not_started'
-          }
-        });
-      }}
-      disabled={updateControlMappingMutation.isPending}
-      /> <Label htmlFor={`iso-req-${selectedSystem.id}-${i}`} className="text-sm font-normal leading-tight cursor-pointer">{req}</Label> </div>
-    );
-  })}
-   </div></CollapsibleContent> </Collapsible>
- <Tabs defaultValue="assessments" className="w-full"> <TabsList className="w-full"> <TabsTrigger value="assessments" className="flex-1" data-testid="tab-assessments"> <ClipboardCheck className="w-4 h-4 mr-1" /> Assessments </TabsTrigger> <TabsTrigger value="risk-metrics" className="flex-1" data-testid="tab-risk-metrics"> <AlertOctagon className="w-4 h-4 mr-1" /> Risk Metrics </TabsTrigger> <TabsTrigger value="bias-tests" className="flex-1" data-testid="tab-bias-tests"> <AlertTriangle className="w-4 h-4 mr-1" /> Bias Tests </TabsTrigger> <TabsTrigger value="datasets" className="flex-1" data-testid="tab-datasets"> <Database className="w-4 h-4 mr-1" /> Datasets </TabsTrigger> <TabsTrigger value="trail" className="flex-1" data-testid="tab-trail"> <History className="w-4 h-4 mr-1" /> Trail </TabsTrigger> </TabsList> 
-  </TabsList>
-  <TabsContent value="assessments" className="mt-4 space-y-4">
-    <div className="flex justify-end">
-      <Dialog open={isAssessmentDialogOpen} onOpenChange={setIsAssessmentDialogOpen}>
-        <DialogTrigger asChild><Button size="sm" data-testid="button-create-assessment"> <Plus className="w-4 h-4 mr-1" /> Create Assessment
+ <Collapsible defaultOpen> <CollapsibleTrigger className="flex items-center justify-between w-full p-3 bg-muted/50 rounded-md"> <div className="flex items-center gap-2"> <Shield className="w-4 h-4" /> <span className="font-medium">EU AI Act Compliance</span> </div> <div className="flex items-center gap-2"> <span className="text-sm text-muted-foreground"> {getComplianceProgress(selectedSystem)}%
+ </span> <ChevronDown className="w-4 h-4" /> </div></CollapsibleTrigger> <CollapsibleContent className="mt-3 space-y-3"> <Progress value={getComplianceProgress(selectedSystem)} className="h-2" /> <div className="space-y-2"> {EU_AI_ACT_REQUIREMENTS[selectedSystem.riskCategory || "minimal"]?.requirements.map((req, i) => (
+ <div key={i} className="flex items-start gap-2"> <Checkbox
+ id={`req-${selectedSystem.id}-${i}`}
+ checked={complianceChecked[`${selectedSystem.id}-${i}`] || false}
+ onCheckedChange={(checked) => setComplianceChecked(prev => ({
+ ...prev,
+ [`${selectedSystem.id}-${i}`]: !!checked
+ }))
+ }
+ data-testid={`checkbox-compliance-${i}`}
+/> <Label 
+ htmlFor={`req-${selectedSystem.id}-${i}`}
+ className="text-sm font-normal leading-tight cursor-pointer"
+ > {req}
+ </Label> </div> ))}
+ </div> </CollapsibleContent> </Collapsible> <Tabs defaultValue="assessments" className="w-full"> <TabsList className="w-full text-[10px]"> <TabsTrigger value="assessments" className="flex-1" data-testid="tab-assessments"> <ClipboardCheck className="w-3 h-3 mr-1" /> Assessments </TabsTrigger> <TabsTrigger value="risk-metrics" className="flex-1" data-testid="tab-risk-metrics"> <AlertOctagon className="w-3 h-3 mr-1" /> Risk </TabsTrigger> <TabsTrigger value="bias-tests" className="flex-1" data-testid="tab-bias-tests"> <AlertTriangle className="w-3 h-3 mr-1" /> Bias </TabsTrigger> <TabsTrigger value="datasets" className="flex-1" data-testid="tab-datasets"> <Database className="w-3 h-3 mr-1" /> Data </TabsTrigger> <TabsTrigger value="trail" className="flex-1" data-testid="tab-trail"> <History className="w-3 h-3 mr-1" /> Trail </TabsTrigger> </TabsList> <TabsContent value="assessments" className="mt-4 space-y-4"> <div className="flex justify-end"> <Dialog open={isAssessmentDialogOpen} onOpenChange={setIsAssessmentDialogOpen}> <DialogTrigger asChild><Button size="sm" data-testid="button-create-assessment"> <Plus className="w-4 h-4 mr-1" /> Create Assessment
  </Button></DialogTrigger> <DialogContent> <DialogHeader> <DialogTitle>Create Risk Assessment</DialogTitle> <DialogDescription> Add a new risk assessment for {selectedSystem.name}
  </DialogDescription> </DialogHeader> <Form {...assessmentForm}> <form onSubmit={assessmentForm.handleSubmit(onSubmitAssessment)} className="space-y-4"> <FormField
  control={assessmentForm.control}
@@ -845,120 +687,7 @@ export default function AIGovernance() {
  </CardContent> </Card> ))}
  </div> ) : (
  <p className="text-center py-6 text-muted-foreground">No assessments yet</p> )}
- </TabsContent>
-
- <TabsContent value="risk-metrics" className="mt-4 space-y-4">
-   <div className="flex justify-end">
-     <Dialog open={isRiskAssessmentDialogOpen} onOpenChange={setIsRiskAssessmentDialogOpen}>
-       <DialogTrigger asChild>
-         <Button size="sm">
-           <Plus className="w-4 h-4 mr-1" /> New Risk Multi-Point
-         </Button>
-       </DialogTrigger>
-       <DialogContent>
-         <DialogHeader>
-           <DialogTitle>Granular Risk Assessment</DialogTitle>
-           <DialogDescription>EU AI Act specific multi-point assessment</DialogDescription>
-         </DialogHeader>
-         <Form {...riskAssessmentForm}>
-           <form onSubmit={riskAssessmentForm.handleSubmit((data: any) => createRiskAssessmentMutation.mutate(data))} className="space-y-4">
-             <FormField
-               control={riskAssessmentForm.control}
-               name="fundamentalRightsImpact"
-               render={({ field }) => (
-                 <FormItem>
-                   <FormLabel>Fundamental Rights Impact (0-10)</FormLabel>
-                   <FormControl><Input type="number" {...field} onChange={e => field.onChange(parseInt(e.target.value))} /></FormControl>
-                 </FormItem>
-               )}
-             />
-             <FormField
-               control={riskAssessmentForm.control}
-               name="discriminationRisk"
-               render={({ field }) => (
-                 <FormItem>
-                   <FormLabel>Discrimination Risk (0-10)</FormLabel>
-                   <FormControl><Input type="number" {...field} onChange={e => field.onChange(parseInt(e.target.value))} /></FormControl>
-                 </FormItem>
-               )}
-             />
-             <DialogFooter>
-               <Button type="submit">Log Metrics</Button>
-             </DialogFooter>
-           </form>
-         </Form>
-       </DialogContent>
-     </Dialog>
-   </div>
-   <div className="grid grid-cols-1 gap-3">
-     {riskAssessments?.map(ra => (
-       <Card key={ra.id}>
-         <CardContent className="p-4 space-y-2">
-           <div className="flex justify-between items-center text-xs text-muted-foreground">
-              <span>{format(new Date(ra.assessmentDate!), "PP")}</span>
-              <Badge variant="outline">{ra.governanceModel}</Badge>
-           </div>
-           <div className="grid grid-cols-3 gap-2 text-center pt-2">
-             <div><p className="text-lg font-bold">{ra.fundamentalRightsImpact}</p><p className="text-[10px] uppercase">Rights</p></div>
-             <div><p className="text-lg font-bold">{ra.safetyImpact}</p><p className="text-[10px] uppercase">Safety</p></div>
-             <div><p className="text-lg font-bold">{ra.discriminationRisk}</p><p className="text-[10px] uppercase">Bias</p></div>
-           </div>
-         </CardContent>
-       </Card>
-     ))}
-   </div>
- </TabsContent>
-
- <TabsContent value="trail" className="mt-4">
-   <div className="space-y-4">
-     <div className="border rounded-md p-4 bg-muted/30">
-       <h4 className="text-sm font-medium flex items-center gap-2 mb-2"><History className="w-4 h-4" /> Decision Ledger</h4>
-       <div className="space-y-3">
-         {selectedSystem.approvedAt && (
-            <div className="flex gap-3 text-sm">
-               <div className="flex flex-col items-center">
-                  <div className="w-2 h-2 rounded-full bg-green-500 mt-1.5" />
-                  <div className="w-px flex-1 bg-border my-1" />
-               </div>
-               <div>
-                  <p className="font-medium text-green-700 dark:text-green-400">Final Approval Granted</p>
-                  <p className="text-xs text-muted-foreground">{format(new Date(selectedSystem.approvedAt), "PPP p")}</p>
-                  {selectedSystem.reviewNotes && <p className="text-xs mt-1 italic">"{selectedSystem.reviewNotes}"</p>}
-               </div>
-            </div>
-         )}
-         {selectedSystem.status === 'pending_review' && (
-            <div className="flex gap-3 text-sm">
-               <div className="flex flex-col items-center">
-                  <div className="w-2 h-2 rounded-full bg-blue-500 mt-1.5" />
-                  <div className="w-px h-full bg-border my-1" />
-               </div>
-               <div>
-                  <p className="font-medium">Submitted for Review</p>
-                  <p className="text-xs text-muted-foreground">Awaiting Governance Board sign-off</p>
-               </div>
-            </div>
-         )}
-         <div className="flex gap-3 text-sm">
-            <div className="flex flex-col items-center">
-               <div className="w-2 h-2 rounded-full bg-zinc-500 mt-1.5" />
-            </div>
-            <div>
-               <p className="font-medium">System Registered</p>
-               <p className="text-xs text-muted-foreground">{format(new Date(selectedSystem.createdAt!), "PPP p")}</p>
-             </div>
-          </div>
-        </div>
-      </div>
-      <div className="p-4 border border-dashed rounded-md bg-zinc-50 dark:bg-zinc-900/50">
-        <p className="text-xs font-mono break-all text-muted-foreground">
-          <Lock className="inline w-3 h-3 mr-1" /> FORENSIC_ANCHOR_ID: {btoa(selectedSystem.id).substring(0, 32)}...
-        </p>
-      </div>
-    </div>
-  </TabsContent>
-
- <TabsContent value="bias-tests" className="mt-4 space-y-4"> <div className="flex justify-end"> <Dialog open={isBiasTestDialogOpen} onOpenChange={setIsBiasTestDialogOpen}> <DialogTrigger asChild><Button size="sm" data-testid="button-create-bias-test"> <Plus className="w-4 h-4 mr-1" /> Create Bias Test
+ </TabsContent> <TabsContent value="bias-tests" className="mt-4 space-y-4"> <div className="flex justify-end"> <Dialog open={isBiasTestDialogOpen} onOpenChange={setIsBiasTestDialogOpen}> <DialogTrigger asChild><Button size="sm" data-testid="button-create-bias-test"> <Plus className="w-4 h-4 mr-1" /> Create Bias Test
  </Button></DialogTrigger> <DialogContent> <DialogHeader> <DialogTitle>Create Bias Test</DialogTitle> <DialogDescription> Record bias testing results for {selectedSystem.name}
  </DialogDescription> </DialogHeader> <Form {...biasTestForm}> <form onSubmit={biasTestForm.handleSubmit(onSubmitBiasTest)} className="space-y-4"> <FormField
  control={biasTestForm.control}
@@ -1045,7 +774,64 @@ export default function AIGovernance() {
  </TableCell> </TableRow> ))}
  </TableBody> </Table> ) : (
  <p className="text-center py-6 text-muted-foreground">No training datasets registered for this agent</p> )}
- </TabsContent> </Tabs> </div> </> )}
+  </TabsContent>
+
+  <TabsContent value="risk-metrics" className="mt-4 space-y-4">
+    <div className="flex justify-end">
+      <Button 
+        size="sm" 
+        onClick={() => setIsRiskAssessmentDialogOpen(true)}
+        data-testid="button-create-risk-metric"
+      >
+        <Plus className="w-4 h-4 mr-1" /> Add Risk Metric
+      </Button>
+    </div>
+    {riskAssessments && riskAssessments.length > 0 ? (
+      <div className="grid gap-4">
+        {riskAssessments.map((ra) => (
+          <Card key={ra.id} data-testid={`card-risk-${ra.id}`}>
+            <CardContent className="p-4 space-y-3">
+              <div className="flex justify-between items-center text-sm">
+                <span className="font-semibold">{ra.riskType}</span>
+                <Badge variant="outline" className="capitalize">{ra.severity}</Badge>
+              </div>
+              <p className="text-xs text-muted-foreground">{ra.description}</p>
+              <div className="flex justify-between text-[10px] text-muted-foreground">
+                <span>Mitigation: {ra.mitigationStrategy || "None documented"}</span>
+                <span>{ra.status}</span>
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+    ) : (
+      <p className="text-center py-6 text-muted-foreground">No granular risk metrics recorded</p>
+    )}
+  </TabsContent>
+
+  <TabsContent value="trail" className="mt-4 space-y-4">
+    <div className="p-3 bg-purple-500/5 border border-purple-500/20 rounded-md flex items-center gap-2 mb-2">
+      <History className="h-4 w-4 text-purple-600" />
+      <span className="text-sm font-semibold text-purple-700">Mila Forensic Ledger</span>
+    </div>
+    <div className="relative pl-6 space-y-6 before:absolute before:left-2 before:top-2 before:bottom-2 before:w-px before:bg-muted">
+      {[
+        { date: new Date().toISOString(), event: "GOVERNANCE_VIEW", actor: user?.email, details: "Full compliance state accessed" },
+        { date: selectedSystem.updatedAt || selectedSystem.createdAt, event: "SYSTEM_STATE_SYNCHRONIZED", actor: "Mila System", details: "State verified against ledger" }
+      ].map((log, i) => (
+        <div key={i} className="relative text-xs">
+          <div className="absolute -left-[22px] top-1 h-3 w-3 rounded-full bg-purple-500 border-2 border-background" />
+          <div className="font-mono text-[10px] text-muted-foreground">
+            {format(new Date(log.date), "MMM d, HH:mm:ss")}
+          </div>
+          <div className="font-semibold text-purple-700 my-0.5">{log.event}</div>
+          <div className="text-muted-foreground font-mono text-[9px] mb-1">{log.actor}</div>
+          <div className="p-2 border rounded bg-background/50">{log.details}</div>
+        </div>
+      ))}
+    </div>
+  </TabsContent>
+</Tabs> </div> </> )}
  </SheetContent> </Sheet> {/* AI Framework Compliance Hub */}
  <Card className="mt-6"> <CardHeader> <CardTitle className="text-lg flex items-center gap-2"> <Shield className="h-5 w-5 text-purple-500" /> AI Framework Compliance Hub
  </CardTitle> <CardDescription>Reference materials and regulatory resources for understanding and implementing AI governance requirements</CardDescription> </CardHeader> <CardContent> <div className="grid grid-cols-1 md:grid-cols-3 gap-6"> {/* EU AI Act */}

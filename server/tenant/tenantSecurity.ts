@@ -40,7 +40,8 @@ export const tenantContextMiddleware: RequestHandler = async (req, res, next) =>
     }
 
     const userId = user.claims.sub;
-    const dbUser = await storage.getUser(userId);
+    const orgProfileId = user.claims.metadata?.orgProfileId || user.orgProfileId;
+    const dbUser = orgProfileId ? await storage.getUser(userId, orgProfileId) : null;
     
     if (!dbUser) {
       req.tenantContext = undefined;

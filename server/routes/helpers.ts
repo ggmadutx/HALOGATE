@@ -151,12 +151,12 @@ export async function logAuditEvent(
     let userName: string | null = null;
     
     if (userId) {
-      const dbUser = await storage.getUser(userId);
+      const dbUser = orgProfileId ? await storage.getUser(userId, orgProfileId) : null;
       userName = dbUser ? `${dbUser.firstName || ''} ${dbUser.lastName || ''}`.trim() || dbUser.email || null : null;
     }
 
     await storage.createAuditLog({
-      orgProfileId: orgProfileId ? parseInt(orgProfileId, 10) : null,
+      orgProfileId: orgProfileId || null,
       userId: userId || null,
       userName,
       action,

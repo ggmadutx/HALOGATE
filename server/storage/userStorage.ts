@@ -13,15 +13,19 @@ import {
   type UserSession,
 } from "@shared/schema";
 
-export async function getUser(id: string, orgProfileId: string): Promise<User | undefined> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
-  const [user] = await db.select().from(users).where(and(eq(users.id, id), eq(users.orgProfileId, orgProfileId)));
+import { getTenantContext } from "../lib/asyncTenantContext";
+
+export async function getUser(id: string, orgProfileId?: string): Promise<User | undefined> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [user] = await db.select().from(users).where(and(eq(users.id, id), eq(users.orgProfileId, resolvedOrgId)));
   return user;
 }
 
-export async function getUserByEmail(email: string, orgProfileId: string): Promise<User | undefined> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
-  const [user] = await db.select().from(users).where(and(eq(users.email, email), eq(users.orgProfileId, orgProfileId)));
+export async function getUserByEmail(email: string, orgProfileId?: string): Promise<User | undefined> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [user] = await db.select().from(users).where(and(eq(users.email, email), eq(users.orgProfileId, resolvedOrgId)));
   return user;
 }
 
@@ -78,8 +82,9 @@ export async function getUsersByOrgProfile(orgProfileId?: string): Promise<User[
   return db.select().from(users).where(eq(users.orgProfileId, orgProfileId)).orderBy(desc(users.createdAt));
 }
 
-export async function getUserPreferences(userId: string, orgProfileId: string): Promise<UserPreferences | null> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+export async function getUserPreferences(userId: string, orgProfileId?: string): Promise<UserPreferences | null> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [prefs] = await db.select({
     userId: userPreferences.userId,
     theme: userPreferences.theme,
@@ -98,8 +103,9 @@ export async function getUserPreferences(userId: string, orgProfileId: string): 
   return prefs || null;
 }
 
-export async function upsertUserPreferences(userId: string, orgProfileId: string, prefs: Partial<InsertUserPreferences>): Promise<UserPreferences> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+export async function upsertUserPreferences(userId: string, orgProfileId?: string, prefs: Partial<InsertUserPreferences> = {}): Promise<UserPreferences> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
   
   // Verify user ownership
   const [user] = await db.select().from(users).where(and(eq(users.id, userId), eq(users.orgProfileId, orgProfileId)));
@@ -150,8 +156,9 @@ export async function upsertUserPreferences(userId: string, orgProfileId: string
   return result;
 }
 
-export async function updateUser(id: string, orgProfileId: string, data: Partial<User>): Promise<User | undefined> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+export async function updateUser(id: string, orgProfileId?: string, data: Partial<User> = {}): Promise<User | undefined> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [updated] = await db
     .update(users)
     .set({ ...data, updatedAt: new Date() })
@@ -160,8 +167,9 @@ export async function updateUser(id: string, orgProfileId: string, data: Partial
   return updated;
 }
 
-export async function getUserSessions(userId: string, orgProfileId: string): Promise<UserSession[]> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+export async function getUserSessions(userId: string, orgProfileId?: string): Promise<UserSession[]> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
   // Verify user belongs to org via JOIN for defense-in-depth
   return db.select({
     id: userSessions.id,
@@ -185,8 +193,9 @@ export async function getUserSessions(userId: string, orgProfileId: string): Pro
     .orderBy(desc(userSessions.loginAt));
 }
 
-export async function getUserSession(id: string, orgProfileId: string): Promise<UserSession | undefined> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+export async function getUserSession(id: string, orgProfileId?: string): Promise<UserSession | undefined> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [session] = await db.select({
     id: userSessions.id,
     userId: userSessions.userId,
@@ -206,8 +215,9 @@ export async function getUserSession(id: string, orgProfileId: string): Promise<
   return session;
 }
 
-export async function createUserSession(orgProfileId: string, session: InsertUserSession): Promise<UserSession> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+export async function createUserSession(orgProfileId?: string, session: InsertUserSession = { userId: "", ipAddress: "", userAgent: "", expiresAt: new Date() }): Promise<UserSession> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
   
   // Verify user ownership
   const [user] = await db.select().from(users).where(and(eq(users.id, session.userId), eq(users.orgProfileId, orgProfileId)));
@@ -217,8 +227,9 @@ export async function createUserSession(orgProfileId: string, session: InsertUse
   return created;
 }
 
-export async function updateUserSession(id: string, orgProfileId: string, data: Partial<UserSession>): Promise<UserSession | undefined> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+export async function updateUserSession(id: string, orgProfileId?: string, data: Partial<UserSession> = {}): Promise<UserSession | undefined> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
   
   const [existing] = await db.select()
     .from(userSessions)
@@ -231,8 +242,9 @@ export async function updateUserSession(id: string, orgProfileId: string, data: 
   return updated;
 }
 
-export async function terminateSession(id: string, orgProfileId: string, reason: string): Promise<UserSession | undefined> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+export async function terminateSession(id: string, orgProfileId?: string, reason: string = "Terminated"): Promise<UserSession | undefined> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
   
   const [existing] = await db.select()
     .from(userSessions)
@@ -249,8 +261,9 @@ export async function terminateSession(id: string, orgProfileId: string, reason:
   return terminated;
 }
 
-export async function terminateAllOtherSessions(userId: string, orgProfileId: string, currentSessionId: string, reason: string): Promise<number> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+export async function terminateAllOtherSessions(userId: string, orgProfileId?: string, currentSessionId: string = "", reason: string = "Administrative termination"): Promise<number> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
   
   // Verify user ownership
   const [user] = await db.select().from(users).where(and(eq(users.id, userId), eq(users.orgProfileId, orgProfileId)));
@@ -270,8 +283,9 @@ export async function terminateAllOtherSessions(userId: string, orgProfileId: st
   return result.length;
 }
 
-export async function getActiveSessionsCount(userId: string, orgProfileId: string): Promise<number> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+export async function getActiveSessionsCount(userId: string, orgProfileId?: string): Promise<number> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const result = await db.select({ value: count() })
     .from(userSessions)
     .innerJoin(users, eq(userSessions.userId, users.id))

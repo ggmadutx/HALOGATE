@@ -26,8 +26,8 @@ app.get("/api/reports", isAuthenticated, asyncHandler(async (req: Request, res: 
 
   const user = req.user as any;
   const userId = user?.claims?.sub;
-  const dbUser = await storage.getUser(userId);
-  const orgProfileId = dbUser?.orgProfileId;
+  const orgProfileId = user?.claims?.metadata?.orgProfileId || user?.orgProfileId;
+  const dbUser = orgProfileId ? await storage.getUser(userId, orgProfileId) : null;
 
   // Fetch paginated results and total count in parallel
   const [reports, totalCountResult] = await Promise.all([
@@ -544,8 +544,8 @@ app.get("/api/reports/preview", isAuthenticated, async (req: Request, res: Respo
       return res.status(401).json({ error: "User not authenticated" });
     }
 
-    const dbUser = await storage.getUser(userId);
-    const orgProfileId = dbUser?.orgProfileId;
+    const orgProfileId = user?.claims?.metadata?.orgProfileId || user?.orgProfileId;
+    const dbUser = orgProfileId ? await storage.getUser(userId, orgProfileId) : null;
 
     if (!orgProfileId && !req.tenantContext?.isPlatformAdmin) {
       return res.status(403).json({ error: "No organization associated with user" });
@@ -677,7 +677,8 @@ app.get("/api/org-notifications", isAuthenticated, async (req: Request, res: Res
     if (!userId) {
       return res.status(401).json({ error: "Unauthorized" });
     }
-    const dbUser = await storage.getUser(userId);
+    const orgProfileId = user?.claims?.metadata?.orgProfileId || user?.orgProfileId;
+    const dbUser = orgProfileId ? await storage.getUser(userId, orgProfileId) : null;
     if (!dbUser?.orgProfileId) {
       return res.json({ notifications: [], unreadCount: 0 });
     }
@@ -699,7 +700,8 @@ app.get("/api/org-notifications/unread-count", isAuthenticated, async (req: Requ
     if (!userId) {
       return res.status(401).json({ error: "Unauthorized" });
     }
-    const dbUser = await storage.getUser(userId);
+    const orgProfileId = user?.claims?.metadata?.orgProfileId || user?.orgProfileId;
+    const dbUser = orgProfileId ? await storage.getUser(userId, orgProfileId) : null;
     if (!dbUser?.orgProfileId) {
       return res.json({ count: 0 });
     }
@@ -719,7 +721,8 @@ app.post("/api/org-notifications/:id/read", isAuthenticated, async (req: Request
     if (!userId) {
       return res.status(401).json({ error: "Unauthorized" });
     }
-    const dbUser = await storage.getUser(userId);
+    const orgProfileId = user?.claims?.metadata?.orgProfileId || user?.orgProfileId;
+    const dbUser = orgProfileId ? await storage.getUser(userId, orgProfileId) : null;
     if (!dbUser?.orgProfileId) {
       return res.status(400).json({ error: "No org profile found" });
     }
@@ -739,7 +742,8 @@ app.post("/api/org-notifications/mark-all-read", isAuthenticated, async (req: Re
     if (!userId) {
       return res.status(401).json({ error: "Unauthorized" });
     }
-    const dbUser = await storage.getUser(userId);
+    const orgProfileId = user?.claims?.metadata?.orgProfileId || user?.orgProfileId;
+    const dbUser = orgProfileId ? await storage.getUser(userId, orgProfileId) : null;
     if (!dbUser?.orgProfileId) {
       return res.status(400).json({ error: "No org profile found" });
     }
@@ -765,14 +769,14 @@ app.get("/api/cross-portal-notifications", isAuthenticated, async (req: Request,
     }
     
     // SECURITY: Lookup user and require valid identity
-    const dbUser = await storage.getUser(userId);
+    const orgProfileId = user?.claims?.metadata?.orgProfileId || user?.orgProfileId;
+    const dbUser = orgProfileId ? await storage.getUser(userId, orgProfileId) : null;
     if (!dbUser) {
       return res.status(403).json({ error: "User not found in system" });
     }
     
     const userRole = dbUser.role || 'viewer';
     const platformRole = dbUser.platformRole;
-    const orgProfileId = dbUser.orgProfileId;
     
     // SECURITY: Determine allowed audiences based on role - explicit for each role type
     let allowedAudiences: string[] = [];
