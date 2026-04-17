@@ -19,6 +19,7 @@ import {
   BarChart3
 } from "lucide-react";
 import { PageBreadcrumb } from "@/components/navigation/PageBreadcrumb";
+import { CorridorFilter } from "@/components/bridge/CorridorFilter";
 
 interface Gap {
   controlId: string;
@@ -107,6 +108,9 @@ export default function ControlGapAnalysis() {
           <FileText className="w-4 h-4 mr-2" /> Upload Evidence
         </Button>
       </div>
+
+      {/* Corridor relevance filter */}
+      <CorridorFilter className="rounded-lg border border-border" />
 
       {/* Summary cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">

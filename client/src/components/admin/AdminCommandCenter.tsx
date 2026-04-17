@@ -239,24 +239,26 @@ export default function AdminCommandCenter({ children }: AdminCommandCenterProps
         Skip to main content
       </a>
 
-      <header className="sticky top-0 z-50 bg-background/95 backdrop-blur-sm border-b border-border shadow-sm">
-        <div className="flex items-center justify-between px-4 lg:px-6 h-14">
+      {/* Admin Command Header — always dark, Palantir-inspired command center */}
+      <header className="sticky top-0 z-50 dark bg-slate-950 border-b border-slate-800/80 shadow-md">
+        <div className="flex items-center justify-between px-4 lg:px-6 h-12">
           <div className="flex items-center gap-3">
-            <Link href="/halogate-admin" className="flex items-center gap-2">
-              <img src={halogateLogoUrl} className="h-7 w-7 rounded-lg object-cover" alt="Halogate" />
+            <Link href="/halogate-admin" className="flex items-center gap-2.5">
+              <img src={halogateLogoUrl} className="h-7 w-7 rounded-md object-cover" alt="Halogate" />
+              <span className="hidden sm:block text-sm font-semibold text-slate-100 tracking-tight">Admin</span>
             </Link>
           </div>
 
-          <div className="hidden sm:flex flex-1 max-w-md mx-4">
+          <div className="hidden sm:flex flex-1 max-w-sm mx-4">
             <Button
               variant="outline"
-              className="w-full justify-start h-9 px-3 text-sm text-muted-foreground border-border"
+              className="w-full justify-start h-8 px-3 text-sm text-slate-400 border-slate-700 bg-slate-800/50 hover:bg-slate-800 hover:text-slate-200 hover:border-slate-600 transition-colors"
               onClick={openCommandPalette}
               data-testid="button-admin-search"
             >
-              <Search className="h-4 w-4 mr-2" />
+              <Search className="h-3.5 w-3.5 mr-2 shrink-0" />
               <span>Search or command...</span>
-              <kbd className="ml-auto pointer-events-none inline-flex h-5 select-none items-center gap-1 rounded border border-border bg-muted px-1.5 font-mono text-[10px] font-medium text-muted-foreground">
+              <kbd className="ml-auto pointer-events-none inline-flex h-5 select-none items-center gap-1 rounded border border-slate-700 bg-slate-900 px-1.5 font-mono text-[10px] font-medium text-slate-500">
                 ⌘K
               </kbd>
             </Button>
@@ -264,24 +266,24 @@ export default function AdminCommandCenter({ children }: AdminCommandCenterProps
           <Button
             variant="ghost"
             size="icon"
-            className="sm:hidden h-9 w-9"
+            className="sm:hidden h-8 w-8 text-slate-400 hover:text-slate-200 hover:bg-slate-800"
             onClick={openCommandPalette}
             data-testid="button-admin-search-mobile"
           >
             <Search className="h-4 w-4" />
           </Button>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1">
             <AdminContextualHelp />
             <PortalSwitcher variant="header" />
             <ThemeToggle />
             <NotificationBell />
-            <div className="h-6 w-px bg-border mx-1" />
+            <div className="h-5 w-px bg-slate-700 mx-1" />
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" className="h-8 w-8 p-0 rounded-full" data-testid="button-admin-user-menu">
-                  <Avatar className="h-8 w-8 border border-border">
-                    <AvatarFallback className="text-[10px] bg-primary/10 text-primary">
+                <Button variant="ghost" className="h-8 w-8 p-0 rounded-full hover:bg-slate-800" data-testid="button-admin-user-menu">
+                  <Avatar className="h-7 w-7 border border-slate-700">
+                    <AvatarFallback className="text-[10px] bg-slate-800 text-slate-300">
                       {getInitials(user?.firstName, user?.lastName)}
                     </AvatarFallback>
                   </Avatar>
@@ -300,21 +302,21 @@ export default function AdminCommandCenter({ children }: AdminCommandCenterProps
           </div>
         </div>
 
-        <nav className="flex items-center px-4 lg:px-6 border-t border-border bg-background overflow-x-auto hide-scrollbar">
+        {/* Category tab bar — dark band, Palantir-style */}
+        <nav className="flex items-center px-4 lg:px-6 border-t border-slate-800/80 bg-slate-900 overflow-x-auto hide-scrollbar">
           {filteredIntentGroups.map((group) => (
             <button
               key={group.id}
               onClick={() => toggleGroup(group.id)}
               className={cn(
-                "px-4 py-2.5 text-sm font-medium transition-colors whitespace-nowrap relative",
+                "px-3.5 py-2 text-[13px] font-medium transition-colors whitespace-nowrap relative",
                 activeGroup === group.id
-                  ? "text-foreground"
-                  : "text-muted-foreground hover:text-foreground"
+                  ? "text-white"
+                  : "text-slate-400 hover:text-slate-200"
               )}
               data-testid={`nav-group-${group.id}`}
             >
               {group.label}
-              <ChevronDown className="inline h-3 w-3 ml-1" />
               {activeGroup === group.id && (
                 <div className="absolute bottom-0 left-2 right-2 h-0.5 bg-primary rounded-full" />
               )}
@@ -324,9 +326,9 @@ export default function AdminCommandCenter({ children }: AdminCommandCenterProps
       </header>
 
       {criticalStrip.length > 0 && (
-        <div className="flex items-center gap-2 px-4 lg:px-6 py-2 bg-rose-500/5 border-b border-rose-500/20 overflow-x-auto hide-scrollbar">
+        <div className="command-strip bg-rose-500/5 border-b-rose-500/20">
           <span className="text-[10px] font-bold uppercase tracking-widest text-rose-600 dark:text-rose-400 shrink-0 flex items-center gap-1">
-            <AlertTriangle className="h-3 w-3" /> Needs attention
+            <AlertTriangle className="h-3 w-3" /> Action required
           </span>
           <div className="h-3 w-px bg-rose-500/20 shrink-0" />
           {criticalStrip.map((item) => (
@@ -346,7 +348,7 @@ export default function AdminCommandCenter({ children }: AdminCommandCenterProps
       )}
 
       {activeGroup && activeItems.length > 0 && (
-        <div className="flex items-center gap-2 px-4 lg:px-6 py-2 bg-muted/30 border-b border-border overflow-x-auto hide-scrollbar">
+        <div className="command-strip bg-muted/20">
           {activeItems.map((item) => {
             const isActive = isItemActive(item.url);
             const Icon = item.icon;

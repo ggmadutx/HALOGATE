@@ -1,0 +1,518 @@
+{
+  "auditReportVersion": 2,
+  "vulnerabilities": {
+    "@aws-sdk/client-eventbridge": {
+      "name": "@aws-sdk/client-eventbridge",
+      "severity": "high",
+      "isDirect": true,
+      "via": [
+        "@aws-sdk/signature-v4-multi-region"
+      ],
+      "effects": [],
+      "range": "3.894.0 - 3.978.0",
+      "nodes": [
+        "node_modules/@aws-sdk/client-eventbridge"
+      ],
+      "fixAvailable": true
+    },
+    "@aws-sdk/client-kms": {
+      "name": "@aws-sdk/client-kms",
+      "severity": "high",
+      "isDirect": true,
+      "via": [
+        "@aws-sdk/core",
+        "@aws-sdk/credential-provider-node",
+        "@aws-sdk/middleware-user-agent",
+        "@aws-sdk/util-user-agent-node"
+      ],
+      "effects": [],
+      "range": "3.894.0 - 3.972.0",
+      "nodes": [
+        "node_modules/@aws-sdk/client-kms"
+      ],
+      "fixAvailable": true
+    },
+    "@aws-sdk/client-s3": {
+      "name": "@aws-sdk/client-s3",
+      "severity": "high",
+      "isDirect": true,
+      "via": [
+        "@aws-sdk/signature-v4-multi-region"
+      ],
+      "effects": [
+        "@aws-sdk/lib-storage"
+      ],
+      "range": "3.894.0 - 3.978.0",
+      "nodes": [
+        "node_modules/@aws-sdk/client-s3"
+      ],
+      "fixAvailable": true
+    },
+    "@aws-sdk/client-secrets-manager": {
+      "name": "@aws-sdk/client-secrets-manager",
+      "severity": "high",
+      "isDirect": true,
+      "via": [
+        "@aws-sdk/core",
+        "@aws-sdk/credential-provider-node",
+        "@aws-sdk/middleware-user-agent",
+        "@aws-sdk/util-user-agent-node"
+      ],
+      "effects": [],
+      "range": "3.894.0 - 3.972.0",
+      "nodes": [
+        "node_modules/@aws-sdk/client-secrets-manager"
+      ],
+      "fixAvailable": true
+    },
+    "@aws-sdk/client-sesv2": {
+      "name": "@aws-sdk/client-sesv2",
+      "severity": "high",
+      "isDirect": true,
+      "via": [
+        "@aws-sdk/signature-v4-multi-region"
+      ],
+      "effects": [],
+      "range": "3.894.0 - 3.978.0",
+      "nodes": [
+        "node_modules/@aws-sdk/client-sesv2"
+      ],
+      "fixAvailable": true
+    },
+    "@aws-sdk/client-sso": {
+      "name": "@aws-sdk/client-sso",
+      "severity": "high",
+      "isDirect": false,
+      "via": [
+        "@aws-sdk/core",
+        "@aws-sdk/middleware-user-agent",
+        "@aws-sdk/util-user-agent-node"
+      ],
+      "effects": [],
+      "range": "3.894.0 - 3.972.0",
+      "nodes": [
+        "node_modules/@aws-sdk/client-sso"
+      ],
+      "fixAvailable": true
+    },
+    "@aws-sdk/core": {
+      "name": "@aws-sdk/core",
+      "severity": "high",
+      "isDirect": false,
+      "via": [
+        "@aws-sdk/xml-builder"
+      ],
+      "effects": [
+        "@aws-sdk/client-kms",
+        "@aws-sdk/client-secrets-manager",
+        "@aws-sdk/client-sso",
+        "@aws-sdk/credential-provider-env",
+        "@aws-sdk/credential-provider-http",
+        "@aws-sdk/credential-provider-ini",
+        "@aws-sdk/credential-provider-login",
+        "@aws-sdk/credential-provider-process",
+        "@aws-sdk/credential-provider-sso",
+        "@aws-sdk/credential-provider-web-identity",
+        "@aws-sdk/middleware-sdk-s3",
+        "@aws-sdk/middleware-user-agent",
+        "@aws-sdk/nested-clients",
+        "@aws-sdk/token-providers"
+      ],
+      "range": "3.894.0 - 3.972.0",
+      "nodes": [
+        "node_modules/@aws-sdk/core",
+        "node_modules/@aws-sdk/signature-v4-multi-region/node_modules/@aws-sdk/core"
+      ],
+      "fixAvailable": true
+    },
+    "@aws-sdk/credential-provider-env": {
+      "name": "@aws-sdk/credential-provider-env",
+      "severity": "high",
+      "isDirect": false,
+      "via": [
+        "@aws-sdk/core"
+      ],
+      "effects": [],
+      "range": "3.894.0 - 3.972.0",
+      "nodes": [
+        "node_modules/@aws-sdk/credential-provider-env"
+      ],
+      "fixAvailable": true
+    },
+    "@aws-sdk/credential-provider-http": {
+      "name": "@aws-sdk/credential-provider-http",
+      "severity": "high",
+      "isDirect": false,
+      "via": [
+        "@aws-sdk/core"
+      ],
+      "effects": [
+        "@aws-sdk/credential-provider-node"
+      ],
+      "range": "3.894.0 - 3.972.0",
+      "nodes": [
+        "node_modules/@aws-sdk/credential-provider-http"
+      ],
+      "fixAvailable": true
+    },
+    "@aws-sdk/credential-provider-ini": {
+      "name": "@aws-sdk/credential-provider-ini",
+      "severity": "high",
+      "isDirect": false,
+      "via": [
+        "@aws-sdk/core",
+        "@aws-sdk/credential-provider-env",
+        "@aws-sdk/credential-provider-http",
+        "@aws-sdk/credential-provider-login",
+        "@aws-sdk/credential-provider-process",
+        "@aws-sdk/credential-provider-sso",
+        "@aws-sdk/credential-provider-web-identity",
+        "@aws-sdk/nested-clients"
+      ],
+      "effects": [],
+      "range": "3.894.0 - 3.972.0",
+      "nodes": [
+        "node_modules/@aws-sdk/credential-provider-ini"
+      ],
+      "fixAvailable": true
+    },
+    "@aws-sdk/credential-provider-login": {
+      "name": "@aws-sdk/credential-provider-login",
+      "severity": "high",
+      "isDirect": false,
+      "via": [
+        "@aws-sdk/core",
+        "@aws-sdk/nested-clients"
+      ],
+      "effects": [
+        "@aws-sdk/credential-provider-ini"
+      ],
+      "range": "<=3.972.0",
+      "nodes": [
+        "node_modules/@aws-sdk/credential-provider-login"
+      ],
+      "fixAvailable": true
+    },
+    "@aws-sdk/credential-provider-node": {
+      "name": "@aws-sdk/credential-provider-node",
+      "severity": "high",
+      "isDirect": false,
+      "via": [
+        "@aws-sdk/credential-provider-env",
+        "@aws-sdk/credential-provider-http",
+        "@aws-sdk/credential-provider-ini",
+        "@aws-sdk/credential-provider-process",
+        "@aws-sdk/credential-provider-sso",
+        "@aws-sdk/credential-provider-web-identity"
+      ],
+      "effects": [],
+      "range": "3.894.0 - 3.972.0",
+      "nodes": [
+        "node_modules/@aws-sdk/credential-provider-node"
+      ],
+      "fixAvailable": true
+    },
+    "@aws-sdk/credential-provider-process": {
+      "name": "@aws-sdk/credential-provider-process",
+      "severity": "high",
+      "isDirect": false,
+      "via": [
+        "@aws-sdk/core"
+      ],
+      "effects": [],
+      "range": "3.894.0 - 3.972.0",
+      "nodes": [
+        "node_modules/@aws-sdk/credential-provider-process"
+      ],
+      "fixAvailable": true
+    },
+    "@aws-sdk/credential-provider-sso": {
+      "name": "@aws-sdk/credential-provider-sso",
+      "severity": "high",
+      "isDirect": false,
+      "via": [
+        "@aws-sdk/client-sso",
+        "@aws-sdk/core",
+        "@aws-sdk/token-providers"
+      ],
+      "effects": [],
+      "range": "3.894.0 - 3.972.0",
+      "nodes": [
+        "node_modules/@aws-sdk/credential-provider-sso"
+      ],
+      "fixAvailable": true
+    },
+    "@aws-sdk/credential-provider-web-identity": {
+      "name": "@aws-sdk/credential-provider-web-identity",
+      "severity": "high",
+      "isDirect": false,
+      "via": [
+        "@aws-sdk/core",
+        "@aws-sdk/nested-clients"
+      ],
+      "effects": [],
+      "range": "3.894.0 - 3.972.0",
+      "nodes": [
+        "node_modules/@aws-sdk/credential-provider-web-identity"
+      ],
+      "fixAvailable": true
+    },
+    "@aws-sdk/lib-storage": {
+      "name": "@aws-sdk/lib-storage",
+      "severity": "high",
+      "isDirect": true,
+      "via": [
+        "@aws-sdk/client-s3"
+      ],
+      "effects": [],
+      "range": "3.967.0 - 3.978.0",
+      "nodes": [
+        "node_modules/@aws-sdk/lib-storage"
+      ],
+      "fixAvailable": true
+    },
+    "@aws-sdk/middleware-sdk-s3": {
+      "name": "@aws-sdk/middleware-sdk-s3",
+      "severity": "high",
+      "isDirect": false,
+      "via": [
+        "@aws-sdk/core"
+      ],
+      "effects": [
+        "@aws-sdk/signature-v4-multi-region"
+      ],
+      "range": "3.894.0 - 3.972.0",
+      "nodes": [
+        "node_modules/@aws-sdk/signature-v4-multi-region/node_modules/@aws-sdk/middleware-sdk-s3"
+      ],
+      "fixAvailable": true
+    },
+    "@aws-sdk/middleware-user-agent": {
+      "name": "@aws-sdk/middleware-user-agent",
+      "severity": "high",
+      "isDirect": false,
+      "via": [
+        "@aws-sdk/core"
+      ],
+      "effects": [
+        "@aws-sdk/util-user-agent-node"
+      ],
+      "range": "3.894.0 - 3.972.0",
+      "nodes": [
+        "node_modules/@aws-sdk/middleware-user-agent"
+      ],
+      "fixAvailable": true
+    },
+    "@aws-sdk/nested-clients": {
+      "name": "@aws-sdk/nested-clients",
+      "severity": "high",
+      "isDirect": false,
+      "via": [
+        "@aws-sdk/core",
+        "@aws-sdk/middleware-user-agent",
+        "@aws-sdk/util-user-agent-node"
+      ],
+      "effects": [],
+      "range": "3.894.0 - 3.972.0",
+      "nodes": [
+        "node_modules/@aws-sdk/nested-clients"
+      ],
+      "fixAvailable": true
+    },
+    "@aws-sdk/s3-request-presigner": {
+      "name": "@aws-sdk/s3-request-presigner",
+      "severity": "high",
+      "isDirect": true,
+      "via": [
+        "@aws-sdk/signature-v4-multi-region"
+      ],
+      "effects": [],
+      "range": "3.894.0 - 3.978.0",
+      "nodes": [
+        "node_modules/@aws-sdk/s3-request-presigner"
+      ],
+      "fixAvailable": true
+    },
+    "@aws-sdk/signature-v4-multi-region": {
+      "name": "@aws-sdk/signature-v4-multi-region",
+      "severity": "high",
+      "isDirect": false,
+      "via": [
+        "@aws-sdk/middleware-sdk-s3"
+      ],
+      "effects": [
+        "@aws-sdk/client-eventbridge",
+        "@aws-sdk/client-s3",
+        "@aws-sdk/client-sesv2",
+        "@aws-sdk/s3-request-presigner"
+      ],
+      "range": "3.894.0 - 3.972.0",
+      "nodes": [
+        "node_modules/@aws-sdk/signature-v4-multi-region"
+      ],
+      "fixAvailable": true
+    },
+    "@aws-sdk/token-providers": {
+      "name": "@aws-sdk/token-providers",
+      "severity": "high",
+      "isDirect": false,
+      "via": [
+        "@aws-sdk/core",
+        "@aws-sdk/nested-clients"
+      ],
+      "effects": [],
+      "range": "3.894.0 - 3.972.0",
+      "nodes": [
+        "node_modules/@aws-sdk/token-providers"
+      ],
+      "fixAvailable": true
+    },
+    "@aws-sdk/util-user-agent-node": {
+      "name": "@aws-sdk/util-user-agent-node",
+      "severity": "high",
+      "isDirect": false,
+      "via": [
+        "@aws-sdk/middleware-user-agent"
+      ],
+      "effects": [],
+      "range": "3.894.0 - 3.972.0",
+      "nodes": [
+        "node_modules/@aws-sdk/util-user-agent-node"
+      ],
+      "fixAvailable": true
+    },
+    "@aws-sdk/xml-builder": {
+      "name": "@aws-sdk/xml-builder",
+      "severity": "high",
+      "isDirect": false,
+      "via": [
+        "fast-xml-parser"
+      ],
+      "effects": [
+        "@aws-sdk/core"
+      ],
+      "range": "3.894.0 - 3.972.2",
+      "nodes": [
+        "node_modules/@aws-sdk/client-appsync/node_modules/@aws-sdk/xml-builder",
+        "node_modules/@aws-sdk/client-athena/node_modules/@aws-sdk/xml-builder",
+        "node_modules/@aws-sdk/client-bedrock-runtime/node_modules/@aws-sdk/xml-builder",
+        "node_modules/@aws-sdk/client-bedrock/node_modules/@aws-sdk/xml-builder",
+        "node_modules/@aws-sdk/client-cleanrooms/node_modules/@aws-sdk/xml-builder",
+        "node_modules/@aws-sdk/client-cloudfront/node_modules/@aws-sdk/xml-builder",
+        "node_modules/@aws-sdk/client-cloudhsm-v2/node_modules/@aws-sdk/xml-builder",
+        "node_modules/@aws-sdk/client-cloudtrail/node_modules/@aws-sdk/xml-builder",
+        "node_modules/@aws-sdk/client-cognito-identity-provider/node_modules/@aws-sdk/xml-builder",
+        "node_modules/@aws-sdk/client-comprehend/node_modules/@aws-sdk/xml-builder",
+        "node_modules/@aws-sdk/client-config-service/node_modules/@aws-sdk/xml-builder",
+        "node_modules/@aws-sdk/client-docdb/node_modules/@aws-sdk/xml-builder",
+        "node_modules/@aws-sdk/client-ec2/node_modules/@aws-sdk/xml-builder",
+        "node_modules/@aws-sdk/client-eventbridge/node_modules/@aws-sdk/xml-builder",
+        "node_modules/@aws-sdk/client-glue/node_modules/@aws-sdk/xml-builder",
+        "node_modules/@aws-sdk/client-guardduty/node_modules/@aws-sdk/xml-builder",
+        "node_modules/@aws-sdk/client-identitystore/node_modules/@aws-sdk/xml-builder",
+        "node_modules/@aws-sdk/client-inspector2/node_modules/@aws-sdk/xml-builder",
+        "node_modules/@aws-sdk/client-kinesis/node_modules/@aws-sdk/xml-builder",
+        "node_modules/@aws-sdk/client-lambda/node_modules/@aws-sdk/xml-builder",
+        "node_modules/@aws-sdk/client-macie2/node_modules/@aws-sdk/xml-builder",
+        "node_modules/@aws-sdk/client-marketplace-entitlement-service/node_modules/@aws-sdk/xml-builder",
+        "node_modules/@aws-sdk/client-marketplace-metering/node_modules/@aws-sdk/xml-builder",
+        "node_modules/@aws-sdk/client-network-firewall/node_modules/@aws-sdk/xml-builder",
+        "node_modules/@aws-sdk/client-organizations/node_modules/@aws-sdk/xml-builder",
+        "node_modules/@aws-sdk/client-quicksight/node_modules/@aws-sdk/xml-builder",
+        "node_modules/@aws-sdk/client-s3/node_modules/@aws-sdk/xml-builder",
+        "node_modules/@aws-sdk/client-securityhub/node_modules/@aws-sdk/xml-builder",
+        "node_modules/@aws-sdk/client-sesv2/node_modules/@aws-sdk/xml-builder",
+        "node_modules/@aws-sdk/client-sfn/node_modules/@aws-sdk/xml-builder",
+        "node_modules/@aws-sdk/client-sns/node_modules/@aws-sdk/xml-builder",
+        "node_modules/@aws-sdk/client-sqs/node_modules/@aws-sdk/xml-builder",
+        "node_modules/@aws-sdk/client-sso-admin/node_modules/@aws-sdk/xml-builder",
+        "node_modules/@aws-sdk/client-textract/node_modules/@aws-sdk/xml-builder",
+        "node_modules/@aws-sdk/client-wafv2/node_modules/@aws-sdk/xml-builder",
+        "node_modules/@aws-sdk/client-xray/node_modules/@aws-sdk/xml-builder",
+        "node_modules/@aws-sdk/middleware-flexible-checksums/node_modules/@aws-sdk/xml-builder",
+        "node_modules/@aws-sdk/middleware-sdk-s3/node_modules/@aws-sdk/xml-builder",
+        "node_modules/@aws-sdk/signature-v4-multi-region/node_modules/@aws-sdk/xml-builder",
+        "node_modules/@aws-sdk/xml-builder"
+      ],
+      "fixAvailable": true
+    },
+    "fast-xml-parser": {
+      "name": "fast-xml-parser",
+      "severity": "high",
+      "isDirect": false,
+      "via": [
+        {
+          "source": 1112708,
+          "name": "fast-xml-parser",
+          "dependency": "fast-xml-parser",
+          "title": "fast-xml-parser has RangeError DoS Numeric Entities Bug",
+          "url": "https://github.com/advisories/GHSA-37qj-frw5-hhjh",
+          "severity": "high",
+          "cwe": [
+            "CWE-248"
+          ],
+          "cvss": {
+            "score": 7.5,
+            "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+          },
+          "range": ">=4.3.6 <=5.3.3"
+        }
+      ],
+      "effects": [
+        "@aws-sdk/xml-builder"
+      ],
+      "range": "4.3.6 - 5.3.3",
+      "nodes": [
+        "node_modules/fast-xml-parser"
+      ],
+      "fixAvailable": true
+    },
+    "lodash": {
+      "name": "lodash",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        {
+          "source": 1112455,
+          "name": "lodash",
+          "dependency": "lodash",
+          "title": "Lodash has Prototype Pollution Vulnerability in `_.unset` and `_.omit` functions",
+          "url": "https://github.com/advisories/GHSA-xxjr-mmjv-4gpg",
+          "severity": "moderate",
+          "cwe": [
+            "CWE-1321"
+          ],
+          "cvss": {
+            "score": 6.5,
+            "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:L/A:L"
+          },
+          "range": ">=4.0.0 <=4.17.22"
+        }
+      ],
+      "effects": [],
+      "range": "4.0.0 - 4.17.21",
+      "nodes": [
+        "node_modules/lodash"
+      ],
+      "fixAvailable": true
+    }
+  },
+  "metadata": {
+    "vulnerabilities": {
+      "info": 0,
+      "low": 0,
+      "moderate": 1,
+      "high": 25,
+      "critical": 0,
+      "total": 26
+    },
+    "dependencies": {
+      "prod": 1767,
+      "dev": 242,
+      "optional": 160,
+      "peer": 0,
+      "peerOptional": 0,
+      "total": 2130
+    }
+  }
+}

@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { Link } from "wouter";
 import { SidebarProvider, SidebarTrigger, useSidebar } from "@/components/ui/sidebar";
 import { CustomerSidebar } from "@/components/navigation/CustomerSidebar";
+import { ErrorBoundary } from "@/components/ui/ErrorBoundary";
 import { NotificationBell } from "@/components/dashboard/NotificationBell";
 import { PageNavigation } from "@/components/navigation/PageNavigation";
 import { RecentPagesBar } from "@/components/navigation/RecentPagesBar";
@@ -36,9 +37,11 @@ export function MissionControlLayout({ children }: MissionControlLayoutProps) {
   return (
     <SidebarProvider defaultOpen={true} className="h-screen overflow-hidden">
       <SidebarFocusCollapser />
-      <CustomerSidebar onOpenMegaDrawer={() => {}} />
+      <ErrorBoundary fallback={null}>
+        <CustomerSidebar onOpenMegaDrawer={() => {}} />
+      </ErrorBoundary>
       <div className="flex flex-col flex-1 overflow-hidden min-w-0">
-        <header className="sticky top-0 z-40 bg-background/95 backdrop-blur-sm border-b border-border shadow-sm px-3 lg:px-5 h-14 flex items-center justify-between shrink-0">
+        <header className="sticky top-0 z-40 bg-background/95 backdrop-blur-sm border-b border-border px-3 lg:px-5 h-12 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2 min-w-0">
             {!focusMode && (
               <SidebarTrigger

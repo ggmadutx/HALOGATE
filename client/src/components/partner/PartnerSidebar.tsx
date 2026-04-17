@@ -70,27 +70,27 @@ interface NavItem {
 const partnerNavItems: NavItem[] = [
   { id: "dashboard", title: "Dashboard", href: "/partners/portal", icon: LayoutDashboard, category: "Overview" },
 
-  { id: "clients", title: "Verify Client Posture", href: "/partners/clients", icon: Users, category: "MANAGE ECOSYSTEM" },
-  { id: "client-health", title: "Command Client Health", href: "/partners/client-health", icon: ShieldCheck, category: "MANAGE ECOSYSTEM" },
-  { id: "submit-client", title: "Register New Sovereign", href: "/partners/submit-client", icon: UserPlus, category: "MANAGE ECOSYSTEM" },
+  { id: "clients", title: "Client Posture", href: "/partners/clients", icon: Users, category: "Ecosystem" },
+  { id: "client-health", title: "Client Health", href: "/partners/client-health", icon: ShieldCheck, category: "Ecosystem" },
+  { id: "submit-client", title: "Add Client", href: "/partners/submit-client", icon: UserPlus, category: "Ecosystem" },
 
-  { id: "governance", title: "Architect Governance", href: "/partners/governance-builder", icon: Building2, category: "BUILD REVENUE" },
-  { id: "deals", title: "Accelerate Revenue", href: "/partners/deals", icon: TrendingUp, category: "BUILD REVENUE" },
-  { id: "demo-access", title: "Showcase Value", href: "/partners/demo-access", icon: Gauge, category: "BUILD REVENUE" },
-  { id: "managed-services", title: "Deliver Expertise", href: "/partners/managed-services", icon: Briefcase, category: "BUILD REVENUE" },
+  { id: "governance", title: "Governance Builder", href: "/partners/governance-builder", icon: Building2, category: "Revenue" },
+  { id: "deals", title: "Deals", href: "/partners/deals", icon: TrendingUp, category: "Revenue" },
+  { id: "demo-access", title: "Demo Access", href: "/partners/demo-access", icon: Gauge, category: "Revenue" },
+  { id: "managed-services", title: "Managed Services", href: "/partners/managed-services", icon: Briefcase, category: "Revenue" },
 
-  { id: "commissions", title: "Track Rewards", href: "/partners/commissions", icon: DollarSign, category: "OPTIMIZE PROFIT" },
-  { id: "profitability", title: "Analyze Margins", href: "/partners/profitability", icon: BarChart3, category: "OPTIMIZE PROFIT" },
-  { id: "mdf", title: "Leverage MDF", href: "/partners/mdf", icon: Gift, category: "OPTIMIZE PROFIT" },
+  { id: "commissions", title: "Commissions", href: "/partners/commissions", icon: DollarSign, category: "Profitability" },
+  { id: "profitability", title: "Margins", href: "/partners/profitability", icon: BarChart3, category: "Profitability" },
+  { id: "mdf", title: "MDF Budget", href: "/partners/mdf", icon: Gift, category: "Profitability" },
 
-  { id: "command-center", title: "Execute Operations", href: "/partners/command-center", icon: Gauge, category: "DRIVE EXCELLENCE" },
-  { id: "qbr", title: "Verify QBR Success", href: "/partners/qbr", icon: Calendar, category: "DRIVE EXCELLENCE" },
-  { id: "escalations", title: "Resolve Critical Issues", href: "/partners/escalations", icon: FileText, category: "DRIVE EXCELLENCE" },
+  { id: "command-center", title: "Command Center", href: "/partners/command-center", icon: Gauge, category: "Operations" },
+  { id: "qbr", title: "QBR", href: "/partners/qbr", icon: Calendar, category: "Operations" },
+  { id: "escalations", title: "Escalations", href: "/partners/escalations", icon: FileText, category: "Operations" },
 
-  { id: "training", title: "Master Platform Skills", href: "/partners/training", icon: GraduationCap, category: "EMPOWER TEAMS" },
-  { id: "battlecard", title: "Win the Market", href: "/partners/battlecard", icon: Swords, category: "EMPOWER TEAMS" },
-  { id: "tier", title: "Ascend Partnership", href: "/partners/tier", icon: Award, category: "EMPOWER TEAMS" },
-  { id: "onboarding", title: "Verify Readiness", href: "/partners/onboarding", icon: ShieldCheck, category: "EMPOWER TEAMS" },
+  { id: "training", title: "Training", href: "/partners/training", icon: GraduationCap, category: "Team" },
+  { id: "battlecard", title: "Battlecard", href: "/partners/battlecard", icon: Swords, category: "Team" },
+  { id: "tier", title: "Tier Status", href: "/partners/tier", icon: Award, category: "Team" },
+  { id: "onboarding", title: "Readiness", href: "/partners/onboarding", icon: ShieldCheck, category: "Team" },
 
   { id: "resources", title: "Knowledge Base", href: "/partners/resources", icon: BookOpen, category: "RESOURCES" },
   { id: "support", title: "Support", href: "/partners/support", icon: Headphones, category: "RESOURCES" },
@@ -153,8 +153,8 @@ export function PartnerSidebar() {
               <div className="min-w-0 group-data-[collapsible=icon]:hidden">
                 <p className="text-sm font-semibold text-foreground truncate">Partner Business</p>
                 <div className="flex items-center gap-1.5 mt-0.5">
-                  <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 font-semibold border border-indigo-500/20 capitalize">
-                    {currentTier}
+                  <span className="text-[11px] px-2 py-0.5 rounded bg-primary/10 text-primary font-semibold border border-primary/20 capitalize">
+                    {currentTier} Partner
                   </span>
                 </div>
               </div>
@@ -165,7 +165,7 @@ export function PartnerSidebar() {
         <SidebarContent className="flex-1 overflow-y-auto">
           {Object.entries(groupedItems).map(([category, items]) => (
             <SidebarGroup key={category} className="py-1">
-              <SidebarGroupLabel className="px-3 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase group-data-[collapsible=icon]:hidden">
+              <SidebarGroupLabel className="px-2.5 text-[10px] font-medium tracking-widest text-muted-foreground/60 uppercase group-data-[collapsible=icon]:hidden">
                 {category}
               </SidebarGroupLabel>
               <SidebarGroupContent>
@@ -181,10 +181,10 @@ export function PartnerSidebar() {
                           asChild
                           tooltip={item.title}
                           className={cn(
-                            "h-9 px-3 gap-3 rounded-md text-sm font-medium transition-colors",
+                            "h-8 px-2.5 gap-2.5 rounded-md text-sm transition-colors",
                             active
-                              ? "bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 font-semibold"
-                              : "text-foreground/70 hover:text-foreground hover:bg-accent",
+                              ? "bg-primary/8 text-primary font-medium"
+                              : "text-muted-foreground hover:text-foreground hover:bg-accent/60",
                             isGated && "opacity-40 cursor-not-allowed"
                           )}
                           data-testid={`nav-${item.id}`}
@@ -209,12 +209,12 @@ export function PartnerSidebar() {
           <SidebarGroup className="py-2 px-3">
             <button
               onClick={() => setGriotOpen(true)}
-              className="flex items-center gap-3 w-full px-3 py-2 rounded-md text-sm font-medium text-primary/80 hover:text-primary hover:bg-primary/5 transition-colors"
+              className="flex items-center gap-3 w-full px-3 py-2 rounded-md text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-accent/60 transition-colors"
               data-testid="button-griot-trigger"
               aria-label="Open AI Assistant"
             >
               <Bot className="h-4 w-4 shrink-0" />
-              <span className="group-data-[collapsible=icon]:hidden">AI Assistant</span>
+              <span className="group-data-[collapsible=icon]:hidden">Ask Griot</span>
               <div className="ml-auto h-2 w-2 rounded-full bg-primary animate-pulse group-data-[collapsible=icon]:hidden" />
             </button>
           </SidebarGroup>

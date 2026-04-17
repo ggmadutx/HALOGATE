@@ -21,9 +21,45 @@ export default function PartnerClientHealthHub() {
     queryKey: ["/api/reseller/clients"],
   });
 
+  // RAG distribution across book of business
+  const activeCount = clients.filter(c => c.status === "active").length;
+  const amberCount = clients.filter(c => ["provisioning", "approved", "under_review"].includes(c.status)).length;
+  const redCount = clients.filter(c => ["submitted", "rejected", "churned"].includes(c.status)).length;
+
   return (
     <div className="flex flex-col flex-1 min-h-0" data-testid="page-client-health-hub">
-      <Tabs defaultValue="health" className="flex flex-col flex-1">
+      {/* RAG Book Overview — instant posture read across book of business */}
+      <div className="mx-4 lg:mx-6 mt-4 border border-border rounded-lg overflow-hidden bg-card shrink-0" data-testid="client-rag-summary">
+        <div className="px-4 py-2 border-b border-border bg-muted/20">
+          <p className="text-[11px] font-medium text-muted-foreground">Book of Business</p>
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-border">
+          <div className="px-4 py-3">
+            <p className="text-[10px] font-medium tracking-widest text-muted-foreground/60 uppercase mb-1">Total Clients</p>
+            <p className="text-2xl font-bold tabular-nums text-foreground leading-tight">{clientsLoading ? "—" : clients.length}</p>
+            <p className="text-[11px] text-muted-foreground leading-tight">in portfolio</p>
+          </div>
+          <div className="px-4 py-3">
+            <p className="text-[10px] font-medium tracking-widest text-muted-foreground/60 uppercase mb-1">Active</p>
+            <p className="text-2xl font-bold tabular-nums text-emerald-500 leading-tight">{clientsLoading ? "—" : activeCount}</p>
+            <p className="text-[11px] text-muted-foreground leading-tight">live accounts</p>
+          </div>
+          <div className="px-4 py-3">
+            <p className="text-[10px] font-medium tracking-widest text-muted-foreground/60 uppercase mb-1">Onboarding</p>
+            <p className="text-2xl font-bold tabular-nums text-amber-500 leading-tight">{clientsLoading ? "—" : amberCount}</p>
+            <p className="text-[11px] text-muted-foreground leading-tight">in progress</p>
+          </div>
+          <div className="px-4 py-3">
+            <p className="text-[10px] font-medium tracking-widest text-muted-foreground/60 uppercase mb-1">Needs Action</p>
+            <p className={`text-2xl font-bold tabular-nums leading-tight ${redCount > 0 ? "text-rose-500" : "text-muted-foreground"}`}>
+              {clientsLoading ? "—" : redCount}
+            </p>
+            <p className="text-[11px] text-muted-foreground leading-tight">requires attention</p>
+          </div>
+        </div>
+      </div>
+
+      <Tabs defaultValue="health" className="flex flex-col flex-1 mt-0">
         <div
           className="sticky top-0 z-20 bg-background/95 backdrop-blur border-b border-border overflow-x-auto shrink-0"
           style={{ scrollbarWidth: "none" }}

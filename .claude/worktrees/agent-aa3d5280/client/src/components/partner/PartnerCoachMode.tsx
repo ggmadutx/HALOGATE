@@ -1,0 +1,588 @@
+import { useState, useEffect } from "react";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Textarea } from "@/components/ui/textarea";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Progress } from "@/components/ui/progress";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import {
+  Eye,
+  Play,
+  Square,
+  Clock,
+  Building2,
+  Shield,
+  FileText,
+  Users,
+  AlertCircle,
+  CheckCircle2,
+  Activity,
+  Calendar,
+  Lock,
+  History,
+} from "lucide-react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
+import { format, formatDistanceToNow } from "date-fns";
+
+interface Client {
+  id: string;
+  clientCompanyName: string;
+  clientIndustry: string;
+  selectedTier: string;
+  status: string;
+  primaryContactName: string;
+  primaryContactEmail: string;
+}
+
+interface CoachSession {
+  id: string;
+  partnerId: string;
+  orgProfileId: string;
+  startedAt: string;
+  endedAt: string | null;
+  sessionType: "shadow" | "support";
+  notes: string | null;
+  clientName?: string;
+  clientIndustry?: string;
+}
+
+interface DashboardData {
+  client: {
+    id: string;
+    companyName: string;
+    industry: string;
+    tier: string;
+    status: string;
+    primaryContact: {
+      name: string;
+      email: string;
+      title: string | null;
+    };
+  };
+  complianceMetrics: {
+    overallScore: number;
+    policiesCompleted: number;
+    totalPolicies: number;
+    dsarsThisMonth: number;
+    pendingTasks: number;
+    upcomingDeadlines: number;
+  };
+  recentActivity: Array<{
+    id: string;
+    action: string;
+    item: string;
+    timestamp: string;
+  }>;
+  targetRegulations: string[];
+  readOnly: boolean;
+  sessionId: string;
+}
+
+function SessionTimer({ startedAt }: { startedAt: string }) {
+  const [elapsed, setElapsed] = useState("");
+
+  useEffect(() => {
+    const updateElapsed = () => {
+      const start = new Date(startedAt);
+      const now = new Date();
+      const diff = now.getTime() - start.getTime();
+      const hours = Math.floor(diff / (1000 * 60 * 60));
+      const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+      const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+      setElapsed(`${hours.toString().padStart(2, "0")}:${minutes.toString().padStart(2, "0")}:${seconds.toString().padStart(2, "0")}`);
+    };
+
+    updateElapsed();
+    const interval = setInterval(updateElapsed, 1000);
+    return () => clearInterval(interval);
+  }, [startedAt]);
+
+  return (
+    <div className="flex items-center gap-2 text-lg font-mono" data-testid="text-session-timer">
+      <Clock className="h-5 w-5 text-primary" />
+      {elapsed}
+    </div>
+  );
+}
+
+export function PartnerCoachMode() {
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const [selectedClientId, setSelectedClientId] = useState<string>("");
+  const [sessionType, setSessionType] = useState<"shadow" | "support">("shadow");
+  const [endSessionNotes, setEndSessionNotes] = useState("");
+  const [showEndDialog, setShowEndDialog] = useState(false);
+  const [showHistoryTab, setShowHistoryTab] = useState(false);
+
+  const { data: clientsData, isLoading: clientsLoading } = useQuery<{ clients: Client[] }>({
+    queryKey: ["/api/partner/coach/clients"],
+  });
+
+  const { data: activeSessionData, isLoading: activeSessionLoading } = useQuery<{ activeSession: CoachSession | null }>({
+    queryKey: ["/api/partner/coach/active-session"],
+    refetchInterval: 30000,
+  });
+
+  const { data: sessionsData, isLoading: sessionsLoading } = useQuery<{ sessions: CoachSession[]; total: number }>({
+    queryKey: ["/api/partner/coach/sessions"],
+  });
+
+  const { data: dashboardData, isLoading: dashboardLoading } = useQuery<DashboardData>({
+    queryKey: ["/api/partner/coach/client", activeSessionData?.activeSession?.orgProfileId, "dashboard"],
+    enabled: !!activeSessionData?.activeSession,
+  });
+
+  const startSessionMutation = useMutation({
+    mutationFn: async () => {
+      return apiRequest("POST", "/api/partner/coach/start-session", {
+        orgProfileId: selectedClientId,
+        sessionType,
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/partner/coach/active-session"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/partner/coach/sessions"] });
+      toast({
+        title: "Session Started",
+        description: "You are now shadowing the client dashboard.",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Failed to Start Session",
+        description: error.message || "An error occurred",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const endSessionMutation = useMutation({
+    mutationFn: async () => {
+      return apiRequest("POST", "/api/partner/coach/end-session", {
+        sessionId: activeSessionData?.activeSession?.id,
+        notes: endSessionNotes,
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/partner/coach/active-session"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/partner/coach/sessions"] });
+      setEndSessionNotes("");
+      setShowEndDialog(false);
+      toast({
+        title: "Session Ended",
+        description: "Your coaching session has been logged.",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Failed to End Session",
+        description: error.message || "An error occurred",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const clients = clientsData?.clients || [];
+  const activeSession = activeSessionData?.activeSession;
+  const sessions = sessionsData?.sessions || [];
+
+  if (clientsLoading || activeSessionLoading) {
+    return (
+      <div className="space-y-6">
+        <Skeleton className="h-32 w-full" />
+        <Skeleton className="h-64 w-full" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <div>
+          <h2 className="text-2xl font-bold" data-testid="text-coach-mode-title">Partner Coach Mode</h2>
+          <p className="text-muted-foreground">Shadow client dashboards for support and training purposes</p>
+        </div>
+        <div className="flex gap-2">
+          <Button
+            variant={showHistoryTab ? "default" : "outline"}
+            onClick={() => setShowHistoryTab(!showHistoryTab)}
+            data-testid="button-toggle-history"
+          >
+            <History className="h-4 w-4 mr-2" />
+            Session History
+          </Button>
+        </div>
+      </div>
+
+      {activeSession ? (
+        <Card className="border-primary" data-testid="card-active-session">
+          <CardHeader className="flex flex-row items-center justify-between gap-2 pb-2">
+            <div className="flex items-center gap-3">
+              <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center">
+                <Eye className="h-5 w-5 text-primary" />
+              </div>
+              <div>
+                <CardTitle className="flex items-center gap-2">
+                  Active Session
+                  <Badge className="bg-green-500/20 text-green-600" data-testid="badge-session-type">
+                    {activeSession.sessionType === "shadow" ? "Shadowing" : "Support"}
+                  </Badge>
+                </CardTitle>
+                <CardDescription data-testid="text-client-name">
+                  {(activeSession as any).clientName || "Client"}
+                </CardDescription>
+              </div>
+            </div>
+            <div className="flex items-center gap-4">
+              <SessionTimer startedAt={activeSession.startedAt} />
+              <Button
+                variant="destructive"
+                onClick={() => setShowEndDialog(true)}
+                data-testid="button-end-session"
+              >
+                <Square className="h-4 w-4 mr-2" />
+                End Session
+              </Button>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <div className="flex items-center gap-2 mb-4 p-3 bg-amber-500/10 rounded-lg">
+              <Lock className="h-4 w-4 text-amber-600" />
+              <span className="text-sm text-amber-600 font-medium">
+                Read-only access - All actions are logged for audit purposes
+              </span>
+            </div>
+
+            {dashboardLoading ? (
+              <div className="space-y-4">
+                <Skeleton className="h-24 w-full" />
+                <Skeleton className="h-48 w-full" />
+              </div>
+            ) : dashboardData ? (
+              <div className="space-y-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                  <Card data-testid="card-metric-score">
+                    <CardContent className="pt-4">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <p className="text-sm text-muted-foreground">Compliance Score</p>
+                          <p className="text-2xl font-bold text-primary">{dashboardData.complianceMetrics.overallScore}%</p>
+                        </div>
+                        <Shield className="h-8 w-8 text-primary/30" />
+                      </div>
+                      <Progress value={dashboardData.complianceMetrics.overallScore} className="mt-2" />
+                    </CardContent>
+                  </Card>
+
+                  <Card data-testid="card-metric-policies">
+                    <CardContent className="pt-4">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <p className="text-sm text-muted-foreground">Policies</p>
+                          <p className="text-2xl font-bold">
+                            {dashboardData.complianceMetrics.policiesCompleted}/{dashboardData.complianceMetrics.totalPolicies}
+                          </p>
+                        </div>
+                        <FileText className="h-8 w-8 text-muted-foreground/30" />
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  <Card data-testid="card-metric-dsars">
+                    <CardContent className="pt-4">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <p className="text-sm text-muted-foreground">DSARs This Month</p>
+                          <p className="text-2xl font-bold">{dashboardData.complianceMetrics.dsarsThisMonth}</p>
+                        </div>
+                        <Users className="h-8 w-8 text-muted-foreground/30" />
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  <Card data-testid="card-metric-tasks">
+                    <CardContent className="pt-4">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <p className="text-sm text-muted-foreground">Pending Tasks</p>
+                          <p className="text-2xl font-bold">{dashboardData.complianceMetrics.pendingTasks}</p>
+                        </div>
+                        <AlertCircle className="h-8 w-8 text-amber-500/30" />
+                      </div>
+                    </CardContent>
+                  </Card>
+                </div>
+
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                  <Card data-testid="card-client-info">
+                    <CardHeader className="pb-2">
+                      <CardTitle className="text-lg flex items-center gap-2">
+                        <Building2 className="h-5 w-5" />
+                        Client Information
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-3">
+                      <div className="flex justify-between">
+                        <span className="text-muted-foreground">Company</span>
+                        <span className="font-medium">{dashboardData.client.companyName}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-muted-foreground">Industry</span>
+                        <span className="font-medium">{dashboardData.client.industry}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-muted-foreground">Tier</span>
+                        <Badge>{dashboardData.client.tier}</Badge>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-muted-foreground">Primary Contact</span>
+                        <span className="font-medium">{dashboardData.client.primaryContact.name}</span>
+                      </div>
+                      {dashboardData.targetRegulations.length > 0 && (
+                        <div className="pt-2">
+                          <p className="text-sm text-muted-foreground mb-2">Target Regulations</p>
+                          <div className="flex flex-wrap gap-1">
+                            {dashboardData.targetRegulations.map((reg, i) => (
+                              <Badge key={i} variant="outline" className="text-xs">{reg}</Badge>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </CardContent>
+                  </Card>
+
+                  <Card data-testid="card-recent-activity">
+                    <CardHeader className="pb-2">
+                      <CardTitle className="text-lg flex items-center gap-2">
+                        <Activity className="h-5 w-5" />
+                        Recent Activity
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="space-y-3">
+                        {dashboardData.recentActivity.map((activity) => (
+                          <div key={activity.id} className="flex items-start gap-3 p-2 rounded-lg bg-muted/50">
+                            <CheckCircle2 className="h-4 w-4 text-green-500 mt-0.5" />
+                            <div className="flex-1 min-w-0">
+                              <p className="text-sm font-medium truncate">{activity.action}</p>
+                              <p className="text-xs text-muted-foreground truncate">{activity.item}</p>
+                            </div>
+                            <span className="text-xs text-muted-foreground whitespace-nowrap">
+                              {formatDistanceToNow(new Date(activity.timestamp), { addSuffix: true })}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    </CardContent>
+                  </Card>
+                </div>
+              </div>
+            ) : null}
+          </CardContent>
+        </Card>
+      ) : (
+        <Card data-testid="card-start-session">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Eye className="h-5 w-5" />
+              Start Coach Session
+            </CardTitle>
+            <CardDescription>
+              Select a client to shadow their Mission Control dashboard
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {clients.length === 0 ? (
+              <div className="text-center py-8 text-muted-foreground">
+                <Building2 className="h-12 w-12 mx-auto mb-4 opacity-50" />
+                <p>No active clients available to shadow.</p>
+                <p className="text-sm">Clients must have an "active" status to be shadowed.</p>
+              </div>
+            ) : (
+              <>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium">Select Client</label>
+                    <Select value={selectedClientId} onValueChange={setSelectedClientId}>
+                      <SelectTrigger data-testid="select-client">
+                        <SelectValue placeholder="Choose a client..." />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {clients.map((client) => (
+                          <SelectItem key={client.id} value={client.id}>
+                            <div className="flex items-center gap-2">
+                              <Building2 className="h-4 w-4" />
+                              <span>{client.clientCompanyName}</span>
+                              <Badge variant="outline" className="ml-2 text-xs">{client.selectedTier}</Badge>
+                            </div>
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium">Session Type</label>
+                    <Select value={sessionType} onValueChange={(v) => setSessionType(v as "shadow" | "support")}>
+                      <SelectTrigger data-testid="select-session-type">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="shadow">
+                          <div className="flex items-center gap-2">
+                            <Eye className="h-4 w-4" />
+                            <span>Shadow (Observation)</span>
+                          </div>
+                        </SelectItem>
+                        <SelectItem value="support">
+                          <div className="flex items-center gap-2">
+                            <Users className="h-4 w-4" />
+                            <span>Support (Active Assistance)</span>
+                          </div>
+                        </SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+
+                <Button
+                  className="w-full"
+                  disabled={!selectedClientId || startSessionMutation.isPending}
+                  onClick={() => startSessionMutation.mutate()}
+                  data-testid="button-start-session"
+                >
+                  <Play className="h-4 w-4 mr-2" />
+                  {startSessionMutation.isPending ? "Starting..." : "Start Shadow Session"}
+                </Button>
+              </>
+            )}
+          </CardContent>
+        </Card>
+      )}
+
+      {showHistoryTab && (
+        <Card data-testid="card-session-history">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <History className="h-5 w-5" />
+              Session History
+            </CardTitle>
+            <CardDescription>
+              View your past coaching sessions and notes
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            {sessionsLoading ? (
+              <Skeleton className="h-48 w-full" />
+            ) : sessions.length === 0 ? (
+              <div className="text-center py-8 text-muted-foreground">
+                <History className="h-12 w-12 mx-auto mb-4 opacity-50" />
+                <p>No session history yet.</p>
+              </div>
+            ) : (
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Client</TableHead>
+                    <TableHead>Type</TableHead>
+                    <TableHead>Started</TableHead>
+                    <TableHead>Duration</TableHead>
+                    <TableHead>Notes</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {sessions.map((session) => {
+                    const startTime = new Date(session.startedAt);
+                    const endTime = session.endedAt ? new Date(session.endedAt) : null;
+                    const duration = endTime
+                      ? Math.round((endTime.getTime() - startTime.getTime()) / (1000 * 60))
+                      : null;
+
+                    return (
+                      <TableRow key={session.id} data-testid={`row-session-${session.id}`}>
+                        <TableCell className="font-medium">{session.clientName}</TableCell>
+                        <TableCell>
+                          <Badge variant="outline" className="capitalize">
+                            {session.sessionType}
+                          </Badge>
+                        </TableCell>
+                        <TableCell>{format(startTime, "MMM d, yyyy h:mm a")}</TableCell>
+                        <TableCell>
+                          {duration !== null ? (
+                            `${duration} min`
+                          ) : (
+                            <Badge className="bg-green-500/20 text-green-600">Active</Badge>
+                          )}
+                        </TableCell>
+                        <TableCell className="max-w-xs truncate">
+                          {session.notes || "-"}
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
+                </TableBody>
+              </Table>
+            )}
+          </CardContent>
+        </Card>
+      )}
+
+      <AlertDialog open={showEndDialog} onOpenChange={setShowEndDialog}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>End Coaching Session</AlertDialogTitle>
+            <AlertDialogDescription>
+              Please provide notes about this session. Notes are required for audit purposes.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <div className="py-4">
+            <Textarea
+              placeholder="Describe what was covered in this session, any issues addressed, or follow-up items..."
+              value={endSessionNotes}
+              onChange={(e) => setEndSessionNotes(e.target.value)}
+              className="min-h-[120px]"
+              data-testid="input-session-notes"
+            />
+          </div>
+          <AlertDialogFooter>
+            <AlertDialogCancel data-testid="button-cancel-end">Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              disabled={!endSessionNotes.trim() || endSessionMutation.isPending}
+              onClick={() => endSessionMutation.mutate()}
+              data-testid="button-confirm-end"
+            >
+              {endSessionMutation.isPending ? "Ending..." : "End Session"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
+  );
+}

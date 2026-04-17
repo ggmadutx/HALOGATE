@@ -1,10 +1,8 @@
 import { lazyWithRetry as lazy } from "@/lib/lazyWithRetry";
-import { useState } from "react";
 import { useRoute, useLocation } from "wouter";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { FolderOpen, Target, ShieldCheck, Route, ClipboardList, AlertTriangle, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
 
 const EvidenceHub = lazy(() => import("@/pages/audit/EvidenceHub"));
 const AssessmentHub = lazy(() => import("@/pages/compliance/AssessmentHub"));
@@ -15,7 +13,7 @@ const RemediationDashboard = lazy(() => import("@/pages/operations/RemediationDa
 
 export default function AuditReadyWorkspace() {
   const [, setLocation] = useLocation();
-  const [match, params] = useRoute("/audit/:tab?");
+  const [, params] = useRoute("/audit/:tab?");
   const activeTab = params?.tab || "vault";
 
   const handleTabChange = (value: string) => {
@@ -24,53 +22,50 @@ export default function AuditReadyWorkspace() {
 
   return (
     <div className="flex flex-col min-h-screen bg-background">
-      {/* Premium Header */}
-      <div className="px-8 pt-8 pb-6 border-b bg-gradient-to-b from-emerald-500/5 to-transparent">
-        <div className="max-w-[1600px] mx-auto">
-          <Button 
-            variant="ghost" 
-            size="sm" 
-            className="mb-4 -ml-2 text-muted-foreground hover:text-foreground transition-all"
-            onClick={() => setLocation("/dashboard")}
-          >
-            <ArrowLeft className="h-4 w-4 mr-2" />
-            Back to Mission Control
-          </Button>
-          
-          <div className="flex items-center gap-4 mb-6">
-            <div className="h-12 w-12 rounded-2xl bg-emerald-500/10 flex items-center justify-center border border-emerald-500/20 shadow-lg shadow-emerald-500/5">
-              <ShieldCheck className="h-6 w-6 text-emerald-500" />
-            </div>
-            <div>
-              <h1 className="text-3xl font-bold tracking-tight text-foreground">Audit-Ready Workspace</h1>
-              <p className="text-muted-foreground">Relational evidence graph and certification automation engine</p>
+      {/* Evidence Vault — primary trust surface, clean operational header */}
+      <div className="border-b border-border bg-background sticky top-0 z-20">
+        <div className="max-w-[1600px] mx-auto px-4 lg:px-6">
+          <div className="flex items-center justify-between h-12">
+            <div className="flex items-center gap-3 min-w-0">
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-7 w-7 text-muted-foreground hover:text-foreground shrink-0"
+                onClick={() => setLocation("/dashboard")}
+                aria-label="Back to dashboard"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" />
+              </Button>
+              <div className="h-4 w-px bg-border shrink-0" />
+              <ShieldCheck className="h-3.5 w-3.5 text-emerald-500 shrink-0" />
+              <h1 className="text-sm font-semibold text-foreground truncate">Evidence Vault</h1>
             </div>
           </div>
 
           <Tabs value={activeTab} onValueChange={handleTabChange} className="w-full">
-            <TabsList className="bg-muted/50 p-1 border h-12 gap-1 overflow-x-auto no-scrollbar">
-              <TabsTrigger value="vault" className="gap-2 h-10 px-6 data-[state=active]:bg-background data-[state=active]:shadow-sm">
-                <FolderOpen className="h-4 w-4" />
+            <TabsList className="h-auto bg-transparent rounded-none border-0 p-0 min-w-max" style={{ scrollbarWidth: "none" }}>
+              <TabsTrigger value="vault" className="relative flex items-center gap-1.5 px-4 py-3 text-sm font-medium rounded-none border-0 bg-transparent shadow-none text-muted-foreground data-[state=active]:text-foreground data-[state=active]:bg-transparent data-[state=active]:shadow-none after:absolute after:bottom-0 after:left-2 after:right-2 after:h-0.5 after:rounded-full after:bg-primary after:scale-x-0 data-[state=active]:after:scale-x-100 after:transition-transform">
+                <FolderOpen className="h-3.5 w-3.5 shrink-0" />
                 Evidence Vault
               </TabsTrigger>
-              <TabsTrigger value="manager" className="gap-2 h-10 px-6 data-[state=active]:bg-background data-[state=active]:shadow-sm">
-                <Target className="h-4 w-4" />
+              <TabsTrigger value="manager" className="relative flex items-center gap-1.5 px-4 py-3 text-sm font-medium rounded-none border-0 bg-transparent shadow-none text-muted-foreground data-[state=active]:text-foreground data-[state=active]:bg-transparent data-[state=active]:shadow-none after:absolute after:bottom-0 after:left-2 after:right-2 after:h-0.5 after:rounded-full after:bg-primary after:scale-x-0 data-[state=active]:after:scale-x-100 after:transition-transform">
+                <Target className="h-3.5 w-3.5 shrink-0" />
                 Audit Manager
               </TabsTrigger>
-              <TabsTrigger value="risk-controls" className="gap-2 h-10 px-6 data-[state=active]:bg-background data-[state=active]:shadow-sm">
-                <ShieldCheck className="h-4 w-4" />
+              <TabsTrigger value="risk-controls" className="relative flex items-center gap-1.5 px-4 py-3 text-sm font-medium rounded-none border-0 bg-transparent shadow-none text-muted-foreground data-[state=active]:text-foreground data-[state=active]:bg-transparent data-[state=active]:shadow-none after:absolute after:bottom-0 after:left-2 after:right-2 after:h-0.5 after:rounded-full after:bg-primary after:scale-x-0 data-[state=active]:after:scale-x-100 after:transition-transform">
+                <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
                 Controls & Risk
               </TabsTrigger>
-              <TabsTrigger value="journeys" className="gap-2 h-10 px-6 data-[state=active]:bg-background data-[state=active]:shadow-sm">
-                <Route className="h-4 w-4" />
+              <TabsTrigger value="journeys" className="relative flex items-center gap-1.5 px-4 py-3 text-sm font-medium rounded-none border-0 bg-transparent shadow-none text-muted-foreground data-[state=active]:text-foreground data-[state=active]:bg-transparent data-[state=active]:shadow-none after:absolute after:bottom-0 after:left-2 after:right-2 after:h-0.5 after:rounded-full after:bg-primary after:scale-x-0 data-[state=active]:after:scale-x-100 after:transition-transform">
+                <Route className="h-3.5 w-3.5 shrink-0" />
                 Cert Journeys
               </TabsTrigger>
-              <TabsTrigger value="iso" className="gap-2 h-10 px-6 data-[state=active]:bg-background data-[state=active]:shadow-sm">
-                <ClipboardList className="h-4 w-4" />
+              <TabsTrigger value="iso" className="relative flex items-center gap-1.5 px-4 py-3 text-sm font-medium rounded-none border-0 bg-transparent shadow-none text-muted-foreground data-[state=active]:text-foreground data-[state=active]:bg-transparent data-[state=active]:shadow-none after:absolute after:bottom-0 after:left-2 after:right-2 after:h-0.5 after:rounded-full after:bg-primary after:scale-x-0 data-[state=active]:after:scale-x-100 after:transition-transform">
+                <ClipboardList className="h-3.5 w-3.5 shrink-0" />
                 ISO Artifacts
               </TabsTrigger>
-              <TabsTrigger value="remediation" className="gap-2 h-10 px-6 data-[state=active]:bg-background data-[state=active]:shadow-sm">
-                <AlertTriangle className="h-4 w-4" />
+              <TabsTrigger value="remediation" className="relative flex items-center gap-1.5 px-4 py-3 text-sm font-medium rounded-none border-0 bg-transparent shadow-none text-muted-foreground data-[state=active]:text-foreground data-[state=active]:bg-transparent data-[state=active]:shadow-none after:absolute after:bottom-0 after:left-2 after:right-2 after:h-0.5 after:rounded-full after:bg-primary after:scale-x-0 data-[state=active]:after:scale-x-100 after:transition-transform">
+                <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
                 Remediation
               </TabsTrigger>
             </TabsList>

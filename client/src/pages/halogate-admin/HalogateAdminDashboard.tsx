@@ -204,36 +204,84 @@ export default function HalogateAdminDashboard() {
 
   return (
     <div className="space-y-8 pb-12" data-testid="halogate-admin-dashboard">
-      <div className="relative rounded-3xl overflow-hidden p-8 border border-border mesh-gradient animate-premium-in shadow-2xl">
-        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/20 border border-primary/30 text-primary text-[10px] font-bold tracking-widest uppercase mb-2">
-              <Shield className="h-3 w-3" /> Systemic Oversight Active
-            </div>
-            <h1 className="text-4xl font-extrabold tracking-tight text-foreground leading-tight">
-              Platform Command <span className="text-primary">Center</span>
-            </h1>
-            <p className="text-muted-foreground max-w-xl text-lg">
-              SOC 2 Type I audit readiness and cross-border mesh oversight for the Halogate platform.
+      {/* Command Status Bar — Palantir-style dense operational header */}
+      <div className="border border-border rounded-lg overflow-hidden bg-card" data-testid="command-status-bar">
+        <div className="px-4 py-2 border-b border-border bg-muted/20 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <span className="relative flex h-2 w-2 shrink-0">
+              <span className={cn("animate-ping absolute inline-flex h-full w-full rounded-full opacity-75",
+                auditCountdown.urgency === "green" ? "bg-emerald-400" :
+                auditCountdown.urgency === "amber" ? "bg-amber-400" : "bg-rose-400"
+              )} />
+              <span className={cn("relative inline-flex rounded-full h-2 w-2",
+                auditCountdown.urgency === "green" ? "bg-emerald-500" :
+                auditCountdown.urgency === "amber" ? "bg-amber-500" : "bg-rose-500"
+              )} />
+            </span>
+            <span className="text-[11px] font-medium text-foreground">Platform Command</span>
+            <span className="text-[11px] text-muted-foreground/40">·</span>
+            <span className="text-[11px] text-muted-foreground">SOC 2 Type I — In Progress</span>
+          </div>
+          <Link href="/halogate-admin/pre-flight">
+            <Button variant="ghost" size="sm" className="h-6 text-[11px] gap-1 text-muted-foreground hover:text-foreground px-2">
+              Pre-Flight <ArrowUpRight className="h-3 w-3" />
+            </Button>
+          </Link>
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-border">
+          <div className="px-4 py-3" data-testid="status-cell-soc2">
+            <p className="text-[10px] font-medium tracking-widest text-muted-foreground/60 uppercase mb-1">SOC 2 Audit</p>
+            <p className={cn("text-2xl font-bold tabular-nums leading-tight",
+              auditCountdown.urgency === "green" ? "text-emerald-500 dark:text-emerald-400" :
+              auditCountdown.urgency === "amber" ? "text-amber-500 dark:text-amber-400" : "text-rose-500 dark:text-rose-400"
+            )}>
+              {auditCountdown.daysRemaining}
+            </p>
+            <p className="text-[11px] text-muted-foreground leading-tight">days · Sep 15, 2026</p>
+          </div>
+          <div className="px-4 py-3" data-testid="status-cell-preflight">
+            <p className="text-[10px] font-medium tracking-widest text-muted-foreground/60 uppercase mb-1">Pre-Flight</p>
+            <p className={cn("text-2xl font-bold tabular-nums leading-tight",
+              preFlightScore >= 80 ? "text-emerald-500 dark:text-emerald-400" :
+              preFlightScore >= 60 ? "text-amber-500 dark:text-amber-400" : "text-rose-500 dark:text-rose-400"
+            )}>
+              {preFlightLoading ? "—" : `${preFlightScore}%`}
+            </p>
+            <p className="text-[11px] text-muted-foreground leading-tight">
+              {preFlightLoading ? "Loading" : preFlightScore >= 80 ? "Audit ready" : "Needs work"}
             </p>
           </div>
-
-          <div className="flex items-center gap-4">
-            <div className="text-right hidden sm:block">
-              <p className="text-[10px] font-bold text-muted-foreground/50 uppercase tracking-widest">SOC 2 Readiness</p>
-              <p className="text-3xl font-black text-foreground">{weightedTscScore}%</p>
-            </div>
-            <div className="h-16 w-16 rounded-2xl bg-muted/20 border border-border backdrop-blur-xl flex items-center justify-center">
-              <Target className={cn(
-                "h-8 w-8",
-                weightedTscScore >= 80 ? "text-emerald-400" : weightedTscScore >= 50 ? "text-amber-400" : "text-rose-400"
-              )} />
-            </div>
+          <div className="px-4 py-3" data-testid="status-cell-rules">
+            <p className="text-[10px] font-medium tracking-widest text-muted-foreground/60 uppercase mb-1">Rules</p>
+            <p className={cn("text-2xl font-bold tabular-nums leading-tight",
+              rulesCompliance >= 90 ? "text-emerald-500 dark:text-emerald-400" :
+              rulesCompliance >= 70 ? "text-amber-500 dark:text-amber-400" : "text-rose-500 dark:text-rose-400"
+            )}>
+              {rulesLoading ? "—" : `${rulesCompliance}%`}
+            </p>
+            <p className="text-[11px] text-muted-foreground leading-tight">
+              {mandatoryRulesData?.failed ?? 0} failing
+            </p>
           </div>
-        </div>
-        
-        <div className="mt-8 relative z-10">
-          <GlassyProgress value={weightedTscScore} showValue size="lg" className="max-w-md" />
+          <div className="px-4 py-3" data-testid="status-cell-corridors">
+            <p className="text-[10px] font-medium tracking-widest text-muted-foreground/60 uppercase mb-1">Corridors</p>
+            <p className="text-2xl font-bold tabular-nums text-foreground leading-tight">{BRIDGE_CORRIDORS.length}</p>
+            <p className={cn("text-[11px] leading-tight",
+              corridorStats.redCorridors.length > 0 ? "text-rose-500" : "text-muted-foreground"
+            )}>
+              {corridorStats.redCorridors.length > 0 ? `${corridorStats.redCorridors.length} critical` : "All healthy"}
+            </p>
+          </div>
+          <div className="px-4 py-3" data-testid="status-cell-tsc">
+            <p className="text-[10px] font-medium tracking-widest text-muted-foreground/60 uppercase mb-1">TSC Score</p>
+            <p className={cn("text-2xl font-bold tabular-nums leading-tight",
+              weightedTscScore >= 80 ? "text-emerald-500 dark:text-emerald-400" :
+              weightedTscScore >= 60 ? "text-amber-500 dark:text-amber-400" : "text-rose-500 dark:text-rose-400"
+            )}>
+              {weightedTscScore}%
+            </p>
+            <p className="text-[11px] text-muted-foreground leading-tight">Weighted avg</p>
+          </div>
         </div>
       </div>
 

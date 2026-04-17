@@ -33,6 +33,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { format } from "date-fns";
 import { Link } from "wouter";
+import { cn } from "@/lib/utils";
 
 export default function GlobalComplianceHub() {
   const { data: stats, isLoading: statsLoading, isError: statsError } = useQuery({

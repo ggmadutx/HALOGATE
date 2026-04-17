@@ -293,7 +293,13 @@
       "Bash(sed -n '620,720p' /home/runner/workspace/client/src/pages/compliance/PolicyWorkspace.tsx)",
       "Bash(npx --no-install tsc --noEmit)",
       "Bash(bun build *)",
-      "Bash(awk '{print $NF}')"
+      "Bash(awk '{print $NF}')",
+      "Bash(cp /home/runner/workspace/client/src/components/partner/PartnerSidebar.tsx /home/runner/workspace/client/src/components/partner/PartnerSidebar.tsx.bak)",
+      "Bash(cp /home/runner/workspace/client/src/components/partner/PartnerLayout.tsx /home/runner/workspace/client/src/components/partner/PartnerLayout.tsx.bak)",
+      "Bash(node_modules/.bin/tsc --noEmit --skipLibCheck)",
+      "Bash(./.cache/.bun/install/cache/typescript@5.6.3@@@1/bin/tsc --noEmit --skipLibCheck -p client/tsconfig.json)",
+      "Bash(./.cache/.bun/install/cache/typescript@5.6.3@@@1/bin/tsc --noEmit --skipLibCheck)",
+      "Bash(npx vite *)"
     ]
   }
 }

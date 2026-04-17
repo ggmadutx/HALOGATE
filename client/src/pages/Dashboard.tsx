@@ -64,10 +64,10 @@ import {
 } from "@/components/ui/tooltip";
 import { SovereignIntelligenceCenter } from "@/components/dashboard/SovereignIntelligenceCenter";
 import { WorkflowModeActivator } from "@/components/dashboard/WorkflowContextPanel";
-import { MeshHealthWidget } from "@/components/dashboard/MeshHealthWidget";
 import { SovereignHealthPulse } from "@/components/dashboard/SovereignHealthPulse";
 import { AISovereigntyGuardrailWidget } from "@/components/dashboard/AISovereigntyGuardrailWidget";
 import AiGovernanceCard from "@/components/AiGovernanceCard";
+import { ErrorBoundary } from "@/components/ui/ErrorBoundary";
 const priorityLabels: Record<string, string> = {
  high: "High",
  medium: "Medium",
@@ -375,13 +375,19 @@ function ActionItemsCard({
 
   if (items.length === 0) {
     return (
-      <Card data-testid="card-action-items-empty">
-        <CardContent className="flex flex-col items-center justify-center py-10 text-center">
-          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-500/10 mb-3">
-            <CheckCircle2 className="h-5 w-5 text-emerald-500" />
+      <Card data-testid="card-action-items-empty" className="h-full">
+        <CardHeader className="pb-2">
+          <CardTitle className="text-sm font-semibold flex items-center gap-2">
+            <Activity className="w-3.5 h-3.5 text-primary" />
+            Today's Focus
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="flex flex-col items-center justify-center py-8 text-center">
+          <div className="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-500/10 mb-2.5">
+            <CheckCircle2 className="h-4.5 w-4.5 text-emerald-500" />
           </div>
           <p className="text-sm font-medium">All clear</p>
-          <p className="text-xs text-muted-foreground mt-1">No action items right now</p>
+          <p className="text-xs text-muted-foreground mt-0.5">No action items right now</p>
         </CardContent>
       </Card>
     );
@@ -391,59 +397,45 @@ function ActionItemsCard({
   const sorted = [...items].sort((a, b) => priorityOrder[a.priority] - priorityOrder[b.priority]);
 
   return (
-    <Card data-testid="card-action-items">
-      <CardHeader className="pb-3">
+    <Card data-testid="card-action-items" className="h-full">
+      <CardHeader className="pb-2">
         <div className="flex items-center justify-between">
-          <CardTitle className="text-base font-semibold flex items-center gap-2">
-            <Activity className="w-4 h-4 text-primary" />
-            Action Items
+          <CardTitle className="text-sm font-semibold flex items-center gap-2">
+            <Activity className="w-3.5 h-3.5 text-primary" />
+            Today's Focus
           </CardTitle>
-          <Badge variant="secondary" className="tabular-nums">{items.length}</Badge>
+          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-muted text-muted-foreground tabular-nums">{items.length}</span>
         </div>
       </CardHeader>
-      <CardContent className="space-y-1">
+      <CardContent className="space-y-0.5">
         {sorted.slice(0, 6).map((item, index) => {
           const ItemIcon = item.icon;
-          const priorityColors = {
-            high: "border-l-red-500",
-            medium: "border-l-amber-500",
-            low: "border-l-blue-500"
+          const priorityDot = {
+            high: "bg-red-500",
+            medium: "bg-amber-500",
+            low: "bg-blue-400"
           };
           return (
             <Link href={item.href} key={index}>
               <div
-                className={cn(
-                  "flex items-center gap-3 p-3 rounded-lg border-l-2 transition-all group",
-                  priorityColors[item.priority],
-                  item.priority === "high"
-                    ? "bg-red-500/5 dark:bg-red-500/10 hover:bg-red-500/10 dark:hover:bg-red-500/15"
-                    : "hover:bg-accent/50"
-                )}
+                className="flex items-center gap-2.5 px-3 py-2.5 rounded-md hover:bg-accent/60 transition-colors group cursor-pointer"
                 data-testid={`action-item-${index}`}
               >
-                <div className={cn(
-                  "flex items-center justify-center w-8 h-8 rounded-lg shrink-0",
-                  item.priority === "high" ? "bg-red-500/10 text-red-500"
-                    : item.priority === "medium" ? "bg-amber-500/10 text-amber-500"
-                    : "bg-blue-500/10 text-blue-500",
-                  item.isLocked && "bg-muted text-muted-foreground opacity-60"
-                )}>
-                  {item.isLocked ? <Lock className="w-4 h-4" /> : <ItemIcon className="w-4 h-4" />}
-                </div>
+                <span className={cn("h-1.5 w-1.5 rounded-full shrink-0 mt-0.5", priorityDot[item.priority])} />
                 <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-1.5 min-w-0">
                     <p className="text-sm font-medium truncate">{item.title}</p>
                     {item.isAiDraft && (
-                      <Badge variant="outline" className="h-4 p-0 px-1 text-[8px] bg-primary/10 text-primary border-primary/20">
-                        AI Draft
-                      </Badge>
+                      <span className="inline-flex items-center px-1 py-px rounded text-[9px] font-semibold bg-primary/10 text-primary border border-primary/20 shrink-0">
+                        AI
+                      </span>
                     )}
                   </div>
-                  <p className="text-xs text-muted-foreground truncate">
+                  <p className="text-[11px] text-muted-foreground truncate leading-tight">
                     {item.typeLabel ? `${item.typeLabel} · ` : ""}{item.description}
                   </p>
                 </div>
-                <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0 opacity-0 group-hover:opacity-100 transition-opacity" />
+                <ChevronRight className="w-3.5 h-3.5 text-muted-foreground/40 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity" />
               </div>
             </Link>
           );
@@ -688,40 +680,38 @@ function KeyMetrics({ stats, predictiveAlertCount, jurisdictionsActive, framewor
         </Card>
       )}
 
-      <div className={cn(
-        "grid gap-3",
-        activeMetrics.length <= 4 ? "grid-cols-2 sm:grid-cols-4" :
-        activeMetrics.length <= 5 ? "grid-cols-2 sm:grid-cols-3 lg:grid-cols-5" :
-        "grid-cols-2 sm:grid-cols-3 lg:grid-cols-6"
-      )} data-testid="key-metrics">
-        {activeMetrics.map((metric) => {
-          const Icon = metric.icon;
-          const color = metric.getColor(stats, extras);
-          const bgColor = metric.getBgColor(stats, extras);
-          const trend = metric.getTrend?.(stats, extras);
-          return (
-            <Link href={metric.href} key={metric.id}>
-              <Card className="hover:shadow-md hover:border-primary/20 transition-all cursor-pointer group">
-                <CardContent className="p-4">
-                  <div className="flex items-center gap-3">
-                    <div className={cn("flex items-center justify-center w-9 h-9 rounded-lg shrink-0", bgColor)}>
-                      <Icon className={cn("h-4 w-4", color)} />
-                    </div>
-                    <div className="min-w-0">
-                      <p className={cn("text-xl font-bold tabular-nums", color)} data-testid={`metric-${metric.id}`}>
+      {/* Dense metrics strip — Palantir-style signal-first layout */}
+      <div className="border border-border rounded-lg overflow-hidden" data-testid="key-metrics">
+        <div className={cn(
+          "grid divide-x divide-border",
+          activeMetrics.length <= 4 ? "grid-cols-2 sm:grid-cols-4" :
+          activeMetrics.length <= 5 ? "grid-cols-2 sm:grid-cols-5" :
+          "grid-cols-2 sm:grid-cols-3 lg:grid-cols-6"
+        )}>
+          {activeMetrics.map((metric) => {
+            const Icon = metric.icon;
+            const color = metric.getColor(stats, extras);
+            const trend = metric.getTrend?.(stats, extras);
+            return (
+              <Link href={metric.href} key={metric.id}>
+                <div className="px-4 py-3 hover:bg-accent/50 transition-colors cursor-pointer group border-b sm:border-b-0 border-border">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0 flex-1">
+                      <p className={cn("text-xl font-bold tabular-nums leading-tight", color)} data-testid={`metric-${metric.id}`}>
                         {metric.getValue(stats, extras)}
                       </p>
-                      <p className="text-[11px] text-muted-foreground truncate">{metric.label}</p>
+                      <p className="text-[11px] text-muted-foreground truncate mt-0.5 leading-tight">{metric.label}</p>
+                      {trend && (
+                        <p className="text-[10px] text-muted-foreground/60 mt-1 truncate leading-tight">{trend}</p>
+                      )}
                     </div>
+                    <Icon className={cn("h-3.5 w-3.5 shrink-0 mt-0.5 opacity-50", color)} />
                   </div>
-                  {trend && (
-                    <p className="text-[10px] text-muted-foreground mt-2 truncate">{trend}</p>
-                  )}
-                </CardContent>
-              </Card>
-            </Link>
-          );
-        })}
+                </div>
+              </Link>
+            );
+          })}
+        </div>
       </div>
     </div>
   );
@@ -905,6 +895,85 @@ function MicaDeadlineBanner() {
             <p className="text-xs">Review your MiCA readiness status — no actions triggered</p>
           </TooltipContent>
         </Tooltip>
+      </div>
+    </div>
+  );
+}
+
+const CORRIDOR_FLAGS: Record<string, string> = {
+  Africa: "🌍",
+  EU: "🇪🇺",
+  US: "🇺🇸",
+  International: "🌐",
+};
+
+function getCorridorStatus(corridor: (typeof BRIDGE_CORRIDORS_IMPORT)[0]) {
+  const gaps = corridor.criticalGaps ?? [];
+  const critical = gaps.filter(g => g.severity === "critical").length;
+  const high = gaps.filter(g => g.severity === "high").length;
+  if (critical >= 3) {
+    return { status: "red" as const, label: "Blocked", blocker: gaps.find(g => g.severity === "critical")?.gapName ?? null };
+  }
+  if (critical >= 1 || high >= 3) {
+    const top = gaps.find(g => g.severity === "critical") ?? gaps.find(g => g.severity === "high");
+    return { status: "amber" as const, label: "Needs Work", blocker: top?.gapName ?? null };
+  }
+  return { status: "green" as const, label: "On Track", blocker: null };
+}
+
+function CorridorHeroStrip() {
+  const sorted = useMemo(() => {
+    const order = { red: 0, amber: 1, green: 2 };
+    return [...BRIDGE_CORRIDORS_IMPORT]
+      .map(c => ({ ...c, health: getCorridorStatus(c) }))
+      .sort((a, b) => order[a.health.status] - order[b.health.status])
+      .slice(0, 4);
+  }, []);
+
+  return (
+    <div className="border border-border rounded-lg overflow-hidden bg-card" data-testid="corridor-hero-strip">
+      <div className="px-4 py-2 border-b border-border bg-muted/20 flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <Globe className="h-3.5 w-3.5 text-primary" />
+          <p className="text-[11px] font-medium text-muted-foreground">Active Corridors</p>
+          <span className="text-[10px] text-muted-foreground/50 hidden sm:inline">— your market access status</span>
+        </div>
+        <Link href="/cross-border-bridge">
+          <Button variant="ghost" size="sm" className="h-6 text-[11px] gap-1 text-muted-foreground hover:text-foreground px-2">
+            Full mesh <ArrowRight className="h-3 w-3" />
+          </Button>
+        </Link>
+      </div>
+      <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-border">
+        {sorted.map(corridor => {
+          const { status, label, blocker } = corridor.health;
+          const dotClass = status === "red" ? "bg-red-500" : status === "amber" ? "bg-amber-500" : "bg-emerald-500";
+          const textClass = status === "red" ? "text-red-600 dark:text-red-400" : status === "amber" ? "text-amber-600 dark:text-amber-400" : "text-emerald-600 dark:text-emerald-400";
+          return (
+            <Link key={corridor.id} href={`/cross-border-bridge?source=${corridor.sourceRegion}&target=${corridor.targetRegion}`}>
+              <div className="px-4 py-3 hover:bg-accent/50 transition-colors cursor-pointer" data-testid={`corridor-hero-${corridor.id}`}>
+                <div className="flex items-center justify-between mb-1.5">
+                  <div className="flex items-center gap-1">
+                    <span className="text-base leading-none">{CORRIDOR_FLAGS[corridor.sourceRegion]}</span>
+                    <ArrowRight className="h-2.5 w-2.5 text-muted-foreground mx-0.5" />
+                    <span className="text-base leading-none">{CORRIDOR_FLAGS[corridor.targetRegion]}</span>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <span className={cn("h-1.5 w-1.5 rounded-full shrink-0", dotClass)} />
+                    <span className={cn("text-[10px] font-medium", textClass)}>{label}</span>
+                  </div>
+                </div>
+                <p className="text-xs font-medium text-foreground truncate mb-1.5">
+                  {corridor.label.split("→")[0].trim()}
+                </p>
+                <Progress value={corridor.overlapPercent} className="h-1" />
+                <p className={cn("text-[10px] mt-1 truncate leading-tight", blocker ? "text-muted-foreground/70" : "text-emerald-500/80")}>
+                  {blocker ?? `${corridor.overlapPercent}% aligned`}
+                </p>
+              </div>
+            </Link>
+          );
+        })}
       </div>
     </div>
   );
@@ -1136,40 +1205,40 @@ export default function Dashboard() {
 
   if (statsLoading) {
     return (
-      <div className="max-w-6xl mx-auto space-y-4" data-testid="page-dashboard-loading">
-        {/* Header row */}
-        <div className="flex items-center justify-between">
-          <div className="space-y-1.5">
-            <Skeleton className="h-7 w-56" />
-            <Skeleton className="h-4 w-40" />
-          </div>
+      <div className="max-w-[1200px] mx-auto space-y-4" data-testid="page-dashboard-loading">
+        {/* Today header */}
+        <div className="flex items-center justify-between pb-1 border-b border-border">
+          <Skeleton className="h-6 w-48" />
           <div className="flex items-center gap-3">
-            <Skeleton className="h-8 w-20 rounded-full" />
-            <Skeleton className="h-9 w-9 rounded-full" />
+            <Skeleton className="h-6 w-16 rounded-full" />
+            <Skeleton className="h-8 w-8 rounded-full" />
           </div>
         </div>
-        {/* MiCA banner */}
-        <Skeleton className="h-14 w-full rounded-lg" />
-        {/* Signal-first: action items | feed */}
+        {/* Priority queue + health */}
         <div className="grid gap-4 lg:grid-cols-5">
-          <Skeleton className="h-72 lg:col-span-2 rounded-xl" />
-          <Skeleton className="h-72 lg:col-span-3 rounded-xl" />
+          <div className="lg:col-span-2">
+            <Skeleton className="h-64 rounded-xl" />
+          </div>
+          <div className="lg:col-span-3 space-y-3">
+            <Skeleton className="h-24 rounded-xl" />
+            <Skeleton className="h-36 rounded-xl" />
+          </div>
         </div>
-        {/* Intelligence | mission control */}
+        {/* Key metrics row */}
+        <div className="grid gap-3 grid-cols-2 sm:grid-cols-5">
+          {[1, 2, 3, 4, 5].map((i) => <Skeleton key={i} className="h-20 rounded-xl" />)}
+        </div>
+        {/* Feed + intelligence */}
         <div className="grid gap-4 lg:grid-cols-5">
           <Skeleton className="h-64 lg:col-span-3 rounded-xl" />
           <Skeleton className="h-64 lg:col-span-2 rounded-xl" />
-        </div>
-        {/* Key metrics row */}
-        <div className="grid gap-3 grid-cols-2 sm:grid-cols-4">
-          {[1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-24 rounded-xl" />)}
         </div>
       </div>
     );
   }
 
   return (
-    <div className="max-w-6xl mx-auto space-y-5" data-testid="page-dashboard">
+    <div className="max-w-[1200px] mx-auto space-y-4" data-testid="page-dashboard">
       <GuidedTour
         isActive={dashboardTour.isActive}
         currentStep={dashboardTour.currentStep}
@@ -1181,26 +1250,24 @@ export default function Dashboard() {
         onEnd={dashboardTour.endTour}
       />
 
+      {/* Today header — dense, no decorative chrome */}
       <div
-        className="flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+        className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-border"
         data-tour-step="dashboard-overview"
       >
-        <div className="space-y-1 min-w-0">
+        <div className="min-w-0">
           <h1
-            className="text-xl sm:text-2xl font-semibold tracking-tight truncate"
+            className="text-lg font-semibold tracking-tight truncate"
             data-testid="text-welcome-greeting"
           >
             {greeting}
           </h1>
-          <div className="flex items-center gap-3 flex-wrap">
-            <div className="flex items-center gap-1.5 text-muted-foreground">
-              <CalendarDays className="w-3.5 h-3.5 shrink-0" />
-              <p className="text-sm" data-testid="text-current-date">{formattedDate}</p>
-            </div>
+          <div className="flex items-center gap-2.5 flex-wrap mt-0.5">
+            <p className="text-sm text-muted-foreground" data-testid="text-current-date">{formattedDate}</p>
             <StreakCounter days={streakDays} />
           </div>
         </div>
-        <div className="flex items-center gap-3 shrink-0">
+        <div className="flex items-center gap-2 shrink-0">
           <WorkflowModeActivator />
           <ConfidenceBadge lastUpdated={orgProfile?.updatedAt || new Date()} />
           <HealthScoreRing score={healthScore} size={36} compact />
@@ -1210,8 +1277,6 @@ export default function Dashboard() {
           />
         </div>
       </div>
-
-      <MicaDeadlineBanner />
 
       {shouldShowMilestoneNudge && (
         <MilestoneNudge
@@ -1228,28 +1293,29 @@ export default function Dashboard() {
         />
       )}
 
-      {/* Signal-first: action items lead, then live feed alongside */}
-      <div className="grid gap-4 lg:grid-cols-5">
-          <ActionItemsCard 
-            stats={stats} 
-            upcomingDeadlines={upcomingDeadlines} 
+      {/* Corridor Hero — market access status is the primary product question */}
+      <ErrorBoundary fallback={null}>
+        <CorridorHeroStrip />
+      </ErrorBoundary>
+
+      {/* Today's Focus — priority action queue front and centre */}
+      <div className="grid gap-4 lg:grid-cols-5" data-tour-step="dashboard-actions">
+        <div className="lg:col-span-2">
+          <ActionItemsCard
+            stats={stats}
+            upcomingDeadlines={upcomingDeadlines}
             roadmapTasks={roadmapTasks}
           />
-        <div className="lg:col-span-3 space-y-4">
+        </div>
+        <div className="lg:col-span-3 space-y-3">
+          {/* Griot Intelligence brief — structured reasoning, not chat bubble */}
           <AiGovernanceCard />
-          <AutomatedFeedCard />
+          {/* MiCA deadline inline — only shown when relevant */}
+          <MicaDeadlineBanner />
         </div>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-5">
-        <div className="lg:col-span-3">
-          <SovereignIntelligenceCenter />
-        </div>
-        <div className="lg:col-span-2">
-          <MissionControlCard />
-        </div>
-      </div>
-
+      {/* Compliance health at a glance — key metrics strip */}
       <div data-tour-step="dashboard-widgets">
         <KeyMetrics
           stats={stats}
@@ -1260,10 +1326,21 @@ export default function Dashboard() {
         />
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-5" data-tour-step="dashboard-actions">
+      {/* Signal intelligence + mission control */}
+      <div className="grid gap-4 lg:grid-cols-5">
         <div className="lg:col-span-3 space-y-4">
+          <SovereignIntelligenceCenter />
+          <AutomatedFeedCard />
+        </div>
+        <div className="lg:col-span-2 space-y-4">
+          <MissionControlCard />
           <SmartRecommendations />
-          <MeshHealthWidget />
+        </div>
+      </div>
+
+      {/* Health widgets + progress */}
+      <div className="grid gap-4 lg:grid-cols-5">
+        <div className="lg:col-span-3 space-y-4">
           <SovereignHealthPulse />
           <AISovereigntyGuardrailWidget />
         </div>

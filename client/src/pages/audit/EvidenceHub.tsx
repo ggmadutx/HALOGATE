@@ -42,6 +42,7 @@ import { OnChainIncidentCreator } from "@/pages/blockchain/OnChainIncidentCreato
 import { useTabUrl } from "@/hooks/use-tab-url";
 import { ProTip } from "@/components/ui/ProTip";
 import { GlossaryTerm } from "@/components/ui/GlossaryTerm";
+import { CorridorFilter } from "@/components/bridge/CorridorFilter";
 
 const TAB_ALIASES: Record<string, string> = {
   "audit-center": "audit-overview",
@@ -164,6 +165,9 @@ export default function EvidenceHub() {
           Centralized evidence management, <GlossaryTerm termKey="anchor">blockchain anchoring</GlossaryTerm>, and audit workspace
         </p>
       </div>
+
+      {/* Corridor relevance filter — show evidence relevant to the selected corridor */}
+      <CorridorFilter className="-mx-0 rounded-lg border border-border" />
 
       <Tabs value={activeTab} onValueChange={handleTabChange}>
         <TabsList className="flex flex-wrap h-auto gap-1" data-testid="tabs-evidence-hub">

@@ -1,0 +1,7 @@
+-- Add new signature and blockchain timestamp columns to anchoring_certificates table
+ALTER TABLE "anchoring_certificates" ADD COLUMN "signature" text;
+ALTER TABLE "anchoring_certificates" ADD COLUMN "signature_algorithm" varchar(32);
+ALTER TABLE "anchoring_certificates" ADD COLUMN "signing_key_id" varchar(128);
+ALTER TABLE "anchoring_certificates" ADD COLUMN "block_timestamp" timestamp;
+ALTER TABLE "anchoring_certificates" ADD COLUMN "timestamp_source" varchar(32) DEFAULT 'server';
+ALTER TABLE "anchoring_certificates" ADD COLUMN "status" varchar(32) DEFAULT 'confirmed';

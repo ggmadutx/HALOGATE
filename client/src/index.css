@@ -11,36 +11,44 @@
     --card-foreground: 240 10% 3.9%;
     --popover: 0 0% 100%;
     --popover-foreground: 240 10% 3.9%;
-    /* Halogate Indigo — brand primary */
-    --primary: 239 84% 52%;
+    /* Halogate Cyan — brand primary (electric teal from logo) */
+    --primary: 188 90% 38%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 240 4.8% 95.9%;
-    --secondary-foreground: 240 5.9% 10%;
-    --muted: 240 4.8% 95.9%;
-    --muted-foreground: 240 3.8% 46.1%;
-    --accent: 240 4.8% 95.9%;
-    --accent-foreground: 240 5.9% 10%;
+    --secondary: 188 20% 95%;
+    --secondary-foreground: 188 30% 12%;
+    --muted: 188 10% 95%;
+    --muted-foreground: 220 9% 46%;
+    --accent: 188 20% 95%;
+    --accent-foreground: 188 30% 12%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
-    --border: 240 5.9% 90%;
-    --input: 240 5.9% 90%;
-    --ring: 239 84% 52%;
+    --border: 220 13% 89%;
+    --input: 220 13% 89%;
+    --ring: 188 90% 38%;
     --radius: 0.5rem;
 
     /* Halogate Branding tokens */
     --emerald-primary: 160 84% 39%;
-    --indigo-primary: 239 84% 67%;
-    --cyan-primary: 188 86% 53%;
+    --cyan-primary: 188 90% 42%;
+    --indigo-secondary: 239 84% 62%;
 
-    /* Sidebar (light) */
-    --sidebar: 0 0% 100%;
-    --sidebar-foreground: 240 10% 3.9%;
-    --sidebar-primary: 239 84% 52%;
+    /* Chart colors — Recharts data visualization */
+    --chart-1: 188 90% 38%;
+    --chart-2: 160 84% 39%;
+    --chart-3: 239 84% 62%;
+    --chart-4: 45 93% 47%;
+    --chart-5: 0 84% 60%;
+
+    /* Sidebar (light) — slightly cool tint for visual hierarchy vs page background */
+    --sidebar: 188 15% 97%;
+    --sidebar-border: 188 12% 91%;
+    --sidebar-foreground: 220 20% 12%;
+    --sidebar-primary: 188 90% 38%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 4.8% 95.9%;
-    --sidebar-accent-foreground: 240 5.9% 10%;
-    --sidebar-border: 240 5.9% 90%;
-    --sidebar-ring: 239 84% 52%;
+    --sidebar-accent: 188 20% 94%;
+    --sidebar-accent-foreground: 188 30% 12%;
+    --sidebar-border: 188 12% 90%;
+    --sidebar-ring: 188 90% 38%;
 
     /* Obsidian tokens */
     --obsidian-deep: 240 10% 2%;
@@ -56,30 +64,37 @@
     --card-foreground: 0 0% 98%;
     --popover: 240 10% 4%;
     --popover-foreground: 0 0% 98%;
-    /* Halogate Indigo — brand primary (lighter for dark bg) */
-    --primary: 239 84% 67%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 240 3.7% 15.9%;
+    /* Halogate Cyan — brand primary (bright for obsidian dark bg) */
+    --primary: 188 90% 52%;
+    --primary-foreground: 220 20% 6%;
+    --secondary: 220 10% 14%;
     --secondary-foreground: 0 0% 98%;
-    --muted: 240 3.7% 15.9%;
-    --muted-foreground: 240 5% 64.9%;
-    --accent: 240 3.7% 15.9%;
+    --muted: 220 10% 14%;
+    --muted-foreground: 220 8% 62%;
+    --accent: 220 10% 14%;
     --accent-foreground: 0 0% 98%;
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 0% 98%;
-    --border: 240 5% 12%;
-    --input: 240 5.7% 14.1%;
-    --ring: 239 84% 67%;
+    --border: 220 8% 13%;
+    --input: 220 8% 14%;
+    --ring: 188 90% 52%;
+
+    /* Chart colors (dark) */
+    --chart-1: 188 90% 52%;
+    --chart-2: 160 84% 55%;
+    --chart-3: 239 84% 72%;
+    --chart-4: 45 93% 55%;
+    --chart-5: 0 84% 70%;
 
     /* Sidebar (dark) */
-    --sidebar: 240 10% 3%;
-    --sidebar-foreground: 0 0% 98%;
-    --sidebar-primary: 239 84% 67%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 3.7% 15.9%;
-    --sidebar-accent-foreground: 0 0% 98%;
-    --sidebar-border: 240 5% 12%;
-    --sidebar-ring: 239 84% 67%;
+    --sidebar: 220 15% 5%;
+    --sidebar-foreground: 0 0% 92%;
+    --sidebar-primary: 188 90% 52%;
+    --sidebar-primary-foreground: 220 20% 6%;
+    --sidebar-accent: 220 10% 12%;
+    --sidebar-accent-foreground: 0 0% 92%;
+    --sidebar-border: 220 8% 12%;
+    --sidebar-ring: 188 90% 52%;
   }
 
   * {
@@ -170,6 +185,26 @@
 @layer utilities {
   .hide-scrollbar::-webkit-scrollbar { display: none; }
   .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+  /* Phoenix status pill — Linear-inspired tight status indicator */
+  .status-pill {
+    @apply inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium border leading-none;
+  }
+
+  /* Phoenix command strip — dense action bar below section headers */
+  .command-strip {
+    @apply flex items-center gap-1.5 px-4 lg:px-6 py-2 border-b border-border overflow-x-auto hide-scrollbar;
+  }
+
+  /* Phoenix data-row — Palantir-style dense table row */
+  .data-row {
+    @apply flex items-center gap-3 px-4 py-2.5 border-b border-border last:border-0 hover:bg-accent/40 transition-colors;
+  }
+
+  /* Phoenix stat-cell — dense metric cell for status grids */
+  .stat-cell {
+    @apply flex flex-col gap-0.5 px-4 py-3 border-r border-border last:border-0;
+  }
 
   .text-gradient-emerald {
     @apply bg-clip-text text-transparent bg-gradient-to-br from-white via-white to-emerald-500/50;
