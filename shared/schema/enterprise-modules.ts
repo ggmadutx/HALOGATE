@@ -21,7 +21,7 @@ import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 import { nanoid } from "nanoid";
 
-import { aiAssessmentStatusEnum, aiDeploymentStatusEnum, aiPolicyStatusEnum, aiPolicyTypeEnum, aiRiskCategoryEnum, aiTypeEnum, cmsConsentStatusEnum, demoRequestStatusEnum, gdprLegalBasisTypeEnum, integrationStatusEnum, integrationTypeEnum, legalHierarchyLevelEnum, moduleVendorStatusEnum, policyStatusEnum, questionnaireStatusEnum, regulationTypeEnum, reportFormatEnum, reportScheduleEnum, scheduledReportTypeEnum, users, vendorRiskLevelEnum } from './core';
+import { aiAssessmentStatusEnum, aiDeploymentStatusEnum, aiPolicyStatusEnum, aiPolicyTypeEnum, aiRiskCategoryEnum, aiSystemStatusEnum, aiTypeEnum, cmsConsentStatusEnum, demoRequestStatusEnum, gdprLegalBasisTypeEnum, integrationStatusEnum, integrationTypeEnum, legalHierarchyLevelEnum, moduleVendorStatusEnum, policyStatusEnum, questionnaireStatusEnum, regulationTypeEnum, reportFormatEnum, reportScheduleEnum, scheduledReportTypeEnum, users, vendorRiskLevelEnum } from './core';
 import { orgProfiles } from './enterprise-org';
 
 
@@ -253,7 +253,12 @@ export const aiSystems = pgTable("ai_systems", {
   vendor: varchar("vendor"),
   isThirdParty: boolean("is_third_party").default(false),
   deploymentDate: timestamp("deployment_date"),
-  status: varchar("status").default("active"),
+  status: aiSystemStatusEnum("status").default("draft"),
+  approvedBy: varchar("approved_by").references(() => users.id),
+  approvedAt: timestamp("approved_at"),
+  rejectedBy: varchar("rejected_by").references(() => users.id),
+  rejectedAt: timestamp("rejected_at"),
+  reviewNotes: text("review_notes"),
   dataInputTypes: jsonb("data_input_types").$type<string[]>().default([]),
   outputTypes: jsonb("output_types").$type<string[]>().default([]),
   dataInputs: text("data_inputs").array(),
@@ -340,9 +345,37 @@ export const aiRiskAssessments = pgTable("ai_risk_assessments", {
   status: aiAssessmentStatusEnum("status").default("draft"),
   approvedBy: varchar("approved_by").references(() => users.id),
   approvedAt: timestamp("approved_at"),
+  rejectedBy: varchar("rejected_by").references(() => users.id),
+  rejectedAt: timestamp("rejected_at"),
+  reviewNotes: text("review_notes"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
+
+
+/**
+ * AI System Control Mappings
+ * Maps AI Systems to global compliance frameworks (EU AI Act, NIST AI RMF, ISO 42001)
+ */
+export const aiSystemControlMappings = pgTable("ai_system_control_mappings", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id).notNull(),
+  aiSystemId: varchar("ai_system_id").references(() => aiSystems.id).notNull(),
+  framework: varchar("framework").notNull(), // 'eu-ai-act', 'nist-ai-rmf', 'iso-42001'
+  controlId: varchar("control_id").notNull(),
+  controlTitle: varchar("control_title").notNull(),
+  implementationStatus: varchar("implementation_status").default("not_started"), // implemented, partial, not_started, n/a
+  evidenceRef: text("evidence_ref"),
+  comments: text("comments"),
+  lastAssessedAt: timestamp("last_assessed_at"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+}, (table) => ({
+  orgProfileIdIdx: index("ai_system_control_mappings_org_profile_id_idx").on(table.orgProfileId),
+  aiSystemIdIdx: index("ai_system_control_mappings_ai_system_id_idx").on(table.aiSystemId),
+  frameworkIdx: index("ai_system_control_mappings_framework_idx").on(table.framework),
+  systemFrameworkIdx: index("ai_system_control_mappings_system_framework_idx").on(table.aiSystemId, table.framework),
+}));
 
 
 export const aiGovernancePolicies = pgTable("ai_governance_policies", {
@@ -1388,3 +1421,12 @@ export const insertConsentPreferenceSchema = createInsertSchema(consentPreferenc
 });
 export type InsertConsentPreference = z.infer<typeof insertConsentPreferenceSchema>;
 export type ConsentPreference = typeof consentPreferences.$inferSelect;
+
+
+export const insertAiSystemControlMappingSchema = createInsertSchema(aiSystemControlMappings).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+export type InsertAiSystemControlMapping = z.infer<typeof insertAiSystemControlMappingSchema>;
+export type AiSystemControlMapping = typeof aiSystemControlMappings.$inferSelect;

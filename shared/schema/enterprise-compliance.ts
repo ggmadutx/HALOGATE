@@ -93,6 +93,7 @@ export const thirdPartyVendors = pgTable("third_party_vendors", {
 // Vendor Questionnaires
 export const vendorQuestionnaires = pgTable("vendor_questionnaires", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id), // CRITICAL: Multi-tenant isolation
   vendorId: varchar("vendor_id").references(() => thirdPartyVendors.id, { onDelete: "cascade" }).notNull(), // Cascade delete questionnaires when vendor deleted
 
   templateName: varchar("template_name").notNull(),
@@ -117,7 +118,9 @@ export const vendorQuestionnaires = pgTable("vendor_questionnaires", {
   
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
-});
+}, (table) => ({
+  orgProfileIdIdx: index("vendor_questionnaires_org_idx").on(table.orgProfileId),
+}));
 
 // Insert schemas for Third-Party Risk Management
 
@@ -906,6 +909,7 @@ export const dataDiscoveryFindings = pgTable("data_discovery_findings", {
 // Data Discovery Remediations - Actions to address findings
 export const dataDiscoveryRemediations = pgTable("data_discovery_remediations", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id), // CRITICAL: Multi-tenant isolation
   findingId: varchar("finding_id").references(() => dataDiscoveryFindings.id).notNull(),
   
   ownerId: varchar("owner_id").references(() => users.id),
@@ -919,7 +923,9 @@ export const dataDiscoveryRemediations = pgTable("data_discovery_remediations", 
   
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
-});
+}, (table) => ({
+  orgProfileIdIdx: index("data_discovery_remediations_org_idx").on(table.orgProfileId),
+}));
 
 // Insert schemas for Data Discovery
 
@@ -1037,6 +1043,7 @@ export const privacyDesignChecklists = pgTable("privacy_design_checklists", {
 // Privacy Design Project Checks - Per-project check status
 export const privacyDesignProjectChecks = pgTable("privacy_design_project_checks", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id), // CRITICAL: Multi-tenant isolation
   
   projectId: varchar("project_id").references(() => privacyDesignProjects.id).notNull(),
   checklistId: varchar("checklist_id").references(() => privacyDesignChecklists.id).notNull(),
@@ -1050,13 +1057,16 @@ export const privacyDesignProjectChecks = pgTable("privacy_design_project_checks
   
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
-});
+}, (table) => ({
+  orgProfileIdIdx: index("privacy_design_checks_org_idx").on(table.orgProfileId),
+}));
 
 // Privacy Design Approvals - Gate sign-offs
 
 // Privacy Design Approvals - Gate sign-offs
 export const privacyDesignApprovals = pgTable("privacy_design_approvals", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id), // CRITICAL: Multi-tenant isolation
   
   projectId: varchar("project_id").references(() => privacyDesignProjects.id).notNull(),
   stage: privacyDesignStageEnum("stage").notNull(),
@@ -1069,7 +1079,9 @@ export const privacyDesignApprovals = pgTable("privacy_design_approvals", {
   
   approvedAt: timestamp("approved_at"),
   createdAt: timestamp("created_at").defaultNow(),
-});
+}, (table) => ({
+  orgProfileIdIdx: index("privacy_design_approvals_org_idx").on(table.orgProfileId),
+}));
 
 // Insert schemas for Privacy by Design
 
@@ -1151,6 +1163,7 @@ export const redactionProfiles = pgTable("redaction_profiles", {
 // Redaction Rules - Individual redaction rules
 export const redactionRules = pgTable("redaction_rules", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id), // CRITICAL: Multi-tenant isolation
   profileId: varchar("profile_id").references(() => redactionProfiles.id).notNull(),
   
   name: varchar("name").notNull(),
@@ -1168,7 +1181,10 @@ export const redactionRules = pgTable("redaction_rules", {
   
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
-});
+}, (table) => ({
+  orgProfileIdIdx: index("redaction_rules_org_profile_id_idx").on(table.orgProfileId), // Multi-tenant isolation
+  profileIdx: index("redaction_rules_profile_id_idx").on(table.profileId),
+}));
 
 // Redaction Logs - Logs of redaction executions
 
@@ -2324,6 +2340,7 @@ export const securityAssessments = pgTable("security_assessments", {
 // Security Assessment Responses (individual answers)
 export const securityAssessmentResponses = pgTable("security_assessment_responses", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id), // CRITICAL: Multi-tenant isolation
   assessmentId: varchar("assessment_id").notNull().references(() => securityAssessments.id),
   questionId: varchar("question_id").notNull().references(() => securityAssessmentQuestions.id),
   
@@ -2335,6 +2352,7 @@ export const securityAssessmentResponses = pgTable("security_assessment_response
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => ({
+  orgProfileIdIdx: index("security_responses_org_idx").on(table.orgProfileId),
   assessmentIdx: index("security_responses_assessment_idx").on(table.assessmentId),
   questionIdx: index("security_responses_question_idx").on(table.questionId),
 }));

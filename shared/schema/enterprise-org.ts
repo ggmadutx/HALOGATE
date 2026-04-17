@@ -26,6 +26,7 @@ import { resellerClientSubmissions, resellerPartners } from './partner';
 
 export const pricingInquiries = pgTable("pricing_inquiries", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id), // Scoping for Rule 6
   companyName: varchar("company_name").notNull(),
   contactName: varchar("contact_name").notNull(),
   email: varchar("email").notNull(),
@@ -40,7 +41,9 @@ export const pricingInquiries = pgTable("pricing_inquiries", {
   status: varchar("status").default("new"), // new, contacted, qualified, proposal_sent, closed
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
-});
+}, (table) => ({
+  orgProfileIdIdx: index("pricing_inquiries_org_idx").on(table.orgProfileId),
+}));
 
 
 export const insertPricingInquirySchema = createInsertSchema(pricingInquiries).omit({
@@ -303,6 +306,7 @@ export const lifecycleTasks = pgTable("lifecycle_tasks", {
 // Automation Rules - Trigger-based task/workflow spawning
 export const automationRules = pgTable("automation_rules", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id), // CRITICAL: Multi-tenant isolation
   name: varchar("name").notNull(),
   description: text("description"),
   
@@ -326,7 +330,9 @@ export const automationRules = pgTable("automation_rules", {
   createdBy: varchar("created_by").references(() => users.id),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
-});
+}, (table) => ({
+  orgProfileIdIdx: index("automation_rules_org_idx").on(table.orgProfileId),
+}));
 
 // Automation Execution Log
 

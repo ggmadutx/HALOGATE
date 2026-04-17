@@ -274,6 +274,7 @@ export const incidents = pgTable("incidents", {
 // Smart Contract Audits
 export const smartContractAudits = pgTable("smart_contract_audits", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id), // CRITICAL: Multi-tenant isolation
   contractName: varchar("contract_name").notNull(),
   contractCode: text("contract_code"),
   language: varchar("language").default("solidity"),
@@ -283,7 +284,9 @@ export const smartContractAudits = pgTable("smart_contract_audits", {
   auditedBy: varchar("audited_by").references(() => users.id),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
-});
+}, (table) => ({
+  orgProfileIdIdx: index("smart_contract_audits_org_idx").on(table.orgProfileId),
+}));
 
 // Level 2 Compliance: Law Enforcement Requests
 
@@ -325,6 +328,7 @@ export type InsertSmartContractAudit = z.infer<typeof insertSmartContractAuditSc
 // Folder 13: Regulatory Position Papers
 export const regulatoryDocuments = pgTable("regulatory_documents", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id), // CRITICAL: Multi-tenant isolation
   documentType: varchar("document_type").notNull(), // position_paper, legal_analysis, risk_assessment, audit_response
   title: varchar("title").notNull(),
   description: text("description"),
@@ -341,13 +345,16 @@ export const regulatoryDocuments = pgTable("regulatory_documents", {
   createdBy: varchar("created_by"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
-});
+}, (table) => ({
+  orgProfileIdIdx: index("regulatory_docs_org_idx").on(table.orgProfileId),
+}));
 
 // PII Leak Scanner Results
 
 // Folder 16: Implementation Milestones
 export const implementationMilestones = pgTable("implementation_milestones", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id), // CRITICAL: Multi-tenant isolation
   phase: varchar("phase").notNull(), // month_4, month_5, month_6, post_launch
   category: varchar("category").notNull(), // operational_readiness, external_validation, executive_signoff
   title: varchar("title").notNull(),
@@ -365,7 +372,9 @@ export const implementationMilestones = pgTable("implementation_milestones", {
   verifiedAt: timestamp("verified_at"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
-});
+}, (table) => ({
+  orgProfileIdIdx: index("implementation_milestones_org_idx").on(table.orgProfileId),
+}));
 
 
 export const insertRegulatoryDocumentSchema = createInsertSchema(regulatoryDocuments).omit({
@@ -396,6 +405,7 @@ export type InsertImplementationMilestone = z.infer<typeof insertImplementationM
 
 export const playbookScenarios = pgTable("playbook_scenarios", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id), // CRITICAL: Multi-tenant isolation
   name: varchar("name").notNull(),
   description: text("description").notNull(),
   companyType: varchar("company_type").notNull(), // DeFi, CEX, NFT, etc.
@@ -410,11 +420,14 @@ export const playbookScenarios = pgTable("playbook_scenarios", {
   assignedTo: varchar("assigned_to").references(() => users.id),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
-});
+}, (table) => ({
+  orgProfileIdIdx: index("playbook_scenarios_org_idx").on(table.orgProfileId),
+}));
 
 
 export const playbookPhases = pgTable("playbook_phases", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id), // Scoping for hard-fail isolation
   scenarioId: varchar("scenario_id").references(() => playbookScenarios.id).notNull(),
   name: varchar("name").notNull(),
   codename: varchar("codename"), // e.g., "Horizon", "Vault", "Glass"
@@ -426,11 +439,14 @@ export const playbookPhases = pgTable("playbook_phases", {
   status: playbookStatusEnum("status").default("not_started"),
   progressPercent: integer("progress_percent").default(0),
   createdAt: timestamp("created_at").defaultNow(),
-});
+}, (table) => ({
+  orgProfileIdIdx: index("playbook_phases_org_idx").on(table.orgProfileId),
+}));
 
 
 export const playbookMilestones = pgTable("playbook_milestones", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id), // Scoping for hard-fail isolation
   phaseId: varchar("phase_id").references(() => playbookPhases.id).notNull(),
   name: varchar("name").notNull(),
   description: text("description").notNull(),
@@ -441,11 +457,14 @@ export const playbookMilestones = pgTable("playbook_milestones", {
   completedAt: timestamp("completed_at"),
   completedBy: varchar("completed_by").references(() => users.id),
   createdAt: timestamp("created_at").defaultNow(),
-});
+}, (table) => ({
+  orgProfileIdIdx: index("playbook_milestones_org_idx").on(table.orgProfileId),
+}));
 
 
 export const playbookActionItems = pgTable("playbook_action_items", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id), // Scoping for hard-fail isolation
   milestoneId: varchar("milestone_id").references(() => playbookMilestones.id).notNull(),
   title: varchar("title").notNull(),
   description: text("description"),
@@ -462,13 +481,16 @@ export const playbookActionItems = pgTable("playbook_action_items", {
   evidence: text("evidence"), // Proof of completion for audit
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
-});
+}, (table) => ({
+  orgProfileIdIdx: index("playbook_action_items_org_idx").on(table.orgProfileId),
+}));
 
 // Change Management Audit Log for Playbook
 
 // Change Management Audit Log for Playbook
 export const playbookChangeLogs = pgTable("playbook_change_logs", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id), // Scoping for hard-fail isolation
   entityType: varchar("entity_type").notNull(), // scenario, phase, milestone, action_item
   entityId: varchar("entity_id").notNull(),
   action: varchar("action").notNull(), // created, updated, status_changed, assigned, completed
@@ -477,7 +499,9 @@ export const playbookChangeLogs = pgTable("playbook_change_logs", {
   changedBy: varchar("changed_by").references(() => users.id),
   changeReason: text("change_reason"),
   createdAt: timestamp("created_at").defaultNow(),
-});
+}, (table) => ({
+  orgProfileIdIdx: index("playbook_changelog_org_idx").on(table.orgProfileId),
+}));
 
 // ============================================
 // PRIVACY LIFECYCLE ORCHESTRATOR TABLES
@@ -898,8 +922,8 @@ export const evidenceLibrary = pgTable("evidence_library", {
   id: serial("id").primaryKey(),
   title: text("title").notNull(),
   description: text("description"),
-  orgId: integer("org_id"),
-  ownerId: integer("owner_id").references(() => users.id, { onDelete: "set null" }),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id),
+  ownerId: varchar("owner_id").references(() => users.id, { onDelete: "set null" }),
   expirationDate: timestamp("expiration_date"),
   status: evidenceStatusEnum("status").default("active"),
   controlId: integer("control_id"),
@@ -908,7 +932,7 @@ export const evidenceLibrary = pgTable("evidence_library", {
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => ({
-  orgIdIdx: index("idx_evidence_library_org_id").on(table.orgId),
+  orgProfileIdIdx: index("idx_evidence_library_org_profile_id").on(table.orgProfileId),
   ownerIdIdx: index("idx_evidence_library_owner_id").on(table.ownerId),
   statusIdx: index("idx_evidence_library_status").on(table.status),
   expirationIdx: index("idx_evidence_library_expiration").on(table.expirationDate),
@@ -1230,7 +1254,7 @@ export const complianceCalendar = pgTable("compliance_calendar", {
   title: text("title").notNull(),
   description: text("description"),
   dueDate: timestamp("due_date").notNull(),
-  orgId: integer("org_id"),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id),
   status: complianceCalendarStatusEnum("status").default("upcoming"),
   assignedTo: integer("assigned_to").references(() => users.id, { onDelete: "set null" }),
   completedDate: timestamp("completed_date"),
@@ -1238,7 +1262,7 @@ export const complianceCalendar = pgTable("compliance_calendar", {
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => ({
-  orgIdIdx: index("idx_compliance_calendar_org_id").on(table.orgId),
+  orgProfileIdIdx: index("idx_compliance_calendar_org_profile_id").on(table.orgProfileId),
   dueDateIdx: index("idx_compliance_calendar_due_date").on(table.dueDate),
   statusIdx: index("idx_compliance_calendar_status").on(table.status),
   assignedToIdx: index("idx_compliance_calendar_assigned_to").on(table.assignedTo),
@@ -1262,7 +1286,7 @@ export const comprehensivePrograms = pgTable("comprehensive_programs", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
   description: text("description"),
-  orgId: integer("org_id"),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id),
   status: programStatusEnum("status").default("draft"),
   startDate: timestamp("start_date"),
   endDate: timestamp("end_date"),
@@ -1272,7 +1296,7 @@ export const comprehensivePrograms = pgTable("comprehensive_programs", {
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => ({
-  orgIdIdx: index("idx_comprehensive_programs_org_id").on(table.orgId),
+  orgProfileIdIdx: index("idx_comprehensive_programs_org_profile_id").on(table.orgProfileId),
   statusIdx: index("idx_comprehensive_programs_status").on(table.status),
   ownerIdIdx: index("idx_comprehensive_programs_owner_id").on(table.ownerId),
 }));
@@ -1292,7 +1316,7 @@ export type ComprehensiveProgram = typeof comprehensivePrograms.$inferSelect;
 export const vendorManagement = pgTable("vendor_management", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
-  orgId: integer("org_id"),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id),
   riskScore: integer("risk_score").default(0),
   status: vendorStatusEnum("status").default("active"),
   category: text("category"),
@@ -1305,7 +1329,7 @@ export const vendorManagement = pgTable("vendor_management", {
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => ({
-  orgIdIdx: index("idx_vendor_management_org_id").on(table.orgId),
+  orgProfileIdIdx: index("idx_vendor_management_org_profile_id").on(table.orgProfileId),
   riskScoreIdx: index("idx_vendor_management_risk_score").on(table.riskScore),
   statusIdx: index("idx_vendor_management_status").on(table.status),
 }));
@@ -1329,14 +1353,14 @@ export const policyWorkspace = pgTable("policy_workspace", {
   title: text("title").notNull(),
   content: text("content"),
   status: policyWorkspaceStatusEnum("status").default("draft"),
-  orgId: integer("org_id"),
-  ownerId: integer("owner_id").references(() => users.id, { onDelete: "set null" }),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id),
+  ownerId: varchar("owner_id").references(() => users.id, { onDelete: "set null" }),
   version: integer("version").default(1),
   publishedAt: timestamp("published_at"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => ({
-  orgIdIdx: index("idx_policy_workspace_org_id").on(table.orgId),
+  orgProfileIdIdx: index("idx_policy_workspace_org_profile_id").on(table.orgProfileId),
   statusIdx: index("idx_policy_workspace_status").on(table.status),
   ownerIdIdx: index("idx_policy_workspace_owner_id").on(table.ownerId),
 }));
@@ -1359,14 +1383,14 @@ export const vendors = pgTable("vendors", {
   category: text("category"),
   riskLevel: vendorRiskLevelEnum("risk_level").default("medium"),
   status: vendorStatusEnum("status").default("active"),
-  orgId: integer("org_id"),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id),
   contactPerson: text("contact_person"),
   contactEmail: text("contact_email"),
   notes: text("notes"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => ({
-  orgIdIdx: index("idx_vendors_org_id").on(table.orgId),
+  orgProfileIdIdx: index("idx_vendors_org_profile_id").on(table.orgProfileId),
   riskLevelIdx: index("idx_vendors_risk_level").on(table.riskLevel),
   statusIdx: index("idx_vendors_status").on(table.status),
 }));

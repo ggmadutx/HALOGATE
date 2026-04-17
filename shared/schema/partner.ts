@@ -685,6 +685,7 @@ export type InsertRegulatoryAlert = z.infer<typeof insertRegulatoryAlertSchema>;
 // Privacy Notices table
 export const privacyNotices = pgTable("privacy_notices", {
   id: serial("id").primaryKey(),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id), // CRITICAL: Multi-tenant isolation
   title: varchar("title", { length: 500 }).notNull(),
   description: text("description"),
   type: privacyNoticeTypeEnum("type").notNull(),
@@ -698,7 +699,9 @@ export const privacyNotices = pgTable("privacy_notices", {
   regulations: text("regulations").array(),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
-});
+}, (table) => ({
+  orgProfileIdIdx: index("privacy_notices_org_idx").on(table.orgProfileId),
+}));
 
 // Insert schema
 
@@ -726,6 +729,7 @@ export type InsertPrivacyNotice = z.infer<typeof insertPrivacyNoticeSchema>;
 // Data Flow Connections table
 export const dataFlowConnections = pgTable("data_flow_connections", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id), // CRITICAL: Multi-tenant isolation
   sourceId: varchar("source_id").notNull(),
   sourceName: varchar("source_name").notNull(),
   sourceType: varchar("source_type").notNull(),
@@ -739,7 +743,9 @@ export const dataFlowConnections = pgTable("data_flow_connections", {
   isActive: boolean("is_active").default(true),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
-});
+}, (table) => ({
+  orgProfileIdIdx: index("data_flow_connections_org_idx").on(table.orgProfileId),
+}));
 
 // Insert schema
 

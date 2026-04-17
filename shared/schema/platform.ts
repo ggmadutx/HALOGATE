@@ -1162,7 +1162,7 @@ export const policyViolationLogs = pgTable("policy_violation_logs", {
   occurredAt: timestamp("occurred_at").defaultNow().notNull(),
 }, (table) => ({
   policyIdx: index("idx_violation_policy").on(table.policyId),
-  orgIdx: index("idx_violation_org").on(table.orgProfileId),
+  orgIdx: index("idx_violation_org").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`),
   occurredIdx: index("idx_violation_occurred").on(table.occurredAt),
 }));
 

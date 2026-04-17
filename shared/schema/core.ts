@@ -753,6 +753,14 @@ export const agentTypeEnum = pgEnum("agent_type", [
 ]);
 
 export const agentStatusEnum = pgEnum("agent_status", ["active", "paused", "error"]);
+export const aiSystemStatusEnum = pgEnum("ai_system_status", [
+  "draft",
+  "pending_review",
+  "approved",
+  "rejected",
+  "active",
+  "retired"
+]);
 
 export const alertSeverityEnum = pgEnum("alert_severity", ["critical", "high", "medium", "low"]);
 

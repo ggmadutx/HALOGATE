@@ -39,6 +39,7 @@ import { privacyControls } from './privacy';
 
 export const regulationAnalyses = pgTable("regulation_analyses", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id), // CRITICAL: Multi-tenant isolation
   sourceId: varchar("source_id").notNull(),
   regulatorySource: varchar("regulatory_source").notNull(),
   rawText: text("raw_text").notNull(),
@@ -53,11 +54,14 @@ export const regulationAnalyses = pgTable("regulation_analyses", {
   reasoningTrace: text("reasoning_trace"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
-});
+}, (table) => ({
+  orgProfileIdIdx: index("regulation_analyses_org_idx").on(table.orgProfileId),
+}));
 
 
 export const generatedControls = pgTable("generated_controls", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id), // Scoping for Rule 6
   analysisId: varchar("analysis_id").references(() => regulationAnalyses.id).notNull(),
   controlId: varchar("control_id").notNull(),
   policyStatement: text("policy_statement").notNull(),
@@ -68,7 +72,9 @@ export const generatedControls = pgTable("generated_controls", {
   linkedPrivacyControlId: varchar("linked_privacy_control_id").references(() => privacyControls.id),
   implementationStatus: varchar("implementation_status").default("not_started"), // not_started, in_progress, completed
   createdAt: timestamp("created_at").defaultNow(),
-});
+}, (table) => ({
+  orgProfileIdIdx: index("generated_controls_org_idx").on(table.orgProfileId),
+}));
 
 
 export const insertRegulationAnalysisSchema = createInsertSchema(regulationAnalyses).omit({
@@ -213,7 +219,7 @@ export type InsertIctControl = z.infer<typeof insertIctControlSchema>;
 // CARF Reports - Main reporting entity for tax periods
 export const carfReports = pgTable("carf_reports", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  organizationId: varchar("organization_id").notNull(),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id).notNull(),
   
   // Reporting period and jurisdiction
   reportingPeriod: varchar("reporting_period", { length: 20 }).notNull(), // e.g., "2025-Q1", "2025"
@@ -239,7 +245,7 @@ export const carfReports = pgTable("carf_reports", {
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => ({
-  organizationIdx: index("carf_reports_org_idx").on(table.organizationId),
+  orgProfileIdIdx: index("carf_reports_org_profile_id_idx").on(table.orgProfileId),
   jurisdictionIdx: index("carf_reports_jurisdiction_idx").on(table.jurisdiction),
   statusIdx: index("carf_reports_status_idx").on(table.status),
   periodIdx: index("carf_reports_period_idx").on(table.reportingPeriod),
@@ -250,6 +256,7 @@ export const carfReports = pgTable("carf_reports", {
 // CARF Transactions - Individual crypto transactions
 export const carfTransactions = pgTable("carf_transactions", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id), // Mandatory Rule 6 scoping
   reportId: varchar("report_id").notNull(),
   
   // Transaction identification
@@ -281,6 +288,7 @@ export const carfTransactions = pgTable("carf_transactions", {
   
   createdAt: timestamp("created_at").defaultNow(),
 }, (table) => ({
+  orgProfileIdIdx: index("carf_transactions_org_idx").on(table.orgProfileId),
   reportIdx: index("carf_transactions_report_idx").on(table.reportId),
   typeIdx: index("carf_transactions_type_idx").on(table.transactionType),
   assetIdx: index("carf_transactions_asset_idx").on(table.assetType),
@@ -292,6 +300,7 @@ export const carfTransactions = pgTable("carf_transactions", {
 // CARF Tax Obligations - Calculated tax amounts due
 export const carfTaxObligations = pgTable("carf_tax_obligations", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id), // Mandatory Rule 6 scoping
   reportId: varchar("report_id").notNull(),
   
   // Obligation details
@@ -314,6 +323,7 @@ export const carfTaxObligations = pgTable("carf_tax_obligations", {
   
   createdAt: timestamp("created_at").defaultNow(),
 }, (table) => ({
+  orgProfileIdIdx: index("carf_tax_obligations_org_idx").on(table.orgProfileId),
   reportIdx: index("carf_tax_obligations_report_idx").on(table.reportId),
   statusIdx: index("carf_tax_obligations_status_idx").on(table.status),
   dueDateIdx: index("carf_tax_obligations_due_date_idx").on(table.dueDate),
@@ -353,6 +363,7 @@ export type CarfTaxObligation = typeof carfTaxObligations.$inferSelect;
 
 export const carfReportableUsers = pgTable("carf_reportable_users", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id), // Mandatory Rule 6 scoping
   reportId: varchar("report_id").notNull(),
   userId: varchar("user_id").notNull(),
   
@@ -374,6 +385,7 @@ export const carfReportableUsers = pgTable("carf_reportable_users", {
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => ({
+  orgProfileIdIdx: index("carf_reportable_users_org_idx").on(table.orgProfileId),
   reportIdx: index("carf_reportable_users_report_idx").on(table.reportId),
   userIdx: index("carf_reportable_users_user_idx").on(table.userId),
   countryIdx: index("carf_reportable_users_country_idx").on(table.residenceCountry),
@@ -412,7 +424,7 @@ export type CarfReportableUser = typeof carfReportableUsers.$inferSelect;
 
 export const executiveProfiles = pgTable("executive_profiles", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  orgProfileId: varchar("organization_id").notNull(),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id).notNull(),
   userId: varchar("user_id"),
   name: varchar("name", { length: 255 }).notNull(),
   title: varchar("title", { length: 255 }).notNull(),
@@ -424,7 +436,7 @@ export const executiveProfiles = pgTable("executive_profiles", {
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => ({
-  organizationIdx: index("executive_profiles_org_profile_idx").on(table.orgProfileId),
+  orgProfileIdIdx: index("executive_profiles_org_profile_id_idx").on(table.orgProfileId),
   userIdx: index("executive_profiles_user_idx").on(table.userId),
   riskLevelIdx: index("executive_profiles_risk_level_idx").on(table.riskLevel),
 }));
@@ -535,7 +547,7 @@ export type ComplianceAttestation = typeof complianceAttestations.$inferSelect;
 
 export const executiveLiabilityProfiles = pgTable("executive_liability_profiles", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  orgProfileId: varchar("organization_id").notNull(),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id).notNull(),
   executiveId: varchar("executive_id").notNull(),
   name: varchar("name", { length: 255 }).notNull(),
   role: executiveLiabilityRoleEnum("role").notNull(),
@@ -545,9 +557,9 @@ export const executiveLiabilityProfiles = pgTable("executive_liability_profiles"
   lastAssessmentDate: timestamp("last_assessment_date"),
   createdAt: timestamp("created_at").defaultNow(),
 }, (table) => ({
-  organizationIdx: index("exec_liability_profiles_org_idx").on(table.orgProfileId),
-  executiveIdx: index("exec_liability_profiles_exec_idx").on(table.executiveId),
-  roleIdx: index("exec_liability_profiles_role_idx").on(table.role),
+  orgProfileIdIdx: index("executive_liability_profiles_org_profile_id_idx").on(table.orgProfileId),
+  executiveIdx: index("executive_liability_profiles_exec_idx").on(table.executiveId),
+  roleIdx: index("executive_liability_profiles_role_idx").on(table.role),
 }));
 
 
@@ -624,7 +636,7 @@ export type ExecutiveLiabilityEvent = typeof executiveLiabilityEvents.$inferSele
 
 export const ncaPassportApplications = pgTable("nca_passport_applications", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  orgProfileId: varchar("org_profile_id").notNull(),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id).notNull(),
   homeNca: varchar("home_nca", { length: 10 }).notNull(),
   hostNcas: text("host_ncas").array().default([]),
   serviceTypes: text("service_types").array().default([]),
@@ -637,7 +649,7 @@ export const ncaPassportApplications = pgTable("nca_passport_applications", {
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => ({
-  organizationIdx: index("nca_passport_apps_org_idx").on(table.orgProfileId),
+  orgProfileIdIdx: index("nca_passport_apps_org_profile_id_idx").on(table.orgProfileId),
   homeNcaIdx: index("nca_passport_apps_home_nca_idx").on(table.homeNca),
   statusIdx: index("nca_passport_apps_status_idx").on(table.status),
 }));
@@ -689,7 +701,7 @@ export const ncaRequirements = pgTable("nca_requirements", {
 
 export const oamSubmissions = pgTable("oam_submissions", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  orgProfileId: varchar("org_profile_id").notNull(),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id).notNull(),
   reportId: varchar("report_id").notNull(),
   oamCode: varchar("oam_code", { length: 20 }).notNull(),
   submissionType: varchar("submission_type", { length: 50 }).notNull(),
@@ -704,7 +716,7 @@ export const oamSubmissions = pgTable("oam_submissions", {
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => ({
-  orgProfileIdIdx: index("oam_submissions_org_idx").on(table.orgProfileId),
+  orgProfileIdIdx: index("oam_submissions_org_profile_id_idx").on(table.orgProfileId),
   reportIdx: index("oam_submissions_report_idx").on(table.reportId),
   oamIdx: index("oam_submissions_oam_idx").on(table.oamCode),
   statusIdx: index("oam_submissions_status_idx").on(table.status),
@@ -763,7 +775,7 @@ export type NcaRequirement = typeof ncaRequirements.$inferSelect;
 
 export const blockchainComplianceContent = pgTable("blockchain_compliance_content", {
   id: serial("id").primaryKey(),
-  orgProfileId: varchar("org_profile_id").notNull(),
+  organizationId: integer("organization_id").notNull(),
   featureArea: blockchainComplianceFeatureAreaEnum("feature_area").notNull(),
   contentType: blockchainComplianceContentTypeEnum("content_type").notNull(),
   title: text("title").notNull(),
@@ -781,7 +793,7 @@ export const blockchainComplianceContent = pgTable("blockchain_compliance_conten
   featureAreaIdx: index("blockchain_compliance_content_feature_idx").on(table.featureArea),
   contentTypeIdx: index("blockchain_compliance_content_type_idx").on(table.contentType),
   statusIdx: index("blockchain_compliance_content_status_idx").on(table.status),
-  orgIdx: index("blockchain_compliance_content_org_idx").on(table.orgProfileId),
+  orgProfileIdIdx: index("blockchain_compliance_content_org_id_idx").on(table.organizationId),
 }));
 
 
@@ -797,7 +809,7 @@ export type BlockchainComplianceContent = typeof blockchainComplianceContent.$in
 export const complianceWorkbookProgress = pgTable("compliance_workbook_progress", {
   id: serial("id").primaryKey(),
   userId: integer("user_id").notNull(),
-  orgProfileId: varchar("org_profile_id").notNull(),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id).notNull(),
   contentId: integer("content_id").notNull().references(() => blockchainComplianceContent.id),
   progressData: jsonb("progress_data").default({}),
   completionPercentage: integer("completion_percentage").default(0),
@@ -806,7 +818,7 @@ export const complianceWorkbookProgress = pgTable("compliance_workbook_progress"
   createdAt: timestamp("created_at").defaultNow(),
 }, (table) => ({
   userIdx: index("compliance_workbook_progress_user_idx").on(table.userId),
-  orgIdx: index("compliance_workbook_progress_org_idx").on(table.orgProfileId),
+  orgProfileIdIdx: index("compliance_workbook_progress_org_profile_id_idx").on(table.orgProfileId),
   contentIdx: index("compliance_workbook_progress_content_idx").on(table.contentId),
   userContentUnique: unique("compliance_workbook_progress_user_content").on(table.userId, table.contentId),
 }));

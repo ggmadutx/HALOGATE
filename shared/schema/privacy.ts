@@ -694,6 +694,7 @@ export const destructionCertificates = pgTable("destruction_certificates", {
 
 export const lawEnforcementRequests = pgTable("law_enforcement_requests", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id), // CRITICAL: Multi-tenant isolation
   caseNumber: varchar("case_number").unique().notNull(),
   requestType: varchar("request_type").notNull(),
   agencyName: varchar("agency_name").notNull(),
@@ -714,13 +715,16 @@ export const lawEnforcementRequests = pgTable("law_enforcement_requests", {
   expiresAt: timestamp("expires_at"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
-});
+}, (table) => ({
+  orgProfileIdIdx: index("law_enforcement_org_profile_id_idx").on(table.orgProfileId),
+}));
 
 // Level 2 Compliance: Biometric Consents (BIPA)
 
 // Level 2 Compliance: Biometric Consents (BIPA)
 export const biometricConsents = pgTable("biometric_consents", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id), // CRITICAL: Multi-tenant isolation
   userId: varchar("user_id"),
   email: varchar("email").notNull(),
   walletAddress: varchar("wallet_address"),
@@ -736,13 +740,16 @@ export const biometricConsents = pgTable("biometric_consents", {
   userAgent: varchar("user_agent"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
-});
+}, (table) => ({
+  orgProfileIdIdx: index("biometric_consents_org_profile_id_idx").on(table.orgProfileId),
+}));
 
 // Level 2 Compliance: Cookie & Profiling Consents
 
 // Level 2 Compliance: Cookie & Profiling Consents
 export const cookieConsents = pgTable("cookie_consents", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id), // CRITICAL: Multi-tenant isolation
   userId: varchar("user_id"),
   sessionId: varchar("session_id"),
   essential: boolean("essential").default(true),
@@ -757,7 +764,9 @@ export const cookieConsents = pgTable("cookie_consents", {
   expiresAt: timestamp("expires_at"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
-});
+}, (table) => ({
+  orgProfileIdIdx: index("cookie_consents_org_profile_id_idx").on(table.orgProfileId),
+}));
 
 // Privacy Controls Matrix - SOC 2 Type II / ISO 27701 / GDPR Article 25 / NIST Privacy Framework
 
@@ -817,6 +826,7 @@ export const controlEvidence = pgTable("control_evidence", {
 
 export const controlAssessments = pgTable("control_assessments", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id).notNull(),
   controlId: varchar("control_id").references(() => privacyControls.id).notNull(),
   assessorId: varchar("assessor_id").references(() => users.id),
   status: controlStatusEnum("status").notNull(),
@@ -825,11 +835,15 @@ export const controlAssessments = pgTable("control_assessments", {
   remediationDeadline: timestamp("remediation_deadline"),
   remediationCompleted: timestamp("remediation_completed"),
   createdAt: timestamp("created_at").defaultNow(),
-});
+}, (table) => ({
+  orgProfileIdIdx: index("control_assessments_org_profile_id_idx").on(table.orgProfileId),
+  controlIdx: index("control_assessments_control_idx").on(table.controlId),
+}));
 
 
 export const privacyLinterScans = pgTable("privacy_linter_scans", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id).notNull(),
   contractName: varchar("contract_name").notNull(),
   contractPath: varchar("contract_path").notNull(),
   scanResult: varchar("scan_result").notNull(),
@@ -837,7 +851,9 @@ export const privacyLinterScans = pgTable("privacy_linter_scans", {
   scannedBy: varchar("scanned_by"),
   passed: boolean("passed").default(false),
   createdAt: timestamp("created_at").defaultNow(),
-});
+}, (table) => ({
+  orgProfileIdIdx: index("privacy_linter_scans_org_profile_id_idx").on(table.orgProfileId),
+}));
 
 // Privacy Ops - Data Classification & Labeling Standard (Document 9.1)
 // Uses existing dataClassificationEnum from line 31
@@ -848,6 +864,7 @@ export const privacyLinterScans = pgTable("privacy_linter_scans", {
 
 export const dataLabels = pgTable("data_labels", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id), // CRITICAL: Multi-tenant isolation
   dataAssetId: varchar("data_asset_id").references(() => dataInventory.id),
   tableName: varchar("table_name"),
   columnName: varchar("column_name"),
@@ -865,13 +882,16 @@ export const dataLabels = pgTable("data_labels", {
   notes: text("notes"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
-});
+}, (table) => ({
+  orgProfileIdIdx: index("data_labels_org_idx").on(table.orgProfileId),
+}));
 
 // Database Permission Audits - Identity-Activity Separation
 
 // Database Permission Audits - Identity-Activity Separation
 export const permissionAudits = pgTable("permission_audits", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id), // CRITICAL: Multi-tenant isolation
   auditType: varchar("audit_type").notNull(), // 'pii_access', 'role_grant', 'privilege_escalation'
   targetTable: varchar("target_table"),
   grantee: varchar("grantee").notNull(),
@@ -882,7 +902,9 @@ export const permissionAudits = pgTable("permission_audits", {
   remediatedAt: timestamp("remediated_at"),
   remediatedBy: varchar("remediated_by").references(() => users.id),
   createdAt: timestamp("created_at").defaultNow(),
-});
+}, (table) => ({
+  orgProfileIdIdx: index("permission_audits_org_idx").on(table.orgProfileId),
+}));
 
 // Strict Privacy Architecture Tracking (Folder 12)
 
@@ -891,6 +913,7 @@ export const permissionAudits = pgTable("permission_audits", {
 
 export const privacyArchitecture = pgTable("privacy_architecture", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id), // CRITICAL: Multi-tenant isolation
   componentType: varchar("component_type").notNull(), // 'tee', 'blind_indexing', 'air_gap', 'hsm', 'enclave'
   componentName: varchar("component_name").notNull(),
   description: text("description"),
@@ -906,7 +929,9 @@ export const privacyArchitecture = pgTable("privacy_architecture", {
   notes: text("notes"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
-});
+}, (table) => ({
+  orgProfileIdIdx: index("privacy_arch_org_idx").on(table.orgProfileId),
+}));
 
 // Relations
 
@@ -1095,6 +1120,7 @@ export type InsertDataProtectionImpactAssessment = z.infer<typeof insertDataProt
 // PII Leak Scanner Results
 export const piiLeakScans = pgTable("pii_leak_scans", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id), // CRITICAL: Multi-tenant isolation
   scanType: varchar("scan_type").notNull(), // full_scan, targeted_scan, incremental
   tableName: varchar("table_name").notNull(),
   columnName: varchar("column_name"),
@@ -1109,7 +1135,9 @@ export const piiLeakScans = pgTable("pii_leak_scans", {
   remediationNotes: text("remediation_notes"),
   scanRunBy: varchar("scan_run_by"),
   createdAt: timestamp("created_at").defaultNow(),
-});
+}, (table) => ({
+  orgProfileIdIdx: index("pii_leak_scans_org_idx").on(table.orgProfileId),
+}));
 
 // Folder 16: Implementation Milestones
 
