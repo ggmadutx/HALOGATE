@@ -87,12 +87,12 @@ export const maturityAssessments = pgTable("maturity_assessments", {
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => ({
-  orgProfileIdIdx: index("maturity_assessments_org_idx").on(table.orgProfileId), // CRITICAL: Multi-tenant isolation
+  orgProfileIdIdx: index("maturity_assessments_org_idx").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`), // CRITICAL: Multi-tenant isolation
   statusIdx: index("maturity_assessments_status_idx").on(table.status),
   assessmentDateIdx: index("maturity_assessments_date_idx").on(table.assessmentDate),
   overallLevelIdx: index("maturity_assessments_level_idx").on(table.overallLevel),
   statusDateIdx: index("maturity_assessments_status_date_idx").on(table.status, table.assessmentDate),
-  orgStatusIdx: index("maturity_assessments_org_status_idx").on(table.orgProfileId, table.status), // Composite for tenant+status queries
+  orgStatusIdx: index("maturity_assessments_org_status_idx").on(table.orgProfileId, table.status).where(sql`org_profile_id IS NOT NULL`), // Composite for tenant+status queries
 }));
 
 // Maturity Assessment Questions
@@ -134,7 +134,7 @@ export const maturityResponses = pgTable("maturity_responses", {
   
   createdAt: timestamp("created_at").defaultNow(),
 }, (table) => ({
-  orgProfileIdIdx: index("maturity_responses_org_idx").on(table.orgProfileId),
+  orgProfileIdIdx: index("maturity_responses_org_idx").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`),
 }));
 
 // Audit Finding Tracker - CAP Workflow
@@ -212,8 +212,8 @@ export const auditFindings = pgTable("audit_findings", {
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => ({
-  orgProfileIdIdx: index("audit_findings_org_profile_id_idx").on(table.orgProfileId), // Multi-tenant isolation
-  orgStatusIdx: index("audit_findings_org_status_idx").on(table.orgProfileId, table.status), // Composite for common queries
+  orgProfileIdIdx: index("audit_findings_org_profile_id_idx").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`), // Multi-tenant isolation
+  orgStatusIdx: index("audit_findings_org_status_idx").on(table.orgProfileId, table.status).where(sql`org_profile_id IS NOT NULL`), // Composite for common queries
   statusIdx: index("audit_findings_status_idx").on(table.status),
   severityIdx: index("audit_findings_severity_idx").on(table.severity),
 }));
@@ -249,7 +249,7 @@ export const kpiMetrics = pgTable("kpi_metrics", {
   
   createdAt: timestamp("created_at").defaultNow(),
 }, (table) => ({
-  orgProfileIdIdx: index("kpi_metrics_org_idx").on(table.orgProfileId),
+  orgProfileIdIdx: index("kpi_metrics_org_idx").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`),
   metricNameIdx: index("kpi_metrics_name_idx").on(table.metricName),
   categoryIdx: index("kpi_metrics_category_idx").on(table.metricCategory),
 }));
@@ -412,7 +412,7 @@ export const frameworkAssessments = pgTable("framework_assessments", {
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => ({
-  orgIdIdx: index("framework_assess_org_idx").on(table.orgProfileId),
+  orgIdIdx: index("framework_assess_org_idx").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`),
   frameworkIdx: index("framework_assess_framework_idx").on(table.framework),
   dateIdx: index("framework_assess_date_idx").on(table.assessmentDate),
 }));
@@ -468,7 +468,7 @@ export const documentAcceptances = pgTable("document_acceptances", {
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => ({
   userIdIdx: index("idx_document_acceptances_user_id").on(table.userId),
-  orgProfileIdIdx: index("idx_document_acceptances_org_profile_id").on(table.orgProfileId),
+  orgProfileIdIdx: index("idx_document_acceptances_org_profile_id").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`),
   documentVersionIdIdx: index("idx_document_acceptances_document_version_id").on(table.documentVersionId),
   documentIdIdx: index("idx_document_acceptances_document_id").on(table.documentId),
   acceptanceDateIdx: index("idx_document_acceptances_acceptance_date").on(table.acceptanceDate),
@@ -547,7 +547,7 @@ export const statementOfApplicability = pgTable("statement_of_applicability", {
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => ({
-  orgProfileIdIdx: index("soa_org_profile_id_idx").on(table.orgProfileId),
+  orgProfileIdIdx: index("soa_org_profile_id_idx").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`),
   statusIdx: index("soa_status_idx").on(table.status),
 }));
 
@@ -586,7 +586,7 @@ export const soaControlEntries = pgTable("soa_control_entries", {
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => ({
   soaIdIdx: index("soa_entries_soa_id_idx").on(table.soaId),
-  orgProfileIdIdx: index("soa_entries_org_profile_id_idx").on(table.orgProfileId),
+  orgProfileIdIdx: index("soa_entries_org_profile_id_idx").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`),
   annexRefIdx: index("soa_entries_annex_ref_idx").on(table.annexRef),
 }));
 
@@ -632,7 +632,7 @@ export const managementReviews = pgTable("management_reviews", {
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => ({
-  orgProfileIdIdx: index("mgmt_review_org_profile_id_idx").on(table.orgProfileId),
+  orgProfileIdIdx: index("mgmt_review_org_profile_id_idx").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`),
   statusIdx: index("mgmt_review_status_idx").on(table.status),
   reviewDateIdx: index("mgmt_review_date_idx").on(table.reviewDate),
 }));
@@ -687,7 +687,7 @@ export const capaRegister = pgTable("capa_register", {
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => ({
-  orgProfileIdIdx: index("capa_org_profile_id_idx").on(table.orgProfileId),
+  orgProfileIdIdx: index("capa_org_profile_id_idx").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`),
   statusIdx: index("capa_status_idx").on(table.status),
   typeIdx: index("capa_type_idx").on(table.type),
   priorityIdx: index("capa_priority_idx").on(table.priority),
@@ -740,7 +740,7 @@ export const riskTreatmentPlans = pgTable("risk_treatment_plans", {
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => ({
-  orgProfileIdIdx: index("rtp_org_profile_id_idx").on(table.orgProfileId),
+  orgProfileIdIdx: index("rtp_org_profile_id_idx").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`),
   statusIdx: index("rtp_status_idx").on(table.status),
   riskIdIdx: index("rtp_risk_id_idx").on(table.riskId),
 }));
@@ -791,7 +791,7 @@ export const assetRegister = pgTable("asset_register", {
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => ({
-  orgProfileIdIdx: index("asset_reg_org_profile_id_idx").on(table.orgProfileId),
+  orgProfileIdIdx: index("asset_reg_org_profile_id_idx").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`),
   assetTypeIdx: index("asset_reg_type_idx").on(table.assetType),
   classificationIdx: index("asset_reg_classification_idx").on(table.classification),
   statusIdx: index("asset_reg_status_idx").on(table.lifecycleStatus),
@@ -852,7 +852,7 @@ export const controlClauseLinks = pgTable("control_clause_links", {
   notes: text("notes"),
   createdAt: timestamp("created_at").defaultNow(),
 }, (table) => ({
-  orgProfileIdIdx: index("ccl_org_profile_id_idx").on(table.orgProfileId),
+  orgProfileIdIdx: index("ccl_org_profile_id_idx").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`),
   controlIdIdx: index("ccl_control_id_idx").on(table.controlId),
   clauseIdIdx: index("ccl_clause_id_idx").on(table.clauseId),
 }));
@@ -894,7 +894,7 @@ export const continualImprovementRegister = pgTable("continual_improvement_regis
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => ({
-  orgProfileIdIdx: index("ci_org_profile_id_idx").on(table.orgProfileId),
+  orgProfileIdIdx: index("ci_org_profile_id_idx").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`),
   statusIdx: index("ci_status_idx").on(table.status),
   sourceTypeIdx: index("ci_source_type_idx").on(table.sourceType),
 }));
@@ -946,7 +946,7 @@ export const controlEffectivenessTests = pgTable("control_effectiveness_tests", 
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => ({
-  orgProfileIdIdx: index("cet_org_profile_id_idx").on(table.orgProfileId),
+  orgProfileIdIdx: index("cet_org_profile_id_idx").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`),
   controlIdIdx: index("cet_control_id_idx").on(table.controlId),
   resultIdx: index("cet_result_idx").on(table.result),
   statusIdx: index("cet_status_idx").on(table.status),
@@ -982,7 +982,7 @@ export const evidenceSnapshots = pgTable("evidence_snapshots", {
   notes: text("notes"),
   createdAt: timestamp("created_at").defaultNow(),
 }, (table) => ({
-  orgProfileIdIdx: index("es_org_profile_id_idx").on(table.orgProfileId),
+  orgProfileIdIdx: index("es_org_profile_id_idx").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`),
   snapshotDateIdx: index("es_snapshot_date_idx").on(table.snapshotDate),
   controlIdIdx: index("es_control_id_idx").on(table.controlId),
 }));
@@ -1023,7 +1023,7 @@ export const competenceMatrix = pgTable("competence_matrix", {
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => ({
-  orgProfileIdIdx: index("cm_org_profile_id_idx").on(table.orgProfileId),
+  orgProfileIdIdx: index("cm_org_profile_id_idx").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`),
   roleIdx: index("cm_role_idx").on(table.role),
 }));
 
@@ -1064,7 +1064,7 @@ export const communicationRegister = pgTable("communication_register", {
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => ({
-  orgProfileIdIdx: index("comreg_org_profile_id_idx").on(table.orgProfileId),
+  orgProfileIdIdx: index("comreg_org_profile_id_idx").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`),
   statusIdx: index("comreg_status_idx").on(table.status),
   purposeIdx: index("comreg_purpose_idx").on(table.purpose),
 }));
@@ -1116,7 +1116,7 @@ export const internalAuditPlans = pgTable("internal_audit_plans", {
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => ({
-  orgProfileIdIdx: index("iap_org_profile_id_idx").on(table.orgProfileId),
+  orgProfileIdIdx: index("iap_org_profile_id_idx").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`),
   statusIdx: index("iap_status_idx").on(table.status),
   yearIdx: index("iap_year_idx").on(table.auditYear),
 }));
@@ -1161,7 +1161,7 @@ export const controlMonitoringRecords = pgTable("control_monitoring_records", {
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => ({
-  orgProfileIdIdx: index("cmr_org_profile_id_idx").on(table.orgProfileId),
+  orgProfileIdIdx: index("cmr_org_profile_id_idx").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`),
   controlIdIdx: index("cmr_control_id_idx").on(table.controlId),
   statusIdx: index("cmr_status_idx").on(table.status),
   categoryIdx: index("cmr_category_idx").on(table.metricCategory),
@@ -1191,7 +1191,7 @@ export const backupVerificationLogs = pgTable("backup_verification_logs", {
   triggeredBy: varchar("triggered_by", { length: 50 }).default("scheduled"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 }, (table) => ({
-  orgProfileIdIdx: index("backup_verification_logs_org_idx").on(table.orgProfileId),
+  orgProfileIdIdx: index("backup_verification_logs_org_idx").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`),
 }));
 
 
@@ -1266,7 +1266,7 @@ export const auditExportRequests = pgTable("audit_export_requests", {
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => ({
-  orgProfileIdIdx: index("audit_export_requests_org_idx").on(table.orgProfileId),
+  orgProfileIdIdx: index("audit_export_requests_org_idx").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`),
   packageIdIdx: index("audit_export_requests_package_idx").on(table.packageId),
 }));
 
@@ -1297,7 +1297,7 @@ export const regulatorSubmissionJobs = pgTable("regulator_submission_jobs", {
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => ({
-  orgProfileIdIdx: index("regulator_submission_jobs_org_idx").on(table.orgProfileId),
+  orgProfileIdIdx: index("regulator_submission_jobs_org_idx").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`),
   statusIdx: index("regulator_submission_jobs_status_idx").on(table.status),
 }));
 
@@ -1342,7 +1342,7 @@ export const auditBuilderReports = pgTable("audit_reports", {
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => ({
-  orgIdx: index("audit_builder_reports_org_idx").on(table.orgProfileId),
+  orgIdx: index("audit_builder_reports_org_idx").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`),
   statusIdx: index("audit_builder_reports_status_idx").on(table.status),
 }));
 

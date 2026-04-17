@@ -3046,7 +3046,9 @@ export const airdropCompliance = pgTable("airdrop_compliance", {
   compliance_status: airdropComplianceStatusEnum("compliance_status").notNull().default("planning"),
   kyc_verification: boolean("kyc_verification").notNull().default(false),
   createdAt: timestamp("created_at").defaultNow(),
-});
+}, (table) => ({
+  orgProfileIdIdx: index("idx_airdrop_compliance_org_profile_id").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`),
+}));
 
 
 export const insertAirdropComplianceSchema = createInsertSchema(airdropCompliance).omit({
@@ -3095,7 +3097,7 @@ export const users = pgTable("users", {
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => [
-  index("users_org_profile_id_idx").on(table.orgProfileId),
+  index("users_org_profile_id_idx").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`),
 ]);
 
 
@@ -3117,7 +3119,7 @@ export const demoAccessLinks = pgTable("demo_access_links", {
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => [
-  index("demo_access_links_org_profile_id_idx").on(table.orgProfileId),
+  index("demo_access_links_org_profile_id_idx").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`),
 ]);
 
 

@@ -78,8 +78,8 @@ export const orgSubscriptions = pgTable("org_subscriptions", {
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => ({
-  orgProfileIdIdx: index("org_subscriptions_org_profile_id_idx").on(table.orgProfileId), // Multi-tenant isolation
-  orgStatusIdx: index("org_subscriptions_org_status_idx").on(table.orgProfileId, table.status), // Composite for common queries
+  orgProfileIdIdx: index("org_subscriptions_org_profile_id_idx").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`), // Multi-tenant isolation
+  orgStatusIdx: index("org_subscriptions_org_status_idx").on(table.orgProfileId, table.status).where(sql`org_profile_id IS NOT NULL`), // Composite for common queries
   statusIdx: index("org_subscriptions_status_idx").on(table.status),
   tierIdx: index("org_subscriptions_tier_idx").on(table.tier),
 }));
@@ -119,7 +119,7 @@ export const tenantUsageLedger = pgTable("tenant_usage_ledger", {
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => [
-  index("idx_usage_ledger_org_period").on(table.orgProfileId, table.billingPeriodStart),
+  index("idx_usage_ledger_org_period").on(table.orgProfileId, table.billingPeriodStart).where(sql`org_profile_id IS NOT NULL`),
   unique("uq_usage_ledger_org_metric_period").on(table.orgProfileId, table.metric, table.billingPeriodStart),
 ]);
 
@@ -141,8 +141,8 @@ export const subscriptionHistory = pgTable("subscription_history", {
   changedBy: varchar("changed_by").references(() => users.id),
   changedAt: timestamp("changed_at").defaultNow(),
 }, (table) => ({
-  orgProfileIdIdx: index("subscription_history_org_profile_id_idx").on(table.orgProfileId), // Multi-tenant isolation
-  orgChangedIdx: index("subscription_history_org_changed_idx").on(table.orgProfileId, table.changedAt), // Composite for common queries
+  orgProfileIdIdx: index("subscription_history_org_profile_id_idx").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`), // Multi-tenant isolation
+  orgChangedIdx: index("subscription_history_org_changed_idx").on(table.orgProfileId, table.changedAt).where(sql`org_profile_id IS NOT NULL`), // Composite for common queries
   changedAtIdx: index("subscription_history_changed_at_idx").on(table.changedAt),
 }));
 
@@ -435,8 +435,8 @@ export const workflowDefinitions = pgTable("workflow_definitions", {
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => ({
-  orgProfileIdIdx: index("workflow_definitions_org_profile_id_idx").on(table.orgProfileId), // Multi-tenant isolation
-  orgCategoryIdx: index("workflow_definitions_org_category_idx").on(table.orgProfileId, table.category), // Composite for common queries
+  orgProfileIdIdx: index("workflow_definitions_org_profile_id_idx").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`), // Multi-tenant isolation
+  orgCategoryIdx: index("workflow_definitions_org_category_idx").on(table.orgProfileId, table.category).where(sql`org_profile_id IS NOT NULL`), // Composite for common queries
   categoryIdx: index("workflow_definitions_category_idx").on(table.category),
   isTemplateIdx: index("workflow_definitions_is_template_idx").on(table.isTemplate),
 }));
@@ -457,8 +457,8 @@ export const workflowInstances = pgTable("workflow_instances", {
   completedAt: timestamp("completed_at"),
   createdAt: timestamp("created_at").defaultNow(),
 }, (table) => ({
-  orgProfileIdIdx: index("workflow_instances_org_profile_id_idx").on(table.orgProfileId), // Multi-tenant isolation
-  orgStatusIdx: index("workflow_instances_org_status_idx").on(table.orgProfileId, table.status), // Composite for common queries
+  orgProfileIdIdx: index("workflow_instances_org_profile_id_idx").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`), // Multi-tenant isolation
+  orgStatusIdx: index("workflow_instances_org_status_idx").on(table.orgProfileId, table.status).where(sql`org_profile_id IS NOT NULL`), // Composite for common queries
   workflowDefIdx: index("workflow_instances_definition_idx").on(table.workflowDefinitionId),
   statusIdx: index("workflow_instances_status_idx").on(table.status),
 }));
@@ -479,7 +479,7 @@ export const workflowStepExecutions = pgTable("workflow_step_executions", {
   result: jsonb("result"),
   notes: text("notes"),
 }, (table) => ({
-  orgProfileIdIdx: index("workflow_step_execution_org_idx").on(table.orgProfileId),
+  orgProfileIdIdx: index("workflow_step_execution_org_idx").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`),
   workflowInstanceIdx: index("workflow_step_executions_instance_idx").on(table.workflowInstanceId),
   statusIdx: index("workflow_step_executions_status_idx").on(table.status),
   stepIdIdx: index("workflow_step_executions_step_id_idx").on(table.stepId),
@@ -500,8 +500,8 @@ export const workflowAnalytics = pgTable("workflow_analytics", {
   avgDurationHours: numeric("avg_duration_hours"),
   slaBreachCount: integer("sla_breach_count").default(0),
 }, (table) => ({
-  orgProfileIdIdx: index("workflow_analytics_org_profile_id_idx").on(table.orgProfileId), // Multi-tenant isolation
-  orgPeriodIdx: index("workflow_analytics_org_period_idx").on(table.orgProfileId, table.period), // Composite for common queries
+  orgProfileIdIdx: index("workflow_analytics_org_profile_id_idx").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`), // Multi-tenant isolation
+  orgPeriodIdx: index("workflow_analytics_org_period_idx").on(table.orgProfileId, table.period).where(sql`org_profile_id IS NOT NULL`), // Composite for common queries
   workflowDefIdx: index("workflow_analytics_definition_idx").on(table.workflowDefinitionId),
   periodStartIdx: index("workflow_analytics_period_start_idx").on(table.periodStart),
 }));
@@ -587,8 +587,8 @@ export const apiKeys = pgTable("api_keys", {
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => ({
-  orgProfileIdIdx: index("api_keys_org_profile_id_idx").on(table.orgProfileId), // Multi-tenant isolation
-  orgStatusIdx: index("api_keys_org_status_idx").on(table.orgProfileId, table.status), // Composite for common queries
+  orgProfileIdIdx: index("api_keys_org_profile_id_idx").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`), // Multi-tenant isolation
+  orgStatusIdx: index("api_keys_org_status_idx").on(table.orgProfileId, table.status).where(sql`org_profile_id IS NOT NULL`), // Composite for common queries
   statusIdx: index("api_keys_status_idx").on(table.status), // Query by status
   keyPrefixIdx: index("api_keys_key_prefix_idx").on(table.keyPrefix), // Fast lookup by prefix
 }));
@@ -612,8 +612,8 @@ export const webhooks = pgTable("webhooks", {
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => ({
-  orgProfileIdIdx: index("webhooks_org_profile_id_idx").on(table.orgProfileId), // Multi-tenant isolation
-  orgActiveIdx: index("webhooks_org_active_idx").on(table.orgProfileId, table.isActive), // Composite for common queries
+  orgProfileIdIdx: index("webhooks_org_profile_id_idx").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`), // Multi-tenant isolation
+  orgActiveIdx: index("webhooks_org_active_idx").on(table.orgProfileId, table.isActive).where(sql`org_profile_id IS NOT NULL`), // Composite for common queries
   isActiveIdx: index("webhooks_is_active_idx").on(table.isActive), // Query by active status
 }));
 
@@ -734,8 +734,8 @@ export const blockchainIntegrations = pgTable("blockchain_integrations", {
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => ({
-  orgProfileIdIdx: index("blockchain_integrations_org_profile_id_idx").on(table.orgProfileId), // Multi-tenant isolation
-  orgActiveIdx: index("blockchain_integrations_org_active_idx").on(table.orgProfileId, table.isActive), // Composite for common queries
+  orgProfileIdIdx: index("blockchain_integrations_org_profile_id_idx").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`), // Multi-tenant isolation
+  orgActiveIdx: index("blockchain_integrations_org_active_idx").on(table.orgProfileId, table.isActive).where(sql`org_profile_id IS NOT NULL`), // Composite for common queries
   providerIdx: index("blockchain_integrations_provider_idx").on(table.provider), // Query by provider
 }));
 
@@ -755,8 +755,8 @@ export const walletProfiles = pgTable("wallet_profiles", {
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => ({
-  orgProfileIdIdx: index("wallet_profiles_org_profile_id_idx").on(table.orgProfileId), // Multi-tenant isolation
-  orgRiskIdx: index("wallet_profiles_org_risk_idx").on(table.orgProfileId, table.riskLevel), // Composite for common queries
+  orgProfileIdIdx: index("wallet_profiles_org_profile_id_idx").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`), // Multi-tenant isolation
+  orgRiskIdx: index("wallet_profiles_org_risk_idx").on(table.orgProfileId, table.riskLevel).where(sql`org_profile_id IS NOT NULL`), // Composite for common queries
   walletAddressIdx: index("wallet_profiles_wallet_address_idx").on(table.walletAddress), // Fast lookup by address
   sanctionsIdx: index("wallet_profiles_sanctions_idx").on(table.sanctionsHit), // Query sanctioned wallets
 }));
@@ -778,8 +778,8 @@ export const blockchainRiskEvents = pgTable("blockchain_risk_events", {
   acknowledgedBy: varchar("acknowledged_by").references(() => users.id),
   createdAt: timestamp("created_at").defaultNow(),
 }, (table) => ({
-  orgProfileIdIdx: index("blockchain_risk_events_org_profile_id_idx").on(table.orgProfileId), // Multi-tenant isolation
-  orgSeverityIdx: index("blockchain_risk_events_org_severity_idx").on(table.orgProfileId, table.severity), // Composite for common queries
+  orgProfileIdIdx: index("blockchain_risk_events_org_profile_id_idx").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`), // Multi-tenant isolation
+  orgSeverityIdx: index("blockchain_risk_events_org_severity_idx").on(table.orgProfileId, table.severity).where(sql`org_profile_id IS NOT NULL`), // Composite for common queries
   acknowledgedIdx: index("blockchain_risk_events_acknowledged_idx").on(table.acknowledged), // Query unacknowledged events
   eventTypeIdx: index("blockchain_risk_events_event_type_idx").on(table.eventType), // Query by event type
 }));
@@ -857,8 +857,8 @@ export const blockchainCustomerConnections = pgTable("blockchain_customer_connec
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => ({
-  orgProfileIdIdx: index("blockchain_customer_connections_org_profile_id_idx").on(table.orgProfileId), // Multi-tenant isolation
-  orgStatusIdx: index("blockchain_customer_connections_org_status_idx").on(table.orgProfileId, table.status), // Composite for common queries
+  orgProfileIdIdx: index("blockchain_customer_connections_org_profile_id_idx").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`), // Multi-tenant isolation
+  orgStatusIdx: index("blockchain_customer_connections_org_status_idx").on(table.orgProfileId, table.status).where(sql`org_profile_id IS NOT NULL`), // Composite for common queries
   statusIdx: index("blockchain_customer_connections_status_idx").on(table.status),
   customerTypeIdx: index("blockchain_customer_connections_customer_type_idx").on(table.customerType),
 }));

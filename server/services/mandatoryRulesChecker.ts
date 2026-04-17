@@ -1375,10 +1375,23 @@ export class MandatoryRulesChecker {
 
   private async checkPartialIndexVerification(): Promise<MandatoryRuleCheck> {
     const evidence: string[] = [];
-    let totalIndexes = 0;
+    let totalTenantIndexes = 0;
+    let compliantIndexes = 0;
     let missingPartial = 0;
 
     try {
+      // Count total tenant-scoped indexes (compliant ones)
+      const compliantResult = await db.execute(sql`
+        SELECT COUNT(*) as count
+        FROM pg_indexes
+        WHERE schemaname = 'public'
+          AND indexdef LIKE '%org_profile_id%'
+          AND indexdef LIKE '%WHERE%org_profile_id%IS NOT NULL%';
+      `);
+      const compliantRows = Array.isArray(compliantResult) ? compliantResult : (compliantResult as any).rows || [];
+      compliantIndexes = compliantRows.length > 0 ? parseInt(String(compliantRows[0].count), 10) : 0;
+
+      // Find non-compliant tenant-scoped indexes
       const result = await db.execute(sql`
         SELECT tablename, indexname, indexdef
         FROM pg_indexes
@@ -1388,17 +1401,23 @@ export class MandatoryRulesChecker {
       `);
 
       const rows = Array.isArray(result) ? result : (result as any).rows || [];
-      totalIndexes = rows.length;
+      missingPartial = rows.length;
+      totalTenantIndexes = compliantIndexes + missingPartial;
       
-      evidence.push(`Identifying org_profile_id indexes lacking partial optimization (WHERE org_profile_id IS NOT NULL).`);
+      evidence.push(`Total tenant-scoped indexes: ${totalTenantIndexes}`);
+      evidence.push(`Compliant (partial): ${compliantIndexes}`);
+      evidence.push(`Non-compliant (standard): ${missingPartial}`);
+
+      const coverage = totalTenantIndexes > 0
+        ? Math.round((compliantIndexes / totalTenantIndexes) * 100)
+        : 100;
+      evidence.push(`Partial index coverage: ${coverage}%`);
       
       if (rows.length > 0) {
-        missingPartial = rows.length;
-        evidence.push(`Found ${rows.length} standard indexes that should be Partial Indexes for isolation.`);
         const sample = rows.slice(0, 10).map((r: any) => `${r.tablename}.${r.indexname}`);
-        evidence.push(`Sample: ${sample.join(", ")}`);
+        evidence.push(`Non-compliant sample: ${sample.join(", ")}${rows.length > 10 ? ` (+${rows.length - 10} more)` : ""}`);
       } else {
-        evidence.push("All tenant isolation indexes are correctly implemented as Partial Indexes.");
+        evidence.push("All tenant isolation indexes are correctly implemented as Partial Indexes. STATUS: SEALED.");
       }
     } catch (err) {
       evidence.push(`Error checking pg_indexes: ${(err as Error).message}`);
@@ -1410,13 +1429,15 @@ export class MandatoryRulesChecker {
       ruleId: "MR-019",
       ruleName: "Partial Index Verification",
       category: "Data Isolation",
-      status: passed ? "pass" : "warning",
-      severity: "medium",
+      status: passed ? "pass" : "fail",
+      severity: "critical",
       details: passed
-        ? "All org_profile_id indexes utilize partial indexing for optimal isolation"
-        : `${missingPartial} indexes are standard B-Tree; migration to Partial Indexes is required for 'Sealed' status`,
+        ? `All ${totalTenantIndexes} org_profile_id indexes utilize partial indexing — Sealed status achieved`
+        : `${missingPartial} of ${totalTenantIndexes} indexes are standard B-Tree; migration to Partial Indexes is required for 'Sealed' status`,
       evidence,
-      remediationAction: "Run server/scripts/schemaHardening.ts to migrate standard indexes to Partial Indexes.",
+      remediationAction: passed
+        ? undefined
+        : "Run server/scripts/schemaHardening.ts to migrate standard indexes to Partial Indexes.",
       lastChecked: new Date(),
     };
   }

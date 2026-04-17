@@ -43,7 +43,7 @@ export const evidenceVault = pgTable("evidence_vault", {
   
   createdAt: timestamp("created_at").defaultNow().notNull(),
 }, (table) => ({
-  orgProfileIdIdx: index("evidence_vault_org_idx").on(table.orgProfileId),
+  orgProfileIdIdx: index("evidence_vault_org_idx").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`),
   actionTypeIdx: index("evidence_vault_action_idx").on(table.actionType),
   entityIdx: index("evidence_vault_entity_idx").on(table.entityId),
   fingerprintIdx: index("evidence_vault_hash_idx").on(table.eventFingerprint),
@@ -75,7 +75,7 @@ export const platformAuditTrails = pgTable("platform_audit_trails", {
   metadata: jsonb("metadata"), // IP, browser, etc.
   createdAt: timestamp("created_at").defaultNow().notNull(),
 }, (table) => ({
-  orgProfileIdIdx: index("audit_trails_org_idx").on(table.orgProfileId),
+  orgProfileIdIdx: index("audit_trails_org_idx").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`),
   actorIdIdx: index("audit_trails_actor_idx").on(table.actorId),
   actionIdx: index("audit_trails_action_idx").on(table.action),
   integrityIdx: index("audit_trails_hash_idx").on(table.integrityHash),

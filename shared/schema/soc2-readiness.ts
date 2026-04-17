@@ -19,8 +19,8 @@ export const soc2ReadinessTimeline = pgTable("soc2_readiness_timeline", {
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => [
-  index("soc2_org_idx").on(table.orgProfileId),
-  uniqueIndex("soc2_org_phase_idx").on(table.orgProfileId, table.phase),
+  index("soc2_org_idx").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`),
+  uniqueIndex("soc2_org_phase_idx").on(table.orgProfileId, table.phase).where(sql`org_profile_id IS NOT NULL`),
 ]);
 
 export const insertSoc2ReadinessSchema = createInsertSchema(soc2ReadinessTimeline).omit({ id: true, createdAt: true, updatedAt: true });
@@ -42,7 +42,7 @@ export const hipaaSecurityAssessment = pgTable("hipaa_security_assessment", {
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => [
-  index("hipaa_org_idx").on(table.orgProfileId),
+  index("hipaa_org_idx").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`),
 ]);
 
 export const insertHipaaAssessmentSchema = createInsertSchema(hipaaSecurityAssessment).omit({ id: true, createdAt: true, updatedAt: true });

@@ -19,8 +19,8 @@ export const usStateLicenses = pgTable("us_state_licenses", {
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => [
-  index("usl_org_idx").on(table.orgProfileId),
-  uniqueIndex("usl_org_state_idx").on(table.orgProfileId, table.stateCode),
+  index("usl_org_idx").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`),
+  uniqueIndex("usl_org_state_idx").on(table.orgProfileId, table.stateCode).where(sql`org_profile_id IS NOT NULL`),
 ]);
 
 export const insertUsStateLicenseSchema = createInsertSchema(usStateLicenses).omit({ id: true, createdAt: true, updatedAt: true });
@@ -40,8 +40,8 @@ export const usAmlProgramStatus = pgTable("us_aml_program_status", {
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => [
-  index("aml_org_idx").on(table.orgProfileId),
-  uniqueIndex("aml_org_comp_idx").on(table.orgProfileId, table.component),
+  index("aml_org_idx").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`),
+  uniqueIndex("aml_org_comp_idx").on(table.orgProfileId, table.component).where(sql`org_profile_id IS NOT NULL`),
 ]);
 
 /**
@@ -56,7 +56,7 @@ export const ofacSanctionsAudit = pgTable("ofac_sanctions_audit", {
   timestamp: timestamp("timestamp").defaultNow(),
   investigationNotes: text("investigation_notes"),
 }, (table) => [
-  index("ofac_org_idx").on(table.orgProfileId),
+  index("ofac_org_idx").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`),
   index("ofac_wallet_idx").on(table.walletAddress),
 ]);
 

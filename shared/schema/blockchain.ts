@@ -59,8 +59,8 @@ export const travelRuleTransmissions = pgTable("travel_rule_transmissions", {
   metadata: jsonb("metadata"),
   createdAt: timestamp("created_at").defaultNow(),
 }, (table) => ({
-  orgProfileIdIdx: index("travel_rule_transmissions_org_profile_id_idx").on(table.orgProfileId), // Multi-tenant isolation
-  orgStatusIdx: index("travel_rule_transmissions_org_status_idx").on(table.orgProfileId, table.transmissionStatus), // Composite for common queries
+  orgProfileIdIdx: index("travel_rule_transmissions_org_profile_id_idx").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`), // Multi-tenant isolation
+  orgStatusIdx: index("travel_rule_transmissions_org_status_idx").on(table.orgProfileId, table.transmissionStatus).where(sql`org_profile_id IS NOT NULL`), // Composite for common queries
   transmissionStatusIdx: index("travel_rule_transmissions_status_idx").on(table.transmissionStatus),
   transactionHashIdx: index("travel_rule_transmissions_tx_hash_idx").on(table.transactionHash),
 }));
@@ -92,8 +92,8 @@ export const complianceEvents = pgTable("compliance_events", {
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => ({
-  orgProfileIdIdx: index("compliance_events_org_profile_id_idx").on(table.orgProfileId), // Multi-tenant isolation
-  orgStatusIdx: index("compliance_events_org_status_idx").on(table.orgProfileId, table.status), // Composite for common queries
+  orgProfileIdIdx: index("compliance_events_org_profile_id_idx").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`), // Multi-tenant isolation
+  orgStatusIdx: index("compliance_events_org_status_idx").on(table.orgProfileId, table.status).where(sql`org_profile_id IS NOT NULL`), // Composite for common queries
   startDateIdx: index("compliance_events_start_date_idx").on(table.startDate), // Query by date
   eventTypeIdx: index("compliance_events_event_type_idx").on(table.eventType), // Query by type
 }));
@@ -153,7 +153,7 @@ export const digitalSignatures = pgTable("digital_signatures", {
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => ({
-  orgIdIdx: index("idx_digital_signatures_org_id").on(table.orgId),
+  orgIdIdx: index("idx_digital_signatures_org_id").on(table.orgId).where(sql`org_id IS NOT NULL`),
   userIdIdx: index("idx_digital_signatures_user_id").on(table.userId),
   signedAtIdx: index("idx_digital_signatures_signed_at").on(table.signedAt),
 }));
@@ -197,7 +197,7 @@ export const attestationRequests = pgTable("attestation_requests", {
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => ({
-  orgIdIdx: index("idx_attestation_requests_org_id").on(table.orgId),
+  orgIdIdx: index("idx_attestation_requests_org_id").on(table.orgId).where(sql`org_id IS NOT NULL`),
   assignedToIdx: index("idx_attestation_requests_assigned_to").on(table.assignedToUserId),
   statusIdx: index("idx_attestation_requests_status").on(table.status),
   dueDateIdx: index("idx_attestation_requests_due_date").on(table.dueDate),
@@ -237,7 +237,7 @@ export const signatureAuditLog = pgTable("signature_audit_log", {
   metadata: jsonb("metadata").$type<Record<string, unknown>>(),
   eventTimestamp: timestamp("event_timestamp").defaultNow().notNull(),
 }, (table) => ({
-  orgIdIdx: index("idx_signature_audit_log_org_id").on(table.orgId),
+  orgIdIdx: index("idx_signature_audit_log_org_id").on(table.orgId).where(sql`org_id IS NOT NULL`),
   attestationIdIdx: index("idx_signature_audit_log_attestation_id").on(table.attestationId),
   signatureIdIdx: index("idx_signature_audit_log_signature_id").on(table.signatureId),
   eventTypeIdx: index("idx_signature_audit_log_event_type").on(table.eventType),
@@ -293,7 +293,7 @@ export const chainEvidence = pgTable("chain_evidence", {
   previousHash: varchar("previous_hash", { length: 255 }),
   createdAt: timestamp("created_at").defaultNow(),
 }, (table) => ({
-  orgProfileIdIdx: index("idx_chain_evidence_org_profile_id").on(table.orgProfileId),
+  orgProfileIdIdx: index("idx_chain_evidence_org_profile_id").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`),
   networkIdx: index("idx_chain_evidence_network").on(table.network),
   typeIdx: index("idx_chain_evidence_type").on(table.evidenceType),
   addressIdx: index("idx_chain_evidence_address").on(table.subjectAddress),
@@ -340,7 +340,7 @@ export const monitoredAddresses = pgTable("monitored_addresses", {
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => ({
-  orgIdIdx: index("idx_monitored_addresses_org_id").on(table.orgId),
+  orgIdIdx: index("idx_monitored_addresses_org_id").on(table.orgId).where(sql`org_id IS NOT NULL`),
   addressIdx: index("idx_monitored_addresses_address").on(table.address),
   networkIdx: index("idx_monitored_addresses_network").on(table.network),
   isActiveIdx: index("idx_monitored_addresses_is_active").on(table.isActive),
@@ -428,7 +428,7 @@ export const zkCircuits = pgTable("zk_circuits", {
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => ({
-  orgProfileIdIdx: index("zk_circuits_org_idx").on(table.orgProfileId),
+  orgProfileIdIdx: index("zk_circuits_org_idx").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`),
   circuitTypeIdx: index("idx_zk_circuits_circuit_type").on(table.circuitType),
   isActiveIdx: index("idx_zk_circuits_is_active").on(table.isActive),
   nameVersionUnique: unique("unique_zk_circuit_name_version").on(table.name, table.version),
@@ -466,7 +466,7 @@ export const zkProofs = pgTable("zk_proofs", {
   createdAt: timestamp("created_at").defaultNow(),
   verifiedAt: timestamp("verified_at"),
 }, (table) => ({
-  orgIdIdx: index("idx_zk_proofs_org_id").on(table.orgId),
+  orgIdIdx: index("idx_zk_proofs_org_id").on(table.orgId).where(sql`org_id IS NOT NULL`),
   proofTypeIdx: index("idx_zk_proofs_proof_type").on(table.proofType),
   circuitIdIdx: index("idx_zk_proofs_circuit_id").on(table.circuitId),
   verificationStatusIdx: index("idx_zk_proofs_verification_status").on(table.verificationStatus),
@@ -502,7 +502,7 @@ export const proofRequests = pgTable("proof_requests", {
   createdAt: timestamp("created_at").defaultNow(),
   completedAt: timestamp("completed_at"),
 }, (table) => ({
-  orgIdIdx: index("idx_proof_requests_org_id").on(table.orgId),
+  orgIdIdx: index("idx_proof_requests_org_id").on(table.orgId).where(sql`org_id IS NOT NULL`),
   requesterIdIdx: index("idx_proof_requests_requester_id").on(table.requesterId),
   proofTypeIdx: index("idx_proof_requests_proof_type").on(table.proofType),
   statusIdx: index("idx_proof_requests_status").on(table.status),
@@ -619,7 +619,7 @@ export const cocSignatories = pgTable("coc_signatories", {
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => ({
   cocIdIdx: index("idx_coc_signatories_coc_id").on(table.cocId),
-  orgIdIdx: index("idx_coc_signatories_org_id").on(table.orgId),
+  orgIdIdx: index("idx_coc_signatories_org_id").on(table.orgId).where(sql`org_id IS NOT NULL`),
   statusIdx: index("idx_coc_signatories_status").on(table.complianceStatus),
 }));
 
@@ -962,7 +962,7 @@ export const reserveMonitors = pgTable("reserve_monitors", {
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => ({
-  orgProfileIdIdx: index("reserve_monitor_org_idx").on(table.orgProfileId),
+  orgProfileIdIdx: index("reserve_monitor_org_idx").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`),
   entityTypeIdx: index("reserve_monitor_type_idx").on(table.entityType),
 }));
 
@@ -985,7 +985,7 @@ export const reserveAttestations = pgTable("reserve_attestations", {
   externalProofUrl: varchar("external_proof_url"),
   metadata: jsonb("metadata"),
 }, (table) => ({
-  orgProfileIdIdx: index("reserve_attestation_org_idx").on(table.orgProfileId),
+  orgProfileIdIdx: index("reserve_attestation_org_idx").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`),
   monitorIdIdx: index("reserve_attestation_monitor_idx").on(table.monitorId),
   statusIdx: index("reserve_attestation_status_idx").on(table.status),
 }));
@@ -1004,7 +1004,7 @@ export const reserveMerkleTrees = pgTable("merkle_trees", {
   context: jsonb("context"), // e.g. snapshots for a specific audit period
   createdAt: timestamp("created_at").defaultNow(),
 }, (table) => ({
-  orgProfileIdIdx: index("merkle_tree_org_idx").on(table.orgProfileId),
+  orgProfileIdIdx: index("merkle_tree_org_idx").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`),
   rootIdx: index("merkle_tree_root_idx").on(table.merkleRoot),
 }));
 
@@ -1029,7 +1029,7 @@ export const reserveMerkleProofs = pgTable("merkle_proofs", {
 }, (table) => ({
   treeIdIdx: index("merkle_proof_tree_idx").on(table.treeId),
   accountIdIdx: index("merkle_proof_account_idx").on(table.accountId),
-  orgProfileIdIdx: index("merkle_proof_org_idx").on(table.orgProfileId),
+  orgProfileIdIdx: index("merkle_proof_org_idx").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`),
 }));
 
 export const insertReserveMonitorSchema = createInsertSchema(reserveMonitors).omit({ id: true, createdAt: true, updatedAt: true });

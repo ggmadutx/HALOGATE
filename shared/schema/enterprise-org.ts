@@ -42,7 +42,7 @@ export const pricingInquiries = pgTable("pricing_inquiries", {
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => ({
-  orgProfileIdIdx: index("pricing_inquiries_org_idx").on(table.orgProfileId),
+  orgProfileIdIdx: index("pricing_inquiries_org_idx").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`),
 }));
 
 
@@ -163,7 +163,7 @@ export const orgFrameworks = pgTable("org_frameworks", {
   isActive: boolean("is_active").default(true),
   addedAt: timestamp("added_at").defaultNow(),
 }, (table) => ({
-  orgProfileIdIdx: index("org_frameworks_org_profile_id_idx").on(table.orgProfileId),
+  orgProfileIdIdx: index("org_frameworks_org_profile_id_idx").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`),
   orgFrameworkUnique: unique("unique_org_framework").on(table.orgProfileId, table.framework),
 }));
 
@@ -180,7 +180,7 @@ export const dedicatedNodes = pgTable("dedicated_nodes", {
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => ({
-  orgProfileIdIdx: index("dedicated_nodes_org_profile_id_idx").on(table.orgProfileId),
+  orgProfileIdIdx: index("dedicated_nodes_org_profile_id_idx").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`),
 }));
 
 // File Uploads - Encrypted file storage with organization isolation
@@ -215,7 +215,7 @@ export const fileUploads = pgTable("file_uploads", {
   lastAccessedAt: timestamp("last_accessed_at"),
   deletedAt: timestamp("deleted_at"),
 }, (table) => ({
-  orgProfileIdIdx: index("file_uploads_org_profile_id_idx").on(table.orgProfileId),
+  orgProfileIdIdx: index("file_uploads_org_profile_id_idx").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`),
   statusIdx: index("file_uploads_status_idx").on(table.status),
   categoryIdx: index("file_uploads_category_idx").on(table.category),
   keyVersionIdx: index("file_uploads_key_version_idx").on(table.keyVersion),
@@ -295,8 +295,8 @@ export const lifecycleTasks = pgTable("lifecycle_tasks", {
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => ({
-  orgProfileIdIdx: index("lifecycle_tasks_org_profile_id_idx").on(table.orgProfileId), // Multi-tenant isolation
-  orgStatusIdx: index("lifecycle_tasks_org_status_idx").on(table.orgProfileId, table.status), // Composite for common queries
+  orgProfileIdIdx: index("lifecycle_tasks_org_profile_id_idx").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`), // Multi-tenant isolation
+  orgStatusIdx: index("lifecycle_tasks_org_status_idx").on(table.orgProfileId, table.status).where(sql`org_profile_id IS NOT NULL`), // Composite for common queries
   statusIdx: index("lifecycle_tasks_status_idx").on(table.status),
   dueDateIdx: index("lifecycle_tasks_due_date_idx").on(table.dueDate),
 }));
@@ -331,7 +331,7 @@ export const automationRules = pgTable("automation_rules", {
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => ({
-  orgProfileIdIdx: index("automation_rules_org_idx").on(table.orgProfileId),
+  orgProfileIdIdx: index("automation_rules_org_idx").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`),
 }));
 
 // Automation Execution Log
@@ -353,8 +353,8 @@ export const automationLogs = pgTable("automation_logs", {
 
   executedAt: timestamp("executed_at").defaultNow(),
 }, (table) => ({
-  orgProfileIdIdx: index("automation_logs_org_profile_id_idx").on(table.orgProfileId), // Multi-tenant isolation
-  orgExecutedIdx: index("automation_logs_org_executed_idx").on(table.orgProfileId, table.executedAt), // Composite for common queries
+  orgProfileIdIdx: index("automation_logs_org_profile_id_idx").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`), // Multi-tenant isolation
+  orgExecutedIdx: index("automation_logs_org_executed_idx").on(table.orgProfileId, table.executedAt).where(sql`org_profile_id IS NOT NULL`), // Composite for common queries
   ruleIdIdx: index("automation_logs_rule_id_idx").on(table.ruleId),
   executedAtIdx: index("automation_logs_executed_at_idx").on(table.executedAt),
 }));
@@ -385,8 +385,8 @@ export const lifecycleCheckpoints = pgTable("lifecycle_checkpoints", {
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => ({
-  orgProfileIdIdx: index("lifecycle_checkpoints_org_profile_id_idx").on(table.orgProfileId), // Multi-tenant isolation
-  orgStageIdx: index("lifecycle_checkpoints_org_stage_idx").on(table.orgProfileId, table.stage), // Composite for common queries
+  orgProfileIdIdx: index("lifecycle_checkpoints_org_profile_id_idx").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`), // Multi-tenant isolation
+  orgStageIdx: index("lifecycle_checkpoints_org_stage_idx").on(table.orgProfileId, table.stage).where(sql`org_profile_id IS NOT NULL`), // Composite for common queries
   stageIdx: index("lifecycle_checkpoints_stage_idx").on(table.stage),
 }));
 

@@ -87,20 +87,38 @@ async function runSchemaHardening() {
           logger.info(`[INDEX] Dropping unique constraint: ${indexname}`);
           await db.execute(sql.raw(`ALTER TABLE "${tablename}" DROP CONSTRAINT IF EXISTS "${indexname}";`));
         } else {
-          logger.info(`[INDEX] Dropping standard index: ${indexname}`);
-          await db.execute(sql.raw(`DROP INDEX IF EXISTS "${indexname}";`));
+          // Use CONCURRENTLY to avoid table locks in production
+          logger.info(`[INDEX] Dropping index CONCURRENTLY: ${indexname}`);
+          try {
+            await db.execute(sql.raw(`DROP INDEX CONCURRENTLY IF EXISTS "${indexname}";`));
+          } catch (concurrentErr) {
+            // CONCURRENTLY cannot run inside a transaction; fall back to standard DROP
+            logger.warn(`[INDEX] CONCURRENTLY failed (likely inside transaction), falling back to standard DROP for: ${indexname}`);
+            await db.execute(sql.raw(`DROP INDEX IF EXISTS "${indexname}";`));
+          }
         }
 
-        // Recreate as Partial Index
-        // We ensure the new definition includes WHERE clause and preserves UNIQUE property
+        // Recreate as Partial Index with CONCURRENTLY for production safety
         let newIndexDef = indexdef;
         // Strip trailing semicolon if present
         if (newIndexDef.endsWith(";")) newIndexDef = newIndexDef.slice(0, -1);
         
         newIndexDef += " WHERE (org_profile_id IS NOT NULL);";
         
-        logger.info(`[INDEX] Executing: ${newIndexDef}`);
-        await db.execute(sql.raw(newIndexDef));
+        // Inject CONCURRENTLY keyword after CREATE (UNIQUE) INDEX
+        const concurrentDef = newIndexDef.replace(
+          /CREATE (UNIQUE )?INDEX /i,
+          "CREATE $1INDEX CONCURRENTLY "
+        );
+        
+        logger.info(`[INDEX] Creating index CONCURRENTLY: ${indexname}`);
+        try {
+          await db.execute(sql.raw(concurrentDef));
+        } catch (concurrentErr) {
+          // Fall back to non-concurrent creation if CONCURRENTLY fails
+          logger.warn(`[INDEX] CONCURRENTLY creation failed, falling back to standard CREATE for: ${indexname}`);
+          await db.execute(sql.raw(newIndexDef));
+        }
       } catch (err) {
         logger.warn(`[INDEX] Failed to migrate ${indexname}: ${(err as Error).message}`);
         // Continue to next index instead of failing entirely

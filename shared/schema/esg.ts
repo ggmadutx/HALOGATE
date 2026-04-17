@@ -34,7 +34,7 @@ export const esgMetrics = pgTable("esg_metrics", {
   updatedAt: timestamp("updated_at").defaultNow(),
   createdAt: timestamp("created_at").defaultNow(),
 }, (table) => ({
-  orgProfileIdIdx: index("esg_metrics_org_idx").on(table.orgProfileId),
+  orgProfileIdIdx: index("esg_metrics_org_idx").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`),
   ethicalScoreIdx: index("esg_metrics_ethical_score_idx").on(table.ethicalHealthScore),
 }));
 

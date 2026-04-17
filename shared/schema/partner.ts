@@ -700,7 +700,7 @@ export const privacyNotices = pgTable("privacy_notices", {
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => ({
-  orgProfileIdIdx: index("privacy_notices_org_idx").on(table.orgProfileId),
+  orgProfileIdIdx: index("privacy_notices_org_idx").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`),
 }));
 
 // Insert schema
@@ -744,7 +744,7 @@ export const dataFlowConnections = pgTable("data_flow_connections", {
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => ({
-  orgProfileIdIdx: index("data_flow_connections_org_idx").on(table.orgProfileId),
+  orgProfileIdIdx: index("data_flow_connections_org_idx").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`),
 }));
 
 // Insert schema
@@ -925,7 +925,7 @@ export const connectorJobs = pgTable("connector_jobs", {
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => ({
   connectorIdx: index("connector_job_connector_idx").on(table.connectorId),
-  orgIdx: index("connector_job_org_idx").on(table.orgProfileId),
+  orgIdx: index("connector_job_org_idx").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`),
   nextRunIdx: index("connector_job_next_run_idx").on(table.nextRunAt),
 }));
 
@@ -948,7 +948,7 @@ export const workflowEscalations = pgTable("workflow_escalations", {
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => ({
-  orgProfileIdIdx: index("workflow_escalation_org_idx").on(table.orgProfileId),
+  orgProfileIdIdx: index("workflow_escalation_org_idx").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`),
   instanceIdx: index("workflow_escalation_instance_idx").on(table.instanceId),
   statusIdx: index("workflow_escalation_status_idx").on(table.status),
 }));
@@ -983,7 +983,7 @@ export const automationAuditLogs = pgTable("automation_audit_logs", {
   eventTypeIdx: index("automation_audit_event_type_idx").on(table.eventType),
   workflowInstanceIdx: index("automation_audit_workflow_idx").on(table.workflowInstanceId),
   createdAtIdx: index("automation_audit_created_at_idx").on(table.createdAt),
-  orgProfileIdIdx: index("automation_audit_logs_org_profile_id_idx").on(table.orgProfileId),
+  orgProfileIdIdx: index("automation_audit_logs_org_profile_id_idx").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`),
 }));
 
 // Scheduled Reminders - For policy reviews, certifications, contracts
@@ -1008,7 +1008,7 @@ export const scheduledReminders = pgTable("scheduled_reminders", {
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => ({
-  orgIdx: index("scheduled_reminder_org_idx").on(table.orgProfileId),
+  orgIdx: index("scheduled_reminder_org_idx").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`),
   dueDateIdx: index("scheduled_reminder_due_date_idx").on(table.dueDate),
   typeIdx: index("scheduled_reminder_type_idx").on(table.reminderType),
   statusIdx: index("scheduled_reminder_status_idx").on(table.status),
@@ -1093,7 +1093,7 @@ export const journeyProgress = pgTable("journey_progress", {
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => ({
-  orgProfileIdx: index("journey_progress_org_profile_idx").on(table.orgProfileId),
+  orgProfileIdx: index("journey_progress_org_profile_idx").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`),
   journeyTemplateIdx: index("journey_progress_template_idx").on(table.journeyTemplateId),
 }));
 
@@ -1131,7 +1131,7 @@ export const journeyStepCompletions = pgTable("journey_step_completions", {
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => ({
   journeyProgressIdx: index("journey_step_journey_progress_idx").on(table.journeyProgressId),
-  orgProfileIdx: index("journey_step_org_profile_idx").on(table.orgProfileId),
+  orgProfileIdx: index("journey_step_org_profile_idx").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`),
   stepIdIdx: index("journey_step_step_id_idx").on(table.stepId),
   uniqueStep: unique("journey_step_unique").on(table.journeyProgressId, table.stepId),
 }));
@@ -1298,7 +1298,7 @@ export const ixbrlWhitePapers = pgTable("ixbrl_white_papers", {
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => ({
-  organizationIdx: index("ixbrl_white_papers_org_profile_idx").on(table.orgProfileId),
+  organizationIdx: index("ixbrl_white_papers_org_profile_idx").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`),
   statusIdx: index("ixbrl_white_papers_status_idx").on(table.status),
 }));
 
@@ -1387,7 +1387,7 @@ export const partnerCoachSessions = pgTable("partner_coach_sessions", {
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => ({
   partnerIdIdx: index("idx_partner_coach_sessions_partner_id").on(table.partnerId),
-  orgProfileIdIdx: index("idx_partner_coach_sessions_org_profile_id").on(table.orgProfileId),
+  orgProfileIdIdx: index("idx_partner_coach_sessions_org_profile_id").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`),
   startedAtIdx: index("idx_partner_coach_sessions_started_at").on(table.startedAt),
   activeSessionIdx: index("idx_partner_coach_sessions_active").on(table.partnerId, table.endedAt),
 }));
@@ -1508,7 +1508,7 @@ export const partnerQbrReports = pgTable("partner_qbr_reports", {
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => ({
   partnerIdIdx: index("idx_partner_qbr_reports_partner_id").on(table.partnerId),
-  orgProfileIdIdx: index("idx_partner_qbr_reports_org_profile_id").on(table.orgProfileId),
+  orgProfileIdIdx: index("idx_partner_qbr_reports_org_profile_id").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`),
   templateIdIdx: index("idx_partner_qbr_reports_template_id").on(table.templateId),
   generatedAtIdx: index("idx_partner_qbr_reports_generated_at").on(table.generatedAt),
 }));

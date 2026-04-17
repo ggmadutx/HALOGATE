@@ -43,7 +43,7 @@ export const dismissedRecommendations = pgTable("dismissed_recommendations", {
 }, (table) => ({
   uniqueUserRecommendation: uniqueIndex("idx_user_recommendation_unique").on(table.userId, table.recommendationId),
   userOrgIdx: index("idx_dismissed_recommendations_user_org").on(table.userId, table.orgProfileId),
-  orgIdx: index("idx_dismissed_recommendations_org").on(table.orgProfileId),
+  orgIdx: index("idx_dismissed_recommendations_org").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`),
   dismissedAtIdx: index("idx_dismissed_recommendations_dismissed_at").on(table.dismissedAt),
 }));
 
@@ -75,11 +75,11 @@ export const workflowModeUsage = pgTable("workflow_mode_usage", {
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => ({
-  orgProfileIdIdx: index("idx_workflow_mode_usage_org_profile_id").on(table.orgProfileId),
+  orgProfileIdIdx: index("idx_workflow_mode_usage_org_profile_id").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`),
   userIdIdx: index("idx_workflow_mode_usage_user_id").on(table.userId),
   modeIdx: index("idx_workflow_mode_usage_mode").on(table.mode),
   activatedAtIdx: index("idx_workflow_mode_usage_activated_at").on(table.activatedAt),
-  orgModeIdx: index("idx_workflow_mode_usage_org_mode").on(table.orgProfileId, table.mode),
+  orgModeIdx: index("idx_workflow_mode_usage_org_mode").on(table.orgProfileId, table.mode).where(sql`org_profile_id IS NOT NULL`),
 }));
 
 
@@ -196,7 +196,7 @@ export const diagrams = pgTable("diagrams", {
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => [
-  index("diagrams_org_profile_id_idx").on(table.orgProfileId),
+  index("diagrams_org_profile_id_idx").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`),
 ]);
 
 
@@ -310,7 +310,7 @@ export const aiAgents = pgTable(
     updatedAt: timestamp("updated_at").defaultNow(),
   },
   (table) => [
-    index("idx_ai_agents_org_profile_id").on(table.orgProfileId),
+    index("idx_ai_agents_org_profile_id").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`),
     index("idx_ai_agents_status").on(table.status),
     index("idx_ai_agents_risk_level").on(table.riskLevel),
   ]
@@ -350,7 +350,7 @@ export const aiAgentControlMappings = pgTable(
     createdAt: timestamp("created_at").defaultNow(),
   },
   (table) => [
-    index("idx_ai_agent_control_mappings_org_profile_id").on(table.orgProfileId),
+    index("idx_ai_agent_control_mappings_org_profile_id").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`),
     index("idx_ai_agent_control_mappings_agent_id").on(table.agentId),
     index("idx_ai_agent_control_mappings_framework").on(table.framework),
   ]
@@ -392,7 +392,7 @@ export const aiAgentAuditEvents = pgTable(
     timestamp: timestamp("timestamp").defaultNow(),
   },
   (table) => [
-    index("idx_ai_agent_audit_events_org_profile_id").on(table.orgProfileId),
+    index("idx_ai_agent_audit_events_org_profile_id").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`),
     index("idx_ai_agent_audit_events_agent_id").on(table.agentId),
     index("idx_ai_agent_audit_events_event_type").on(table.eventType),
   ]
@@ -442,7 +442,7 @@ export const dependencyInventory = pgTable("dependency_inventory", {
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => [
-  index("dep_inv_org_idx").on(table.orgProfileId),
+  index("dep_inv_org_idx").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`),
   index("dep_inv_type_idx").on(table.type),
   index("dep_inv_risk_idx").on(table.riskLevel),
 ]);
@@ -473,7 +473,7 @@ export const businessContinuityTargets = pgTable("business_continuity_targets", 
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => [
-  index("bct_org_idx").on(table.orgProfileId),
+  index("bct_org_idx").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`),
   index("bct_criticality_idx").on(table.criticality),
 ]);
 
@@ -520,7 +520,7 @@ export const tenantDataExports = pgTable("tenant_data_exports", {
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => ({
-  orgProfileIdIdx: index("tde_org_profile_id_idx").on(table.orgProfileId),
+  orgProfileIdIdx: index("tde_org_profile_id_idx").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`),
   statusIdx: index("tde_status_idx").on(table.status),
   requestedByIdx: index("tde_requested_by_idx").on(table.requestedBy),
 }));
@@ -548,7 +548,7 @@ export const navigationEvents = pgTable("navigation_events", {
   metadata: jsonb("metadata"),
   occurredAt: timestamp("occurred_at").notNull().defaultNow(),
 }, (table) => ({
-  orgIdx: index("idx_navigation_events_org").on(table.orgProfileId),
+  orgIdx: index("idx_navigation_events_org").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`),
   occurredIdx: index("idx_navigation_events_occurred").on(table.occurredAt),
 }));
 
@@ -672,7 +672,7 @@ export const customerFeedback = pgTable("customer_feedback", {
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 }, (table) => ({
-  orgIdx: index("idx_customer_feedback_org").on(table.orgProfileId),
+  orgIdx: index("idx_customer_feedback_org").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`),
   typeIdx: index("idx_customer_feedback_type").on(table.type),
 }));
 
@@ -795,11 +795,11 @@ export const crossPortalActivityFeed = pgTable("cross_portal_activity_feed", {
   correlationId: varchar("correlation_id", { length: 255 }),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 }, (table) => ({
-  orgIdx: index("idx_activity_feed_org").on(table.orgProfileId),
+  orgIdx: index("idx_activity_feed_org").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`),
   portalIdx: index("idx_activity_feed_portal").on(table.portalSource),
   severityIdx: index("idx_activity_feed_severity").on(table.severity),
   createdAtIdx: index("idx_activity_feed_created_at").on(table.createdAt),
-  orgPortalIdx: index("idx_activity_feed_org_portal").on(table.orgProfileId, table.portalSource),
+  orgPortalIdx: index("idx_activity_feed_org_portal").on(table.orgProfileId, table.portalSource).where(sql`org_profile_id IS NOT NULL`),
 }));
 
 export const insertCrossPortalActivityFeedSchema = createInsertSchema(crossPortalActivityFeed).omit({
@@ -854,7 +854,7 @@ export const cascadeWorkflowExecutions = pgTable("cascade_workflow_executions", 
   completedAt: timestamp("completed_at"),
 }, (table) => ({
   defIdx: index("idx_cascade_exec_def").on(table.definitionId),
-  orgIdx: index("idx_cascade_exec_org").on(table.orgProfileId),
+  orgIdx: index("idx_cascade_exec_org").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`),
   statusIdx: index("idx_cascade_exec_status").on(table.status),
 }));
 
@@ -919,7 +919,7 @@ export const workflowOrchestrations = pgTable("workflow_orchestrations", {
 }, (table) => ({
   activeIdx: index("idx_orchestration_active").on(table.isActive),
   templateIdx: index("idx_orchestration_template").on(table.isTemplate),
-  orgIdx: index("idx_orchestration_org").on(table.orgProfileId),
+  orgIdx: index("idx_orchestration_org").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`),
 }));
 
 export const insertWorkflowOrchestrationSchema = createInsertSchema(workflowOrchestrations).omit({
@@ -972,7 +972,7 @@ export const workflowOrchestrationRuns = pgTable("workflow_orchestration_runs", 
   completedAt: timestamp("completed_at"),
 }, (table) => ({
   orchIdx: index("idx_orch_run_orchestration").on(table.orchestrationId),
-  orgIdx: index("idx_orch_run_org").on(table.orgProfileId),
+  orgIdx: index("idx_orch_run_org").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`),
   statusIdx: index("idx_orch_run_status").on(table.status),
 }));
 
@@ -1031,7 +1031,7 @@ export const agentWorkload = pgTable("agent_workload", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 }, (table) => ({
   userIdx: uniqueIndex("idx_workload_user").on(table.userId),
-  orgIdx: index("idx_workload_org").on(table.orgProfileId),
+  orgIdx: index("idx_workload_org").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`),
   scoreIdx: index("idx_workload_score").on(table.totalWorkloadScore),
   availableIdx: index("idx_workload_available").on(table.isAvailable),
 }));
@@ -1088,7 +1088,7 @@ export const templateDeployments = pgTable("template_deployments", {
   templateType: varchar("template_type").notNull(), // policy, assessment
   deployedAt: timestamp("deployed_at").defaultNow(),
 }, (table) => ({
-  orgIdx: index("template_deployments_org_idx").on(table.orgProfileId),
+  orgIdx: index("template_deployments_org_idx").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`),
   templateIdx: index("template_deployments_template_idx").on(table.templateId),
 }));
 
