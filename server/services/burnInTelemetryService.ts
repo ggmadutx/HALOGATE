@@ -22,6 +22,12 @@ class BurnInTelemetryService {
     metadata: Record<string, any>;
     latencyMs?: number;
   }): Promise<void> {
+    // Guard: skip DB insert for virtual/platform org IDs that have no FK record
+    const VIRTUAL_ORG_IDS = ['global', 'platform', 'PLATFORM_ORG'];
+    if (!params.orgProfileId || VIRTUAL_ORG_IDS.includes(params.orgProfileId)) {
+      logger.debug(`[BURN-IN] Skipping telemetry insert for virtual org [${params.orgProfileId}]: ${params.event}`);
+      return;
+    }
     try {
       await db.insert(burnInTelemetry).values({
         ...params,
