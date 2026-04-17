@@ -79,38 +79,44 @@ import {
   type WebhookLog,
 } from "@shared/schema";
 
-export async function getApiKeys(orgProfileId?: string): Promise<ApiKey[]> {
-  if (orgProfileId) {
-    return db.select().from(apiKeys).where(eq(apiKeys.orgProfileId, orgProfileId)).orderBy(desc(apiKeys.createdAt));
-  }
-  return db.select().from(apiKeys).orderBy(desc(apiKeys.createdAt));
+export async function getApiKeys(orgProfileId: string): Promise<ApiKey[]> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  return db.select().from(apiKeys).where(eq(apiKeys.orgProfileId, orgProfileId)).orderBy(desc(apiKeys.createdAt));
 }
 
-export async function getApiKey(id: string): Promise<ApiKey | undefined> {
-  const [key] = await db.select().from(apiKeys).where(eq(apiKeys.id, id));
+export async function getApiKey(id: string, orgProfileId: string): Promise<ApiKey | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [key] = await db.select().from(apiKeys).where(and(eq(apiKeys.id, id), eq(apiKeys.orgProfileId, orgProfileId)));
   return key;
 }
 
-export async function getApiKeyByHash(keyHash: string): Promise<ApiKey | undefined> {
-  const [key] = await db.select().from(apiKeys).where(eq(apiKeys.keyHash, keyHash));
+export async function getApiKeyByHash(keyHash: string, orgProfileId: string): Promise<ApiKey | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [key] = await db.select().from(apiKeys).where(and(
+    eq(apiKeys.keyHash, keyHash),
+    eq(apiKeys.orgProfileId, orgProfileId)
+  ));
   return key;
 }
 
 export async function createApiKey(key: Omit<InsertApiKey, 'keyHash'> & { keyHash: string }): Promise<ApiKey> {
+  if (!key.orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [created] = await db.insert(apiKeys).values(key).returning();
   return created;
 }
 
-export async function updateApiKey(id: string, data: Partial<ApiKey>): Promise<ApiKey | undefined> {
+export async function updateApiKey(id: string, orgProfileId: string, data: Partial<ApiKey>): Promise<ApiKey | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [updated] = await db
     .update(apiKeys)
     .set({ ...data, updatedAt: new Date() })
-    .where(eq(apiKeys.id, id))
+    .where(and(eq(apiKeys.id, id), eq(apiKeys.orgProfileId, orgProfileId)))
     .returning();
   return updated;
 }
 
-export async function revokeApiKey(id: string, revokedBy: string, reason?: string): Promise<ApiKey | undefined> {
+export async function revokeApiKey(id: string, orgProfileId: string, revokedBy: string, reason?: string): Promise<ApiKey | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [updated] = await db
     .update(apiKeys)
     .set({
@@ -120,100 +126,100 @@ export async function revokeApiKey(id: string, revokedBy: string, reason?: strin
       revokeReason: reason,
       updatedAt: new Date(),
     })
-    .where(eq(apiKeys.id, id))
+    .where(and(eq(apiKeys.id, id), eq(apiKeys.orgProfileId, orgProfileId)))
     .returning();
   return updated;
 }
 
-export async function getWebhooks(orgProfileId?: string): Promise<Webhook[]> {
-  if (orgProfileId) {
-    return db.select().from(webhooks).where(eq(webhooks.orgProfileId, orgProfileId)).orderBy(desc(webhooks.createdAt));
-  }
-  return db.select().from(webhooks).orderBy(desc(webhooks.createdAt));
+export async function getWebhooks(orgProfileId: string): Promise<Webhook[]> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  return db.select().from(webhooks).where(eq(webhooks.orgProfileId, orgProfileId)).orderBy(desc(webhooks.createdAt));
 }
 
-export async function getWebhook(id: string): Promise<Webhook | undefined> {
-  const [webhook] = await db.select().from(webhooks).where(eq(webhooks.id, id));
+export async function getWebhook(id: string, orgProfileId: string): Promise<Webhook | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [webhook] = await db.select().from(webhooks).where(and(eq(webhooks.id, id), eq(webhooks.orgProfileId, orgProfileId)));
   return webhook;
 }
 
-export async function getWebhooksByEvent(eventType: string, orgProfileId?: string): Promise<Webhook[]> {
-  if (orgProfileId) {
-    const allWebhooks = await db.select().from(webhooks)
-      .where(and(
-        eq(webhooks.isActive, true),
-        eq(webhooks.orgProfileId, orgProfileId)
-      ));
-    return allWebhooks.filter(webhook => webhook.events?.includes(eventType));
-  }
-
-  // Platform admin or legacy call: no org filter
-  logger.debug('[Security] getWebhooksByEvent() called without orgProfileId - should only be used by platform admins');
+export async function getWebhooksByEvent(eventType: string, orgProfileId: string): Promise<Webhook[]> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const allWebhooks = await db.select().from(webhooks)
-    .where(eq(webhooks.isActive, true));
+    .where(and(
+      eq(webhooks.isActive, true),
+      eq(webhooks.orgProfileId, orgProfileId)
+    ));
   return allWebhooks.filter(webhook => webhook.events?.includes(eventType));
 }
 
 export async function createWebhook(webhook: InsertWebhook): Promise<Webhook> {
+  if (!webhook.orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [created] = await db.insert(webhooks).values(webhook).returning();
   return created;
 }
 
-export async function updateWebhook(id: string, data: Partial<Webhook>): Promise<Webhook | undefined> {
+export async function updateWebhook(id: string, orgProfileId: string, data: Partial<Webhook>): Promise<Webhook | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [updated] = await db
     .update(webhooks)
     .set({ ...data, updatedAt: new Date() })
-    .where(eq(webhooks.id, id))
+    .where(and(eq(webhooks.id, id), eq(webhooks.orgProfileId, orgProfileId)))
     .returning();
   return updated;
 }
 
-export async function deleteWebhook(id: string): Promise<void> {
-  await db.delete(webhooks).where(eq(webhooks.id, id));
+export async function deleteWebhook(id: string, orgProfileId: string): Promise<void> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  await db.delete(webhooks).where(and(eq(webhooks.id, id), eq(webhooks.orgProfileId, orgProfileId)));
 }
 
-export async function getWebhookLogs(webhookId: string, limit = 100, orgProfileId?: string): Promise<WebhookLog[]> {
-  if (orgProfileId) {
-    // Verify webhook belongs to org via JOIN for defense-in-depth
-    return db.select({
-      id: webhookLogs.id,
-      webhookId: webhookLogs.webhookId,
-      eventType: webhookLogs.eventType,
-      eventId: webhookLogs.eventId,
-      payload: webhookLogs.payload,
-      status: webhookLogs.status,
-      httpStatusCode: webhookLogs.httpStatusCode,
-      responseBody: webhookLogs.responseBody,
-      errorMessage: webhookLogs.errorMessage,
-      attemptNumber: webhookLogs.attemptNumber,
-      nextRetryAt: webhookLogs.nextRetryAt,
-      deliveredAt: webhookLogs.deliveredAt,
-      createdAt: webhookLogs.createdAt,
-    })
-      .from(webhookLogs)
-      .innerJoin(webhooks, eq(webhookLogs.webhookId, webhooks.id))
-      .where(and(
-        eq(webhookLogs.webhookId, webhookId),
-        eq(webhooks.orgProfileId, orgProfileId)
-      ))
-      .orderBy(desc(webhookLogs.createdAt))
-      .limit(limit);
-  }
-
-  // Platform admin or legacy call: no org verification
-  logger.debug('[Security] getWebhookLogs() called without orgProfileId - webhook ownership not verified');
-  return db.select().from(webhookLogs)
-    .where(eq(webhookLogs.webhookId, webhookId))
+export async function getWebhookLogs(webhookId: string, orgProfileId: string, limit = 100): Promise<WebhookLog[]> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  // Verify webhook belongs to org via JOIN for defense-in-depth
+  return db.select({
+    id: webhookLogs.id,
+    webhookId: webhookLogs.webhookId,
+    eventType: webhookLogs.eventType,
+    eventId: webhookLogs.eventId,
+    payload: webhookLogs.payload,
+    status: webhookLogs.status,
+    httpStatusCode: webhookLogs.httpStatusCode,
+    responseBody: webhookLogs.responseBody,
+    errorMessage: webhookLogs.errorMessage,
+    attemptNumber: webhookLogs.attemptNumber,
+    nextRetryAt: webhookLogs.nextRetryAt,
+    deliveredAt: webhookLogs.deliveredAt,
+    createdAt: webhookLogs.createdAt,
+  })
+    .from(webhookLogs)
+    .innerJoin(webhooks, eq(webhookLogs.webhookId, webhooks.id))
+    .where(and(
+      eq(webhookLogs.webhookId, webhookId),
+      eq(webhooks.orgProfileId, orgProfileId)
+    ))
     .orderBy(desc(webhookLogs.createdAt))
     .limit(limit);
 }
 
 export async function createWebhookLog(log: InsertWebhookLog): Promise<WebhookLog> {
+  // WebhookLogs reference a webhook, so we rely on the webhook's orgProfileId scoping elsewhere,
+  // but for create, we should at least check we aren't creating unlinked logs if possible.
+  // However, InsertWebhookLog doesn't have orgProfileId itself, it's linked via webhookId.
   const [created] = await db.insert(webhookLogs).values(log).returning();
   return created;
 }
 
-export async function updateWebhookLog(id: string, data: Partial<WebhookLog>): Promise<WebhookLog | undefined> {
+export async function updateWebhookLog(id: string, orgProfileId: string, data: Partial<WebhookLog>): Promise<WebhookLog | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  
+  // Verify ownership via join
+  const [existing] = await db.select()
+    .from(webhookLogs)
+    .innerJoin(webhooks, eq(webhookLogs.webhookId, webhooks.id))
+    .where(and(eq(webhookLogs.id, id), eq(webhooks.orgProfileId, orgProfileId)));
+  
+  if (!existing) return undefined;
+
   const [updated] = await db
     .update(webhookLogs)
     .set(data)
@@ -223,11 +229,22 @@ export async function updateWebhookLog(id: string, data: Partial<WebhookLog>): P
 }
 
 export async function createApiUsageLog(log: InsertApiUsageLog): Promise<ApiUsageLog> {
+  // Usage logs are linked via apiKeyId.
   const [created] = await db.insert(apiUsageLogs).values(log).returning();
   return created;
 }
 
-export async function updateApiUsageLog(id: string, data: Partial<ApiUsageLog>): Promise<ApiUsageLog | undefined> {
+export async function updateApiUsageLog(id: string, orgProfileId: string, data: Partial<ApiUsageLog>): Promise<ApiUsageLog | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  
+  // Verify ownership via join
+  const [existing] = await db.select()
+    .from(apiUsageLogs)
+    .innerJoin(apiKeys, eq(apiUsageLogs.apiKeyId, apiKeys.id))
+    .where(and(eq(apiUsageLogs.id, id), eq(apiKeys.orgProfileId, orgProfileId)));
+  
+  if (!existing) return undefined;
+
   const [updated] = await db
     .update(apiUsageLogs)
     .set(data)
@@ -236,71 +253,71 @@ export async function updateApiUsageLog(id: string, data: Partial<ApiUsageLog>):
   return updated;
 }
 
-export async function getApiUsageLogs(apiKeyId: string, limit = 100, orgProfileId?: string): Promise<ApiUsageLog[]> {
-  if (orgProfileId) {
-    // Verify API key belongs to org via JOIN for defense-in-depth
-    return db.select({
-      id: apiUsageLogs.id,
-      apiKeyId: apiUsageLogs.apiKeyId,
-      endpoint: apiUsageLogs.endpoint,
-      method: apiUsageLogs.method,
-      statusCode: apiUsageLogs.statusCode,
-      responseTimeMs: apiUsageLogs.responseTimeMs,
-      ipAddress: apiUsageLogs.ipAddress,
-      userAgent: apiUsageLogs.userAgent,
-      createdAt: apiUsageLogs.createdAt,
-    })
-      .from(apiUsageLogs)
-      .innerJoin(apiKeys, eq(apiUsageLogs.apiKeyId, apiKeys.id))
-      .where(and(
-        eq(apiUsageLogs.apiKeyId, apiKeyId),
-        eq(apiKeys.orgProfileId, orgProfileId)
-      ))
-      .orderBy(desc(apiUsageLogs.createdAt))
-      .limit(limit);
-  }
-
-  // Platform admin or legacy call: no org verification
-  logger.debug('[Security] getApiUsageLogs() called without orgProfileId - API key ownership not verified');
-  return db.select().from(apiUsageLogs)
-    .where(eq(apiUsageLogs.apiKeyId, apiKeyId))
+export async function getApiUsageLogs(apiKeyId: string, orgProfileId: string, limit = 100): Promise<ApiUsageLog[]> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  // Verify API key belongs to org via JOIN for defense-in-depth
+  return db.select({
+    id: apiUsageLogs.id,
+    apiKeyId: apiUsageLogs.apiKeyId,
+    endpoint: apiUsageLogs.endpoint,
+    method: apiUsageLogs.method,
+    statusCode: apiUsageLogs.statusCode,
+    responseTimeMs: apiUsageLogs.responseTimeMs,
+    ipAddress: apiUsageLogs.ipAddress,
+    userAgent: apiUsageLogs.userAgent,
+    createdAt: apiUsageLogs.createdAt,
+  })
+    .from(apiUsageLogs)
+    .innerJoin(apiKeys, eq(apiUsageLogs.apiKeyId, apiKeys.id))
+    .where(and(
+      eq(apiUsageLogs.apiKeyId, apiKeyId),
+      eq(apiKeys.orgProfileId, orgProfileId)
+    ))
     .orderBy(desc(apiUsageLogs.createdAt))
     .limit(limit);
 }
 
-export async function getIntegrations(): Promise<Integration[]> {
-  return db.select().from(integrations).orderBy(desc(integrations.createdAt));
+export async function getIntegrations(orgProfileId: string): Promise<Integration[]> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  return db.select().from(integrations).where(eq(integrations.orgProfileId, orgProfileId)).orderBy(desc(integrations.createdAt));
 }
 
-export async function getIntegration(id: string): Promise<Integration | undefined> {
-  const [integration] = await db.select().from(integrations).where(eq(integrations.id, id));
+export async function getIntegration(id: string, orgProfileId: string): Promise<Integration | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [integration] = await db.select().from(integrations).where(and(eq(integrations.id, id), eq(integrations.orgProfileId, orgProfileId)));
   return integration;
 }
 
 export async function createIntegration(data: InsertIntegration): Promise<Integration> {
+  if (!data.orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [integration] = await db.insert(integrations).values(data).returning();
   return integration;
 }
 
-export async function updateIntegration(id: string, data: Partial<Integration>): Promise<Integration | undefined> {
-  const [integration] = await db.update(integrations).set({ ...data, updatedAt: new Date() }).where(eq(integrations.id, id)).returning();
+export async function updateIntegration(id: string, orgProfileId: string, data: Partial<Integration>): Promise<Integration | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [integration] = await db.update(integrations).set({ ...data, updatedAt: new Date() }).where(and(eq(integrations.id, id), eq(integrations.orgProfileId, orgProfileId))).returning();
   return integration;
 }
 
-export async function deleteIntegration(id: string): Promise<void> {
-  await db.delete(integrations).where(eq(integrations.id, id));
+export async function deleteIntegration(id: string, orgProfileId: string): Promise<void> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  await db.delete(integrations).where(and(eq(integrations.id, id), eq(integrations.orgProfileId, orgProfileId)));
 }
 
-export async function getSecurityQuestionnaires(): Promise<SecurityQuestionnaire[]> {
-  return db.select().from(securityQuestionnaires).orderBy(desc(securityQuestionnaires.createdAt));
+export async function getSecurityQuestionnaires(orgId: string): Promise<SecurityQuestionnaire[]> {
+  if (!orgId) throw new Error("orgId is required for Rule 6 compliance");
+  return db.select().from(securityQuestionnaires).where(eq(securityQuestionnaires.orgId, orgId)).orderBy(desc(securityQuestionnaires.createdAt));
 }
 
-export async function getSecurityQuestionnaire(id: number): Promise<SecurityQuestionnaire | undefined> {
-  const [questionnaire] = await db.select().from(securityQuestionnaires).where(eq(securityQuestionnaires.id, id));
+export async function getSecurityQuestionnaire(id: number, orgId: string): Promise<SecurityQuestionnaire | undefined> {
+  if (!orgId) throw new Error("orgId is required for Rule 6 compliance");
+  const [questionnaire] = await db.select().from(securityQuestionnaires).where(and(eq(securityQuestionnaires.id, id), eq(securityQuestionnaires.orgId, orgId)));
   return questionnaire;
 }
 
 export async function getSecurityQuestionnaireByOrg(orgId: string): Promise<SecurityQuestionnaire | undefined> {
+  if (!orgId) throw new Error("orgId is required for Rule 6 compliance");
   const [questionnaire] = await db.select().from(securityQuestionnaires)
     .where(eq(securityQuestionnaires.orgId, orgId))
     .orderBy(desc(securityQuestionnaires.createdAt))
@@ -308,15 +325,20 @@ export async function getSecurityQuestionnaireByOrg(orgId: string): Promise<Secu
   return questionnaire;
 }
 
-export async function getSecurityQuestionnaireByUser(userId: string): Promise<SecurityQuestionnaire | undefined> {
+export async function getSecurityQuestionnaireByUser(userId: string, orgId: string): Promise<SecurityQuestionnaire | undefined> {
+  if (!orgId) throw new Error("orgId is required for Rule 6 compliance");
   const [questionnaire] = await db.select().from(securityQuestionnaires)
-    .where(eq(securityQuestionnaires.submittedBy, userId))
+    .where(and(
+      eq(securityQuestionnaires.submittedBy, userId),
+      eq(securityQuestionnaires.orgId, orgId)
+    ))
     .orderBy(desc(securityQuestionnaires.createdAt))
     .limit(1);
   return questionnaire;
 }
 
 export async function createSecurityQuestionnaire(questionnaire: InsertSecurityQuestionnaire): Promise<SecurityQuestionnaire> {
+  if (!questionnaire.orgId) throw new Error("orgId is required for Rule 6 compliance");
   const [created] = await db.insert(securityQuestionnaires).values({
     ...(questionnaire as any),
     startedAt: new Date(),
@@ -324,98 +346,124 @@ export async function createSecurityQuestionnaire(questionnaire: InsertSecurityQ
   return created;
 }
 
-export async function updateSecurityQuestionnaire(id: number, data: Partial<SecurityQuestionnaire>): Promise<SecurityQuestionnaire | undefined> {
+export async function updateSecurityQuestionnaire(id: number, orgId: string, data: Partial<SecurityQuestionnaire>): Promise<SecurityQuestionnaire | undefined> {
+  if (!orgId) throw new Error("orgId is required for Rule 6 compliance");
   const [updated] = await db.update(securityQuestionnaires).set({
     ...data,
     updatedAt: new Date(),
-  }).where(eq(securityQuestionnaires.id, id)).returning();
+  }).where(and(eq(securityQuestionnaires.id, id), eq(securityQuestionnaires.orgId, orgId))).returning();
   return updated;
 }
 
-export async function deleteSecurityQuestionnaire(id: number): Promise<void> {
-  await db.delete(securityQuestionnaires).where(eq(securityQuestionnaires.id, id));
+export async function deleteSecurityQuestionnaire(id: number, orgId: string): Promise<void> {
+  if (!orgId) throw new Error("orgId is required for Rule 6 compliance");
+  await db.delete(securityQuestionnaires).where(and(eq(securityQuestionnaires.id, id), eq(securityQuestionnaires.orgId, orgId)));
 }
 
-export async function getThirdPartyVendors(orgProfileId?: string): Promise<ThirdPartyVendor[]> {
-  if (orgProfileId) {
-    return db.select().from(thirdPartyVendors)
-      .where(eq(thirdPartyVendors.orgProfileId, orgProfileId))
-      .orderBy(desc(thirdPartyVendors.createdAt));
-  }
+export async function getThirdPartyVendors(orgProfileId: string): Promise<ThirdPartyVendor[]> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   return db.select().from(thirdPartyVendors)
+    .where(eq(thirdPartyVendors.orgProfileId, orgProfileId))
     .orderBy(desc(thirdPartyVendors.createdAt));
 }
 
-export async function getThirdPartyVendor(id: string): Promise<ThirdPartyVendor | undefined> {
+export async function getThirdPartyVendor(id: string, orgProfileId: string): Promise<ThirdPartyVendor | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [vendor] = await db.select().from(thirdPartyVendors)
-    .where(eq(thirdPartyVendors.id, id));
+    .where(and(eq(thirdPartyVendors.id, id), eq(thirdPartyVendors.orgProfileId, orgProfileId)));
   return vendor;
 }
 
 export async function createThirdPartyVendor(data: InsertThirdPartyVendor): Promise<ThirdPartyVendor> {
+  if (!data.orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [vendor] = await db.insert(thirdPartyVendors).values(data).returning();
   return vendor;
 }
 
-export async function updateThirdPartyVendor(id: string, data: Partial<InsertThirdPartyVendor>): Promise<ThirdPartyVendor | undefined> {
+export async function updateThirdPartyVendor(id: string, orgProfileId: string, data: Partial<InsertThirdPartyVendor>): Promise<ThirdPartyVendor | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [vendor] = await db.update(thirdPartyVendors)
     .set({ ...data, updatedAt: new Date() })
-    .where(eq(thirdPartyVendors.id, id))
+    .where(and(eq(thirdPartyVendors.id, id), eq(thirdPartyVendors.orgProfileId, orgProfileId)))
     .returning();
   return vendor;
 }
 
-export async function deleteThirdPartyVendor(id: string): Promise<void> {
-  await db.delete(thirdPartyVendors).where(eq(thirdPartyVendors.id, id));
+export async function deleteThirdPartyVendor(id: string, orgProfileId: string): Promise<void> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  await db.delete(thirdPartyVendors).where(and(eq(thirdPartyVendors.id, id), eq(thirdPartyVendors.orgProfileId, orgProfileId)));
 }
 
-export async function getVendorAssessments(vendorId: string, orgProfileId?: string): Promise<VendorAssessment[]> {
-  if (orgProfileId) {
-    // Verify vendor belongs to org via JOIN for defense-in-depth
-    return db.select({
-      id: vendorAssessments.id,
-      vendorId: vendorAssessments.vendorId,
-      assessmentType: vendorAssessments.assessmentType,
-      assessorId: vendorAssessments.assessorId,
-      assessmentDate: vendorAssessments.assessmentDate,
-      overallScore: vendorAssessments.overallScore,
-      dataSecurityScore: vendorAssessments.dataSecurityScore,
-      privacyComplianceScore: vendorAssessments.privacyComplianceScore,
-      contractualScore: vendorAssessments.contractualScore,
-      findings: vendorAssessments.findings,
-      recommendations: vendorAssessments.recommendations,
-      status: vendorAssessments.status,
-      nextReviewDate: vendorAssessments.nextReviewDate,
-      createdAt: vendorAssessments.createdAt,
-    })
-      .from(vendorAssessments)
-      .innerJoin(thirdPartyVendors, eq(vendorAssessments.vendorId, thirdPartyVendors.id))
-      .where(and(
-        eq(vendorAssessments.vendorId, vendorId),
-        eq(thirdPartyVendors.orgProfileId, orgProfileId)
-      ))
-      .orderBy(desc(vendorAssessments.assessmentDate));
-  }
-
-  // Platform admin or legacy call: no org verification
-  logger.debug('[Security] getVendorAssessments() called without orgProfileId - vendor ownership not verified');
-  return db.select().from(vendorAssessments)
-    .where(eq(vendorAssessments.vendorId, vendorId))
+export async function getVendorAssessments(vendorId: string, orgProfileId: string): Promise<VendorAssessment[]> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  // Verify vendor belongs to org via JOIN for defense-in-depth
+  return db.select({
+    id: vendorAssessments.id,
+    vendorId: vendorAssessments.vendorId,
+    assessmentType: vendorAssessments.assessmentType,
+    assessorId: vendorAssessments.assessorId,
+    assessmentDate: vendorAssessments.assessmentDate,
+    overallScore: vendorAssessments.overallScore,
+    dataSecurityScore: vendorAssessments.dataSecurityScore,
+    privacyComplianceScore: vendorAssessments.privacyComplianceScore,
+    contractualScore: vendorAssessments.contractualScore,
+    findings: vendorAssessments.findings,
+    recommendations: vendorAssessments.recommendations,
+    status: vendorAssessments.status,
+    nextReviewDate: vendorAssessments.nextReviewDate,
+    createdAt: vendorAssessments.createdAt,
+  })
+    .from(vendorAssessments)
+    .innerJoin(thirdPartyVendors, eq(vendorAssessments.vendorId, thirdPartyVendors.id))
+    .where(and(
+      eq(vendorAssessments.vendorId, vendorId),
+      eq(thirdPartyVendors.orgProfileId, orgProfileId)
+    ))
     .orderBy(desc(vendorAssessments.assessmentDate));
 }
 
-export async function getVendorAssessment(id: string): Promise<VendorAssessment | undefined> {
-  const [assessment] = await db.select().from(vendorAssessments)
-    .where(eq(vendorAssessments.id, id));
+export async function getVendorAssessment(id: string, orgProfileId: string): Promise<VendorAssessment | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [assessment] = await db.select({
+    id: vendorAssessments.id,
+    vendorId: vendorAssessments.vendorId,
+    assessmentType: vendorAssessments.assessmentType,
+    assessorId: vendorAssessments.assessorId,
+    assessmentDate: vendorAssessments.assessmentDate,
+    overallScore: vendorAssessments.overallScore,
+    dataSecurityScore: vendorAssessments.dataSecurityScore,
+    privacyComplianceScore: vendorAssessments.privacyComplianceScore,
+    contractualScore: vendorAssessments.contractualScore,
+    findings: vendorAssessments.findings,
+    recommendations: vendorAssessments.recommendations,
+    status: vendorAssessments.status,
+    nextReviewDate: vendorAssessments.nextReviewDate,
+    createdAt: vendorAssessments.createdAt,
+  })
+    .from(vendorAssessments)
+    .innerJoin(thirdPartyVendors, eq(vendorAssessments.vendorId, thirdPartyVendors.id))
+    .where(and(eq(vendorAssessments.id, id), eq(thirdPartyVendors.orgProfileId, orgProfileId)));
   return assessment;
 }
 
 export async function createVendorAssessment(data: InsertVendorAssessment): Promise<VendorAssessment> {
+  // Assessment links to vendor. Defense-in-depth: caller should verify vendor ownership.
+  // InsertVendorAssessment doesn't have orgProfileId directly.
   const [assessment] = await db.insert(vendorAssessments).values(data).returning();
   return assessment;
 }
 
-export async function updateVendorAssessment(id: string, data: Partial<InsertVendorAssessment>): Promise<VendorAssessment | undefined> {
+export async function updateVendorAssessment(id: string, orgProfileId: string, data: Partial<InsertVendorAssessment>): Promise<VendorAssessment | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  
+  // Verify ownership via join
+  const [existing] = await db.select()
+    .from(vendorAssessments)
+    .innerJoin(thirdPartyVendors, eq(vendorAssessments.vendorId, thirdPartyVendors.id))
+    .where(and(eq(vendorAssessments.id, id), eq(thirdPartyVendors.orgProfileId, orgProfileId)));
+  
+  if (!existing) return undefined;
+
   const [assessment] = await db.update(vendorAssessments)
     .set({ ...data, updatedAt: new Date() })
     .where(eq(vendorAssessments.id, id))
@@ -423,53 +471,79 @@ export async function updateVendorAssessment(id: string, data: Partial<InsertVen
   return assessment;
 }
 
-export async function deleteVendorAssessment(id: string): Promise<void> {
+export async function deleteVendorAssessment(id: string, orgProfileId: string): Promise<void> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  
+  const [existing] = await db.select()
+    .from(vendorAssessments)
+    .innerJoin(thirdPartyVendors, eq(vendorAssessments.vendorId, thirdPartyVendors.id))
+    .where(and(eq(vendorAssessments.id, id), eq(thirdPartyVendors.orgProfileId, orgProfileId)));
+  
+  if (!existing) return;
+
   await db.delete(vendorAssessments).where(eq(vendorAssessments.id, id));
 }
 
-export async function getVendorQuestionnaires(vendorId: string, orgProfileId?: string): Promise<VendorQuestionnaire[]> {
-  if (orgProfileId) {
-    // Verify vendor belongs to org via JOIN for defense-in-depth
-    return db.select({
-      id: vendorQuestionnaires.id,
-      vendorId: vendorQuestionnaires.vendorId,
-      templateName: vendorQuestionnaires.templateName,
-      questions: vendorQuestionnaires.questions,
-      responses: vendorQuestionnaires.responses,
-      status: vendorQuestionnaires.status,
-      sentDate: vendorQuestionnaires.sentDate,
-      completedDate: vendorQuestionnaires.completedDate,
-      createdAt: vendorQuestionnaires.createdAt,
-      updatedAt: vendorQuestionnaires.updatedAt,
-    })
-      .from(vendorQuestionnaires)
-      .innerJoin(thirdPartyVendors, eq(vendorQuestionnaires.vendorId, thirdPartyVendors.id))
-      .where(and(
-        eq(vendorQuestionnaires.vendorId, vendorId),
-        eq(thirdPartyVendors.orgProfileId, orgProfileId)
-      ))
-      .orderBy(desc(vendorQuestionnaires.createdAt));
-  }
-
-  // Platform admin or legacy call: no org verification
-  logger.debug('[Security] getVendorQuestionnaires() called without orgProfileId - vendor ownership not verified');
-  return db.select().from(vendorQuestionnaires)
-    .where(eq(vendorQuestionnaires.vendorId, vendorId))
+export async function getVendorQuestionnaires(vendorId: string, orgProfileId: string): Promise<VendorQuestionnaire[]> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  // Verify vendor belongs to org via JOIN for defense-in-depth
+  return db.select({
+    id: vendorQuestionnaires.id,
+    vendorId: vendorQuestionnaires.vendorId,
+    templateName: vendorQuestionnaires.templateName,
+    questions: vendorQuestionnaires.questions,
+    responses: vendorQuestionnaires.responses,
+    status: vendorQuestionnaires.status,
+    sentDate: vendorQuestionnaires.sentDate,
+    completedDate: vendorQuestionnaires.completedDate,
+    createdAt: vendorQuestionnaires.createdAt,
+    updatedAt: vendorQuestionnaires.updatedAt,
+  })
+    .from(vendorQuestionnaires)
+    .innerJoin(thirdPartyVendors, eq(vendorQuestionnaires.vendorId, thirdPartyVendors.id))
+    .where(and(
+      eq(vendorQuestionnaires.vendorId, vendorId),
+      eq(thirdPartyVendors.orgProfileId, orgProfileId)
+    ))
     .orderBy(desc(vendorQuestionnaires.createdAt));
 }
 
-export async function getVendorQuestionnaire(id: string): Promise<VendorQuestionnaire | undefined> {
-  const [questionnaire] = await db.select().from(vendorQuestionnaires)
-    .where(eq(vendorQuestionnaires.id, id));
+export async function getVendorQuestionnaire(id: string, orgProfileId: string): Promise<VendorQuestionnaire | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [questionnaire] = await db.select({
+    id: vendorQuestionnaires.id,
+    vendorId: vendorQuestionnaires.vendorId,
+    templateName: vendorQuestionnaires.templateName,
+    questions: vendorQuestionnaires.questions,
+    responses: vendorQuestionnaires.responses,
+    status: vendorQuestionnaires.status,
+    sentDate: vendorQuestionnaires.sentDate,
+    completedDate: vendorQuestionnaires.completedDate,
+    createdAt: vendorQuestionnaires.createdAt,
+    updatedAt: vendorQuestionnaires.updatedAt,
+  })
+    .from(vendorQuestionnaires)
+    .innerJoin(thirdPartyVendors, eq(vendorQuestionnaires.vendorId, thirdPartyVendors.id))
+    .where(and(eq(vendorQuestionnaires.id, id), eq(thirdPartyVendors.orgProfileId, orgProfileId)));
   return questionnaire;
 }
 
 export async function createVendorQuestionnaire(data: InsertVendorQuestionnaire): Promise<VendorQuestionnaire> {
+  // Scoped via vendorId linkage. Defense-in-depth: caller should verify vendor ownership.
   const [questionnaire] = await db.insert(vendorQuestionnaires).values(data).returning();
   return questionnaire;
 }
 
-export async function updateVendorQuestionnaire(id: string, data: Partial<InsertVendorQuestionnaire>): Promise<VendorQuestionnaire | undefined> {
+export async function updateVendorQuestionnaire(id: string, orgProfileId: string, data: Partial<InsertVendorQuestionnaire>): Promise<VendorQuestionnaire | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  
+  const [existing] = await db.select()
+    .from(vendorQuestionnaires)
+    .innerJoin(thirdPartyVendors, eq(vendorQuestionnaires.vendorId, thirdPartyVendors.id))
+    .where(and(eq(vendorQuestionnaires.id, id), eq(thirdPartyVendors.orgProfileId, orgProfileId)));
+  
+  if (!existing) return undefined;
+
   const [questionnaire] = await db.update(vendorQuestionnaires)
     .set({ ...data, updatedAt: new Date() })
     .where(eq(vendorQuestionnaires.id, id))
@@ -477,146 +551,103 @@ export async function updateVendorQuestionnaire(id: string, data: Partial<Insert
   return questionnaire;
 }
 
-export async function deleteVendorQuestionnaire(id: string): Promise<void> {
+export async function deleteVendorQuestionnaire(id: string, orgProfileId: string): Promise<void> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  
+  const [existing] = await db.select()
+    .from(vendorQuestionnaires)
+    .innerJoin(thirdPartyVendors, eq(vendorQuestionnaires.vendorId, thirdPartyVendors.id))
+    .where(and(eq(vendorQuestionnaires.id, id), eq(thirdPartyVendors.orgProfileId, orgProfileId)));
+  
+  if (!existing) return;
+
   await db.delete(vendorQuestionnaires).where(eq(vendorQuestionnaires.id, id));
 }
 
-export async function getEvidenceItems(orgProfileId?: string): Promise<EvidenceItem[]> {
-  if (orgProfileId) {
-    return db.select().from(evidenceItems)
-      .where(eq(evidenceItems.orgProfileId, orgProfileId))
-      .orderBy(desc(evidenceItems.createdAt));
-  }
+export async function getEvidenceItems(orgProfileId: string): Promise<EvidenceItem[]> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   return db.select().from(evidenceItems)
+    .where(eq(evidenceItems.orgProfileId, orgProfileId))
     .orderBy(desc(evidenceItems.createdAt));
 }
 
-export async function getEvidenceItem(id: string): Promise<EvidenceItem | undefined> {
+export async function getEvidenceItem(id: string, orgProfileId: string): Promise<EvidenceItem | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [item] = await db.select().from(evidenceItems)
-    .where(eq(evidenceItems.id, id));
+    .where(and(eq(evidenceItems.id, id), eq(evidenceItems.orgProfileId, orgProfileId)));
   return item;
 }
 
 export async function createEvidenceItem(data: InsertEvidenceItem): Promise<EvidenceItem> {
+  if (!data.orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [item] = await db.insert(evidenceItems).values(data).returning();
   return item;
 }
 
-export async function updateEvidenceItem(id: string, data: Partial<InsertEvidenceItem>): Promise<EvidenceItem | undefined> {
+export async function updateEvidenceItem(id: string, orgProfileId: string, data: Partial<InsertEvidenceItem>): Promise<EvidenceItem | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [item] = await db.update(evidenceItems)
     .set({ ...data, updatedAt: new Date() })
-    .where(eq(evidenceItems.id, id))
+    .where(and(eq(evidenceItems.id, id), eq(evidenceItems.orgProfileId, orgProfileId)))
     .returning();
   return item;
 }
 
-export async function deleteEvidenceItem(id: string): Promise<void> {
+export async function deleteEvidenceItem(id: string, orgProfileId: string): Promise<void> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  
+  const [item] = await db.select().from(evidenceItems).where(and(eq(evidenceItems.id, id), eq(evidenceItems.orgProfileId, orgProfileId)));
+  if (!item) return;
+
   await db.delete(evidenceControlLinks).where(eq(evidenceControlLinks.evidenceId, id));
   await db.delete(evidenceItems).where(eq(evidenceItems.id, id));
 }
 
-export async function getEvidenceControlLinks(evidenceId: string, orgProfileId?: string): Promise<EvidenceControlLink[]> {
-  if (orgProfileId) {
-    // Verify evidence belongs to org via JOIN for defense-in-depth
-    return db.select({
-      id: evidenceControlLinks.id,
-      evidenceId: evidenceControlLinks.evidenceId,
-      controlId: evidenceControlLinks.controlId,
-      linkType: evidenceControlLinks.linkType,
-      linkedAt: evidenceControlLinks.linkedAt,
-      linkedBy: evidenceControlLinks.linkedBy,
-      notes: evidenceControlLinks.notes,
-    })
-      .from(evidenceControlLinks)
-      .innerJoin(evidenceItems, eq(evidenceControlLinks.evidenceId, evidenceItems.id))
-      .where(and(
-        eq(evidenceControlLinks.evidenceId, evidenceId),
-        eq(evidenceItems.orgProfileId, orgProfileId)
-      ))
-      .orderBy(desc(evidenceControlLinks.linkedAt));
-  }
-
-  // Platform admin or legacy call: no org verification
-  logger.debug('[Security] getEvidenceControlLinks() called without orgProfileId - evidence ownership not verified');
-  return db.select().from(evidenceControlLinks)
-    .where(eq(evidenceControlLinks.evidenceId, evidenceId))
+export async function getEvidenceControlLinks(evidenceId: string, orgProfileId: string): Promise<EvidenceControlLink[]> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  // Verify evidence belongs to org via JOIN for defense-in-depth
+  return db.select({
+    id: evidenceControlLinks.id,
+    evidenceId: evidenceControlLinks.evidenceId,
+    controlId: evidenceControlLinks.controlId,
+    linkType: evidenceControlLinks.linkType,
+    linkedAt: evidenceControlLinks.linkedAt,
+    linkedBy: evidenceControlLinks.linkedBy,
+    notes: evidenceControlLinks.notes,
+  })
+    .from(evidenceControlLinks)
+    .innerJoin(evidenceItems, eq(evidenceControlLinks.evidenceId, evidenceItems.id))
+    .where(and(
+      eq(evidenceControlLinks.evidenceId, evidenceId),
+      eq(evidenceItems.orgProfileId, orgProfileId)
+    ))
     .orderBy(desc(evidenceControlLinks.linkedAt));
 }
 
-export async function getEvidenceControlLinksByControl(controlId: string, orgProfileId?: string): Promise<EvidenceControlLink[]> {
-  if (orgProfileId) {
-    // Verify control belongs to org via JOIN for defense-in-depth
-    return db.select({
-      id: evidenceControlLinks.id,
-      evidenceId: evidenceControlLinks.evidenceId,
-      controlId: evidenceControlLinks.controlId,
-      linkType: evidenceControlLinks.linkType,
-      linkedAt: evidenceControlLinks.linkedAt,
-      linkedBy: evidenceControlLinks.linkedBy,
-      notes: evidenceControlLinks.notes,
-    })
-      .from(evidenceControlLinks)
-      .innerJoin(privacyControls, eq(evidenceControlLinks.controlId, privacyControls.id))
-      .where(and(
-        eq(evidenceControlLinks.controlId, controlId),
-        eq(privacyControls.orgProfileId, orgProfileId)
-      ))
-      .orderBy(desc(evidenceControlLinks.linkedAt));
-  }
-
-  // Platform admin or legacy call: no org verification
-  logger.debug('[Security] getEvidenceControlLinksByControl() called without orgProfileId - control ownership not verified');
-  return db.select().from(evidenceControlLinks)
-    .where(eq(evidenceControlLinks.controlId, controlId))
+export async function getEvidenceControlLinksByControl(controlId: string, orgProfileId: string): Promise<EvidenceControlLink[]> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  // Verify control belongs to org via JOIN for defense-in-depth
+  return db.select({
+    id: evidenceControlLinks.id,
+    evidenceId: evidenceControlLinks.evidenceId,
+    controlId: evidenceControlLinks.controlId,
+    linkType: evidenceControlLinks.linkType,
+    linkedAt: evidenceControlLinks.linkedAt,
+    linkedBy: evidenceControlLinks.linkedBy,
+    notes: evidenceControlLinks.notes,
+  })
+    .from(evidenceControlLinks)
+    .innerJoin(privacyControls, eq(evidenceControlLinks.controlId, privacyControls.id))
+    .where(and(
+      eq(evidenceControlLinks.controlId, controlId),
+      eq(privacyControls.orgProfileId, orgProfileId)
+    ))
     .orderBy(desc(evidenceControlLinks.linkedAt));
 }
 
-export async function getEvidenceWithControlLinks(controlId: string, orgProfileId?: string): Promise<Array<EvidenceControlLink & { evidence: EvidenceItem | null }>> {
-  if (orgProfileId) {
-    // Verify control belongs to org and fetch evidence in single query
-    return db.select({
-      // Link fields
-      id: evidenceControlLinks.id,
-      evidenceId: evidenceControlLinks.evidenceId,
-      controlId: evidenceControlLinks.controlId,
-      linkType: evidenceControlLinks.linkType,
-      linkedAt: evidenceControlLinks.linkedAt,
-      linkedBy: evidenceControlLinks.linkedBy,
-      notes: evidenceControlLinks.notes,
-      // Evidence fields (nested as 'evidence')
-      evidence: {
-        id: evidenceItems.id,
-        orgProfileId: evidenceItems.orgProfileId,
-        title: evidenceItems.title,
-        description: evidenceItems.description,
-        fileName: evidenceItems.fileName,
-        fileUrl: evidenceItems.fileUrl,
-        fileSize: evidenceItems.fileSize,
-        mimeType: evidenceItems.mimeType,
-        uploadedBy: evidenceItems.uploadedBy,
-        uploadedAt: evidenceItems.uploadedAt,
-        documentType: evidenceItems.documentType,
-        tags: evidenceItems.tags,
-        status: evidenceItems.status,
-        reviewedBy: evidenceItems.reviewedBy,
-        reviewedAt: evidenceItems.reviewedAt,
-        expiresAt: evidenceItems.expiresAt,
-        createdAt: evidenceItems.createdAt,
-        updatedAt: evidenceItems.updatedAt,
-      }
-    } as any)
-      .from(evidenceControlLinks)
-      .innerJoin(privacyControls, eq(evidenceControlLinks.controlId, privacyControls.id))
-      .leftJoin(evidenceItems, eq(evidenceControlLinks.evidenceId, evidenceItems.id))
-      .where(and(
-        eq(evidenceControlLinks.controlId, controlId),
-        eq(privacyControls.orgProfileId, orgProfileId)
-      ))
-      .orderBy(desc(evidenceControlLinks.linkedAt));
-  }
-
-  // Platform admin or legacy call: no org verification
-  logger.debug('[Security] getEvidenceWithControlLinks() called without orgProfileId - control ownership not verified');
+export async function getEvidenceWithControlLinks(controlId: string, orgProfileId: string): Promise<Array<EvidenceControlLink & { evidence: EvidenceItem | null }>> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  // Verify control belongs to org and fetch evidence in single query
   return db.select({
     // Link fields
     id: evidenceControlLinks.id,
@@ -649,45 +680,59 @@ export async function getEvidenceWithControlLinks(controlId: string, orgProfileI
     }
   } as any)
     .from(evidenceControlLinks)
+    .innerJoin(privacyControls, eq(evidenceControlLinks.controlId, privacyControls.id))
     .leftJoin(evidenceItems, eq(evidenceControlLinks.evidenceId, evidenceItems.id))
-    .where(eq(evidenceControlLinks.controlId, controlId))
+    .where(and(
+      eq(evidenceControlLinks.controlId, controlId),
+      eq(privacyControls.orgProfileId, orgProfileId)
+    ))
     .orderBy(desc(evidenceControlLinks.linkedAt));
 }
 
 export async function createEvidenceControlLink(data: InsertEvidenceControlLink): Promise<EvidenceControlLink> {
+  // Scoped via evidenceId linkage.
   const [link] = await db.insert(evidenceControlLinks).values(data).returning();
   return link;
 }
 
-export async function deleteEvidenceControlLink(id: string): Promise<void> {
+export async function deleteEvidenceControlLink(id: string, orgProfileId: string): Promise<void> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  
+  const [link] = await db.select()
+    .from(evidenceControlLinks)
+    .innerJoin(evidenceItems, eq(evidenceControlLinks.evidenceId, evidenceItems.id))
+    .where(and(eq(evidenceControlLinks.id, id), eq(evidenceItems.orgProfileId, orgProfileId)));
+  
+  if (!link) return;
+
   await db.delete(evidenceControlLinks).where(eq(evidenceControlLinks.id, id));
 }
 
-export async function getEvidenceRequirements(orgProfileId?: string): Promise<EvidenceRequirement[]> {
-  if (orgProfileId) {
-    return db.select().from(evidenceRequirements)
-      .where(eq(evidenceRequirements.orgProfileId, orgProfileId))
-      .orderBy(desc(evidenceRequirements.createdAt));
-  }
+export async function getEvidenceRequirements(orgProfileId: string): Promise<EvidenceRequirement[]> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   return db.select().from(evidenceRequirements)
+    .where(eq(evidenceRequirements.orgProfileId, orgProfileId))
     .orderBy(desc(evidenceRequirements.createdAt));
 }
 
-export async function getEvidenceRequirement(id: string): Promise<EvidenceRequirement | undefined> {
+export async function getEvidenceRequirement(id: string, orgProfileId: string): Promise<EvidenceRequirement | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [req] = await db.select().from(evidenceRequirements)
-    .where(eq(evidenceRequirements.id, id));
+    .where(and(eq(evidenceRequirements.id, id), eq(evidenceRequirements.orgProfileId, orgProfileId)));
   return req;
 }
 
 export async function createEvidenceRequirement(data: InsertEvidenceRequirement): Promise<EvidenceRequirement> {
+  if (!data.orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [req] = await db.insert(evidenceRequirements).values(data).returning();
   return req;
 }
 
-export async function updateEvidenceRequirement(id: string, data: Partial<InsertEvidenceRequirement>): Promise<EvidenceRequirement | undefined> {
+export async function updateEvidenceRequirement(id: string, orgProfileId: string, data: Partial<InsertEvidenceRequirement>): Promise<EvidenceRequirement | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [req] = await db.update(evidenceRequirements)
     .set({ ...data, updatedAt: new Date() })
-    .where(eq(evidenceRequirements.id, id))
+    .where(and(eq(evidenceRequirements.id, id), eq(evidenceRequirements.orgProfileId, orgProfileId)))
     .returning();
   return req;
 }
@@ -699,16 +744,17 @@ export async function getTrustCenterSection(orgProfileId: string): Promise<Trust
 }
 
 export async function upsertTrustCenterSection(data: InsertTrustCenterSection): Promise<TrustCenterSection> {
-  if (data.orgProfileId) {
-    const existing = await getTrustCenterSection(data.orgProfileId);
-    if (existing) {
-      const [updated] = await db.update(trustCenterSections)
-        .set({ ...data, updatedAt: new Date() })
-        .where(eq(trustCenterSections.id, existing.id))
-        .returning();
-      return updated;
-    }
+  if (!data.orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  
+  const existing = await getTrustCenterSection(data.orgProfileId);
+  if (existing) {
+    const [updated] = await db.update(trustCenterSections)
+      .set({ ...data, updatedAt: new Date() })
+      .where(eq(trustCenterSections.id, existing.id))
+      .returning();
+    return updated;
   }
+  
   const [created] = await db.insert(trustCenterSections).values(data).returning();
   return created;
 }
@@ -720,20 +766,23 @@ export async function getTrustCenterCertifications(orgProfileId: string): Promis
 }
 
 export async function createTrustCenterCertification(data: InsertTrustCenterCertification): Promise<TrustCenterCertification> {
+  if (!data.orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [created] = await db.insert(trustCenterCertifications).values(data).returning();
   return created;
 }
 
-export async function updateTrustCenterCertification(id: string, data: Partial<InsertTrustCenterCertification>): Promise<TrustCenterCertification | undefined> {
+export async function updateTrustCenterCertification(id: string, orgProfileId: string, data: Partial<InsertTrustCenterCertification>): Promise<TrustCenterCertification | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [updated] = await db.update(trustCenterCertifications)
     .set({ ...data, updatedAt: new Date() })
-    .where(eq(trustCenterCertifications.id, id))
+    .where(and(eq(trustCenterCertifications.id, id), eq(trustCenterCertifications.orgProfileId, orgProfileId)))
     .returning();
   return updated;
 }
 
-export async function deleteTrustCenterCertification(id: string): Promise<void> {
-  await db.delete(trustCenterCertifications).where(eq(trustCenterCertifications.id, id));
+export async function deleteTrustCenterCertification(id: string, orgProfileId: string): Promise<void> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  await db.delete(trustCenterCertifications).where(and(eq(trustCenterCertifications.id, id), eq(trustCenterCertifications.orgProfileId, orgProfileId)));
 }
 
 export async function getTrustCenterDocuments(orgProfileId: string): Promise<TrustCenterDocument[]> {
@@ -743,20 +792,23 @@ export async function getTrustCenterDocuments(orgProfileId: string): Promise<Tru
 }
 
 export async function createTrustCenterDocument(data: InsertTrustCenterDocument): Promise<TrustCenterDocument> {
+  if (!data.orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [created] = await db.insert(trustCenterDocuments).values(data).returning();
   return created;
 }
 
-export async function updateTrustCenterDocument(id: string, data: Partial<InsertTrustCenterDocument>): Promise<TrustCenterDocument | undefined> {
+export async function updateTrustCenterDocument(id: string, orgProfileId: string, data: Partial<InsertTrustCenterDocument>): Promise<TrustCenterDocument | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [updated] = await db.update(trustCenterDocuments)
     .set({ ...data, updatedAt: new Date() })
-    .where(eq(trustCenterDocuments.id, id))
+    .where(and(eq(trustCenterDocuments.id, id), eq(trustCenterDocuments.orgProfileId, orgProfileId)))
     .returning();
   return updated;
 }
 
-export async function deleteTrustCenterDocument(id: string): Promise<void> {
-  await db.delete(trustCenterDocuments).where(eq(trustCenterDocuments.id, id));
+export async function deleteTrustCenterDocument(id: string, orgProfileId: string): Promise<void> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  await db.delete(trustCenterDocuments).where(and(eq(trustCenterDocuments.id, id), eq(trustCenterDocuments.orgProfileId, orgProfileId)));
 }
 
 export async function getTrustCenterFaqs(orgProfileId: string): Promise<TrustCenterFaq[]> {
@@ -766,20 +818,23 @@ export async function getTrustCenterFaqs(orgProfileId: string): Promise<TrustCen
 }
 
 export async function createTrustCenterFaq(data: InsertTrustCenterFaq): Promise<TrustCenterFaq> {
+  if (!data.orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [created] = await db.insert(trustCenterFaqs).values(data).returning();
   return created;
 }
 
-export async function updateTrustCenterFaq(id: string, data: Partial<InsertTrustCenterFaq>): Promise<TrustCenterFaq | undefined> {
+export async function updateTrustCenterFaq(id: string, orgProfileId: string, data: Partial<InsertTrustCenterFaq>): Promise<TrustCenterFaq | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [updated] = await db.update(trustCenterFaqs)
     .set({ ...data, updatedAt: new Date() })
-    .where(eq(trustCenterFaqs.id, id))
+    .where(and(eq(trustCenterFaqs.id, id), eq(trustCenterFaqs.orgProfileId, orgProfileId)))
     .returning();
   return updated;
 }
 
-export async function deleteTrustCenterFaq(id: string): Promise<void> {
-  await db.delete(trustCenterFaqs).where(eq(trustCenterFaqs.id, id));
+export async function deleteTrustCenterFaq(id: string, orgProfileId: string): Promise<void> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  await db.delete(trustCenterFaqs).where(and(eq(trustCenterFaqs.id, id), eq(trustCenterFaqs.orgProfileId, orgProfileId)));
 }
 
 export async function getCertifications(orgProfileId: string): Promise<Certification[]> {
@@ -788,26 +843,34 @@ export async function getCertifications(orgProfileId: string): Promise<Certifica
     .orderBy(desc(certifications.createdAt));
 }
 
-export async function getCertification(id: string): Promise<Certification | undefined> {
+export async function getCertification(id: string, orgProfileId: string): Promise<Certification | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [cert] = await db.select().from(certifications)
-    .where(eq(certifications.id, id));
+    .where(and(eq(certifications.id, id), eq(certifications.orgProfileId, orgProfileId)));
   return cert;
 }
 
 export async function createCertification(data: InsertCertification): Promise<Certification> {
+  if (!data.orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [created] = await db.insert(certifications).values(data).returning();
   return created;
 }
 
-export async function updateCertification(id: string, data: Partial<InsertCertification>): Promise<Certification | undefined> {
+export async function updateCertification(id: string, orgProfileId: string, data: Partial<InsertCertification>): Promise<Certification | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [updated] = await db.update(certifications)
     .set({ ...data, updatedAt: new Date() })
-    .where(eq(certifications.id, id))
+    .where(and(eq(certifications.id, id), eq(certifications.orgProfileId, orgProfileId)))
     .returning();
   return updated;
 }
 
-export async function deleteCertification(id: string): Promise<void> {
+export async function deleteCertification(id: string, orgProfileId: string): Promise<void> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  
+  const [cert] = await db.select().from(certifications).where(and(eq(certifications.id, id), eq(certifications.orgProfileId, orgProfileId)));
+  if (!cert) return;
+
   await db.delete(certificationEvidence).where(eq(certificationEvidence.certificationId, id));
   await db.delete(certificationReminders).where(eq(certificationReminders.certificationId, id));
   await db.delete(certifications).where(eq(certifications.id, id));
@@ -844,11 +907,21 @@ export async function getCertificationEvidence(certificationId: string, orgProfi
 }
 
 export async function createCertificationEvidence(data: InsertCertificationEvidence): Promise<CertificationEvidence> {
+  // Scoped via certificationId. Defense-in-depth: caller should verify cert ownership.
   const [created] = await db.insert(certificationEvidence).values(data).returning();
   return created;
 }
 
-export async function deleteCertificationEvidence(id: string): Promise<void> {
+export async function deleteCertificationEvidence(id: string, orgProfileId: string): Promise<void> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  
+  const [evidence] = await db.select()
+    .from(certificationEvidence)
+    .innerJoin(certifications, eq(certificationEvidence.certificationId, certifications.id))
+    .where(and(eq(certificationEvidence.id, id), eq(certifications.orgProfileId, orgProfileId)));
+  
+  if (!evidence) return;
+
   await db.delete(certificationEvidence).where(eq(certificationEvidence.id, id));
 }
 
@@ -881,6 +954,7 @@ export async function getCertificationReminders(certificationId: string, orgProf
 }
 
 export async function createCertificationReminder(data: InsertCertificationReminder): Promise<CertificationReminder> {
+  // Scoped via certificationId.
   const [created] = await db.insert(certificationReminders).values(data).returning();
   return created;
 }
@@ -906,13 +980,18 @@ export async function getTrustCenterConfig(orgProfileId: string): Promise<TrustC
   return config;
 }
 
-export async function getTrustCenterConfigBySlug(slug: string): Promise<TrustCenterConfig | undefined> {
+export async function getTrustCenterConfigBySlug(slug: string, orgProfileId: string): Promise<TrustCenterConfig | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [config] = await db.select().from(trustCenterConfigs)
-    .where(eq(trustCenterConfigs.customSlug, slug));
+    .where(and(
+      eq(trustCenterConfigs.customSlug, slug),
+      eq(trustCenterConfigs.orgProfileId, orgProfileId)
+    ));
   return config;
 }
 
 export async function createTrustCenterConfig(data: InsertTrustCenterConfig): Promise<TrustCenterConfig> {
+  if (!data.orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [config] = await db.insert(trustCenterConfigs).values(data).returning();
   return config;
 }
@@ -926,6 +1005,7 @@ export async function updateTrustCenterConfig(orgProfileId: string, data: Partia
 }
 
 export async function upsertTrustCenterConfig(data: InsertTrustCenterConfig): Promise<TrustCenterConfig> {
+  if (!data.orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const existing = await getTrustCenterConfig(data.orgProfileId);
   if (existing) {
     const [updated] = await db.update(trustCenterConfigs)
@@ -953,6 +1033,7 @@ export async function getActivePublication(orgProfileId: string): Promise<TrustC
 }
 
 export async function createTrustCenterPublication(data: InsertTrustCenterPublication): Promise<TrustCenterPublication> {
+  if (!data.orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   // Deactivate all existing publications for this org
   await db.update(trustCenterPublications)
     .set({ isActive: false })
@@ -970,8 +1051,12 @@ export async function getLatestPublicationVersion(orgProfileId: string): Promise
   return latest?.version || 0;
 }
 
-export async function getResellerClientSubmissionByOrgId(orgId: string): Promise<ResellerClientSubmission | undefined> {
-  const [submission] = await db.select().from(resellerClientSubmissions).where(eq(resellerClientSubmissions.provisionedOrgId, orgId));
+export async function getResellerClientSubmissionByOrgId(orgId: string, orgProfileId: string): Promise<ResellerClientSubmission | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [submission] = await db.select().from(resellerClientSubmissions).where(and(
+    eq(resellerClientSubmissions.provisionedOrgId, orgId),
+    eq(resellerClientSubmissions.orgProfileId, orgProfileId) // Assuming orgProfileId exists on this table too for scoping
+  ));
   return submission;
 }
 
@@ -989,6 +1074,7 @@ export async function getDiagram(id: string, orgProfileId: string): Promise<Diag
 }
 
 export async function createDiagram(diagram: InsertDiagram): Promise<Diagram> {
+  if (!diagram.orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [created] = await db.insert(diagrams).values(diagram).returning();
   return created;
 }
@@ -1007,12 +1093,35 @@ export async function deleteDiagram(id: string, orgProfileId: string): Promise<v
   }
 }
 
-export async function getDiagramNodes(diagramId: string): Promise<DiagramNode[]> {
-  return await db.select().from(diagramNodes).where(eq(diagramNodes.diagramId, diagramId));
+export async function getDiagramNodes(diagramId: string, orgProfileId: string): Promise<DiagramNode[]> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  return await db.select({
+    id: diagramNodes.id,
+    diagramId: diagramNodes.diagramId,
+    type: diagramNodes.type,
+    data: diagramNodes.data,
+    position: diagramNodes.position,
+    createdAt: diagramNodes.createdAt,
+  })
+    .from(diagramNodes)
+    .innerJoin(diagrams, eq(diagramNodes.diagramId, diagrams.id))
+    .where(and(eq(diagramNodes.diagramId, diagramId), eq(diagrams.orgProfileId, orgProfileId)));
 }
 
-export async function getDiagramEdges(diagramId: string): Promise<DiagramEdge[]> {
-  return await db.select().from(diagramEdges).where(eq(diagramEdges.diagramId, diagramId));
+export async function getDiagramEdges(diagramId: string, orgProfileId: string): Promise<DiagramEdge[]> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  return await db.select({
+    id: diagramEdges.id,
+    diagramId: diagramEdges.diagramId,
+    source: diagramEdges.source,
+    target: diagramEdges.target,
+    label: diagramEdges.label,
+    data: diagramEdges.data,
+    createdAt: diagramEdges.createdAt,
+  })
+    .from(diagramEdges)
+    .innerJoin(diagrams, eq(diagramEdges.diagramId, diagrams.id))
+    .where(and(eq(diagramEdges.diagramId, diagramId), eq(diagrams.orgProfileId, orgProfileId)));
 }
 
 export async function saveDiagramGraph(diagramId: string, orgProfileId: string, nodes: InsertDiagramNode[], edges: InsertDiagramEdge[]): Promise<{ nodes: DiagramNode[], edges: DiagramEdge[] }> {

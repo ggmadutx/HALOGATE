@@ -7,8 +7,10 @@ import { auditEvidencePackages } from "@shared/schema-evidence-packaging";
 import { isoSecurityObjectives, isoCommunicationRecords, isoContinualImprovement } from "@shared/schema-iso-completion";
 import { doraIctRiskManagement, doraIncidentManagement, doraOversightRequirements, doraInformationSharing } from "@shared/schema-dora-completion";
 import { micaUtilityTokenRequirements, micaAssetReferencedTokenObligations, micaEmoneyTokenObligations, micaCaspOperatingConditions } from "@shared/schema-mica-completion";
-import { merkleTrees, merkleProofs, anchoringCertificates } from "@shared/schema-verification";
-import { complianceControls } from "@shared/schema";
+import { anchoringCertificates, merkleProofs, merkleTrees } from "@shared/schema-verification";
+import { aiSystemControlMappings, aiSystems, complianceControls } from "@shared/schema";
+import { aiGovernanceService } from "./aiGovernanceService";
+import { TenantEnforcement } from "../security/tenantEnforcement";
 
 function sha256(data: string): string {
   return crypto.createHash("sha256").update(data).digest("hex");
@@ -68,6 +70,7 @@ export interface AuditReportData {
 class AuditReportBuilderService {
 
   async generateIsoSoaReport(orgProfileId: number): Promise<AuditReportData> {
+    TenantEnforcement.requireTenant(orgProfileId);
     const orgId = String(orgProfileId);
     logger.info(`[AuditReportBuilder] Generating ISO 27001 SoA report for org ${orgProfileId}`);
 
@@ -169,6 +172,7 @@ class AuditReportBuilderService {
   }
 
   async generateDoraSummaryReport(orgProfileId: number): Promise<AuditReportData> {
+    TenantEnforcement.requireTenant(orgProfileId);
     const orgId = String(orgProfileId);
     logger.info(`[AuditReportBuilder] Generating DORA compliance summary for org ${orgProfileId}`);
 
@@ -276,6 +280,7 @@ class AuditReportBuilderService {
   }
 
   async generateMicaReadinessReport(orgProfileId: number): Promise<AuditReportData> {
+    TenantEnforcement.requireTenant(orgProfileId);
     const orgId = String(orgProfileId);
     logger.info(`[AuditReportBuilder] Generating MiCA readiness assessment for org ${orgProfileId}`);
 
@@ -284,6 +289,8 @@ class AuditReportBuilderService {
       db.select().from(micaAssetReferencedTokenObligations).where(eq(micaAssetReferencedTokenObligations.orgProfileId, orgId)),
       db.select().from(micaEmoneyTokenObligations).where(eq(micaEmoneyTokenObligations.orgProfileId, orgId)),
       db.select().from(micaCaspOperatingConditions).where(eq(micaCaspOperatingConditions.orgProfileId, orgId)),
+      aiGovernanceService.getGovernanceReportSummary(orgProfileId),
+      aiGovernanceService.getGovernanceReportSummary(orgProfileId),
       this.getEvidencePackages(orgProfileId),
       this.getAttestationData(orgId),
     ]);
@@ -376,13 +383,15 @@ class AuditReportBuilderService {
   }
 
   async generateExecutivePostureReport(orgProfileId: number): Promise<AuditReportData> {
+    TenantEnforcement.requireTenant(orgProfileId);
     const orgId = String(orgProfileId);
     logger.info(`[AuditReportBuilder] Generating executive compliance posture for org ${orgProfileId}`);
 
     const [
       isoControls,
       riskMgmt, incidents, oversight, infoSharing,
-      utility, art, emt, casp,
+      micaUtilityTokenRequirements, micaAssetReferencedTokenObligations, micaEmoneyTokenObligations, micaCaspOperatingConditions,
+      aiSummary,
       evidencePackages,
       attestation,
     ] = await Promise.all([
@@ -395,6 +404,7 @@ class AuditReportBuilderService {
       db.select().from(micaAssetReferencedTokenObligations).where(eq(micaAssetReferencedTokenObligations.orgProfileId, orgId)),
       db.select().from(micaEmoneyTokenObligations).where(eq(micaEmoneyTokenObligations.orgProfileId, orgId)),
       db.select().from(micaCaspOperatingConditions).where(eq(micaCaspOperatingConditions.orgProfileId, orgId)),
+      aiGovernanceService.getGovernanceReportSummary(orgProfileId),
       this.getEvidencePackages(orgProfileId),
       this.getAttestationData(orgId),
     ]);
@@ -412,11 +422,13 @@ class AuditReportBuilderService {
     ].length;
     const doraScore = doraItems.length > 0 ? Math.round((doraCompleted / doraItems.length) * 100) : 0;
 
-    const micaItems = [...utility, ...art, ...emt, ...casp];
+    const micaItems = [...micaUtilityTokenRequirements, ...micaAssetReferencedTokenObligations, ...micaEmoneyTokenObligations, ...micaCaspOperatingConditions];
     const micaCompliant = micaItems.filter(i => (i as any).complianceStatus === "compliant" || (i as any).complianceStatus === "completed").length;
     const micaScore = micaItems.length > 0 ? Math.round((micaCompliant / micaItems.length) * 100) : 0;
 
-    const overallScore = Math.round(([isoScore, doraScore, micaScore].filter(s => s > 0).reduce((a, b) => a + b, 0)) / Math.max(1, [isoScore, doraScore, micaScore].filter(s => s > 0).length));
+    const aiScore = aiSummary.overallCompliancePercentage;
+
+    const overallScore = Math.round(([isoScore, doraScore, micaScore, aiScore].filter(s => s > 0).reduce((a, b) => a + b, 0)) / Math.max(1, [isoScore, doraScore, micaScore, aiScore].filter(s => s > 0).length));
 
     const sections: ReportSection[] = [
       {
@@ -426,8 +438,9 @@ class AuditReportBuilderService {
           { framework: "ISO 27001", score: isoScore, totalControls: isoTotal, implemented: isoImplemented, status: isoScore >= 80 ? "Audit Ready" : isoScore >= 50 ? "In Progress" : "Needs Attention" },
           { framework: "DORA", score: doraScore, totalItems: doraItems.length, completed: doraCompleted, status: doraScore >= 80 ? "Compliant" : doraScore >= 50 ? "Partial" : "Non-Compliant" },
           { framework: "MiCA", score: micaScore, totalItems: micaItems.length, compliant: micaCompliant, status: micaScore >= 80 ? "Ready" : micaScore >= 50 ? "In Progress" : "Not Ready" },
+          { framework: "AI Governance", score: aiScore, totalSystems: aiSummary.totalSystems, status: aiScore >= 80 ? "Certified" : aiScore >= 50 ? "Assessing" : "Gaps Found" },
         ],
-        summary: `Overall compliance posture: ${overallScore}%. ISO 27001: ${isoScore}%, DORA: ${doraScore}%, MiCA: ${micaScore}%.`,
+        summary: `Overall compliance posture: ${overallScore}%. ISO 27001: ${isoScore}%, DORA: ${doraScore}%, MiCA: ${micaScore}%, AI Governance: ${aiScore}%.`,
         complianceScore: overallScore,
       },
       {
@@ -460,6 +473,7 @@ class AuditReportBuilderService {
     if (isoScore < 80) recommendations.push({ priority: "high", area: "ISO 27001", description: `ISO 27001 implementation at ${isoScore}% - target 80% for audit readiness`, framework: "ISO 27001" });
     if (doraScore < 80) recommendations.push({ priority: "high", area: "DORA Compliance", description: `DORA compliance at ${doraScore}% - address gaps in ICT risk and incident management`, framework: "DORA" });
     if (micaScore < 80) recommendations.push({ priority: "high", area: "MiCA Readiness", description: `MiCA readiness at ${micaScore}% - complete token obligation documentation`, framework: "MiCA" });
+    if (aiScore < 80) recommendations.push({ priority: "high", area: "AI Governance", description: `AI Governance at ${aiScore}% - address MILA forensic gaps and EU AI Act mapping`, framework: "AI Governance" });
     if (evidencePackages.length === 0) recommendations.push({ priority: "medium", area: "Evidence Packaging", description: "Generate audit evidence packages to support compliance assertions", framework: "Cross-Framework" });
     if (attestation.anchoringCertificates.length === 0) recommendations.push({ priority: "medium", area: "Blockchain Attestation", description: "Anchor compliance evidence on blockchain for tamper-proof verification", framework: "Cross-Framework" });
 
@@ -478,6 +492,7 @@ class AuditReportBuilderService {
   }
 
   async generateAttestationCertificateReport(orgProfileId: number): Promise<AuditReportData> {
+    TenantEnforcement.requireTenant(orgProfileId);
     const orgId = String(orgProfileId);
     logger.info(`[AuditReportBuilder] Generating blockchain attestation certificate for org ${orgProfileId}`);
 
@@ -685,6 +700,103 @@ class AuditReportBuilderService {
     if (nonCompliantEmt.length > 0) recs.push({ priority: "high", area: "EMT Obligations", description: `${nonCompliantEmt.length} e-money token obligations require attention`, framework: "MiCA" });
     const nonCompliantCasp = casp.filter(c => c.complianceStatus !== "compliant" && c.complianceStatus !== "completed");
     if (nonCompliantCasp.length > 0) recs.push({ priority: "medium", area: "CASP Conditions", description: `${nonCompliantCasp.length} CASP operating conditions not fully compliant`, framework: "MiCA" });
+    return recs;
+  }
+
+  async generateMilaForensicReport(orgProfileId: number): Promise<AuditReportData> {
+    TenantEnforcement.requireTenant(orgProfileId);
+    const orgId = String(orgProfileId);
+    logger.info(`[AuditReportBuilder] Generating MILA forensic report for org ${orgProfileId}`);
+
+    const [aiSummary, evidencePackages, attestation] = await Promise.all([
+      aiGovernanceService.getGovernanceReportSummary(orgProfileId),
+      this.getEvidencePackages(orgProfileId),
+      this.getAttestationData(orgId),
+    ]);
+
+    const score = aiSummary.overallCompliancePercentage;
+
+    const sections: ReportSection[] = [
+      {
+        sectionTitle: "Forensic Control Mapping",
+        sectionType: "mila_forensics",
+        items: aiSummary.criticalGaps.map(gap => ({
+          system: gap.systemName,
+          risk: gap.riskCategory,
+          status: gap.complianceStatus,
+          mappedControls: gap.mappingCount,
+          recommendation: "Increase control mapping density for forensic oversight"
+        })),
+        summary: `MILA forensic oversight audit of ${aiSummary.totalSystems} AI systems. ${aiSummary.criticalGaps.length} systems identified as critically under-mapped for forensics.`,
+        complianceScore: score,
+      },
+      {
+        sectionTitle: "Risk Pillar Distribution",
+        sectionType: "ai_risk_distribution",
+        items: Object.entries(aiSummary.riskDistribution).map(([tier, count]) => ({ tier, count })),
+        summary: `AI risk profile: ${aiSummary.riskDistribution.prohibited || 0} prohibited, ${aiSummary.riskDistribution.high || 0} high risk systems across organization.`,
+      }
+    ];
+
+    return this.buildReportData({
+      title: "MILA AI Forensic Audit Report",
+      reportType: "mila_forensic",
+      framework: "MILA Forensic Standard v1.0",
+      orgProfileId,
+      sections,
+      evidencePackages,
+      attestation,
+      overallScore: score,
+      executiveSummary: `This forensic audit report confirms organizational maturity in AI system oversight at ${score}%. Total of ${aiSummary.totalSystems} systems are under management with ${aiSummary.riskDistribution.high || 0} high-risk systems anchored in the forensic ledger.`,
+      recommendations: this.generateAiRecommendations(aiSummary),
+    });
+  }
+
+  async generateEuAiActReport(orgProfileId: number): Promise<AuditReportData> {
+    TenantEnforcement.requireTenant(orgProfileId);
+    const orgId = String(orgProfileId);
+    logger.info(`[AuditReportBuilder] Generating EU AI Act regulatory report for org ${orgProfileId}`);
+
+    const [aiSummary, evidencePackages, attestation] = await Promise.all([
+      aiGovernanceService.getGovernanceReportSummary(orgProfileId),
+      this.getEvidencePackages(orgProfileId),
+      this.getAttestationData(orgId),
+    ]);
+
+    const score = aiSummary.overallCompliancePercentage;
+
+    const sections: ReportSection[] = [
+      {
+        sectionTitle: "Regulatory Compliance Matrix",
+        sectionType: "eu_ai_act_matrix",
+        items: aiSummary.statusDistribution.map(s => ({ status: s.status, count: s.count })),
+        summary: `EU AI Act regulatory posture for ${aiSummary.totalSystems} systems. Organization is ${score}% compliant with declared requirements.`,
+        complianceScore: score,
+      }
+    ];
+
+    return this.buildReportData({
+      title: "EU AI Act Regulatory Compliance Report",
+      reportType: "eu_ai_act",
+      framework: "EU AI Act (2024/1689)",
+      orgProfileId,
+      sections,
+      evidencePackages,
+      attestation,
+      overallScore: score,
+      executiveSummary: `This regulatory audit documents compliance with the EU AI Act. Current posture is ${score}% with ${aiSummary.totalSystems} systems categorized by risk level.`,
+      recommendations: this.generateAiRecommendations(aiSummary),
+    });
+  }
+
+  private generateAiRecommendations(summary: any): RecommendationItem[] {
+    const recs: RecommendationItem[] = [];
+    if (summary.criticalGaps.length > 0) {
+      recs.push({ priority: "high", area: "AI Control Mapping", description: `${summary.criticalGaps.length} high-risk systems have critically low compliance mapping.`, framework: "MILA/EU AI Act" });
+    }
+    if (summary.overallCompliancePercentage < 70) {
+      recs.push({ priority: "medium", area: "Governance Rollout", description: "AI governance implementation is below target 70%. Expand oversight to more systems.", framework: "MILA/EU AI Act" });
+    }
     return recs;
   }
 }

@@ -14,7 +14,21 @@ import { isAuthenticated } from "./shared/middleware";
 import { asyncHandler } from "../asyncHandler";
 import { storage } from "../storage";
 import { complianceContentService } from "../services/complianceContentService";
+import { ixbrlService } from "../services/ixbrlService";
 import { startEcosystemSyncScheduler } from "../operations/ecosystemSyncScheduler";
+import { TenantEnforcement } from "../security/tenantEnforcement";
+
+function getSecureContext(req: Request) {
+  const user = req.user as any;
+  const orgProfileId = user?.orgProfileId || user?.claims?.orgProfileId || user?.claims?.metadata?.orgProfileId;
+  const role = user?.role || "auditor"; // Fallback to auditor if not specified
+
+  if (!orgProfileId) {
+    throw new Error("Missing organizational context in authenticated session");
+  }
+
+  return { orgProfileId: String(orgProfileId), role };
+}
 
 export function registerComplianceContentRoutes(app: Express): void {
   logger.info("[Routes] Registering compliance content routes");
@@ -155,14 +169,15 @@ export function registerComplianceContentRoutes(app: Express): void {
 
   // POST /api/compliance-content/seed - Seed default content library
   app.post("/api/compliance-content/seed", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
-    const { organizationId } = req.body;
+    const { orgProfileId, role } = getSecureContext(req);
     const featureAreas = complianceContentService.getAllFeatureAreas();
     const results: Record<string, any> = {};
     
     for (const featureArea of featureAreas) {
       results[featureArea] = await complianceContentService.generateFullContentSuite(
         featureArea as any,
-        organizationId
+        orgProfileId,
+        role
       );
     }
     
@@ -176,79 +191,85 @@ export function registerComplianceContentRoutes(app: Express): void {
   // Content Generation Routes
   // POST /api/compliance-content/generate/workbook - Generate workbook
   app.post("/api/compliance-content/generate/workbook", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
-    const { featureArea, topic, organizationId } = req.body;
+    const { featureArea, topic } = req.body;
+    const { orgProfileId, role } = getSecureContext(req);
     
     if (!featureArea || !topic) {
       res.status(400).json({ error: "featureArea and topic are required" });
       return;
     }
     
-    const content = await complianceContentService.generateWorkbook(featureArea, topic, organizationId);
+    const content = await complianceContentService.generateWorkbook(featureArea, topic, orgProfileId, role);
     res.status(201).json(content);
   }));
 
   // POST /api/compliance-content/generate/policy - Generate policy document
   app.post("/api/compliance-content/generate/policy", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
-    const { featureArea, level, organizationId } = req.body;
+    const { featureArea, level } = req.body;
+    const { orgProfileId, role } = getSecureContext(req);
     
     if (!featureArea || !level) {
       res.status(400).json({ error: "featureArea and level are required" });
       return;
     }
     
-    const content = await complianceContentService.generatePolicyDocument(featureArea, level, organizationId);
+    const content = await complianceContentService.generatePolicyDocument(featureArea, level, orgProfileId, role);
     res.status(201).json(content);
   }));
 
   // POST /api/compliance-content/generate/assessment - Generate assessment
   app.post("/api/compliance-content/generate/assessment", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
-    const { featureArea, assessmentType, organizationId } = req.body;
+    const { featureArea, assessmentType } = req.body;
+    const { orgProfileId, role } = getSecureContext(req);
     
     if (!featureArea) {
       res.status(400).json({ error: "featureArea is required" });
       return;
     }
     
-    const content = await complianceContentService.generateAssessment(featureArea, assessmentType, organizationId);
+    const content = await complianceContentService.generateAssessment(featureArea, orgProfileId, role, assessmentType);
     res.status(201).json(content);
   }));
 
   // POST /api/compliance-content/generate/checklist - Generate checklist
   app.post("/api/compliance-content/generate/checklist", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
-    const { featureArea, checklistType, organizationId } = req.body;
+    const { featureArea, checklistType } = req.body;
+    const { orgProfileId, role } = getSecureContext(req);
     
     if (!featureArea) {
       res.status(400).json({ error: "featureArea is required" });
       return;
     }
     
-    const content = await complianceContentService.generateChecklist(featureArea, checklistType, organizationId);
+    const content = await complianceContentService.generateChecklist(featureArea, orgProfileId, role, checklistType);
     res.status(201).json(content);
   }));
 
   // POST /api/compliance-content/generate/workflow - Generate workflow
   app.post("/api/compliance-content/generate/workflow", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
-    const { featureArea, processType, organizationId } = req.body;
+    const { featureArea, processType } = req.body;
+    const { orgProfileId, role } = getSecureContext(req);
     
     if (!featureArea) {
       res.status(400).json({ error: "featureArea is required" });
       return;
     }
     
-    const content = await complianceContentService.generateWorkflow(featureArea, processType, organizationId);
+    const content = await complianceContentService.generateWorkflow(featureArea, orgProfileId, role, processType);
     res.status(201).json(content);
   }));
 
   // POST /api/compliance-content/generate/full-suite - Generate all content for feature
   app.post("/api/compliance-content/generate/full-suite", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
-    const { featureArea, organizationId } = req.body;
+    const { featureArea } = req.body;
+    const { orgProfileId, role } = getSecureContext(req);
     
     if (!featureArea) {
       res.status(400).json({ error: "featureArea is required" });
       return;
     }
     
-    const suite = await complianceContentService.generateFullContentSuite(featureArea, organizationId);
+    const suite = await complianceContentService.generateFullContentSuite(featureArea, orgProfileId, role);
     res.status(201).json(suite);
   }));
 
@@ -553,16 +574,37 @@ export function registerComplianceContentRoutes(app: Express): void {
 
   // GET /api/ixbrl/white-papers - List white papers for organization
   app.get("/api/ixbrl/white-papers", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
-    const user = req.user as any;
-    const organizationId = user.orgProfileId || user.id;
-    const whitePapers = await storage.getIxbrlWhitePapers(organizationId);
+    const { orgProfileId } = getSecureContext(req);
+    const whitePapers = await storage.getIxbrlWhitePapers(orgProfileId);
     res.json(whitePapers);
+  }));
+
+  // iXBRL Operation Routes (hardened signatures)
+  // POST /api/ixbrl/white-papers/:id/validate - Validate white paper
+  app.post("/api/ixbrl/white-papers/:id/validate", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+    const { id } = req.params;
+    const { orgProfileId, role } = getSecureContext(req);
+    const results = await ixbrlService.validateAgainstEsmaTaxonomy(id, orgProfileId, role);
+    res.json(results);
+  }));
+
+  // POST /api/ixbrl/white-papers/:id/submit - Submit to NCA
+  app.post("/api/ixbrl/white-papers/:id/submit", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+    const { id } = req.params;
+    const { ncaCode } = req.body;
+    const { orgProfileId, role } = getSecureContext(req);
+    
+    if (!ncaCode) {
+      return res.status(400).json({ error: "NCA code is required" });
+    }
+    
+    const result = await ixbrlService.submitToNca(id, ncaCode, orgProfileId, role);
+    res.json(result);
   }));
 
   // POST /api/ixbrl/white-papers - Create new white paper
   app.post("/api/ixbrl/white-papers", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
-    const user = req.user as any;
-    const organizationId = user.orgProfileId || user.id;
+    const { orgProfileId } = getSecureContext(req);
     const { title, contentJson, esmaVersion, taxonomyVersion } = req.body;
     
     if (!title) {
@@ -571,7 +613,7 @@ export function registerComplianceContentRoutes(app: Express): void {
     }
     
     const whitePaper = await storage.createIxbrlWhitePaper({
-      organizationId,
+      organizationId: parseInt(orgProfileId),
       title,
       contentJson: contentJson || {},
       esmaVersion: esmaVersion || "2024-01",
@@ -684,8 +726,9 @@ export function registerComplianceContentRoutes(app: Express): void {
       return;
     }
     
+    const { orgProfileId, role } = getSecureContext(req);
     if (!whitePaper.ixbrlDocument) {
-      const ixbrlDocument = await ixbrlService.generateIxbrlDocument(id);
+      const ixbrlDocument = await ixbrlService.generateIxbrlDocument(id, orgProfileId, role);
       res.setHeader("Content-Type", "application/xhtml+xml");
       res.setHeader("Content-Disposition", `attachment; filename="${whitePaper.title.replace(/[^a-zA-Z0-9]/g, "_")}_MiCA_WhitePaper.xhtml"`);
       res.send(ixbrlDocument);
@@ -723,20 +766,18 @@ export function registerComplianceContentRoutes(app: Express): void {
 
   // GET /api/ixbrl/validation-history - Get validation history for organization
   app.get("/api/ixbrl/validation-history", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
-    const user = req.user as any;
-    const organizationId = user.orgProfileId || user.id;
-    const history = await storage.getValidationHistory(organizationId);
+    const { orgProfileId } = getSecureContext(req);
+    const history = await storage.getValidationHistory(orgProfileId);
     res.json(history);
   }));
 
   // POST /api/ixbrl/seed-demo - Seed demo iXBRL white papers
   app.post("/api/ixbrl/seed-demo", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
-    const user = req.user as any;
-    const organizationId = user.orgProfileId || user.id;
+    const { orgProfileId } = getSecureContext(req);
     
     const demoWhitePapers = [
       {
-        organizationId,
+        organizationId: parseInt(orgProfileId),
         title: "EuroStable Coin (EUSC) White Paper",
         status: "validated" as const,
         version: 1,

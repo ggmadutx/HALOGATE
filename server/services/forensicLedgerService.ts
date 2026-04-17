@@ -3,7 +3,7 @@ import { auditLogs } from "@shared/schema";
 import { desc, sql, eq, and } from "drizzle-orm";
 import { logger } from "../logger";
 import crypto from "crypto";
-import { platformEvents } from "../events/events";
+import { platformEvents, PLATFORM_EVENTS } from "../events/events";
 
 /**
  * Forensic Time-Traveler Agent (Immutable Audit)
@@ -119,8 +119,8 @@ class ForensicLedgerService {
     if (shouldPersist) {
       const isCritical = metadata.confidence && metadata.confidence < 0.7 || action.includes("CONFLICT") || action.includes("MASTER_POLICY");
       
-      platformEvents.emit(isCritical ? "governance.critical_decision" : "LOGIC_TRACE_RECORDED", {
-        type: isCritical ? "governance.critical_decision" : "LOGIC_TRACE_RECORDED",
+      platformEvents.emit(isCritical ? PLATFORM_EVENTS.SOVEREIGNTY_VIOLATION : PLATFORM_EVENTS.LOGIC_TRACE_RECORDED, {
+        type: isCritical ? PLATFORM_EVENTS.SOVEREIGNTY_VIOLATION : PLATFORM_EVENTS.LOGIC_TRACE_RECORDED,
         orgId: orgProfileId || "global",
         timestamp: new Date(),
         data: {

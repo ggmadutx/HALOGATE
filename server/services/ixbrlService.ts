@@ -1,5 +1,7 @@
 import { storage } from "../storage";
 import { type IxbrlWhitePaper, type InsertIxbrlValidationResult } from "@shared/schema";
+import { TenantEnforcement } from "../security/tenantEnforcement";
+import { forensicLedgerService } from "./forensicLedgerService";
 import crypto from "crypto";
 
 interface WhitePaperContent {
@@ -172,14 +174,20 @@ export class IxbrlService {
     return `ixbrl-${Date.now()}-${crypto.randomBytes(6).toString('hex')}`;
   }
 
-  async validateAgainstEsmaTaxonomy(whitePaperId: string): Promise<{ passed: number; failed: number; warnings: number; results: InsertIxbrlValidationResult[] }> {
-    const whitePaper = await storage.getIxbrlWhitePaper(whitePaperId);
+  async validateAgainstEsmaTaxonomy(whitePaperId: string, orgProfileId: string, role: string): Promise<{ passed: number; failed: number; warnings: number; results: InsertIxbrlValidationResult[] }> {
+    TenantEnforcement.validateContext(orgProfileId, role, "admin");
+    const whitePaper = await storage.getIxbrlWhitePaper(whitePaperId, orgProfileId);
     if (!whitePaper) {
       throw new Error(`White paper ${whitePaperId} not found`);
     }
 
-    await storage.updateIxbrlWhitePaper(whitePaperId, { status: "validating" });
-    await storage.deleteIxbrlValidationResults(whitePaperId);
+    // Rule 6: Hard-fail if white paper does not belong to the tenant
+    if (String(whitePaper.organizationId) !== orgProfileId) {
+      TenantEnforcement.handleViolation(orgProfileId, "cross-tenant white-paper access");
+    }
+
+    await storage.updateIxbrlWhitePaper(whitePaperId, orgProfileId, { status: "validating" });
+    await storage.deleteIxbrlValidationResults(whitePaperId, orgProfileId);
 
     const content = (whitePaper.contentJson || {}) as WhitePaperContent;
     const results: InsertIxbrlValidationResult[] = [];
@@ -199,7 +207,7 @@ export class IxbrlService {
         elementPath: validationResult.elementPath,
       };
 
-      await storage.createIxbrlValidationResult(result);
+      await storage.createIxbrlValidationResult({ ...result, orgProfileId });
       results.push(result);
 
       if (validationResult.status === "pass") passed++;
@@ -210,18 +218,34 @@ export class IxbrlService {
     const newStatus = failed === 0 ? "validated" : "draft";
     const validationErrors = results.filter(r => r.status === "fail" || r.status === "warning");
     
-    await storage.updateIxbrlWhitePaper(whitePaperId, { 
+    await storage.updateIxbrlWhitePaper(whitePaperId, orgProfileId, { 
       status: newStatus,
       validationErrors,
     });
 
-    return { passed, failed, warnings, results };
+    const resultsAndStats = { passed, failed, warnings, results };
+
+    await forensicLedgerService.logAgentDecision(
+      "IxbrlComplianceAgent",
+      "VALIDATE_ESMA_TAXONOMY",
+      { whitePaperId, ...resultsAndStats },
+      orgProfileId,
+      { confidence: 1.0, logicBranch: "taxonomical_validation" }
+    );
+
+    return resultsAndStats;
   }
 
-  async generateIxbrlDocument(whitePaperId: string): Promise<string> {
-    const whitePaper = await storage.getIxbrlWhitePaper(whitePaperId);
+  async generateIxbrlDocument(whitePaperId: string, orgProfileId: string, role: string): Promise<string> {
+    TenantEnforcement.validateContext(orgProfileId, role, "admin");
+    const whitePaper = await storage.getIxbrlWhitePaper(whitePaperId, orgProfileId);
     if (!whitePaper) {
       throw new Error(`White paper ${whitePaperId} not found`);
+    }
+
+    // Rule 6: Hard-fail if white paper does not belong to the tenant
+    if (String(whitePaper.organizationId) !== orgProfileId) {
+      TenantEnforcement.handleViolation(orgProfileId, "cross-tenant white-paper generation");
     }
 
     const content = (whitePaper.contentJson || {}) as WhitePaperContent;
@@ -327,15 +351,29 @@ export class IxbrlService {
 </body>
 </html>`;
 
-    await storage.updateIxbrlWhitePaper(whitePaperId, { ixbrlDocument });
+    await storage.updateIxbrlWhitePaper(whitePaperId, orgProfileId, { ixbrlDocument });
+
+    await forensicLedgerService.logAgentDecision(
+      "IxbrlComplianceAgent",
+      "GENERATE_IXBRL_DOCUMENT",
+      { whitePaperId, documentHash },
+      orgProfileId,
+      { confidence: 0.99, logicBranch: "ixbrl_rendering" }
+    );
 
     return ixbrlDocument;
   }
 
-  async submitToNca(whitePaperId: string, ncaCode: string): Promise<{ success: boolean; submissionRef: string; nca: typeof NCA_CODES[string]; timestamp: string }> {
-    const whitePaper = await storage.getIxbrlWhitePaper(whitePaperId);
+  async submitToNca(whitePaperId: string, ncaCode: string, orgProfileId: string, role: string): Promise<{ success: boolean; submissionRef: string; nca: typeof NCA_CODES[string]; timestamp: string }> {
+    TenantEnforcement.validateContext(orgProfileId, role, "admin");
+    const whitePaper = await storage.getIxbrlWhitePaper(whitePaperId, orgProfileId);
     if (!whitePaper) {
       throw new Error(`White paper ${whitePaperId} not found`);
+    }
+
+    // Rule 6: Hard-fail if white paper does not belong to the tenant
+    if (String(whitePaper.organizationId) !== orgProfileId) {
+      TenantEnforcement.handleViolation(orgProfileId, "cross-tenant NCA submission attempt");
     }
 
     if (whitePaper.status !== "validated") {
@@ -350,19 +388,29 @@ export class IxbrlService {
     const submissionRef = `${ncaCode}-${Date.now()}-${crypto.randomBytes(4).toString('hex').toUpperCase()}`;
     const timestamp = new Date().toISOString();
 
-    await storage.updateIxbrlWhitePaper(whitePaperId, {
+    await storage.updateIxbrlWhitePaper(whitePaperId, orgProfileId, {
       status: "submitted",
       submittedAt: new Date(),
       ncaCode,
       ncaSubmissionRef: submissionRef,
     });
 
-    return {
+    const result = {
       success: true,
       submissionRef,
       nca,
       timestamp,
     };
+
+    await forensicLedgerService.logAgentDecision(
+      "IxbrlComplianceAgent",
+      "SUBMIT_TO_NCA",
+      { whitePaperId, ncaCode, submissionRef },
+      orgProfileId,
+      { confidence: 1.0, logicBranch: "regulatory_submission" }
+    );
+
+    return result;
   }
 
   getNcaCodes(): typeof NCA_CODES {

@@ -110,6 +110,18 @@ async function createRegulatoryAlertNotifications(update: any) {
   }
 }
 
+function getSecureContext(req: Request) {
+  const user = req.user as any;
+  const orgProfileId = user?.orgProfileId || user?.claims?.orgProfileId || user?.claims?.metadata?.orgProfileId;
+  const role = user?.role || "auditor";
+
+  if (!orgProfileId) {
+    throw new Error("Missing organizational context in authenticated session");
+  }
+
+  return { orgProfileId: String(orgProfileId), role };
+}
+
 export function registerRegulatoryIntelligenceRoutes(app: Express): void {
   logger.info("[Routes] Registering regulatory intelligence routes");
   app.post("/api/regulatory-intelligence/seed-alerts", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
@@ -383,8 +395,10 @@ OUTPUT FORMAT (JSON):
         return res.status(500).json({ error: "AI analysis returned incomplete data" });
       }
       
+      const { orgProfileId } = getSecureContext(req);
       const user = req.user as any;
       const analysis = await storage.createRegulationAnalysis({
+        orgProfileId,
         sourceId: sourceId || `${regulatorySource}-${Date.now()}`,
         regulatorySource,
         rawText: textToAnalyze,
@@ -400,6 +414,7 @@ OUTPUT FORMAT (JSON):
       const createdControls = [];
       for (const ctrl of analysisResult.controls || []) {
         const control = await storage.createGeneratedControl({
+          orgProfileId,
           analysisId: analysis.id,
           controlId: ctrl.controlId,
           policyStatement: ctrl.policyStatement,
@@ -540,8 +555,10 @@ OUTPUT FORMAT (JSON):
         return res.status(500).json({ error: "AI analysis returned incomplete data" });
       }
       
+      const { orgProfileId } = getSecureContext(req);
       const user = req.user as any;
       const analysis = await storage.createRegulationAnalysis({
+        orgProfileId,
         sourceId: sourceId || `${regulatorySource}-${Date.now()}`,
         regulatorySource,
         rawText: textToAnalyze,
@@ -557,6 +574,7 @@ OUTPUT FORMAT (JSON):
       const createdControls = [];
       for (const ctrl of analysisResult.controls || []) {
         const control = await storage.createGeneratedControl({
+          orgProfileId,
           analysisId: analysis.id,
           controlId: ctrl.controlId,
           policyStatement: ctrl.policyStatement,

@@ -12,6 +12,19 @@ import { nanoid } from "nanoid";
 import { asyncHandler } from "../asyncHandler";
 import { onVendorAssessed } from "../services/operationalEvidenceCaptureService";
 import { thirdPartyVendors } from "@shared/schema";
+import { TenantEnforcement } from "../security/tenantEnforcement";
+
+function getSecureContext(req: Request) {
+  const user = req.user as any;
+  const orgProfileId = user?.orgProfileId || user?.claims?.orgProfileId || user?.claims?.metadata?.orgProfileId;
+  const role = user?.role || "auditor"; // Fallback to auditor if not specified
+
+  if (!orgProfileId) {
+    throw new Error("Missing organizational context in authenticated session");
+  }
+
+  return { orgProfileId: String(orgProfileId), role };
+}
 
 export function registerPrivacyPortalRoutes(app: Express) {
 // ===== Regulatory Intelligence Monitoring Endpoints =====
@@ -36,7 +49,8 @@ app.get("/api/regulatory-intelligence/status", isAuthenticated, requireRole("adm
 // POST /api/regulatory-intelligence/start - Start monitoring
 app.post("/api/regulatory-intelligence/start", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
   try {
-    regulatoryIntelligenceService.startMonitoring();
+    const { orgProfileId, role } = getSecureContext(req);
+    regulatoryIntelligenceService.startMonitoring(orgProfileId, role);
     await logAuditEvent(req, "UPDATE", "regulatory_intelligence", "monitoring", "Started regulatory intelligence monitoring");
     res.json({ success: true, message: "Regulatory intelligence monitoring started" });
   } catch (error) {
@@ -48,7 +62,8 @@ app.post("/api/regulatory-intelligence/start", isAuthenticated, requireRole("adm
 // POST /api/regulatory-intelligence/stop - Stop monitoring
 app.post("/api/regulatory-intelligence/stop", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
   try {
-    regulatoryIntelligenceService.stopMonitoring();
+    const { orgProfileId, role } = getSecureContext(req);
+    regulatoryIntelligenceService.stopMonitoring(orgProfileId, role);
     await logAuditEvent(req, "UPDATE", "regulatory_intelligence", "monitoring", "Stopped regulatory intelligence monitoring");
     res.json({ success: true, message: "Regulatory intelligence monitoring stopped" });
   } catch (error) {
@@ -60,7 +75,8 @@ app.post("/api/regulatory-intelligence/stop", isAuthenticated, requireRole("admi
 // POST /api/regulatory-intelligence/fetch - Trigger manual fetch
 app.post("/api/regulatory-intelligence/fetch", isAuthenticated, requireRole("admin", "compliance_officer", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
   try {
-    const result = await regulatoryIntelligenceService.triggerManualFetch();
+    const { orgProfileId, role } = getSecureContext(req);
+    const result = await regulatoryIntelligenceService.triggerManualFetch(orgProfileId, role);
     await logAuditEvent(req, "CREATE", "regulatory_intelligence", "manual_fetch", `Manual fetch: ${result.itemsSaved} new alerts`);
     res.json(result);
   } catch (error) {
@@ -252,10 +268,8 @@ app.post("/api/integrations/:id/test", isAuthenticated, async (req: Request, res
 // GET /api/third-party/vendors - List all vendors
 app.get("/api/third-party/vendors", isAuthenticated, async (req: Request, res: Response) => {
   try {
-    const user = req.user as any;
-    const dbUser = await storage.getUser(user?.claims?.sub);
-    const orgProfileId = dbUser?.orgProfileId;
-    const vendors = await storage.getThirdPartyVendors(orgProfileId || undefined);
+    const { orgProfileId } = getSecureContext(req);
+    const vendors = await storage.getThirdPartyVendors(orgProfileId);
     if (req.query.page !== undefined) {
       const page = Math.max(1, parseInt(req.query.page as string) || 1);
       const limit = Math.min(200, Math.max(1, parseInt(req.query.limit as string) || 50));
@@ -272,11 +286,10 @@ app.get("/api/third-party/vendors", isAuthenticated, async (req: Request, res: R
 // POST /api/third-party/vendors - Create new vendor
 app.post("/api/third-party/vendors", isAuthenticated, requireRole("admin", "compliance_officer", "halogate_admin"), validateBody(insertThirdPartyVendorSchema), asyncHandler(async (req: Request, res: Response) => {
   try {
-    const user = req.user as any;
-    const dbUser = await storage.getUser(user?.claims?.sub);
+    const { orgProfileId } = getSecureContext(req);
     const vendor = await storage.createThirdPartyVendor({
       ...req.body,
-      orgProfileId: dbUser?.orgProfileId,
+      orgProfileId,
     });
     await logAuditEvent(req, "CREATE", "third_party_vendor", vendor.id, vendor.vendorName);
     res.status(201).json(vendor);
@@ -509,22 +522,15 @@ app.get("/api/privacy-portal/status/:trackingCode", asyncHandler(async (req: Req
     logger.error("Error fetching request status:", error);
     res.status(500).json({ error: "Failed to fetch request status" });
   }
-}));
-
-// AUTHENTICATED ADMIN ENDPOINTS
-
+}));// AUTHENTICATED ADMIN ENDPOINTS
 // GET /api/privacy-portal/config - Get current org's portal config
 app.get("/api/privacy-portal/config", isAuthenticated, async (req: Request, res: Response) => {
   try {
-    const user = req.user as any;
-    const dbUser = await storage.getUser(user?.claims?.sub);
-    if (!dbUser?.orgProfileId) {
-      return res.status(400).json({ error: "No organization profile found" });
-    }
-    let config = await storage.getPrivacyPortalConfig(dbUser.orgProfileId);
+    const { orgProfileId } = getSecureContext(req);
+    let config = await storage.getPrivacyPortalConfig(orgProfileId);
     if (!config) {
       config = await storage.createPrivacyPortalConfig({
-        orgProfileId: dbUser.orgProfileId,
+        orgProfileId,
         portalEnabled: false,
       });
     }
@@ -538,16 +544,12 @@ app.get("/api/privacy-portal/config", isAuthenticated, async (req: Request, res:
 // PUT /api/privacy-portal/config - Update portal config
 app.put("/api/privacy-portal/config", isAuthenticated, requireRole("admin", "compliance_officer", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
   try {
-    const user = req.user as any;
-    const dbUser = await storage.getUser(user?.claims?.sub);
-    if (!dbUser?.orgProfileId) {
-      return res.status(400).json({ error: "No organization profile found" });
-    }
+    const { orgProfileId } = getSecureContext(req);
 
-    let config = await storage.getPrivacyPortalConfig(dbUser.orgProfileId);
+    let config = await storage.getPrivacyPortalConfig(orgProfileId);
     if (!config) {
       config = await storage.createPrivacyPortalConfig({
-        orgProfileId: dbUser.orgProfileId,
+        orgProfileId,
         ...req.body,
       });
     } else {
@@ -565,12 +567,8 @@ app.put("/api/privacy-portal/config", isAuthenticated, requireRole("admin", "com
 // GET /api/privacy-portal/requests - List all public submissions for org
 app.get("/api/privacy-portal/requests", isAuthenticated, async (req: Request, res: Response) => {
   try {
-    const user = req.user as any;
-    const dbUser = await storage.getUser(user?.claims?.sub);
-    if (!dbUser?.orgProfileId) {
-      return res.status(400).json({ error: "No organization profile found" });
-    }
-    const requests = await storage.getPublicDsarRequests(dbUser.orgProfileId);
+    const { orgProfileId } = getSecureContext(req);
+    const requests = await storage.getPublicDsarRequests(orgProfileId);
     res.json(requests);
   } catch (error) {
     logger.error("Error fetching public DSAR requests:", error);
@@ -586,9 +584,8 @@ app.patch("/api/privacy-portal/requests/:id", isAuthenticated, requireRole("admi
       return res.status(404).json({ error: "Request not found" });
     }
 
-    const user = req.user as any;
-    const dbUser = await storage.getUser(user?.claims?.sub);
-    if (request.orgProfileId !== dbUser?.orgProfileId) {
+    const { orgProfileId } = getSecureContext(req);
+    if (request.orgProfileId !== orgProfileId) {
       return res.status(403).json({ error: "Not authorized to update this request" });
     }
 
@@ -662,12 +659,8 @@ app.patch("/api/regulatory-intelligence/updates/:id", isAuthenticated, async (re
 // GET /api/regulatory-intelligence/subscriptions - Get current org's subscription
 app.get("/api/regulatory-intelligence/subscriptions", isAuthenticated, async (req: Request, res: Response) => {
   try {
-    const user = req.user as any;
-    const dbUser = await storage.getUser(user?.claims?.sub);
-    if (!dbUser?.orgProfileId) {
-      return res.status(400).json({ error: "No organization profile found" });
-    }
-    const subscription = await storage.getRegulatorySubscription(dbUser.orgProfileId);
+    const { orgProfileId } = getSecureContext(req);
+    const subscription = await storage.getRegulatorySubscription(orgProfileId);
     res.json(subscription || {
       regulations: [],
       regions: [],
@@ -684,14 +677,10 @@ app.get("/api/regulatory-intelligence/subscriptions", isAuthenticated, async (re
 // PUT /api/regulatory-intelligence/subscriptions - Update or create subscription
 app.put("/api/regulatory-intelligence/subscriptions", isAuthenticated, requireRole("admin", "compliance_officer", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
   try {
-    const user = req.user as any;
-    const dbUser = await storage.getUser(user?.claims?.sub);
-    if (!dbUser?.orgProfileId) {
-      return res.status(400).json({ error: "No organization profile found" });
-    }
-    const subscription = await storage.upsertRegulatorySubscription(dbUser.orgProfileId, {
+    const { orgProfileId } = getSecureContext(req);
+    const subscription = await storage.upsertRegulatorySubscription(orgProfileId, {
       ...req.body,
-      orgProfileId: dbUser.orgProfileId,
+      orgProfileId: orgProfileId,
     });
     await logAuditEvent(req, "UPDATE", "regulatory_subscription", subscription.id, "Subscription settings updated");
     res.json(subscription);
@@ -719,13 +708,12 @@ app.post("/api/regulatory-intelligence/updates/:id/impact-analysis", isAuthentic
     if (!update) {
       return res.status(404).json({ error: "Regulatory update not found" });
     }
-    const user = req.user as any;
-    const dbUser = await storage.getUser(user?.claims?.sub);
+    const { orgProfileId } = getSecureContext(req);
     
     const analysis = await storage.createRegulatoryImpactAnalysis({
       ...req.body,
       updateId: req.params.id,
-      orgProfileId: dbUser?.orgProfileId || null,
+      orgProfileId,
     });
     await logAuditEvent(req, "CREATE", "regulatory_impact_analysis", analysis.id, `Analysis for: ${update.title}`);
     res.status(201).json(analysis);

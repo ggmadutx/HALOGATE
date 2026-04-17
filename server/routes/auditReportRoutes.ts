@@ -166,4 +166,42 @@ export function registerAuditReportRoutes(app: Express): void {
       return apiError(res, 500, "Failed to generate blockchain attestation certificate report", error.message);
     }
   }));
+
+  app.post("/api/reports/generate/mila-forensic", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "owner"), asyncHandler(async (req: Request, res: Response) => {
+    try {
+      const orgProfileId = await getOrgId(req, res);
+      if (orgProfileId === null) return;
+
+      const createdBy = (req.user as any)?.claims?.sub || (req.user as any)?.id || "system";
+      const reportData = await auditReportBuilderService.generateMilaForensicReport(orgProfileId);
+      const reportId = await saveReportRecord(orgProfileId, reportData, createdBy);
+
+      await logAuditEvent(req, "GENERATE", "audit_report", String(reportId), reportData.metadata.title);
+      logger.info(`[AuditReport] Generated MILA forensic report #${reportId} for org ${orgProfileId}`);
+
+      return apiSuccess(res, { reportId, ...reportData });
+    } catch (error: any) {
+      logger.error(`[AuditReport] MILA forensic generation error: ${error.message}`);
+      return apiError(res, 500, "Failed to generate MILA AI forensic audit report", error.message);
+    }
+  }));
+
+  app.post("/api/reports/generate/eu-ai-act", isAuthenticated, requireRole("admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager", "owner"), asyncHandler(async (req: Request, res: Response) => {
+    try {
+      const orgProfileId = await getOrgId(req, res);
+      if (orgProfileId === null) return;
+
+      const createdBy = (req.user as any)?.claims?.sub || (req.user as any)?.id || "system";
+      const reportData = await auditReportBuilderService.generateEuAiActReport(orgProfileId);
+      const reportId = await saveReportRecord(orgProfileId, reportData, createdBy);
+
+      await logAuditEvent(req, "GENERATE", "audit_report", String(reportId), reportData.metadata.title);
+      logger.info(`[AuditReport] Generated EU AI Act report #${reportId} for org ${orgProfileId}`);
+
+      return apiSuccess(res, { reportId, ...reportData });
+    } catch (error: any) {
+      logger.error(`[AuditReport] EU AI Act generation error: ${error.message}`);
+      return apiError(res, 500, "Failed to generate EU AI Act regulatory compliance report", error.message);
+    }
+  }));
 }

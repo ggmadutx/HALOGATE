@@ -1,4 +1,6 @@
 import { storage } from "../storage";
+import { TenantEnforcement } from "../security/tenantEnforcement";
+import { forensicLedgerService } from "./forensicLedgerService";
 import type { 
   BlockchainComplianceContent, 
   InsertBlockchainComplianceContent 
@@ -1963,14 +1965,16 @@ export const complianceContentService = {
   async generateWorkbook(
     featureArea: FeatureArea,
     topic: string,
-    organizationId?: number
+    orgProfileId: string,
+    role: string
   ): Promise<BlockchainComplianceContent> {
+    TenantEnforcement.validateContext(orgProfileId, role, "admin");
     const template = FEATURE_CONTENT_TEMPLATES[featureArea];
     const workbookInfo = template.workbooks.find(w => w.topic === topic) || template.workbooks[0];
     const content = generateWorkbookContent(featureArea, topic);
 
     const data: InsertBlockchainComplianceContent = {
-      organizationId: organizationId || null,
+      organizationId: isNaN(parseInt(orgProfileId)) ? 0 : parseInt(orgProfileId),
       featureArea,
       contentType: "workbook",
       title: workbookInfo.title,
@@ -1984,14 +1988,26 @@ export const complianceContentService = {
       estimatedCompletionMinutes: parseInt(content.estimatedDuration.split("-")[0]) * 60,
     };
 
-    return storage.createBlockchainComplianceContent(data);
+    const results = await storage.createBlockchainComplianceContent(orgProfileId, data);
+
+    await forensicLedgerService.logAgentDecision(
+      "ComplianceContentAgent",
+      "GENERATE_WORKBOOK",
+      { featureArea, topic, contentHash: results.id, title: data.title },
+      orgProfileId,
+      { confidence: 0.98, logicBranch: "compliance_content_generation" }
+    );
+
+    return results;
   },
 
   async generatePolicyDocument(
     featureArea: FeatureArea,
     level: DocumentLevel,
-    organizationId?: number
+    orgProfileId: string,
+    role: string
   ): Promise<BlockchainComplianceContent> {
+    TenantEnforcement.validateContext(orgProfileId, role, "admin");
     const template = FEATURE_CONTENT_TEMPLATES[featureArea];
     const policyInfo = template.policies.find(p => p.level === level) || template.policies[0];
     const content = generatePolicyContent(featureArea, level);
@@ -2005,7 +2021,7 @@ export const complianceContentService = {
     };
 
     const data: InsertBlockchainComplianceContent = {
-      organizationId: organizationId || null,
+      organizationId: isNaN(parseInt(orgProfileId)) ? 0 : parseInt(orgProfileId),
       featureArea,
       contentType: contentTypeMap[level],
       title: policyInfo.title,
@@ -2019,21 +2035,33 @@ export const complianceContentService = {
       estimatedCompletionMinutes: level === "policy" ? 120 : level === "standard" ? 90 : 60,
     };
 
-    return storage.createBlockchainComplianceContent(data);
+    const results = await storage.createBlockchainComplianceContent(orgProfileId, data);
+
+    await forensicLedgerService.logAgentDecision(
+      "ComplianceContentAgent",
+      "GENERATE_POLICY",
+      { featureArea, level, contentHash: results.id, title: data.title },
+      orgProfileId,
+      { confidence: 0.96, logicBranch: "policy_synthesis" }
+    );
+
+    return results;
   },
 
   async generateAssessment(
     featureArea: FeatureArea,
-    assessmentType?: string,
-    organizationId?: number
+    orgProfileId: string,
+    role: string,
+    assessmentType?: string
   ): Promise<BlockchainComplianceContent> {
+    TenantEnforcement.validateContext(orgProfileId, role, "admin");
     const template = FEATURE_CONTENT_TEMPLATES[featureArea];
     const type = assessmentType || template.assessments[0].type;
     const assessmentInfo = template.assessments.find(a => a.type === type) || template.assessments[0];
     const content = generateAssessmentContent(featureArea, type);
 
     const data: InsertBlockchainComplianceContent = {
-      organizationId: organizationId || null,
+      organizationId: isNaN(parseInt(orgProfileId)) ? 0 : parseInt(orgProfileId),
       featureArea,
       contentType: "assessment",
       title: assessmentInfo.title,
@@ -2047,14 +2075,26 @@ export const complianceContentService = {
       estimatedCompletionMinutes: 180,
     };
 
-    return storage.createBlockchainComplianceContent(data);
+    const results = await storage.createBlockchainComplianceContent(orgProfileId, data);
+
+    await forensicLedgerService.logAgentDecision(
+      "ComplianceContentAgent",
+      "GENERATE_ASSESSMENT",
+      { featureArea, type, contentHash: results.id, title: data.title },
+      orgProfileId,
+      { confidence: 0.94, logicBranch: "risk_assessment_generation" }
+    );
+
+    return results;
   },
 
   async generateChecklist(
     featureArea: FeatureArea,
-    checklistType?: string,
-    organizationId?: number
+    orgProfileId: string,
+    role: string,
+    checklistType?: string
   ): Promise<BlockchainComplianceContent> {
+    TenantEnforcement.validateContext(orgProfileId, role, "admin");
     const template = FEATURE_CONTENT_TEMPLATES[featureArea];
     const type = checklistType || template.checklists[0].type;
     const checklistInfo = template.checklists.find(c => c.type === type) || template.checklists[0];
@@ -2064,7 +2104,7 @@ export const complianceContentService = {
     content.completionCriteria.requiredItems = requiredCount;
 
     const data: InsertBlockchainComplianceContent = {
-      organizationId: organizationId || null,
+      organizationId: isNaN(parseInt(orgProfileId)) ? 0 : parseInt(orgProfileId),
       featureArea,
       contentType: "checklist",
       title: checklistInfo.title,
@@ -2078,21 +2118,33 @@ export const complianceContentService = {
       estimatedCompletionMinutes: 60,
     };
 
-    return storage.createBlockchainComplianceContent(data);
+    const results = await storage.createBlockchainComplianceContent(orgProfileId, data);
+
+    await forensicLedgerService.logAgentDecision(
+      "ComplianceContentAgent",
+      "GENERATE_CHECKLIST",
+      { featureArea, type, contentHash: results.id, title: data.title },
+      orgProfileId,
+      { confidence: 0.97, logicBranch: "verification_checklist_generation" }
+    );
+
+    return results;
   },
 
   async generateWorkflow(
     featureArea: FeatureArea,
-    processType?: string,
-    organizationId?: number
+    orgProfileId: string,
+    role: string,
+    processType?: string
   ): Promise<BlockchainComplianceContent> {
+    TenantEnforcement.validateContext(orgProfileId, role, "admin");
     const template = FEATURE_CONTENT_TEMPLATES[featureArea];
     const type = processType || template.workflows[0].type;
     const workflowInfo = template.workflows.find(w => w.type === type) || template.workflows[0];
     const content = generateWorkflowContent(featureArea, type);
 
     const data: InsertBlockchainComplianceContent = {
-      organizationId: organizationId || null,
+      organizationId: isNaN(parseInt(orgProfileId)) ? 0 : parseInt(orgProfileId),
       featureArea,
       contentType: "workflow",
       title: workflowInfo.title,
@@ -2106,12 +2158,23 @@ export const complianceContentService = {
       estimatedCompletionMinutes: 45,
     };
 
-    return storage.createBlockchainComplianceContent(data);
+    const results = await storage.createBlockchainComplianceContent(orgProfileId, data);
+
+    await forensicLedgerService.logAgentDecision(
+      "ComplianceContentAgent",
+      "GENERATE_WORKFLOW",
+      { featureArea, topic: type, contentHash: results.id, title: data.title },
+      orgProfileId,
+      { confidence: 0.95, logicBranch: "workflow_orchestration" }
+    );
+
+    return results;
   },
 
   async generateFullContentSuite(
     featureArea: FeatureArea,
-    organizationId?: number
+    orgProfileId: string,
+    role: string
   ): Promise<{
     workbooks: BlockchainComplianceContent[];
     policies: BlockchainComplianceContent[];
@@ -2119,6 +2182,7 @@ export const complianceContentService = {
     checklists: BlockchainComplianceContent[];
     workflows: BlockchainComplianceContent[];
   }> {
+    TenantEnforcement.validateContext(orgProfileId, role, "admin");
     const template = FEATURE_CONTENT_TEMPLATES[featureArea];
     const results = {
       workbooks: [] as BlockchainComplianceContent[],
@@ -2129,23 +2193,23 @@ export const complianceContentService = {
     };
 
     for (const workbook of template.workbooks) {
-      results.workbooks.push(await this.generateWorkbook(featureArea, workbook.topic, organizationId));
+      results.workbooks.push(await this.generateWorkbook(featureArea, workbook.topic, orgProfileId, role));
     }
 
     for (const policy of template.policies) {
-      results.policies.push(await this.generatePolicyDocument(featureArea, policy.level, organizationId));
+      results.policies.push(await this.generatePolicyDocument(featureArea, policy.level, orgProfileId, role));
     }
 
     for (const assessment of template.assessments) {
-      results.assessments.push(await this.generateAssessment(featureArea, assessment.type, organizationId));
+      results.assessments.push(await this.generateAssessment(featureArea, orgProfileId, role, assessment.type));
     }
 
     for (const checklist of template.checklists) {
-      results.checklists.push(await this.generateChecklist(featureArea, checklist.type, organizationId));
+      results.checklists.push(await this.generateChecklist(featureArea, orgProfileId, role, checklist.type));
     }
 
     for (const workflow of template.workflows) {
-      results.workflows.push(await this.generateWorkflow(featureArea, workflow.type, organizationId));
+      results.workflows.push(await this.generateWorkflow(featureArea, orgProfileId, role, workflow.type));
     }
 
     return results;

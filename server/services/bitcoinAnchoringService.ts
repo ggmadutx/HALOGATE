@@ -152,6 +152,7 @@ class BitcoinAnchoringService {
     let blockHash: string;
     let feeSpent: number;
     let status: string;
+    let confirmations: number;
     let signingMode: 'kms' | 'local' | 'simulation';
 
     if (!isSimulated) {
@@ -274,7 +275,7 @@ class BitcoinAnchoringService {
         treeDepth: treeResult.depth,
       });
 
-      await merkleTreeService.persistProofs(treeId, leaves, leaves.map(l => l.hash));
+      await merkleTreeService.persistProofs(treeId, orgProfileId, leaves, leaves.map(l => l.hash));
 
       // Mark entries as committed into this Merkle tree
       await db.update(evidenceChainEntries)

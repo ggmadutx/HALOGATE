@@ -21,34 +21,33 @@ export async function getEvidencePackages(orgProfileId: string): Promise<Evidenc
     .orderBy(desc(evidencePackages.createdAt));
 }
 
-export async function getEvidencePackage(id: string): Promise<EvidencePackage | undefined> {
+export async function getEvidencePackage(id: string, orgProfileId: string): Promise<EvidencePackage | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [pkg] = await db.select().from(evidencePackages)
-    .where(eq(evidencePackages.id, id));
+    .where(and(eq(evidencePackages.id, id), eq(evidencePackages.orgProfileId, orgProfileId)));
   return pkg;
 }
 
 export async function createEvidencePackage(data: InsertEvidencePackage): Promise<EvidencePackage> {
+  if (!data.orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [pkg] = await db.insert(evidencePackages).values(data).returning();
   return pkg;
 }
 
-export async function updateEvidencePackage(id: string, data: Partial<EvidencePackage>, orgProfileId?: string): Promise<EvidencePackage | undefined> {
+export async function updateEvidencePackage(id: string, orgProfileId: string, data: Partial<EvidencePackage>): Promise<EvidencePackage | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const { id: _id, orgProfileId: _org, createdAt: _ca, ...safeData } = data;
-  const conditions = orgProfileId
-    ? and(eq(evidencePackages.id, id), eq(evidencePackages.orgProfileId, orgProfileId))
-    : eq(evidencePackages.id, id);
   const [pkg] = await db.update(evidencePackages)
     .set({ ...safeData, updatedAt: new Date() })
-    .where(conditions)
+    .where(and(eq(evidencePackages.id, id), eq(evidencePackages.orgProfileId, orgProfileId)))
     .returning();
   return pkg;
 }
 
-export async function deleteEvidencePackage(id: string, orgProfileId?: string): Promise<void> {
-  const conditions = orgProfileId
-    ? and(eq(evidencePackages.id, id), eq(evidencePackages.orgProfileId, orgProfileId))
-    : eq(evidencePackages.id, id);
-  await db.delete(evidencePackages).where(conditions);
+export async function deleteEvidencePackage(id: string, orgProfileId: string): Promise<void> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  await db.delete(evidencePackages)
+    .where(and(eq(evidencePackages.id, id), eq(evidencePackages.orgProfileId, orgProfileId)));
 }
 
 export async function getAuditExportRequests(orgProfileId: string): Promise<AuditExportRequest[]> {
@@ -57,21 +56,24 @@ export async function getAuditExportRequests(orgProfileId: string): Promise<Audi
     .orderBy(desc(auditExportRequests.createdAt));
 }
 
-export async function getAuditExportRequest(id: string): Promise<AuditExportRequest | undefined> {
+export async function getAuditExportRequest(id: string, orgProfileId: string): Promise<AuditExportRequest | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [exp] = await db.select().from(auditExportRequests)
-    .where(eq(auditExportRequests.id, id));
+    .where(and(eq(auditExportRequests.id, id), eq(auditExportRequests.orgProfileId, orgProfileId)));
   return exp;
 }
 
 export async function createAuditExportRequest(data: InsertAuditExportRequest): Promise<AuditExportRequest> {
+  if (!data.orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [exp] = await db.insert(auditExportRequests).values(data).returning();
   return exp;
 }
 
-export async function updateAuditExportRequest(id: string, data: Partial<AuditExportRequest>): Promise<AuditExportRequest | undefined> {
+export async function updateAuditExportRequest(id: string, orgProfileId: string, data: Partial<AuditExportRequest>): Promise<AuditExportRequest | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [exp] = await db.update(auditExportRequests)
     .set({ ...data, updatedAt: new Date() })
-    .where(eq(auditExportRequests.id, id))
+    .where(and(eq(auditExportRequests.id, id), eq(auditExportRequests.orgProfileId, orgProfileId)))
     .returning();
   return exp;
 }

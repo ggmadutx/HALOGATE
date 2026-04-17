@@ -10,6 +10,7 @@ import { burnInTelemetryService } from "../services/burnInTelemetryService";
 import { complianceControls } from "@shared/schema";
 import { sql } from "drizzle-orm";
 import Anthropic from "@anthropic-ai/sdk";
+import { aiGovernanceHardBlock } from "../middleware/aiGovernanceGuard";
 
 const sendMessageSchema = z.object({
   message: z.string().min(1),
@@ -22,7 +23,10 @@ const renameConversationSchema = z.object({
 
 export function registerAiAssistantRoutes(app: Express): void {
   // GET /api/ai-assistant/conversations - List conversations
-  app.get("/api/ai-assistant/conversations", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.get("/api/ai-assistant/conversations", isAuthenticated, (req, res, next) => {
+    req.body = { ...req.body, aiSystemId: "griot-native-ai" };
+    next();
+  }, aiGovernanceHardBlock, asyncHandler(async (req: Request, res: Response) => {
     const user = req.user as any;
     const userId = user.id || user.claims?.sub;
     const status = (req.query.status as string) || "active";
@@ -41,7 +45,10 @@ export function registerAiAssistantRoutes(app: Express): void {
   }));
 
   // POST /api/ai-assistant/conversations - Create new conversation
-  app.post("/api/ai-assistant/conversations", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.post("/api/ai-assistant/conversations", isAuthenticated, (req, res, next) => {
+    req.body = { ...req.body, aiSystemId: "griot-native-ai" };
+    next();
+  }, aiGovernanceHardBlock, asyncHandler(async (req: Request, res: Response) => {
     const user = req.user as any;
     const orgProfileId = user.orgProfileId;
     const userId = user.id || user.claims?.sub;
@@ -184,7 +191,10 @@ export function registerAiAssistantRoutes(app: Express): void {
   }));
 
   // POST /api/ai-assistant/chat - Core chat logic
-  app.post("/api/ai-assistant/chat", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.post("/api/ai-assistant/chat", isAuthenticated, (req, res, next) => {
+    req.body = { ...req.body, aiSystemId: "griot-native-ai" };
+    next();
+  }, aiGovernanceHardBlock, asyncHandler(async (req: Request, res: Response) => {
     const validated = sendMessageSchema.parse(req.body);
     const user = req.user as any;
     const orgProfileId = user.orgProfileId;

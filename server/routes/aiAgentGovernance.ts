@@ -7,6 +7,7 @@ import { eq, and, desc, count, sql, gte } from "drizzle-orm";
 import { logger } from "../logger";
 import { getSecureOrgProfileId } from "../lib/secureOrgProfile";
 import { asyncHandler } from "../asyncHandler";
+import { GOVERNANCE_ROLES } from "../middleware/aiGovernanceGuard";
 
 export function registerAiAgentGovernanceRoutes(app: Express): void {
   logger.info("[Routes] Registering AI Agent Governance routes");
@@ -22,6 +23,23 @@ export function registerAiAgentGovernanceRoutes(app: Express): void {
         return res.status(403).json({ error: "Organization context required" });
       }
       const agents = await db.select().from(aiAgents).where(eq(aiAgents.orgProfileId, orgProfileId));
+
+      const user = req.user as any;
+      const role = user?.role || "viewer";
+
+      // Filter list for non-governance roles
+      if (!GOVERNANCE_ROLES.includes(role)) {
+        const filteredAgents = agents.filter(agent => {
+          const isHighRisk = agent.riskLevel === "high" || agent.riskLevel === "critical";
+          const isPrivileged = agent.accessScope === "full_system";
+          const isBaseline = !isHighRisk && !isPrivileged;
+
+          // Baseline agents are visible by default; high-risk/privileged require active status
+          return isBaseline || agent.status === "active";
+        });
+        return res.json(filteredAgents);
+      }
+
       res.json(agents);
     } catch (error) {
       logger.error("Error fetching AI agents:", error);
@@ -40,6 +58,25 @@ export function registerAiAgentGovernanceRoutes(app: Express): void {
       if (!agent) {
         return res.status(404).json({ error: "AI agent not found" });
       }
+
+      const user = req.user as any;
+      const role = user?.role || "viewer";
+
+      // Enforce Hard Block for high-risk/privileged agents
+      if (!GOVERNANCE_ROLES.includes(role)) {
+        const isHighRisk = agent.riskLevel === "high" || agent.riskLevel === "critical";
+        const isPrivileged = agent.accessScope === "full_system";
+        
+        if ((isHighRisk || isPrivileged) && agent.status !== "active") {
+          logger.warn(`[AgentGovernance] Hard Block - User: ${user.id} Role: ${role} Agent: ${id} Status: ${agent.status}`);
+          return res.status(403).json({
+            error: "AI_AGENT_UNAPPROVED",
+            message: "This high-risk or privileged AI agent is currently under review or inactive. Access is restricted to compliance administrators.",
+            status: agent.status
+          });
+        }
+      }
+
       res.json(agent);
     } catch (error) {
       logger.error("Error fetching AI agent:", error);

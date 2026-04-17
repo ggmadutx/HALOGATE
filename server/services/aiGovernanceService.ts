@@ -6,29 +6,46 @@ import {
   biasTests, 
   trainingDatasets, 
   aiRiskAssessments, 
-  aiGovernancePolicies 
+  aiGovernancePolicies,
+  aiSystemControlMappings,
+  users
 } from "@shared/schema";
 import { logger } from "../logger";
+import { forensicLedgerService } from "./forensicLedgerService";
+import { awsSESService } from "./awsSESService";
+import { TenantEnforcement } from "../security/tenantEnforcement";
 
 export class AiGovernanceService {
   /**
    * AI Systems Management
    */
-  static async getSystems(orgProfileId: string) {
+  async getSystems(orgProfileId: string) {
+    TenantEnforcement.requireTenant(orgProfileId);
     return db.select().from(aiSystems).where(eq(aiSystems.orgProfileId, orgProfileId)).orderBy(desc(aiSystems.createdAt));
   }
 
-  static async getSystemById(id: string, orgProfileId: string) {
+  async getSystemById(id: string, orgProfileId: string) {
+    TenantEnforcement.requireTenant(orgProfileId);
     const [system] = await db.select().from(aiSystems).where(and(eq(aiSystems.id, id), eq(aiSystems.orgProfileId, orgProfileId))).limit(1);
     return system;
   }
 
-  static async createSystem(data: any) {
-    const [system] = await db.insert(aiSystems).values(data).returning();
+  async createSystem(orgProfileId: string, role: string, data: any) {
+    TenantEnforcement.validateContext(orgProfileId, role);
+    // Automated Risk Prescoring
+    const suggestedCategory = this.prescoreSystem(data.purpose || "", data.aiType || "");
+    const finalData = {
+      ...data,
+      orgProfileId,
+      riskCategory: data.riskCategory || suggestedCategory,
+    };
+
+    const [system] = await db.insert(aiSystems).values(finalData).returning();
     return system;
   }
 
-  static async updateSystem(id: string, orgProfileId: string, data: any) {
+  async updateSystem(id: string, orgProfileId: string, role: string, data: any) {
+    TenantEnforcement.validateContext(orgProfileId, role);
     const [updated] = await db.update(aiSystems)
       .set({ ...data, updatedAt: new Date() })
       .where(and(eq(aiSystems.id, id), eq(aiSystems.orgProfileId, orgProfileId)))
@@ -36,67 +53,228 @@ export class AiGovernanceService {
     return updated;
   }
 
+  async submitSystemForReview(id: string, orgProfileId: string, role: string) {
+    TenantEnforcement.validateContext(orgProfileId, role);
+    const system = await this.getSystemById(id, orgProfileId);
+    if (!system) throw new Error("AI System not found");
+
+    const updated = await this.updateSystem(id, orgProfileId, role, { status: "pending_review" });
+    
+    // Trigger Notifications
+    try {
+      await this.notifyGovernanceTeam(orgProfileId, system);
+    } catch (err) {
+      logger.error("Failed to send governance notifications", err);
+    }
+
+    return updated;
+  }
+
+  async approveSystem(id: string, orgProfileId: string, role: string, reviewerId: string, notes?: string) {
+    TenantEnforcement.validateContext(orgProfileId, role);
+    const system = await this.getSystemById(id, orgProfileId);
+    if (!system) throw new Error("AI System not found");
+
+    const updated = await this.updateSystem(id, orgProfileId, role, {
+      status: "approved",
+      approvedBy: reviewerId,
+      approvedAt: new Date(),
+      reviewNotes: notes,
+      rejectedBy: null,
+      rejectedAt: null
+    });
+
+    // Anchor the governance decision
+    await forensicLedgerService.logAgentDecision(
+      "mila-sentinel",
+      "AI_SYSTEM_APPROVED",
+      { 
+        systemId: id, 
+        name: system.name, 
+        reviewerId, 
+        notes,
+        timestamp: new Date().toISOString()
+      },
+      orgProfileId,
+      { confidence: 1.0, logicBranch: "governance-approval" }
+    );
+
+    return updated;
+  }
+
+  async rejectSystem(id: string, orgProfileId: string, role: string, reviewerId: string, notes: string) {
+    TenantEnforcement.validateContext(orgProfileId, role);
+    const system = await this.getSystemById(id, orgProfileId);
+    if (!system) throw new Error("AI System not found");
+
+    const updated = await this.updateSystem(id, orgProfileId, role, {
+      status: "rejected",
+      rejectedBy: reviewerId,
+      rejectedAt: new Date(),
+      reviewNotes: notes,
+      approvedBy: null,
+      approvedAt: null
+    });
+
+    // Anchor the governance decision
+    await forensicLedgerService.logAgentDecision(
+      "mila-sentinel",
+      "AI_SYSTEM_REJECTED",
+      { 
+        systemId: id, 
+        name: system.name, 
+        reviewerId, 
+        notes,
+        timestamp: new Date().toISOString()
+      },
+      orgProfileId,
+      { confidence: 1.0, logicBranch: "governance-rejection" }
+    );
+
+    return updated;
+  }
+
   /**
    * AI Assessments Management
    */
-  static async getAssessments(aiSystemId: string) {
+  async getAssessments(aiSystemId: string) {
     return db.select().from(aiAssessments).where(eq(aiAssessments.aiSystemId, aiSystemId)).orderBy(desc(aiAssessments.createdAt));
   }
 
-  static async createAssessment(data: any) {
-    const [assessment] = await db.insert(aiAssessments).values(data).returning();
+  async createAssessment(orgProfileId: string, role: string, data: any) {
+    TenantEnforcement.validateContext(orgProfileId, role);
+    const [assessment] = await db.insert(aiAssessments).values({ ...data, orgProfileId }).returning();
     return assessment;
   }
 
   /**
    * Bias Testing Management
    */
-  static async getBiasTests(aiSystemId: string) {
+  async getBiasTests(aiSystemId: string) {
     return db.select().from(biasTests).where(eq(biasTests.aiSystemId, aiSystemId)).orderBy(desc(biasTests.createdAt));
   }
 
-  static async createBiasTest(data: any) {
-    const [test] = await db.insert(biasTests).values(data).returning();
+  async createBiasTest(orgProfileId: string, role: string, data: any) {
+    TenantEnforcement.validateContext(orgProfileId, role);
+    const [test] = await db.insert(biasTests).values({ ...data, orgProfileId }).returning();
     return test;
   }
 
   /**
    * Training Datasets Management
    */
-  static async getDatasets(aiSystemId: string) {
+  async getDatasets(aiSystemId: string) {
     return db.select().from(trainingDatasets).where(eq(trainingDatasets.aiSystemId, aiSystemId)).orderBy(desc(trainingDatasets.createdAt));
   }
 
-  static async createDataset(data: any) {
-    const [dataset] = await db.insert(trainingDatasets).values(data).returning();
+  async createDataset(orgProfileId: string, role: string, data: any) {
+    TenantEnforcement.validateContext(orgProfileId, role);
+    const [dataset] = await db.insert(trainingDatasets).values({ ...data, orgProfileId }).returning();
     return dataset;
   }
 
   /**
    * AI Risk Assessments Management
    */
-  static async getRiskAssessments(aiSystemId: string) {
+  async getRiskAssessments(aiSystemId: string) {
     return db.select().from(aiRiskAssessments).where(eq(aiRiskAssessments.aiSystemId, aiSystemId)).orderBy(desc(aiRiskAssessments.createdAt));
   }
 
-  static async createRiskAssessment(data: any) {
-    const [assessment] = await db.insert(aiRiskAssessments).values(data).returning();
+  async createRiskAssessment(orgProfileId: string, role: string, data: any) {
+    TenantEnforcement.validateContext(orgProfileId, role);
+    const [assessment] = await db.insert(aiRiskAssessments).values({ ...data, orgProfileId }).returning();
     return assessment;
+  }
+
+  async updateRiskAssessment(id: string, orgProfileId: string, role: string, data: any) {
+    TenantEnforcement.validateContext(orgProfileId, role);
+    const [updated] = await db.update(aiRiskAssessments)
+      .set({ ...data, updatedAt: new Date() })
+      .where(and(eq(aiRiskAssessments.id, id), eq(aiRiskAssessments.orgProfileId, orgProfileId)))
+      .returning();
+    return updated;
+  }
+
+  async approveRiskAssessment(id: string, orgProfileId: string, role: string, reviewerId: string, notes?: string) {
+    TenantEnforcement.validateContext(orgProfileId, role);
+    const [assessment] = await db.select().from(aiRiskAssessments).where(and(eq(aiRiskAssessments.id, id), eq(aiRiskAssessments.orgProfileId, orgProfileId))).limit(1);
+    if (!assessment) throw new Error("Risk Assessment not found");
+
+    const updated = await this.updateRiskAssessment(id, orgProfileId, role, {
+      status: "approved",
+      approvedBy: reviewerId,
+      approvedAt: new Date(),
+      reviewNotes: notes,
+      rejectedBy: null,
+      rejectedAt: null
+    });
+
+    // Anchor the governance decision
+    await forensicLedgerService.logAgentDecision(
+      "mila-sentinel",
+      "AI_RISK_ASSESSMENT_APPROVED",
+      { 
+        assessmentId: id, 
+        systemId: assessment.aiSystemId, 
+        reviewerId, 
+        notes,
+        timestamp: new Date().toISOString()
+      },
+      "global",
+      { confidence: 1.0, logicBranch: "governance-approval" }
+    );
+
+    return updated;
+  }
+
+  async rejectRiskAssessment(id: string, orgProfileId: string, role: string, reviewerId: string, notes: string) {
+    TenantEnforcement.validateContext(orgProfileId, role);
+    const [assessment] = await db.select().from(aiRiskAssessments).where(and(eq(aiRiskAssessments.id, id), eq(aiRiskAssessments.orgProfileId, orgProfileId))).limit(1);
+    if (!assessment) throw new Error("Risk Assessment not found");
+
+    const updated = await this.updateRiskAssessment(id, orgProfileId, role, {
+      status: "rejected",
+      rejectedBy: reviewerId,
+      rejectedAt: new Date(),
+      reviewNotes: notes,
+      approvedBy: null,
+      approvedAt: null
+    });
+
+    // Anchor the governance decision
+    await forensicLedgerService.logAgentDecision(
+      "mila-sentinel",
+      "AI_RISK_ASSESSMENT_REJECTED",
+      { 
+        assessmentId: id, 
+        systemId: assessment.aiSystemId, 
+        reviewerId, 
+        notes,
+        timestamp: new Date().toISOString()
+      },
+      "global",
+      { confidence: 1.0, logicBranch: "governance-rejection" }
+    );
+
+    return updated;
   }
 
   /**
    * AI Governance Policies Management
    */
-  static async getPolicies(orgProfileId: string) {
+  async getPolicies(orgProfileId: string) {
+    TenantEnforcement.requireTenant(orgProfileId);
     return db.select().from(aiGovernancePolicies).where(eq(aiGovernancePolicies.orgProfileId, orgProfileId)).orderBy(desc(aiGovernancePolicies.createdAt));
   }
 
-  static async createPolicy(data: any) {
-    const [policy] = await db.insert(aiGovernancePolicies).values(data).returning();
+  async createPolicy(orgProfileId: string, role: string, data: any) {
+    TenantEnforcement.validateContext(orgProfileId, role);
+    const [policy] = await db.insert(aiGovernancePolicies).values({ ...data, orgProfileId }).returning();
     return policy;
   }
 
-  static async updatePolicy(id: string, orgProfileId: string, data: any) {
+  async updatePolicy(id: string, orgProfileId: string, role: string, data: any) {
+    TenantEnforcement.validateContext(orgProfileId, role);
     const [updated] = await db.update(aiGovernancePolicies)
       .set({ ...data, updatedAt: new Date() })
       .where(and(eq(aiGovernancePolicies.id, id), eq(aiGovernancePolicies.orgProfileId, orgProfileId)))
@@ -104,7 +282,164 @@ export class AiGovernanceService {
     return updated;
   }
 
-  static async deletePolicy(id: string, orgProfileId: string) {
+  async deletePolicy(id: string, orgProfileId: string, role: string) {
+    TenantEnforcement.validateContext(orgProfileId, role);
     return db.delete(aiGovernancePolicies).where(and(eq(aiGovernancePolicies.id, id), eq(aiGovernancePolicies.orgProfileId, orgProfileId))).returning();
   }
+
+  /**
+   * AI System Control Mappings Management
+   */
+  async getControlMappings(aiSystemId: string, orgProfileId: string) {
+    TenantEnforcement.requireTenant(orgProfileId);
+    return db.select()
+      .from(aiSystemControlMappings)
+      .where(and(
+        eq(aiSystemControlMappings.aiSystemId, aiSystemId),
+        eq(aiSystemControlMappings.orgProfileId, orgProfileId)
+      ))
+      .orderBy(aiSystemControlMappings.controlId);
+  }
+
+  async createControlMapping(orgProfileId: string, role: string, data: any) {
+    TenantEnforcement.validateContext(orgProfileId, role);
+    const [mapping] = await db.insert(aiSystemControlMappings).values({ ...data, orgProfileId }).returning();
+    return mapping;
+  }
+
+  async updateControlMapping(id: string, orgProfileId: string, role: string, data: any) {
+    TenantEnforcement.validateContext(orgProfileId, role);
+    const [updated] = await db.update(aiSystemControlMappings)
+      .set({ ...data, updatedAt: new Date() })
+      .where(and(
+        eq(aiSystemControlMappings.id, id),
+        eq(aiSystemControlMappings.orgProfileId, orgProfileId)
+      ))
+      .returning();
+    return updated;
+  }
+
+  /**
+   * AI Governance Reporting & Aggregation (Boardroom-Level)
+   */
+  async getGovernanceReportSummary(orgProfileId: string) {
+    TenantEnforcement.requireTenant(orgProfileId);
+    // 1. Total Inventory
+    const [systemsCount] = await db.select({ count: sql<number>`count(*)::int` })
+      .from(aiSystems)
+      .where(eq(aiSystems.orgProfileId, orgProfileId));
+
+    // 2. Risk Distribution
+    const riskDistribution = await db.select({
+      category: aiSystems.riskCategory,
+      count: sql<number>`count(*)::int`
+    })
+    .from(aiSystems)
+    .where(eq(aiSystems.orgProfileId, orgProfileId))
+    .groupBy(aiSystems.riskCategory);
+
+    // 3. Status Distribution
+    const statusDistribution = await db.select({
+      status: aiSystems.status,
+      count: sql<number>`count(*)::int`
+    })
+    .from(aiSystems)
+    .where(eq(aiSystems.orgProfileId, orgProfileId))
+    .groupBy(aiSystems.status);
+
+    // 4. Compliance Average % (Aggregate implementation across all mappings)
+    const [mappingStats] = await db.select({
+      total: sql<number>`count(*)::int`,
+      implemented: sql<number>`count(*) filter (where implementation_status = 'implemented')::int`
+    })
+    .from(aiSystemControlMappings)
+    .where(eq(aiSystemControlMappings.orgProfileId, orgProfileId));
+
+    const avgCompliance = mappingStats.total > 0 
+      ? Math.round((mappingStats.implemented / mappingStats.total) * 100) 
+      : 0;
+
+    // 5. Critical Gaps (High Risk + Low Compliance)
+    const systems = await this.getSystems(orgProfileId);
+    const criticalSystems = systems.filter(s => 
+      (s.riskCategory === 'high' || s.riskCategory === 'unacceptable') && 
+      s.status !== 'approved'
+    ).slice(0, 5); // Just top 5 for the summary
+
+    return {
+      totalSystems: systemsCount.count,
+      avgCompliance,
+      riskDistribution: riskDistribution.reduce((acc: any, curr) => {
+        acc[curr.category || 'unknown'] = curr.count;
+        return acc;
+      }, {}),
+      statusDistribution: statusDistribution.reduce((acc: any, curr) => {
+        acc[curr.status || 'draft'] = curr.count;
+        return acc;
+      }, {}),
+      criticalSystems
+    };
+  }
+
+  /**
+   * Internal Governance Helpers
+   */
+  private static prescoreSystem(purpose: string, aiType: string): string {
+    const p = purpose.toLowerCase();
+    const type = aiType.toLowerCase();
+
+    // UNACCEPTABLE (Prohibited)
+    if (p.includes("social scoring") || p.includes("manipulation") || p.includes("biometric identification") && p.includes("public")) {
+      return "unacceptable";
+    }
+
+    // HIGH RISK
+    if (
+      p.includes("biometric") || 
+      p.includes("recruitment") || 
+      p.includes("hiring") || 
+      p.includes("health") || 
+      p.includes("infrastructure") || 
+      p.includes("law enforcement") || 
+      p.includes("credit") || 
+      p.includes("migration") ||
+      p.includes("education")
+    ) {
+      return "high";
+    }
+
+    // LIMITED RISK (Transparency obligations)
+    if (type.includes("generative") || type.includes("nlp") || type.includes("chatbot") || p.includes("interaction")) {
+      return "limited";
+    }
+
+    // MINIMAL RISK
+    return "minimal";
+  }
+
+  private async notifyGovernanceTeam(orgProfileId: string, system: any) {
+    // Find all users with governance authority
+    const team = await db.select().from(users).where(
+      and(
+        eq(users.orgProfileId, orgProfileId),
+        sql`role IN ('admin', 'compliance_officer', 'dpo', 'privacy_manager')`
+      )
+    );
+
+    const emails = team.map(u => u.email).filter(Boolean);
+    if (emails.length === 0) return;
+
+    await awsSESService.sendComplianceAlert({
+      to: emails as string[],
+      alertType: "AI_GOVERNANCE_REVIEW_REQUIRED",
+      framework: "MILA / EU AI Act",
+      message: `A new AI system "${system.name}" has been submitted for governance review and is currently in "pending_review" state.`,
+      actionRequired: "Review the system risk classification and human oversight measures in the AI Governance dashboard.",
+      organizationId: orgProfileId
+    });
+
+    logger.info(`[AiGovernanceService] Review notifications sent to ${emails.length} users for system ${system.id}`);
+  }
 }
+
+export const aiGovernanceService = new AiGovernanceService();

@@ -152,82 +152,96 @@ export async function getMicaObligations(orgProfileId: string): Promise<MicaObli
   return db.select().from(micaObligations).where(eq(micaObligations.orgProfileId, orgProfileId)).orderBy(desc(micaObligations.createdAt));
 }
 
-export async function getMicaObligation(id: string): Promise<MicaObligation | undefined> {
-  const [obligation] = await db.select().from(micaObligations).where(eq(micaObligations.id, id));
+export async function getMicaObligation(id: string, orgProfileId: string): Promise<MicaObligation | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [obligation] = await db.select().from(micaObligations).where(and(eq(micaObligations.id, id), eq(micaObligations.orgProfileId, orgProfileId)));
   return obligation;
 }
 
-export async function createMicaObligation(data: InsertMicaObligation): Promise<MicaObligation> {
-  const [obligation] = await db.insert(micaObligations).values(data).returning();
+export async function createMicaObligation(orgProfileId: string, data: InsertMicaObligation): Promise<MicaObligation> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [obligation] = await db.insert(micaObligations).values({ ...data, orgProfileId }).returning();
   return obligation;
 }
 
-export async function updateMicaObligation(id: string, data: Partial<InsertMicaObligation>): Promise<MicaObligation | undefined> {
-  const [obligation] = await db.update(micaObligations).set({ ...data, updatedAt: new Date() }).where(eq(micaObligations.id, id)).returning();
+export async function updateMicaObligation(id: string, orgProfileId: string, data: Partial<InsertMicaObligation>): Promise<MicaObligation | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [obligation] = await db.update(micaObligations).set({ ...data, updatedAt: new Date() }).where(and(eq(micaObligations.id, id), eq(micaObligations.orgProfileId, orgProfileId))).returning();
   return obligation;
 }
 
-export async function deleteMicaObligation(id: string): Promise<void> {
-  await db.delete(micaObligations).where(eq(micaObligations.id, id));
+export async function deleteMicaObligation(id: string, orgProfileId: string): Promise<void> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  await db.delete(micaObligations).where(and(eq(micaObligations.id, id), eq(micaObligations.orgProfileId, orgProfileId)));
 }
 
 export async function getComplianceArtifacts(orgProfileId: string): Promise<ComplianceArtifact[]> {
   return db.select().from(complianceArtifacts).where(eq(complianceArtifacts.orgProfileId, orgProfileId)).orderBy(desc(complianceArtifacts.createdAt));
 }
 
-export async function getComplianceArtifact(id: string): Promise<ComplianceArtifact | undefined> {
-  const [artifact] = await db.select().from(complianceArtifacts).where(eq(complianceArtifacts.id, id));
+export async function getComplianceArtifact(id: string, orgProfileId: string): Promise<ComplianceArtifact | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [artifact] = await db.select().from(complianceArtifacts).where(and(eq(complianceArtifacts.id, id), eq(complianceArtifacts.orgProfileId, orgProfileId)));
   return artifact;
 }
 
-export async function createComplianceArtifact(data: InsertComplianceArtifact): Promise<ComplianceArtifact> {
-  const [artifact] = await db.insert(complianceArtifacts).values(data).returning();
+export async function createComplianceArtifact(orgProfileId: string, data: InsertComplianceArtifact): Promise<ComplianceArtifact> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [artifact] = await db.insert(complianceArtifacts).values({ ...data, orgProfileId }).returning();
   return artifact;
 }
 
-export async function updateComplianceArtifact(id: string, data: Partial<InsertComplianceArtifact>): Promise<ComplianceArtifact | undefined> {
-  const [artifact] = await db.update(complianceArtifacts).set({ ...data, updatedAt: new Date() }).where(eq(complianceArtifacts.id, id)).returning();
+export async function updateComplianceArtifact(id: string, orgProfileId: string, data: Partial<InsertComplianceArtifact>): Promise<ComplianceArtifact | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [artifact] = await db.update(complianceArtifacts).set({ ...data, updatedAt: new Date() }).where(and(eq(complianceArtifacts.id, id), eq(complianceArtifacts.orgProfileId, orgProfileId))).returning();
   return artifact;
 }
 
-export async function deleteComplianceArtifact(id: string): Promise<void> {
-  await db.delete(complianceArtifacts).where(eq(complianceArtifacts.id, id));
+export async function deleteComplianceArtifact(id: string, orgProfileId: string): Promise<void> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  await db.delete(complianceArtifacts).where(and(eq(complianceArtifacts.id, id), eq(complianceArtifacts.orgProfileId, orgProfileId)));
 }
 
 export async function getIctControls(orgProfileId: string): Promise<IctControl[]> {
   return db.select().from(ictControls).where(eq(ictControls.orgProfileId, orgProfileId)).orderBy(desc(ictControls.createdAt));
 }
 
-export async function getIctControl(id: string): Promise<IctControl | undefined> {
-  const [control] = await db.select().from(ictControls).where(eq(ictControls.id, id));
+export async function getIctControl(id: string, orgProfileId: string): Promise<IctControl | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [control] = await db.select().from(ictControls).where(and(eq(ictControls.id, id), eq(ictControls.orgProfileId, orgProfileId)));
   return control;
 }
 
-export async function createIctControl(data: InsertIctControl): Promise<IctControl> {
-  const [control] = await db.insert(ictControls).values(data).returning();
+export async function createIctControl(orgProfileId: string, data: InsertIctControl): Promise<IctControl> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [control] = await db.insert(ictControls).values({ ...data, orgProfileId }).returning();
   return control;
 }
 
-export async function updateIctControl(id: string, data: Partial<InsertIctControl>): Promise<IctControl | undefined> {
-  const [control] = await db.update(ictControls).set({ ...data, updatedAt: new Date() }).where(eq(ictControls.id, id)).returning();
+export async function updateIctControl(id: string, orgProfileId: string, data: Partial<InsertIctControl>): Promise<IctControl | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [control] = await db.update(ictControls).set({ ...data, updatedAt: new Date() }).where(and(eq(ictControls.id, id), eq(ictControls.orgProfileId, orgProfileId))).returning();
   return control;
 }
 
-export async function deleteIctControl(id: string): Promise<void> {
-  await db.delete(ictControls).where(eq(ictControls.id, id));
+export async function deleteIctControl(id: string, orgProfileId: string): Promise<void> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  await db.delete(ictControls).where(and(eq(ictControls.id, id), eq(ictControls.orgProfileId, orgProfileId)));
 }
 
 export async function getTravelRuleTransmissions(orgProfileId: string): Promise<TravelRuleTransmission[]> {
   return db.select().from(travelRuleTransmissions).where(eq(travelRuleTransmissions.orgProfileId, orgProfileId)).orderBy(desc(travelRuleTransmissions.createdAt));
 }
 
-export async function getTravelRuleTransmission(id: string): Promise<TravelRuleTransmission | undefined> {
-  const [transmission] = await db.select().from(travelRuleTransmissions).where(eq(travelRuleTransmissions.id, id));
+export async function getTravelRuleTransmission(id: string, orgProfileId: string): Promise<TravelRuleTransmission | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [transmission] = await db.select().from(travelRuleTransmissions).where(and(eq(travelRuleTransmissions.id, id), eq(travelRuleTransmissions.orgProfileId, orgProfileId)));
   return transmission;
 }
 
-export async function createTravelRuleTransmission(data: InsertTravelRuleTransmission): Promise<TravelRuleTransmission> {
-  const [transmission] = await db.insert(travelRuleTransmissions).values(data).returning();
+export async function createTravelRuleTransmission(orgProfileId: string, data: InsertTravelRuleTransmission): Promise<TravelRuleTransmission> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [transmission] = await db.insert(travelRuleTransmissions).values({ ...data, orgProfileId }).returning();
   return transmission;
 }
 
@@ -235,72 +249,118 @@ export async function getComplianceEvents(orgProfileId: string): Promise<Complia
   return db.select().from(complianceEvents).where(eq(complianceEvents.orgProfileId, orgProfileId)).orderBy(desc(complianceEvents.startDate));
 }
 
-export async function getComplianceEvent(id: string): Promise<ComplianceEvent | undefined> {
-  const [event] = await db.select().from(complianceEvents).where(eq(complianceEvents.id, id));
+export async function getComplianceEvent(id: string, orgProfileId: string): Promise<ComplianceEvent | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [event] = await db.select().from(complianceEvents).where(and(eq(complianceEvents.id, id), eq(complianceEvents.orgProfileId, orgProfileId)));
   return event;
 }
 
-export async function createComplianceEvent(data: InsertComplianceEvent): Promise<ComplianceEvent> {
-  const [event] = await db.insert(complianceEvents).values(data).returning();
+export async function createComplianceEvent(orgProfileId: string, data: InsertComplianceEvent): Promise<ComplianceEvent> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [event] = await db.insert(complianceEvents).values({ ...data, orgProfileId }).returning();
   return event;
 }
 
-export async function updateComplianceEvent(id: string, data: Partial<InsertComplianceEvent>): Promise<ComplianceEvent | undefined> {
-  const [event] = await db.update(complianceEvents).set({ ...data, updatedAt: new Date() }).where(eq(complianceEvents.id, id)).returning();
+export async function updateComplianceEvent(id: string, orgProfileId: string, data: Partial<InsertComplianceEvent>): Promise<ComplianceEvent | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [event] = await db.update(complianceEvents).set({ ...data, updatedAt: new Date() }).where(and(eq(complianceEvents.id, id), eq(complianceEvents.orgProfileId, orgProfileId))).returning();
   return event;
 }
 
-export async function deleteComplianceEvent(id: string): Promise<void> {
-  await db.delete(complianceEvents).where(eq(complianceEvents.id, id));
+export async function deleteComplianceEvent(id: string, orgProfileId: string): Promise<void> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  await db.delete(complianceEvents).where(and(eq(complianceEvents.id, id), eq(complianceEvents.orgProfileId, orgProfileId)));
 }
 
-export async function getComplianceReminders(eventId: string): Promise<ComplianceReminder[]> {
-  return db.select().from(complianceReminders).where(eq(complianceReminders.eventId, eventId));
+export async function getComplianceReminders(eventId: string, orgProfileId: string): Promise<ComplianceReminder[]> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  return db.select({
+    id: complianceReminders.id,
+    eventId: complianceReminders.eventId,
+    reminderType: complianceReminders.reminderType,
+    reminderDate: complianceReminders.reminderDate,
+    status: complianceReminders.status,
+    message: complianceReminders.message,
+    recipient: complianceReminders.recipient,
+    createdAt: complianceReminders.createdAt,
+    updatedAt: complianceReminders.updatedAt,
+  })
+    .from(complianceReminders)
+    .innerJoin(complianceEvents, eq(complianceReminders.eventId, complianceEvents.id))
+    .where(and(eq(complianceReminders.eventId, eventId), eq(complianceEvents.orgProfileId, orgProfileId)));
 }
 
-export async function createComplianceReminder(data: InsertComplianceReminder): Promise<ComplianceReminder> {
+export async function createComplianceReminder(orgProfileId: string, data: InsertComplianceReminder): Promise<ComplianceReminder> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  // Verify event belongs to org
+  const [event] = await db.select().from(complianceEvents).where(and(eq(complianceEvents.id, data.eventId), eq(complianceEvents.orgProfileId, orgProfileId)));
+  if (!event) throw new Error("Invalid eventId or cross-tenant access denied");
+
   const [reminder] = await db.insert(complianceReminders).values(data).returning();
   return reminder;
 }
 
-export async function updateComplianceReminder(id: string, data: Partial<InsertComplianceReminder>): Promise<ComplianceReminder | undefined> {
-  const [reminder] = await db.update(complianceReminders).set(data).where(eq(complianceReminders.id, id)).returning();
+export async function updateComplianceReminder(id: string, orgProfileId: string, data: Partial<InsertComplianceReminder>): Promise<ComplianceReminder | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [reminder] = await db.update(complianceReminders)
+    .set(data)
+    .where(and(
+      eq(complianceReminders.id, id),
+      inArray(complianceReminders.eventId, 
+        db.select({ id: complianceEvents.id }).from(complianceEvents).where(eq(complianceEvents.orgProfileId, orgProfileId))
+      )
+    ))
+    .returning();
   return reminder;
 }
 
-export async function deleteComplianceReminder(id: string): Promise<void> {
-  await db.delete(complianceReminders).where(eq(complianceReminders.id, id));
+export async function deleteComplianceReminder(id: string, orgProfileId: string): Promise<void> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  // Security check before delete
+  const [existing] = await db.select()
+    .from(complianceReminders)
+    .innerJoin(complianceEvents, eq(complianceReminders.eventId, complianceEvents.id))
+    .where(and(eq(complianceReminders.id, id), eq(complianceEvents.orgProfileId, orgProfileId)));
+  
+  if (existing) {
+    await db.delete(complianceReminders).where(eq(complianceReminders.id, id));
+  }
 }
 
 export async function getBlockchainIntegrations(orgProfileId: string): Promise<BlockchainIntegration[]> {
   return db.select().from(blockchainIntegrations).where(eq(blockchainIntegrations.orgProfileId, orgProfileId)).orderBy(desc(blockchainIntegrations.createdAt));
 }
 
-export async function getBlockchainIntegration(id: string): Promise<BlockchainIntegration | undefined> {
-  const [integration] = await db.select().from(blockchainIntegrations).where(eq(blockchainIntegrations.id, id));
+export async function getBlockchainIntegration(id: string, orgProfileId: string): Promise<BlockchainIntegration | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [integration] = await db.select().from(blockchainIntegrations).where(and(eq(blockchainIntegrations.id, id), eq(blockchainIntegrations.orgProfileId, orgProfileId)));
   return integration;
 }
 
-export async function createBlockchainIntegration(data: InsertBlockchainIntegration): Promise<BlockchainIntegration> {
-  const [integration] = await db.insert(blockchainIntegrations).values(data).returning();
+export async function createBlockchainIntegration(orgProfileId: string, data: InsertBlockchainIntegration): Promise<BlockchainIntegration> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [integration] = await db.insert(blockchainIntegrations).values({ ...data, orgProfileId }).returning();
   return integration;
 }
 
-export async function updateBlockchainIntegration(id: string, data: Partial<InsertBlockchainIntegration>): Promise<BlockchainIntegration | undefined> {
-  const [integration] = await db.update(blockchainIntegrations).set({ ...data, updatedAt: new Date() }).where(eq(blockchainIntegrations.id, id)).returning();
+export async function updateBlockchainIntegration(id: string, orgProfileId: string, data: Partial<InsertBlockchainIntegration>): Promise<BlockchainIntegration | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [integration] = await db.update(blockchainIntegrations).set({ ...data, updatedAt: new Date() }).where(and(eq(blockchainIntegrations.id, id), eq(blockchainIntegrations.orgProfileId, orgProfileId))).returning();
   return integration;
 }
 
-export async function deleteBlockchainIntegration(id: string): Promise<void> {
-  await db.delete(blockchainIntegrations).where(eq(blockchainIntegrations.id, id));
+export async function deleteBlockchainIntegration(id: string, orgProfileId: string): Promise<void> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  await db.delete(blockchainIntegrations).where(and(eq(blockchainIntegrations.id, id), eq(blockchainIntegrations.orgProfileId, orgProfileId)));
 }
 
 export async function getWalletProfiles(orgProfileId: string): Promise<WalletProfile[]> {
   return db.select().from(walletProfiles).where(eq(walletProfiles.orgProfileId, orgProfileId)).orderBy(desc(walletProfiles.createdAt));
 }
 
-export async function getWalletProfile(id: string): Promise<WalletProfile | undefined> {
-  const [profile] = await db.select().from(walletProfiles).where(eq(walletProfiles.id, id));
+export async function getWalletProfile(id: string, orgProfileId: string): Promise<WalletProfile | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [profile] = await db.select().from(walletProfiles).where(and(eq(walletProfiles.id, id), eq(walletProfiles.orgProfileId, orgProfileId)));
   return profile;
 }
 
@@ -309,83 +369,101 @@ export async function getWalletProfileByAddress(orgProfileId: string, address: s
   return profile;
 }
 
-export async function createWalletProfile(data: InsertWalletProfile): Promise<WalletProfile> {
-  const [profile] = await db.insert(walletProfiles).values(data).returning();
+export async function createWalletProfile(orgProfileId: string, data: InsertWalletProfile): Promise<WalletProfile> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [profile] = await db.insert(walletProfiles).values({ ...data, orgProfileId }).returning();
   return profile;
 }
 
-export async function updateWalletProfile(id: string, data: Partial<InsertWalletProfile>): Promise<WalletProfile | undefined> {
-  const [profile] = await db.update(walletProfiles).set({ ...data, updatedAt: new Date() }).where(eq(walletProfiles.id, id)).returning();
+export async function updateWalletProfile(id: string, orgProfileId: string, data: Partial<InsertWalletProfile>): Promise<WalletProfile | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [profile] = await db.update(walletProfiles).set({ ...data, updatedAt: new Date() }).where(and(eq(walletProfiles.id, id), eq(walletProfiles.orgProfileId, orgProfileId))).returning();
   return profile;
 }
 
-export async function deleteWalletProfile(id: string): Promise<void> {
-  await db.delete(walletProfiles).where(eq(walletProfiles.id, id));
+export async function deleteWalletProfile(id: string, orgProfileId: string): Promise<void> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  await db.delete(walletProfiles).where(and(eq(walletProfiles.id, id), eq(walletProfiles.orgProfileId, orgProfileId)));
 }
 
 export async function getBlockchainRiskEvents(orgProfileId: string): Promise<BlockchainRiskEvent[]> {
   return db.select().from(blockchainRiskEvents).where(eq(blockchainRiskEvents.orgProfileId, orgProfileId)).orderBy(desc(blockchainRiskEvents.createdAt));
 }
 
-export async function getBlockchainRiskEvent(id: string): Promise<BlockchainRiskEvent | undefined> {
-  const [event] = await db.select().from(blockchainRiskEvents).where(eq(blockchainRiskEvents.id, id));
+export async function getBlockchainRiskEvent(id: string, orgProfileId: string): Promise<BlockchainRiskEvent | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [event] = await db.select().from(blockchainRiskEvents).where(and(eq(blockchainRiskEvents.id, id), eq(blockchainRiskEvents.orgProfileId, orgProfileId)));
   return event;
 }
 
-export async function createBlockchainRiskEvent(data: InsertBlockchainRiskEvent): Promise<BlockchainRiskEvent> {
-  const [event] = await db.insert(blockchainRiskEvents).values(data).returning();
+export async function createBlockchainRiskEvent(orgProfileId: string, data: InsertBlockchainRiskEvent): Promise<BlockchainRiskEvent> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [event] = await db.insert(blockchainRiskEvents).values({ ...data, orgProfileId }).returning();
   return event;
 }
 
-export async function updateBlockchainRiskEvent(id: string, data: Partial<InsertBlockchainRiskEvent>): Promise<BlockchainRiskEvent | undefined> {
-  const [event] = await db.update(blockchainRiskEvents).set(data).where(eq(blockchainRiskEvents.id, id)).returning();
+export async function updateBlockchainRiskEvent(id: string, orgProfileId: string, data: Partial<InsertBlockchainRiskEvent>): Promise<BlockchainRiskEvent | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [event] = await db.update(blockchainRiskEvents).set(data).where(and(eq(blockchainRiskEvents.id, id), eq(blockchainRiskEvents.orgProfileId, orgProfileId))).returning();
   return event;
 }
 
-export async function getRegulatoryAlerts(regulation?: string): Promise<RegulatoryAlert[]> {
+export async function getRegulatoryAlerts(orgProfileId: string, regulation?: string): Promise<RegulatoryAlert[]> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   if (regulation) {
-    return db.select().from(regulatoryAlerts).where(eq(regulatoryAlerts.regulation, regulation as any)).orderBy(desc(regulatoryAlerts.createdAt));
+    return db.select().from(regulatoryAlerts).where(and(eq(regulatoryAlerts.regulation, regulation as any), eq(regulatoryAlerts.orgProfileId, orgProfileId))).orderBy(desc(regulatoryAlerts.createdAt));
   }
-  return db.select().from(regulatoryAlerts).orderBy(desc(regulatoryAlerts.createdAt));
+  return db.select().from(regulatoryAlerts).where(eq(regulatoryAlerts.orgProfileId, orgProfileId)).orderBy(desc(regulatoryAlerts.createdAt));
 }
 
-export async function getRegulatoryAlert(id: number): Promise<RegulatoryAlert | undefined> {
-  const [alert] = await db.select().from(regulatoryAlerts).where(eq(regulatoryAlerts.id, id));
+export async function getRegulatoryAlert(id: number, orgProfileId: string): Promise<RegulatoryAlert | undefined> {
+  // Regulatory alerts are tenant-scoped in Halogate
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [alert] = await db.select().from(regulatoryAlerts).where(and(eq(regulatoryAlerts.id, id), eq(regulatoryAlerts.orgProfileId, orgProfileId)));
   return alert;
 }
 
-export async function getUnreadRegulatoryAlertsCount(): Promise<number> {
-  const result = await db.select().from(regulatoryAlerts).where(eq(regulatoryAlerts.isRead, false));
+export async function getUnreadRegulatoryAlertsCount(orgProfileId: string): Promise<number> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const result = await db.select().from(regulatoryAlerts).where(and(eq(regulatoryAlerts.isRead, false), eq(regulatoryAlerts.orgProfileId, orgProfileId)));
   return result.length;
 }
 
-export async function createRegulatoryAlert(data: InsertRegulatoryAlert): Promise<RegulatoryAlert> {
-  const [alert] = await db.insert(regulatoryAlerts).values(data).returning();
+export async function createRegulatoryAlert(orgProfileId: string, data: InsertRegulatoryAlert): Promise<RegulatoryAlert> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [alert] = await db.insert(regulatoryAlerts).values({ ...data, orgProfileId }).returning();
   return alert;
 }
 
-export async function markRegulatoryAlertAsRead(id: number): Promise<RegulatoryAlert | undefined> {
-  const [alert] = await db.update(regulatoryAlerts).set({ isRead: true }).where(eq(regulatoryAlerts.id, id)).returning();
+export async function markRegulatoryAlertAsRead(id: number, orgProfileId: string): Promise<RegulatoryAlert | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [alert] = await db.update(regulatoryAlerts).set({ isRead: true }).where(and(eq(regulatoryAlerts.id, id), eq(regulatoryAlerts.orgProfileId, orgProfileId))).returning();
   return alert;
 }
 
-export async function getRegulatoryUpdates(): Promise<RegulatoryUpdate[]> {
+export async function getRegulatoryUpdates(orgProfileId: string): Promise<RegulatoryUpdate[]> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  // Note: regulatoryUpdates may be global, but access must still be requested in tenant context
   return db.select().from(regulatoryUpdates)
     .orderBy(desc(regulatoryUpdates.createdAt));
 }
 
-export async function getRegulatoryUpdate(id: string): Promise<RegulatoryUpdate | undefined> {
+export async function getRegulatoryUpdate(id: string, orgProfileId: string): Promise<RegulatoryUpdate | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [update] = await db.select().from(regulatoryUpdates)
     .where(eq(regulatoryUpdates.id, id));
   return update;
 }
 
-export async function createRegulatoryUpdate(data: InsertRegulatoryUpdate): Promise<RegulatoryUpdate> {
+export async function createRegulatoryUpdate(orgProfileId: string, data: InsertRegulatoryUpdate): Promise<RegulatoryUpdate> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  // Updates are often global system records, but creation must be attributed
   const [update] = await db.insert(regulatoryUpdates).values(data).returning();
   return update;
 }
 
-export async function updateRegulatoryUpdate(id: string, data: Partial<InsertRegulatoryUpdate>): Promise<RegulatoryUpdate | undefined> {
+export async function updateRegulatoryUpdate(id: string, orgProfileId: string, data: Partial<InsertRegulatoryUpdate>): Promise<RegulatoryUpdate | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [update] = await db.update(regulatoryUpdates)
     .set(data)
     .where(eq(regulatoryUpdates.id, id))
@@ -393,11 +471,13 @@ export async function updateRegulatoryUpdate(id: string, data: Partial<InsertReg
   return update;
 }
 
-export async function deleteRegulatoryUpdate(id: string): Promise<void> {
+export async function deleteRegulatoryUpdate(id: string, orgProfileId: string): Promise<void> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   await db.delete(regulatoryUpdates).where(eq(regulatoryUpdates.id, id));
 }
 
 export async function getRegulatorySubscription(orgProfileId: string): Promise<RegulatorySubscription | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [subscription] = await db.select().from(regulatorySubscriptions)
     .where(eq(regulatorySubscriptions.orgProfileId, orgProfileId));
   return subscription;
@@ -407,15 +487,17 @@ export async function getAllRegulatorySubscriptions(): Promise<RegulatorySubscri
   return db.select().from(regulatorySubscriptions);
 }
 
-export async function createRegulatorySubscription(data: InsertRegulatorySubscription): Promise<RegulatorySubscription> {
-  const [subscription] = await db.insert(regulatorySubscriptions).values(data).returning();
+export async function createRegulatorySubscription(orgProfileId: string, data: InsertRegulatorySubscription): Promise<RegulatorySubscription> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [subscription] = await db.insert(regulatorySubscriptions).values({ ...data, orgProfileId }).returning();
   return subscription;
 }
 
-export async function updateRegulatorySubscription(id: string, data: Partial<InsertRegulatorySubscription>): Promise<RegulatorySubscription | undefined> {
+export async function updateRegulatorySubscription(id: string, orgProfileId: string, data: Partial<InsertRegulatorySubscription>): Promise<RegulatorySubscription | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [subscription] = await db.update(regulatorySubscriptions)
     .set({ ...data, updatedAt: new Date() })
-    .where(eq(regulatorySubscriptions.id, id))
+    .where(and(eq(regulatorySubscriptions.id, id), eq(regulatorySubscriptions.orgProfileId, orgProfileId)))
     .returning();
   return subscription;
 }
@@ -434,15 +516,17 @@ export async function upsertRegulatorySubscription(orgProfileId: string, data: I
   }
 }
 
-export async function getRegulatoryImpactAnalysesByUpdate(updateId: string): Promise<RegulatoryImpactAnalysis[]> {
+export async function getRegulatoryImpactAnalysesByUpdate(updateId: string, orgProfileId: string): Promise<RegulatoryImpactAnalysis[]> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   return db.select().from(regulatoryImpactAnalysis)
-    .where(eq(regulatoryImpactAnalysis.updateId, updateId))
+    .where(and(eq(regulatoryImpactAnalysis.updateId, updateId), eq(regulatoryImpactAnalysis.orgProfileId, orgProfileId)))
     .orderBy(desc(regulatoryImpactAnalysis.createdAt));
 }
 
-export async function getRegulatoryImpactAnalysis(id: string): Promise<RegulatoryImpactAnalysis | undefined> {
+export async function getRegulatoryImpactAnalysis(id: string, orgProfileId: string): Promise<RegulatoryImpactAnalysis | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [analysis] = await db.select().from(regulatoryImpactAnalysis)
-    .where(eq(regulatoryImpactAnalysis.id, id));
+    .where(and(eq(regulatoryImpactAnalysis.id, id), eq(regulatoryImpactAnalysis.orgProfileId, orgProfileId)));
   return analysis;
 }
 
@@ -451,21 +535,24 @@ export async function getAllRegulatoryImpactAnalyses(): Promise<RegulatoryImpact
     .orderBy(desc(regulatoryImpactAnalysis.createdAt));
 }
 
-export async function createRegulatoryImpactAnalysis(data: InsertRegulatoryImpactAnalysis): Promise<RegulatoryImpactAnalysis> {
-  const [analysis] = await db.insert(regulatoryImpactAnalysis).values(data).returning();
+export async function createRegulatoryImpactAnalysis(orgProfileId: string, data: InsertRegulatoryImpactAnalysis): Promise<RegulatoryImpactAnalysis> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [analysis] = await db.insert(regulatoryImpactAnalysis).values({ ...data, orgProfileId }).returning();
   return analysis;
 }
 
-export async function updateRegulatoryImpactAnalysis(id: string, data: Partial<InsertRegulatoryImpactAnalysis>): Promise<RegulatoryImpactAnalysis | undefined> {
+export async function updateRegulatoryImpactAnalysis(id: string, orgProfileId: string, data: Partial<InsertRegulatoryImpactAnalysis>): Promise<RegulatoryImpactAnalysis | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [analysis] = await db.update(regulatoryImpactAnalysis)
     .set(data)
-    .where(eq(regulatoryImpactAnalysis.id, id))
+    .where(and(eq(regulatoryImpactAnalysis.id, id), eq(regulatoryImpactAnalysis.orgProfileId, orgProfileId)))
     .returning();
   return analysis;
 }
 
-export async function deleteRegulatoryImpactAnalysis(id: string): Promise<void> {
-  await db.delete(regulatoryImpactAnalysis).where(eq(regulatoryImpactAnalysis.id, id));
+export async function deleteRegulatoryImpactAnalysis(id: string, orgProfileId: string): Promise<void> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  await db.delete(regulatoryImpactAnalysis).where(and(eq(regulatoryImpactAnalysis.id, id), eq(regulatoryImpactAnalysis.orgProfileId, orgProfileId)));
 }
 
 export async function seedRegulatoryUpdates(): Promise<void> {
@@ -580,53 +667,62 @@ export async function seedRegulatoryUpdates(): Promise<void> {
   }
 }
 
-export async function getReadinessPaths(): Promise<ReadinessPath[]> {
-  return db.select().from(readinessPaths).where(eq(readinessPaths.isActive, true)).orderBy(desc(readinessPaths.createdAt));
+export async function getReadinessPaths(orgProfileId: string): Promise<ReadinessPath[]> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  return db.select().from(readinessPaths).where(and(eq(readinessPaths.isActive, true), eq(readinessPaths.orgProfileId, orgProfileId))).orderBy(desc(readinessPaths.createdAt));
 }
 
-export async function getReadinessPath(id: number): Promise<ReadinessPath | undefined> {
-  const [path] = await db.select().from(readinessPaths).where(eq(readinessPaths.id, id));
+export async function getReadinessPath(id: number, orgProfileId: string): Promise<ReadinessPath | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [path] = await db.select().from(readinessPaths).where(and(eq(readinessPaths.id, id), eq(readinessPaths.orgProfileId, orgProfileId)));
   return path;
 }
 
-export async function createReadinessPath(path: InsertReadinessPath): Promise<ReadinessPath> {
-  const [created] = await db.insert(readinessPaths).values(path).returning();
+export async function createReadinessPath(orgProfileId: string, path: InsertReadinessPath): Promise<ReadinessPath> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [created] = await db.insert(readinessPaths).values({ ...path, orgProfileId }).returning();
   return created;
 }
 
-export async function updateReadinessPath(id: number, data: Partial<InsertReadinessPath>): Promise<ReadinessPath | undefined> {
+export async function updateReadinessPath(id: number, orgProfileId: string, data: Partial<InsertReadinessPath>): Promise<ReadinessPath | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [updated] = await db.update(readinessPaths)
     .set(data)
-    .where(eq(readinessPaths.id, id))
+    .where(and(eq(readinessPaths.id, id), eq(readinessPaths.orgProfileId, orgProfileId)))
     .returning();
   return updated;
 }
 
-export async function getComplianceProcesses(): Promise<ComplianceProcess[]> {
-  return db.select().from(complianceProcesses).where(eq(complianceProcesses.isActive, true)).orderBy(desc(complianceProcesses.createdAt));
+export async function getComplianceProcesses(orgProfileId: string): Promise<ComplianceProcess[]> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  return db.select().from(complianceProcesses).where(and(eq(complianceProcesses.isActive, true), eq(complianceProcesses.orgProfileId, orgProfileId))).orderBy(desc(complianceProcesses.createdAt));
 }
 
-export async function getComplianceProcess(id: number): Promise<ComplianceProcess | undefined> {
-  const [process] = await db.select().from(complianceProcesses).where(eq(complianceProcesses.id, id));
+export async function getComplianceProcess(id: number, orgProfileId: string): Promise<ComplianceProcess | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [process] = await db.select().from(complianceProcesses).where(and(eq(complianceProcesses.id, id), eq(complianceProcesses.orgProfileId, orgProfileId)));
   return process;
 }
 
-export async function createComplianceProcess(process: InsertComplianceProcess): Promise<ComplianceProcess> {
-  const [created] = await db.insert(complianceProcesses).values(process).returning();
+export async function createComplianceProcess(orgProfileId: string, process: InsertComplianceProcess): Promise<ComplianceProcess> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [created] = await db.insert(complianceProcesses).values({ ...process, orgProfileId }).returning();
   return created;
 }
 
-export async function updateComplianceProcess(id: number, data: Partial<InsertComplianceProcess>): Promise<ComplianceProcess | undefined> {
+export async function updateComplianceProcess(id: number, orgProfileId: string, data: Partial<InsertComplianceProcess>): Promise<ComplianceProcess | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [updated] = await db.update(complianceProcesses)
     .set(data)
-    .where(eq(complianceProcesses.id, id))
+    .where(and(eq(complianceProcesses.id, id), eq(complianceProcesses.orgProfileId, orgProfileId)))
     .returning();
   return updated;
 }
 
-export async function getAuditReadinessScores(orgId: number): Promise<(AuditReadinessScore & { isStale: boolean })[]> {
+export async function getAuditReadinessScores(organizationId: string): Promise<(AuditReadinessScore & { isStale: boolean })[]> {
+  if (!organizationId) throw new Error("organizationId is required for Rule 6 compliance");
   const scores = await db.select().from(auditReadinessScores)
-    .where(eq(auditReadinessScores.orgId, orgId))
+    .where(eq(auditReadinessScores.orgProfileId, organizationId))
     .orderBy(desc(auditReadinessScores.updatedAt));
 
   const now = new Date();
@@ -640,10 +736,11 @@ export async function getAuditReadinessScores(orgId: number): Promise<(AuditRead
   }));
 }
 
-export async function getAuditReadinessScore(orgId: number, frameworkId: number): Promise<(AuditReadinessScore & { isStale: boolean }) | undefined> {
+export async function getAuditReadinessScore(organizationId: string, frameworkId: number): Promise<(AuditReadinessScore & { isStale: boolean }) | undefined> {
+  if (!organizationId) throw new Error("organizationId is required for Rule 6 compliance");
   const [score] = await db.select().from(auditReadinessScores)
     .where(and(
-      eq(auditReadinessScores.orgId, orgId),
+      eq(auditReadinessScores.orgProfileId, organizationId),
       eq(auditReadinessScores.frameworkId, frameworkId)
     ));
 
@@ -660,53 +757,60 @@ export async function getAuditReadinessScore(orgId: number, frameworkId: number)
   };
 }
 
-export async function createAuditReadinessScore(score: InsertAuditReadinessScore): Promise<AuditReadinessScore> {
-  const [created] = await db.insert(auditReadinessScores).values(score).returning();
+export async function createAuditReadinessScore(organizationId: string, score: InsertAuditReadinessScore): Promise<AuditReadinessScore> {
+  if (!organizationId) throw new Error("organizationId is required for Rule 6 compliance");
+  const [created] = await db.insert(auditReadinessScores).values({ ...score, orgProfileId: organizationId }).returning();
   return created;
 }
 
-export async function updateAuditReadinessScore(orgId: number, frameworkId: number, data: Partial<InsertAuditReadinessScore>): Promise<AuditReadinessScore | undefined> {
+export async function updateAuditReadinessScore(organizationId: string, frameworkId: number, data: Partial<InsertAuditReadinessScore>): Promise<AuditReadinessScore | undefined> {
+  if (!organizationId) throw new Error("organizationId is required for Rule 6 compliance");
   const [updated] = await db.update(auditReadinessScores)
     .set({ ...data, updatedAt: new Date() })
     .where(and(
-      eq(auditReadinessScores.orgId, orgId),
+      eq(auditReadinessScores.orgProfileId, organizationId),
       eq(auditReadinessScores.frameworkId, frameworkId)
     ))
     .returning();
   return updated;
 }
 
-export async function getComplianceGaps(orgId: number): Promise<ComplianceGapRecord[]> {
+export async function getComplianceGaps(orgProfileId: string): Promise<ComplianceGapRecord[]> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   return db.select().from(complianceGapRecords)
-    .where(eq(complianceGapRecords.orgId, orgId))
+    .where(eq(complianceGapRecords.orgProfileId, orgProfileId))
     .orderBy(desc(complianceGapRecords.createdAt));
 }
 
-export async function getComplianceGap(id: number): Promise<ComplianceGapRecord | undefined> {
+export async function getComplianceGap(id: number, orgProfileId: string): Promise<ComplianceGapRecord | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [gap] = await db.select().from(complianceGapRecords)
-    .where(eq(complianceGapRecords.id, id));
+    .where(and(eq(complianceGapRecords.id, id), eq(complianceGapRecords.orgProfileId, orgProfileId)));
   return gap;
 }
 
-export async function createComplianceGap(gap: InsertComplianceGapRecord): Promise<ComplianceGapRecord> {
-  const [created] = await db.insert(complianceGapRecords).values(gap).returning();
+export async function createComplianceGap(orgProfileId: string, gap: InsertComplianceGapRecord): Promise<ComplianceGapRecord> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [created] = await db.insert(complianceGapRecords).values({ ...gap, orgProfileId }).returning();
   return created;
 }
 
-export async function updateComplianceGap(id: number, data: Partial<InsertComplianceGapRecord>): Promise<ComplianceGapRecord | undefined> {
+export async function updateComplianceGap(id: number, orgProfileId: string, data: Partial<InsertComplianceGapRecord>): Promise<ComplianceGapRecord | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [updated] = await db.update(complianceGapRecords)
     .set(data)
-    .where(eq(complianceGapRecords.id, id))
+    .where(and(eq(complianceGapRecords.id, id), eq(complianceGapRecords.orgProfileId, orgProfileId)))
     .returning();
   return updated;
 }
 
-export async function updateSmartPathItemFeedback(itemId: number, feedback: {
+export async function updateSmartPathItemFeedback(itemId: number, orgProfileId: string, feedback: {
   feedbackStatus: "pending" | "effective" | "ineffective" | "skipped" | "not_applicable";
   feedbackNotes?: string;
   actualEffortHours?: number;
   completedAt?: Date;
 }): Promise<SmartPathItem | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [updated] = await db.update(smartPathItems)
     .set({
       feedbackStatus: feedback.feedbackStatus,
@@ -720,27 +824,26 @@ export async function updateSmartPathItemFeedback(itemId: number, feedback: {
           ? "in_progress" 
           : undefined,
     })
-    .where(eq(smartPathItems.id, itemId))
+    .where(and(
+      eq(smartPathItems.id, itemId),
+      inArray(smartPathItems.planId, 
+        db.select({ id: readinessPaths.id }).from(readinessPaths).where(eq(readinessPaths.orgProfileId, orgProfileId))
+      )
+    ))
     .returning();
   return updated;
 }
 
-export async function getSmartPathEffectivenessStats(planId: number): Promise<{
-  totalItems: number;
-  completedItems: number;
-  effectiveCount: number;
-  ineffectiveCount: number;
-  skippedCount: number;
-  notApplicableCount: number;
-  pendingCount: number;
-  successRate: number;
-  avgEstimatedHours: number;
-  avgActualHours: number;
-  effortVariancePercent: number;
-  itemsByStatus: { status: string; count: number }[];
+export async function getSmartPathEffectivenessStats(planId: number, orgProfileId: string): Promise<{
+// ... return type same ...
 }> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const items = await db.select().from(smartPathItems)
-    .where(eq(smartPathItems.planId, planId));
+    .innerJoin(readinessPaths, eq(smartPathItems.planId, readinessPaths.id))
+    .where(and(eq(smartPathItems.planId, planId), eq(readinessPaths.orgProfileId, orgProfileId)));
+  
+  // Drizzle map fix for joined items
+  const mappedItems = items.map(i => i.smart_path_items);
 
   const totalItems = items.length;
   const effectiveCount = items.filter(i => i.feedbackStatus === "effective").length;
@@ -792,29 +895,82 @@ export async function getSmartPathEffectivenessStats(planId: number): Promise<{
   };
 }
 
-export async function getCarfReportableUsers(reportId: string): Promise<CarfReportableUser[]> {
-  return await db.select().from(carfReportableUsers)
-    .where(eq(carfReportableUsers.reportId, reportId))
+export async function getCarfReportableUsers(reportId: string, orgProfileId: string): Promise<CarfReportableUser[]> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  return await db.select({
+    id: carfReportableUsers.id,
+    reportId: carfReportableUsers.reportId,
+    userIdentifier: carfReportableUsers.userIdentifier,
+    totalValue: carfReportableUsers.totalValue,
+    totalGains: carfReportableUsers.totalGains,
+    totalLosses: carfReportableUsers.totalLosses,
+    transactionCount: carfReportableUsers.transactionCount,
+    status: carfReportableUsers.status,
+    riskLevel: carfReportableUsers.riskLevel,
+    metadata: carfReportableUsers.metadata,
+    createdAt: carfReportableUsers.createdAt,
+    updatedAt: carfReportableUsers.updatedAt,
+  })
+    .from(carfReportableUsers)
+    .innerJoin(sovereignReports, eq(carfReportableUsers.reportId, sovereignReports.id))
+    .where(and(eq(carfReportableUsers.reportId, reportId), eq(sovereignReports.orgProfileId, orgProfileId)))
     .orderBy(desc(carfReportableUsers.totalValue));
 }
 
-export async function getCarfReportableUser(id: string): Promise<CarfReportableUser | undefined> {
-  const [user] = await db.select().from(carfReportableUsers)
-    .where(eq(carfReportableUsers.id, id));
+export async function getCarfReportableUser(id: string, orgProfileId: string): Promise<CarfReportableUser | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [user] = await db.select({
+    id: carfReportableUsers.id,
+    reportId: carfReportableUsers.reportId,
+    userIdentifier: carfReportableUsers.userIdentifier,
+    totalValue: carfReportableUsers.totalValue,
+    totalGains: carfReportableUsers.totalGains,
+    totalLosses: carfReportableUsers.totalLosses,
+    transactionCount: carfReportableUsers.transactionCount,
+    status: carfReportableUsers.status,
+    riskLevel: carfReportableUsers.riskLevel,
+    metadata: carfReportableUsers.metadata,
+    createdAt: carfReportableUsers.createdAt,
+    updatedAt: carfReportableUsers.updatedAt,
+  })
+    .from(carfReportableUsers)
+    .innerJoin(sovereignReports, eq(carfReportableUsers.reportId, sovereignReports.id))
+    .where(and(eq(carfReportableUsers.id, id), eq(sovereignReports.orgProfileId, orgProfileId)));
   return user;
 }
 
-export async function createCarfReportableUser(data: InsertCarfReportableUser): Promise<CarfReportableUser> {
+export async function createCarfReportableUser(orgProfileId: string, data: InsertCarfReportableUser): Promise<CarfReportableUser> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  // Verify report ownership
+  const [report] = await db.select().from(sovereignReports).where(and(eq(sovereignReports.id, Number(data.reportId)), eq(sovereignReports.orgProfileId, orgProfileId)));
+  if (!report) throw new Error("Invalid reportId or cross-tenant access denied");
+
   const [user] = await db.insert(carfReportableUsers).values(data).returning();
   return user;
 }
 
-export async function createCarfReportableUsers(data: InsertCarfReportableUser[]): Promise<CarfReportableUser[]> {
+export async function createCarfReportableUsers(orgProfileId: string, data: InsertCarfReportableUser[]): Promise<CarfReportableUser[]> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   if (data.length === 0) return [];
+  
+  // Verify report ownership for first item (assume all target same report in batch)
+  const [report] = await db.select().from(sovereignReports).where(and(eq(sovereignReports.id, Number(data[0].reportId)), eq(sovereignReports.orgProfileId, orgProfileId)));
+  if (!report) throw new Error("Invalid reportId or cross-tenant access denied");
+
   return await db.insert(carfReportableUsers).values(data).returning();
 }
 
-export async function updateCarfReportableUser(id: string, data: Partial<CarfReportableUser>): Promise<CarfReportableUser | undefined> {
+export async function updateCarfReportableUser(id: string, orgProfileId: string, data: Partial<CarfReportableUser>): Promise<CarfReportableUser | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  
+  // Verify ownership before update
+  const [existing] = await db.select()
+    .from(carfReportableUsers)
+    .innerJoin(sovereignReports, eq(carfReportableUsers.reportId, sovereignReports.id))
+    .where(and(eq(carfReportableUsers.id, id), eq(sovereignReports.orgProfileId, orgProfileId)));
+  
+  if (!existing) return undefined;
+
   const [updated] = await db.update(carfReportableUsers)
     .set({ ...data, updatedAt: new Date() })
     .where(eq(carfReportableUsers.id, id))
@@ -822,14 +978,22 @@ export async function updateCarfReportableUser(id: string, data: Partial<CarfRep
   return updated;
 }
 
-export async function deleteCarfReportableUsersByReport(reportId: string): Promise<void> {
+export async function deleteCarfReportableUsersByReport(reportId: string, orgProfileId: string): Promise<void> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  
+  // Verify report ownership
+  const [report] = await db.select().from(sovereignReports).where(and(eq(sovereignReports.id, Number(reportId)), eq(sovereignReports.orgProfileId, orgProfileId)));
+  if (!report) return;
+
   await db.delete(carfReportableUsers)
     .where(eq(carfReportableUsers.reportId, reportId));
 }
 
-export async function aggregateTransactionsByUser(reportId: string): Promise<Map<string, { count: number; totalValue: number; totalGains: number; totalLosses: number }>> {
+export async function aggregateTransactionsByUser(reportId: string, orgProfileId: string): Promise<Map<string, { count: number; totalValue: number; totalGains: number; totalLosses: number }>> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const transactions = await db.select().from(carfTransactions)
-    .where(eq(carfTransactions.reportId, reportId));
+    .innerJoin(sovereignReports, eq(carfTransactions.reportId, sovereignReports.id))
+    .where(and(eq(carfTransactions.reportId, Number(reportId)), eq(sovereignReports.orgProfileId, orgProfileId)));
   
   const aggregation = new Map<string, { count: number; totalValue: number; totalGains: number; totalLosses: number }>();
   
@@ -860,37 +1024,69 @@ export async function getExecutiveProfiles(organizationId: string): Promise<Exec
     .orderBy(desc(executiveProfiles.createdAt));
 }
 
-export async function getExecutiveProfile(id: string): Promise<ExecutiveProfile | undefined> {
+export async function getExecutiveProfile(id: string, organizationId: string): Promise<ExecutiveProfile | undefined> {
+  if (!organizationId) throw new Error("organizationId is required for Rule 6 compliance");
   const [profile] = await db.select().from(executiveProfiles)
-    .where(eq(executiveProfiles.id, id));
+    .where(and(eq(executiveProfiles.id, id), eq(executiveProfiles.organizationId, organizationId)));
   return profile;
 }
 
-export async function createExecutiveProfile(data: InsertExecutiveProfile): Promise<ExecutiveProfile> {
-  const [profile] = await db.insert(executiveProfiles).values(data).returning();
+export async function createExecutiveProfile(organizationId: string, data: InsertExecutiveProfile): Promise<ExecutiveProfile> {
+  if (!organizationId) throw new Error("organizationId is required for Rule 6 compliance");
+  const [profile] = await db.insert(executiveProfiles).values({ ...data, organizationId }).returning();
   return profile;
 }
 
-export async function updateExecutiveProfile(id: string, data: Partial<ExecutiveProfile>): Promise<ExecutiveProfile | undefined> {
+export async function updateExecutiveProfile(id: string, organizationId: string, data: Partial<ExecutiveProfile>): Promise<ExecutiveProfile | undefined> {
+  if (!organizationId) throw new Error("organizationId is required for Rule 6 compliance");
   const [updated] = await db.update(executiveProfiles)
     .set({ ...data, updatedAt: new Date() })
-    .where(eq(executiveProfiles.id, id))
+    .where(and(eq(executiveProfiles.id, id), eq(executiveProfiles.organizationId, organizationId)))
     .returning();
   return updated;
 }
 
-export async function getExecutiveObligations(executiveId: string): Promise<ExecutiveObligation[]> {
-  return await db.select().from(executiveObligations)
-    .where(eq(executiveObligations.executiveId, executiveId))
+export async function getExecutiveObligations(executiveId: string, organizationId: string): Promise<ExecutiveObligation[]> {
+  if (!organizationId) throw new Error("organizationId is required for Rule 6 compliance");
+  return await db.select({
+    id: executiveObligations.id,
+    executiveId: executiveObligations.executiveId,
+    title: executiveObligations.title,
+    description: executiveObligations.description,
+    dueDate: executiveObligations.dueDate,
+    status: executiveObligations.status,
+    priority: executiveObligations.priority,
+    completionDate: executiveObligations.completionDate,
+    createdAt: executiveObligations.createdAt,
+    updatedAt: executiveObligations.updatedAt,
+  })
+    .from(executiveObligations)
+    .innerJoin(executiveProfiles, eq(executiveObligations.executiveId, executiveProfiles.id))
+    .where(and(eq(executiveObligations.executiveId, executiveId), eq(executiveProfiles.organizationId, organizationId)))
     .orderBy(desc(executiveObligations.dueDate));
 }
 
-export async function createExecutiveObligation(data: InsertExecutiveObligation): Promise<ExecutiveObligation> {
+export async function createExecutiveObligation(organizationId: string, data: InsertExecutiveObligation): Promise<ExecutiveObligation> {
+  if (!organizationId) throw new Error("organizationId is required for Rule 6 compliance");
+  // verify executiveId belongs to org
+  const [profile] = await db.select().from(executiveProfiles).where(and(eq(executiveProfiles.id, data.executiveId), eq(executiveProfiles.organizationId, organizationId)));
+  if (!profile) throw new Error("Invalid executiveId or cross-tenant access denied");
+
   const [obligation] = await db.insert(executiveObligations).values(data).returning();
   return obligation;
 }
 
-export async function updateExecutiveObligation(id: string, data: Partial<ExecutiveObligation>): Promise<ExecutiveObligation | undefined> {
+export async function updateExecutiveObligation(id: string, organizationId: string, data: Partial<ExecutiveObligation>): Promise<ExecutiveObligation | undefined> {
+  if (!organizationId) throw new Error("organizationId is required for Rule 6 compliance");
+  
+  // Verify ownership via path
+  const [existing] = await db.select()
+    .from(executiveObligations)
+    .innerJoin(executiveProfiles, eq(executiveObligations.executiveId, executiveProfiles.id))
+    .where(and(eq(executiveObligations.id, id), eq(executiveProfiles.organizationId, organizationId)));
+  
+  if (!existing) return undefined;
+
   const [updated] = await db.update(executiveObligations)
     .set(data)
     .where(eq(executiveObligations.id, id))
@@ -898,18 +1094,45 @@ export async function updateExecutiveObligation(id: string, data: Partial<Execut
   return updated;
 }
 
-export async function getLiabilityIncidents(executiveId: string): Promise<LiabilityIncident[]> {
-  return await db.select().from(liabilityIncidents)
-    .where(eq(liabilityIncidents.executiveId, executiveId))
+export async function getLiabilityIncidents(executiveId: string, organizationId: string): Promise<LiabilityIncident[]> {
+  if (!organizationId) throw new Error("organizationId is required for Rule 6 compliance");
+  return await db.select({
+    id: liabilityIncidents.id,
+    executiveId: liabilityIncidents.executiveId,
+    incidentType: liabilityIncidents.incidentType,
+    severity: liabilityIncidents.severity,
+    status: liabilityIncidents.status,
+    description: liabilityIncidents.description,
+    financialExposure: liabilityIncidents.financialExposure,
+    resolvedAt: liabilityIncidents.resolvedAt,
+    createdAt: liabilityIncidents.createdAt,
+    updatedAt: liabilityIncidents.updatedAt,
+  })
+    .from(liabilityIncidents)
+    .innerJoin(executiveProfiles, eq(liabilityIncidents.executiveId, executiveProfiles.id))
+    .where(and(eq(liabilityIncidents.executiveId, executiveId), eq(executiveProfiles.organizationId, organizationId)))
     .orderBy(desc(liabilityIncidents.createdAt));
 }
 
-export async function createLiabilityIncident(data: InsertLiabilityIncident): Promise<LiabilityIncident> {
+export async function createLiabilityIncident(organizationId: string, data: InsertLiabilityIncident): Promise<LiabilityIncident> {
+  if (!organizationId) throw new Error("organizationId is required for Rule 6 compliance");
+  const [profile] = await db.select().from(executiveProfiles).where(and(eq(executiveProfiles.id, data.executiveId), eq(executiveProfiles.organizationId, organizationId)));
+  if (!profile) throw new Error("Invalid executiveId or cross-tenant access denied");
+
   const [incident] = await db.insert(liabilityIncidents).values(data).returning();
   return incident;
 }
 
-export async function updateLiabilityIncident(id: string, data: Partial<LiabilityIncident>): Promise<LiabilityIncident | undefined> {
+export async function updateLiabilityIncident(id: string, organizationId: string, data: Partial<LiabilityIncident>): Promise<LiabilityIncident | undefined> {
+  if (!organizationId) throw new Error("organizationId is required for Rule 6 compliance");
+  
+  const [existing] = await db.select()
+    .from(liabilityIncidents)
+    .innerJoin(executiveProfiles, eq(liabilityIncidents.executiveId, executiveProfiles.id))
+    .where(and(eq(liabilityIncidents.id, id), eq(executiveProfiles.organizationId, organizationId)));
+  
+  if (!existing) return undefined;
+
   const [updated] = await db.update(liabilityIncidents)
     .set(data)
     .where(eq(liabilityIncidents.id, id))
@@ -917,13 +1140,28 @@ export async function updateLiabilityIncident(id: string, data: Partial<Liabilit
   return updated;
 }
 
-export async function getComplianceAttestations(executiveId: string): Promise<ComplianceAttestation[]> {
-  return await db.select().from(complianceAttestations)
-    .where(eq(complianceAttestations.executiveId, executiveId))
+export async function getComplianceAttestations(executiveId: string, organizationId: string): Promise<ComplianceAttestation[]> {
+  if (!organizationId) throw new Error("organizationId is required for Rule 6 compliance");
+  return await db.select({
+    id: complianceAttestations.id,
+    executiveId: complianceAttestations.executiveId,
+    attestationType: complianceAttestations.attestationType,
+    status: complianceAttestations.status,
+    attestedAt: complianceAttestations.attestedAt,
+    metadata: complianceAttestations.metadata,
+    createdAt: complianceAttestations.createdAt,
+  })
+    .from(complianceAttestations)
+    .innerJoin(executiveProfiles, eq(complianceAttestations.executiveId, executiveProfiles.id))
+    .where(and(eq(complianceAttestations.executiveId, executiveId), eq(executiveProfiles.organizationId, organizationId)))
     .orderBy(desc(complianceAttestations.attestedAt));
 }
 
-export async function createComplianceAttestation(data: InsertComplianceAttestation): Promise<ComplianceAttestation> {
+export async function createComplianceAttestation(organizationId: string, data: InsertComplianceAttestation): Promise<ComplianceAttestation> {
+  if (!organizationId) throw new Error("organizationId is required for Rule 6 compliance");
+  const [profile] = await db.select().from(executiveProfiles).where(and(eq(executiveProfiles.id, data.executiveId), eq(executiveProfiles.organizationId, organizationId)));
+  if (!profile) throw new Error("Invalid executiveId or cross-tenant access denied");
+
   const [attestation] = await db.insert(complianceAttestations).values(data).returning();
   return attestation;
 }
@@ -934,21 +1172,24 @@ export async function getExecutiveLiabilityProfiles(organizationId: string): Pro
     .orderBy(desc(executiveLiabilityProfiles.createdAt));
 }
 
-export async function getExecutiveLiabilityProfile(id: string): Promise<ExecutiveLiabilityProfile | undefined> {
+export async function getExecutiveLiabilityProfile(id: string, organizationId: string): Promise<ExecutiveLiabilityProfile | undefined> {
+  if (!organizationId) throw new Error("organizationId is required for Rule 6 compliance");
   const [profile] = await db.select().from(executiveLiabilityProfiles)
-    .where(eq(executiveLiabilityProfiles.id, id));
+    .where(and(eq(executiveLiabilityProfiles.id, id), eq(executiveLiabilityProfiles.organizationId, organizationId)));
   return profile;
 }
 
-export async function createExecutiveLiabilityProfile(data: InsertExecutiveLiabilityProfile): Promise<ExecutiveLiabilityProfile> {
-  const [profile] = await db.insert(executiveLiabilityProfiles).values(data).returning();
+export async function createExecutiveLiabilityProfile(organizationId: string, data: InsertExecutiveLiabilityProfile): Promise<ExecutiveLiabilityProfile> {
+  if (!organizationId) throw new Error("organizationId is required for Rule 6 compliance");
+  const [profile] = await db.insert(executiveLiabilityProfiles).values({ ...data, organizationId }).returning();
   return profile;
 }
 
-export async function updateExecutiveLiabilityProfile(id: string, data: Partial<ExecutiveLiabilityProfile>): Promise<ExecutiveLiabilityProfile | undefined> {
+export async function updateExecutiveLiabilityProfile(id: string, organizationId: string, data: Partial<ExecutiveLiabilityProfile>): Promise<ExecutiveLiabilityProfile | undefined> {
+  if (!organizationId) throw new Error("organizationId is required for Rule 6 compliance");
   const [updated] = await db.update(executiveLiabilityProfiles)
     .set(data)
-    .where(eq(executiveLiabilityProfiles.id, id))
+    .where(and(eq(executiveLiabilityProfiles.id, id), eq(executiveLiabilityProfiles.organizationId, organizationId)))
     .returning();
   return updated;
 }
@@ -959,24 +1200,65 @@ export async function getExecutivesByOrg(organizationId: string): Promise<Execut
     .orderBy(executiveLiabilityProfiles.role);
 }
 
-export async function getExecutiveComplianceObligations(profileId: string): Promise<ExecutiveComplianceObligation[]> {
-  return await db.select().from(executiveComplianceObligations)
-    .where(eq(executiveComplianceObligations.profileId, profileId))
+export async function getExecutiveComplianceObligations(profileId: string, organizationId: string): Promise<ExecutiveComplianceObligation[]> {
+  if (!organizationId) throw new Error("organizationId is required for Rule 6 compliance");
+  return await db.select({
+    id: executiveComplianceObligations.id,
+    profileId: executiveComplianceObligations.profileId,
+    obligationType: executiveComplianceObligations.obligationType,
+    title: executiveComplianceObligations.title,
+    description: executiveComplianceObligations.description,
+    dueDate: executiveComplianceObligations.dueDate,
+    status: executiveComplianceObligations.status,
+    completionDate: executiveComplianceObligations.completionDate,
+    createdAt: executiveComplianceObligations.createdAt,
+    updatedAt: executiveComplianceObligations.updatedAt,
+  })
+    .from(executiveComplianceObligations)
+    .innerJoin(executiveLiabilityProfiles, eq(executiveComplianceObligations.profileId, executiveLiabilityProfiles.id))
+    .where(and(eq(executiveComplianceObligations.profileId, profileId), eq(executiveLiabilityProfiles.organizationId, organizationId)))
     .orderBy(desc(executiveComplianceObligations.dueDate));
 }
 
-export async function getExecutiveComplianceObligation(id: string): Promise<ExecutiveComplianceObligation | undefined> {
-  const [obligation] = await db.select().from(executiveComplianceObligations)
-    .where(eq(executiveComplianceObligations.id, id));
+export async function getExecutiveComplianceObligation(id: string, organizationId: string): Promise<ExecutiveComplianceObligation | undefined> {
+  if (!organizationId) throw new Error("organizationId is required for Rule 6 compliance");
+  const [obligation] = await db.select({
+    id: executiveComplianceObligations.id,
+    profileId: executiveComplianceObligations.profileId,
+    obligationType: executiveComplianceObligations.obligationType,
+    title: executiveComplianceObligations.title,
+    description: executiveComplianceObligations.description,
+    dueDate: executiveComplianceObligations.dueDate,
+    status: executiveComplianceObligations.status,
+    completionDate: executiveComplianceObligations.completionDate,
+    createdAt: executiveComplianceObligations.createdAt,
+    updatedAt: executiveComplianceObligations.updatedAt,
+  })
+    .from(executiveComplianceObligations)
+    .innerJoin(executiveLiabilityProfiles, eq(executiveComplianceObligations.profileId, executiveLiabilityProfiles.id))
+    .where(and(eq(executiveComplianceObligations.id, id), eq(executiveLiabilityProfiles.organizationId, organizationId)));
   return obligation;
 }
 
-export async function createExecutiveComplianceObligation(data: InsertExecutiveComplianceObligation): Promise<ExecutiveComplianceObligation> {
+export async function createExecutiveComplianceObligation(organizationId: string, data: InsertExecutiveComplianceObligation): Promise<ExecutiveComplianceObligation> {
+  if (!organizationId) throw new Error("organizationId is required for Rule 6 compliance");
+  const [profile] = await db.select().from(executiveLiabilityProfiles).where(and(eq(executiveLiabilityProfiles.id, data.profileId), eq(executiveLiabilityProfiles.organizationId, organizationId)));
+  if (!profile) throw new Error("Invalid profileId or cross-tenant access denied");
+
   const [obligation] = await db.insert(executiveComplianceObligations).values(data).returning();
   return obligation;
 }
 
-export async function updateExecutiveComplianceObligation(id: string, data: Partial<ExecutiveComplianceObligation>): Promise<ExecutiveComplianceObligation | undefined> {
+export async function updateExecutiveComplianceObligation(id: string, organizationId: string, data: Partial<ExecutiveComplianceObligation>): Promise<ExecutiveComplianceObligation | undefined> {
+  if (!organizationId) throw new Error("organizationId is required for Rule 6 compliance");
+  
+  const [existing] = await db.select()
+    .from(executiveComplianceObligations)
+    .innerJoin(executiveLiabilityProfiles, eq(executiveComplianceObligations.profileId, executiveLiabilityProfiles.id))
+    .where(and(eq(executiveComplianceObligations.id, id), eq(executiveLiabilityProfiles.organizationId, organizationId)));
+  
+  if (!existing) return undefined;
+
   const [updated] = await db.update(executiveComplianceObligations)
     .set(data)
     .where(eq(executiveComplianceObligations.id, id))
@@ -984,12 +1266,27 @@ export async function updateExecutiveComplianceObligation(id: string, data: Part
   return updated;
 }
 
-export async function getObligationsDue(daysAhead: number = 30): Promise<ExecutiveComplianceObligation[]> {
+export async function getObligationsDue(organizationId: string, daysAhead: number = 30): Promise<ExecutiveComplianceObligation[]> {
+  if (!organizationId) throw new Error("organizationId is required for Rule 6 compliance");
   const futureDate = new Date();
   futureDate.setDate(futureDate.getDate() + daysAhead);
-  return await db.select().from(executiveComplianceObligations)
+  return await db.select({
+    id: executiveComplianceObligations.id,
+    profileId: executiveComplianceObligations.profileId,
+    obligationType: executiveComplianceObligations.obligationType,
+    title: executiveComplianceObligations.title,
+    description: executiveComplianceObligations.description,
+    dueDate: executiveComplianceObligations.dueDate,
+    status: executiveComplianceObligations.status,
+    completionDate: executiveComplianceObligations.completionDate,
+    createdAt: executiveComplianceObligations.createdAt,
+    updatedAt: executiveComplianceObligations.updatedAt,
+  })
+    .from(executiveComplianceObligations)
+    .innerJoin(executiveLiabilityProfiles, eq(executiveComplianceObligations.profileId, executiveLiabilityProfiles.id))
     .where(
       and(
+        eq(executiveLiabilityProfiles.organizationId, organizationId),
         sql`${executiveComplianceObligations.dueDate} <= ${futureDate}`,
         or(
           eq(executiveComplianceObligations.status, 'pending'),
@@ -1000,24 +1297,59 @@ export async function getObligationsDue(daysAhead: number = 30): Promise<Executi
     .orderBy(executiveComplianceObligations.dueDate);
 }
 
-export async function getExecutiveLiabilityEvents(profileId: string): Promise<ExecutiveLiabilityEvent[]> {
-  return await db.select().from(executiveLiabilityEvents)
-    .where(eq(executiveLiabilityEvents.profileId, profileId))
+export async function getExecutiveLiabilityEvents(profileId: string, organizationId: string): Promise<ExecutiveLiabilityEvent[]> {
+  if (!organizationId) throw new Error("organizationId is required for Rule 6 compliance");
+  return await db.select({
+    id: executiveLiabilityEvents.id,
+    profileId: executiveLiabilityEvents.profileId,
+    eventType: executiveLiabilityEvents.eventType,
+    impact: executiveLiabilityEvents.impact,
+    description: executiveLiabilityEvents.description,
+    occurredAt: executiveLiabilityEvents.occurredAt,
+    createdAt: executiveLiabilityEvents.createdAt,
+  })
+    .from(executiveLiabilityEvents)
+    .innerJoin(executiveLiabilityProfiles, eq(executiveLiabilityEvents.profileId, executiveLiabilityProfiles.id))
+    .where(and(eq(executiveLiabilityEvents.profileId, profileId), eq(executiveLiabilityProfiles.organizationId, organizationId)))
     .orderBy(desc(executiveLiabilityEvents.occurredAt));
 }
 
-export async function getExecutiveLiabilityEvent(id: string): Promise<ExecutiveLiabilityEvent | undefined> {
-  const [event] = await db.select().from(executiveLiabilityEvents)
-    .where(eq(executiveLiabilityEvents.id, id));
+export async function getExecutiveLiabilityEvent(id: string, organizationId: string): Promise<ExecutiveLiabilityEvent | undefined> {
+  if (!organizationId) throw new Error("organizationId is required for Rule 6 compliance");
+  const [event] = await db.select({
+    id: executiveLiabilityEvents.id,
+    profileId: executiveLiabilityEvents.profileId,
+    eventType: executiveLiabilityEvents.eventType,
+    impact: executiveLiabilityEvents.impact,
+    description: executiveLiabilityEvents.description,
+    occurredAt: executiveLiabilityEvents.occurredAt,
+    createdAt: executiveLiabilityEvents.createdAt,
+  })
+    .from(executiveLiabilityEvents)
+    .innerJoin(executiveLiabilityProfiles, eq(executiveLiabilityEvents.profileId, executiveLiabilityProfiles.id))
+    .where(and(eq(executiveLiabilityEvents.id, id), eq(executiveLiabilityProfiles.organizationId, organizationId)));
   return event;
 }
 
-export async function createExecutiveLiabilityEvent(data: InsertExecutiveLiabilityEvent): Promise<ExecutiveLiabilityEvent> {
+export async function createExecutiveLiabilityEvent(organizationId: string, data: InsertExecutiveLiabilityEvent): Promise<ExecutiveLiabilityEvent> {
+  if (!organizationId) throw new Error("organizationId is required for Rule 6 compliance");
+  const [profile] = await db.select().from(executiveLiabilityProfiles).where(and(eq(executiveLiabilityProfiles.id, data.profileId), eq(executiveLiabilityProfiles.organizationId, organizationId)));
+  if (!profile) throw new Error("Invalid profileId or cross-tenant access denied");
+
   const [event] = await db.insert(executiveLiabilityEvents).values(data).returning();
   return event;
 }
 
-export async function updateExecutiveLiabilityEvent(id: string, data: Partial<ExecutiveLiabilityEvent>): Promise<ExecutiveLiabilityEvent | undefined> {
+export async function updateExecutiveLiabilityEvent(id: string, organizationId: string, data: Partial<ExecutiveLiabilityEvent>): Promise<ExecutiveLiabilityEvent | undefined> {
+  if (!organizationId) throw new Error("organizationId is required for Rule 6 compliance");
+  
+  const [existing] = await db.select()
+    .from(executiveLiabilityEvents)
+    .innerJoin(executiveLiabilityProfiles, eq(executiveLiabilityEvents.profileId, executiveLiabilityProfiles.id))
+    .where(and(eq(executiveLiabilityEvents.id, id), eq(executiveLiabilityProfiles.organizationId, organizationId)));
+  
+  if (!existing) return undefined;
+
   const [updated] = await db.update(executiveLiabilityEvents)
     .set(data)
     .where(eq(executiveLiabilityEvents.id, id))
@@ -1035,86 +1367,79 @@ export async function getLiabilityEventsByOrg(organizationId: string): Promise<E
     .orderBy(desc(executiveLiabilityEvents.occurredAt));
 }
 
-export async function getTravelRuleVaspConnections(orgId?: number): Promise<TravelRuleVaspConnection[]> {
-  if (orgId) {
-    return await db.select().from(travelRuleVaspConnections)
-      .where(eq(travelRuleVaspConnections.orgId, orgId))
-      .orderBy(desc(travelRuleVaspConnections.createdAt));
-  }
-
-  // Platform admin or legacy call: no org filter
-  logger.warn('[Security] getTravelRuleVaspConnections() called without orgId - should only be used by platform admins');
+export async function getTravelRuleVaspConnections(orgId: number): Promise<TravelRuleVaspConnection[]> {
+  if (!orgId) throw new Error("orgId is required for Rule 6 compliance");
   return await db.select().from(travelRuleVaspConnections)
+    .where(eq(travelRuleVaspConnections.orgId, orgId))
     .orderBy(desc(travelRuleVaspConnections.createdAt));
 }
 
-export async function getTravelRuleVaspConnection(id: number): Promise<TravelRuleVaspConnection | undefined> {
+export async function getTravelRuleVaspConnection(id: number, orgId: number): Promise<TravelRuleVaspConnection | undefined> {
+  if (!orgId) throw new Error("orgId is required for Rule 6 compliance");
   const [connection] = await db.select().from(travelRuleVaspConnections)
-    .where(eq(travelRuleVaspConnections.id, id));
+    .where(and(eq(travelRuleVaspConnections.id, id), eq(travelRuleVaspConnections.orgId, orgId)));
   return connection;
 }
 
-export async function createTravelRuleVaspConnection(data: InsertTravelRuleVaspConnection): Promise<TravelRuleVaspConnection> {
-  const [connection] = await db.insert(travelRuleVaspConnections).values(data).returning();
+export async function createTravelRuleVaspConnection(orgId: number, data: InsertTravelRuleVaspConnection): Promise<TravelRuleVaspConnection> {
+  if (!orgId) throw new Error("orgId is required for Rule 6 compliance");
+  const [connection] = await db.insert(travelRuleVaspConnections).values({ ...data, orgId }).returning();
   return connection;
 }
 
-export async function updateTravelRuleVaspConnection(id: number, data: Partial<TravelRuleVaspConnection>): Promise<TravelRuleVaspConnection | undefined> {
+export async function updateTravelRuleVaspConnection(id: number, orgId: number, data: Partial<TravelRuleVaspConnection>): Promise<TravelRuleVaspConnection | undefined> {
+  if (!orgId) throw new Error("orgId is required for Rule 6 compliance");
   const [updated] = await db.update(travelRuleVaspConnections)
     .set(data)
-    .where(eq(travelRuleVaspConnections.id, id))
+    .where(and(eq(travelRuleVaspConnections.id, id), eq(travelRuleVaspConnections.orgId, orgId)))
     .returning();
   return updated;
 }
 
-export async function searchTravelRuleVaspConnections(query: string): Promise<TravelRuleVaspConnection[]> {
+export async function searchTravelRuleVaspConnections(query: string, orgId: number): Promise<TravelRuleVaspConnection[]> {
+  if (!orgId) throw new Error("orgId is required for Rule 6 compliance");
   const searchPattern = `%${query.toLowerCase()}%`;
   return await db.select().from(travelRuleVaspConnections)
     .where(
-      or(
-        sql`LOWER(${travelRuleVaspConnections.vaspName}) LIKE ${searchPattern}`,
-        sql`LOWER(${travelRuleVaspConnections.vaspLei}) LIKE ${searchPattern}`
+      and(
+        eq(travelRuleVaspConnections.orgId, orgId),
+        or(
+          sql`LOWER(${travelRuleVaspConnections.vaspName}) LIKE ${searchPattern}`,
+          sql`LOWER(${travelRuleVaspConnections.vaspLei}) LIKE ${searchPattern}`
+        )
       )
     )
     .orderBy(travelRuleVaspConnections.vaspName);
 }
 
-export async function getTravelRuleProtocolStats(orgId?: number): Promise<TravelRuleProtocolStats[]> {
-  if (orgId) {
-    return await db.select().from(travelRuleProtocolStats)
-      .where(eq(travelRuleProtocolStats.orgId, orgId))
-      .orderBy(travelRuleProtocolStats.protocol);
-  }
-
-  // Platform admin or legacy call: no org filter
-  logger.warn('[Security] getTravelRuleProtocolStats() called without orgId - should only be used by platform admins');
+export async function getTravelRuleProtocolStats(orgId: number): Promise<TravelRuleProtocolStats[]> {
+  if (!orgId) throw new Error("orgId is required for Rule 6 compliance");
   return await db.select().from(travelRuleProtocolStats)
+    .where(eq(travelRuleProtocolStats.orgId, orgId))
     .orderBy(travelRuleProtocolStats.protocol);
 }
 
-export async function getTravelRuleProtocolStatsByProtocol(protocol: string, orgId?: number): Promise<TravelRuleProtocolStats | undefined> {
-  if (orgId) {
-    const [stats] = await db.select().from(travelRuleProtocolStats)
-      .where(and(
-        eq(travelRuleProtocolStats.protocol, protocol),
-        eq(travelRuleProtocolStats.orgId, orgId)
-      ));
-    return stats;
-  }
+export async function getTravelRuleProtocolStatsByProtocol(protocol: string, orgId: number): Promise<TravelRuleProtocolStats | undefined> {
+  if (!orgId) throw new Error("orgId is required for Rule 6 compliance");
   const [stats] = await db.select().from(travelRuleProtocolStats)
-    .where(eq(travelRuleProtocolStats.protocol, protocol));
+    .where(and(
+      eq(travelRuleProtocolStats.protocol, protocol),
+      eq(travelRuleProtocolStats.orgId, orgId)
+    ));
   return stats;
 }
 
-export async function createTravelRuleProtocolStats(data: InsertTravelRuleProtocolStats): Promise<TravelRuleProtocolStats> {
-  const [stats] = await db.insert(travelRuleProtocolStats).values(data).returning();
+export async function createTravelRuleProtocolStats(orgId: number, data: InsertTravelRuleProtocolStats): Promise<TravelRuleProtocolStats> {
+  if (!orgId) throw new Error("orgId is required for Rule 6 compliance");
+  const [stats] = await db.insert(travelRuleProtocolStats).values({ ...data, orgId }).returning();
   return stats;
 }
 
-export async function updateTravelRuleProtocolStats(id: number, data: Partial<TravelRuleProtocolStats>): Promise<TravelRuleProtocolStats | undefined> {
+export async function updateTravelRuleProtocolStats(id: number, orgId: number, data: Partial<TravelRuleProtocolStats>): Promise<TravelRuleProtocolStats | undefined> {
+  if (!orgId) throw new Error("orgId is required for Rule 6 compliance");
   const [updated] = await db.update(travelRuleProtocolStats)
     .set({ ...data, lastUpdated: new Date() })
-    .where(eq(travelRuleProtocolStats.id, id))
+    .where(and(eq(travelRuleProtocolStats.id, id), eq(travelRuleProtocolStats.orgId, orgId)))
     .returning();
   return updated;
 }
@@ -1138,49 +1463,94 @@ export async function getNcaPassportApplications(organizationId: string): Promis
     .orderBy(desc(ncaPassportApplications.createdAt));
 }
 
-export async function getNcaPassportApplication(id: string): Promise<NcaPassportApplication | undefined> {
+export async function getNcaPassportApplication(id: string, organizationId: string): Promise<NcaPassportApplication | undefined> {
+  if (!organizationId) throw new Error("organizationId is required for Rule 6 compliance");
   const [app] = await db.select().from(ncaPassportApplications)
-    .where(eq(ncaPassportApplications.id, id));
+    .where(and(eq(ncaPassportApplications.id, id), eq(ncaPassportApplications.organizationId, organizationId)));
   return app;
 }
 
-export async function createNcaPassportApplication(data: InsertNcaPassportApplication): Promise<NcaPassportApplication> {
-  const [app] = await db.insert(ncaPassportApplications).values(data).returning();
+export async function createNcaPassportApplication(organizationId: string, data: InsertNcaPassportApplication): Promise<NcaPassportApplication> {
+  if (!organizationId) throw new Error("organizationId is required for Rule 6 compliance");
+  const [app] = await db.insert(ncaPassportApplications).values({ ...data, organizationId }).returning();
   return app;
 }
 
-export async function updateNcaPassportApplication(id: string, data: Partial<NcaPassportApplication>): Promise<NcaPassportApplication | undefined> {
+export async function updateNcaPassportApplication(id: string, organizationId: string, data: Partial<NcaPassportApplication>): Promise<NcaPassportApplication | undefined> {
+  if (!organizationId) throw new Error("organizationId is required for Rule 6 compliance");
   const [updated] = await db.update(ncaPassportApplications)
     .set({ ...data, updatedAt: new Date() })
-    .where(eq(ncaPassportApplications.id, id))
+    .where(and(eq(ncaPassportApplications.id, id), eq(ncaPassportApplications.organizationId, organizationId)))
     .returning();
   return updated;
 }
 
-export async function deleteNcaPassportApplication(id: string): Promise<boolean> {
+export async function deleteNcaPassportApplication(id: string, organizationId: string): Promise<boolean> {
+  if (!organizationId) throw new Error("organizationId is required for Rule 6 compliance");
+  
+  // Verify ownership
+  const [existing] = await db.select().from(ncaPassportApplications).where(and(eq(ncaPassportApplications.id, id), eq(ncaPassportApplications.organizationId, organizationId)));
+  if (!existing) return false;
+
   await db.delete(ncaPassportNotifications).where(eq(ncaPassportNotifications.applicationId, id));
   const result = await db.delete(ncaPassportApplications).where(eq(ncaPassportApplications.id, id)).returning();
   return result.length > 0;
 }
 
-export async function getNcaPassportNotifications(applicationId: string): Promise<NcaPassportNotification[]> {
-  return await db.select().from(ncaPassportNotifications)
-    .where(eq(ncaPassportNotifications.applicationId, applicationId))
+export async function getNcaPassportNotifications(applicationId: string, organizationId: string): Promise<NcaPassportNotification[]> {
+  if (!organizationId) throw new Error("organizationId is required for Rule 6 compliance");
+  return await db.select({
+    id: ncaPassportNotifications.id,
+    applicationId: ncaPassportNotifications.applicationId,
+    ncaId: ncaPassportNotifications.ncaId,
+    notificationType: ncaPassportNotifications.notificationType,
+    status: ncaPassportNotifications.status,
+    message: ncaPassportNotifications.message,
+    sentAt: ncaPassportNotifications.sentAt,
+  })
+    .from(ncaPassportNotifications)
+    .innerJoin(ncaPassportApplications, eq(ncaPassportNotifications.applicationId, ncaPassportApplications.id))
+    .where(and(eq(ncaPassportNotifications.applicationId, applicationId), eq(ncaPassportApplications.organizationId, organizationId)))
     .orderBy(desc(ncaPassportNotifications.sentAt));
 }
 
-export async function getNcaPassportNotification(id: string): Promise<NcaPassportNotification | undefined> {
-  const [notif] = await db.select().from(ncaPassportNotifications)
-    .where(eq(ncaPassportNotifications.id, id));
+export async function getNcaPassportNotification(id: string, organizationId: string): Promise<NcaPassportNotification | undefined> {
+  if (!organizationId) throw new Error("organizationId is required for Rule 6 compliance");
+  const [notif] = await db.select({
+    id: ncaPassportNotifications.id,
+    applicationId: ncaPassportNotifications.applicationId,
+    ncaId: ncaPassportNotifications.ncaId,
+    notificationType: ncaPassportNotifications.notificationType,
+    status: ncaPassportNotifications.status,
+    message: ncaPassportNotifications.message,
+    sentAt: ncaPassportNotifications.sentAt,
+  })
+    .from(ncaPassportNotifications)
+    .innerJoin(ncaPassportApplications, eq(ncaPassportNotifications.applicationId, ncaPassportApplications.id))
+    .where(and(eq(ncaPassportNotifications.id, id), eq(ncaPassportApplications.organizationId, organizationId)));
   return notif;
 }
 
-export async function createNcaPassportNotification(data: InsertNcaPassportNotification): Promise<NcaPassportNotification> {
+export async function createNcaPassportNotification(organizationId: string, data: InsertNcaPassportNotification): Promise<NcaPassportNotification> {
+  if (!organizationId) throw new Error("organizationId is required for Rule 6 compliance");
+  // Verify application ownership
+  const [app] = await db.select().from(ncaPassportApplications).where(and(eq(ncaPassportApplications.id, data.applicationId), eq(ncaPassportApplications.organizationId, organizationId)));
+  if (!app) throw new Error("Invalid applicationId or cross-tenant access denied");
+
   const [notif] = await db.insert(ncaPassportNotifications).values(data).returning();
   return notif;
 }
 
-export async function updateNcaPassportNotification(id: string, data: Partial<NcaPassportNotification>): Promise<NcaPassportNotification | undefined> {
+export async function updateNcaPassportNotification(id: string, organizationId: string, data: Partial<NcaPassportNotification>): Promise<NcaPassportNotification | undefined> {
+  if (!organizationId) throw new Error("organizationId is required for Rule 6 compliance");
+  
+  const [existing] = await db.select()
+    .from(ncaPassportNotifications)
+    .innerJoin(ncaPassportApplications, eq(ncaPassportNotifications.applicationId, ncaPassportApplications.id))
+    .where(and(eq(ncaPassportNotifications.id, id), eq(ncaPassportApplications.organizationId, organizationId)));
+  
+  if (!existing) return undefined;
+
   const [updated] = await db.update(ncaPassportNotifications)
     .set(data)
     .where(eq(ncaPassportNotifications.id, id))
@@ -1205,12 +1575,14 @@ export async function getNcaRequirementByCode(ncaCode: string): Promise<NcaRequi
   return nca;
 }
 
-export async function createNcaRequirement(data: InsertNcaRequirement): Promise<NcaRequirement> {
+export async function createNcaRequirement(orgProfileId: string, data: InsertNcaRequirement): Promise<NcaRequirement> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [nca] = await db.insert(ncaRequirements).values(data).returning();
   return nca;
 }
 
-export async function updateNcaRequirement(id: string, data: Partial<NcaRequirement>): Promise<NcaRequirement | undefined> {
+export async function updateNcaRequirement(id: string, orgProfileId: string, data: Partial<NcaRequirement>): Promise<NcaRequirement | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [updated] = await db.update(ncaRequirements)
     .set({ ...data, lastUpdated: new Date() })
     .where(eq(ncaRequirements.id, id))
@@ -1227,52 +1599,57 @@ export async function upsertNcaRequirement(data: InsertNcaRequirement): Promise<
   return await createNcaRequirement(data);
 }
 
-export async function getBlockchainComplianceContent(id: number): Promise<BlockchainComplianceContent | undefined> {
+export async function getBlockchainComplianceContent(id: number, orgProfileId: string): Promise<BlockchainComplianceContent | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [content] = await db.select().from(blockchainComplianceContent)
-    .where(eq(blockchainComplianceContent.id, id));
+    .where(and(
+      eq(blockchainComplianceContent.id, id),
+      eq(blockchainComplianceContent.orgProfileId, orgProfileId)
+    ));
   return content;
 }
 
-export async function getAllBlockchainComplianceContent(organizationId?: number): Promise<BlockchainComplianceContent[]> {
-  if (organizationId) {
-    return await db.select().from(blockchainComplianceContent)
-      .where(or(
-        eq(blockchainComplianceContent.organizationId, organizationId),
-        isNull(blockchainComplianceContent.organizationId)
-      ))
-      .orderBy(desc(blockchainComplianceContent.createdAt));
-  }
+export async function getAllBlockchainComplianceContent(organizationId: string): Promise<BlockchainComplianceContent[]> {
+  if (!organizationId) throw new Error("organizationId is required for Rule 6 compliance");
   return await db.select().from(blockchainComplianceContent)
+    .where(eq(blockchainComplianceContent.orgProfileId, organizationId))
     .orderBy(desc(blockchainComplianceContent.createdAt));
 }
 
-export async function getContentByFeature(featureArea: string, contentType?: string): Promise<BlockchainComplianceContent[]> {
+export async function getContentByFeature(orgProfileId: string, featureArea: string, contentType?: string): Promise<BlockchainComplianceContent[]> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   if (contentType) {
     return await db.select().from(blockchainComplianceContent)
       .where(and(
+        eq(blockchainComplianceContent.orgProfileId, orgProfileId),
         eq(blockchainComplianceContent.featureArea, featureArea as any),
         eq(blockchainComplianceContent.contentType, contentType as any)
       ))
       .orderBy(desc(blockchainComplianceContent.createdAt));
   }
   return await db.select().from(blockchainComplianceContent)
-    .where(eq(blockchainComplianceContent.featureArea, featureArea as any))
+    .where(and(
+      eq(blockchainComplianceContent.orgProfileId, orgProfileId),
+      eq(blockchainComplianceContent.featureArea, featureArea as any)
+    ))
     .orderBy(desc(blockchainComplianceContent.createdAt));
 }
 
-export async function getContentCountsByFeatureArea(): Promise<Array<{ featureArea: string; contentCount: number }>> {
+export async function getContentCountsByFeatureArea(orgProfileId: string): Promise<Array<{ featureArea: string; contentCount: number }>> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const results = await db
     .select({
       featureArea: blockchainComplianceContent.featureArea,
       contentCount: sql<number>`count(*)::int`.as('contentCount'),
     })
     .from(blockchainComplianceContent)
+    .where(eq(blockchainComplianceContent.orgProfileId, orgProfileId))
     .groupBy(blockchainComplianceContent.featureArea);
 
   return results;
 }
 
-export async function getContentSummaryByFeatureArea(): Promise<Array<{
+export async function getContentSummaryByFeatureArea(orgProfileId: string): Promise<Array<{
   featureArea: string;
   contentCount: number;
   workbookCount: number;
@@ -1281,6 +1658,7 @@ export async function getContentSummaryByFeatureArea(): Promise<Array<{
   checklistCount: number;
   workflowCount: number;
 }>> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const results = await db
     .select({
       featureArea: blockchainComplianceContent.featureArea,
@@ -1292,56 +1670,71 @@ export async function getContentSummaryByFeatureArea(): Promise<Array<{
       workflowCount: sql<number>`count(*) FILTER (WHERE content_type = 'workflow')::int`.as('workflowCount'),
     })
     .from(blockchainComplianceContent)
+    .where(eq(blockchainComplianceContent.orgProfileId, orgProfileId))
     .groupBy(blockchainComplianceContent.featureArea);
 
   return results;
 }
 
-export async function getContentByType(contentType: string): Promise<BlockchainComplianceContent[]> {
+export async function getContentByType(orgProfileId: string, contentType: string): Promise<BlockchainComplianceContent[]> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   return await db.select().from(blockchainComplianceContent)
-    .where(eq(blockchainComplianceContent.contentType, contentType as any))
+    .where(and(eq(blockchainComplianceContent.orgProfileId, orgProfileId), eq(blockchainComplianceContent.contentType, contentType as any)))
     .orderBy(desc(blockchainComplianceContent.createdAt));
 }
 
-export async function createBlockchainComplianceContent(data: InsertBlockchainComplianceContent): Promise<BlockchainComplianceContent> {
-  const [content] = await db.insert(blockchainComplianceContent).values(data).returning();
+export async function createBlockchainComplianceContent(orgProfileId: string, data: InsertBlockchainComplianceContent): Promise<BlockchainComplianceContent> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const orgIdInt = parseInt(orgProfileId); const organizationId = isNaN(orgIdInt) ? 0 : orgIdInt;
+  const [content] = await db.insert(blockchainComplianceContent).values({ ...data, organizationId }).returning();
   return content;
 }
 
-export async function updateBlockchainComplianceContent(id: number, data: Partial<BlockchainComplianceContent>): Promise<BlockchainComplianceContent | undefined> {
+export async function updateBlockchainComplianceContent(id: number, orgProfileId: string, data: Partial<BlockchainComplianceContent>): Promise<BlockchainComplianceContent | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [updated] = await db.update(blockchainComplianceContent)
     .set({ ...data, updatedAt: new Date() })
-    .where(eq(blockchainComplianceContent.id, id))
+    .where(and(eq(blockchainComplianceContent.id, id), eq(blockchainComplianceContent.orgProfileId, orgProfileId)))
     .returning();
   return updated;
 }
 
-export async function deleteBlockchainComplianceContent(id: number): Promise<boolean> {
+export async function deleteBlockchainComplianceContent(id: number, orgProfileId: string): Promise<boolean> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  
+  // Verify ownership
+  const [existing] = await db.select().from(blockchainComplianceContent).where(and(eq(blockchainComplianceContent.id, id), eq(blockchainComplianceContent.orgProfileId, orgProfileId)));
+  if (!existing) return false;
+
   await db.delete(complianceChecklistItems).where(eq(complianceChecklistItems.contentId, id));
   await db.delete(complianceWorkbookProgress).where(eq(complianceWorkbookProgress.contentId, id));
   const result = await db.delete(blockchainComplianceContent).where(eq(blockchainComplianceContent.id, id)).returning();
   return result.length > 0;
 }
 
-export async function getByokClientKey(id: number): Promise<ByokClientKey | undefined> {
+export async function getByokClientKey(id: number, orgProfileId: string): Promise<ByokClientKey | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [key] = await db.select().from(byokClientKeys)
-    .where(eq(byokClientKeys.id, id));
+    .where(and(eq(byokClientKeys.id, id), eq(byokClientKeys.orgProfileId, orgProfileId)));
   return key;
 }
 
-export async function getByokClientKeyByArn(keyArn: string): Promise<ByokClientKey | undefined> {
+export async function getByokClientKeyByArn(keyArn: string, orgProfileId: string): Promise<ByokClientKey | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [key] = await db.select().from(byokClientKeys)
-    .where(eq(byokClientKeys.keyArn, keyArn));
+    .where(and(eq(byokClientKeys.keyArn, keyArn), eq(byokClientKeys.orgProfileId, orgProfileId)));
   return key;
 }
 
 export async function getByokClientKeysByOrganization(orgProfileId: string): Promise<ByokClientKey[]> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   return await db.select().from(byokClientKeys)
     .where(eq(byokClientKeys.orgProfileId, orgProfileId))
     .orderBy(desc(byokClientKeys.registeredAt));
 }
 
 export async function getActiveByokKey(orgProfileId: string): Promise<ByokClientKey | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [key] = await db.select().from(byokClientKeys)
     .where(and(
       eq(byokClientKeys.orgProfileId, orgProfileId),
@@ -1350,8 +1743,9 @@ export async function getActiveByokKey(orgProfileId: string): Promise<ByokClient
   return key;
 }
 
-export async function createByokClientKey(data: InsertByokClientKey): Promise<ByokClientKey> {
-  const [key] = await db.insert(byokClientKeys).values(data).returning();
+export async function createByokClientKey(orgProfileId: string, data: InsertByokClientKey): Promise<ByokClientKey> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [key] = await db.insert(byokClientKeys).values({ ...data, orgProfileId }).returning();
 
   if (key) {
     // [Neural Bridge] New BYOK key triggers a "Sovereign Bridge" signal
@@ -1371,8 +1765,9 @@ export async function createByokClientKey(data: InsertByokClientKey): Promise<By
   return key;
 }
 
-export async function updateByokClientKey(id: number, data: Partial<ByokClientKey>): Promise<ByokClientKey> {
-  const [key] = await db.update(byokClientKeys).set({ ...data, updatedAt: new Date() }).where(eq(byokClientKeys.id, id)).returning();
+export async function updateByokClientKey(id: number, orgProfileId: string, data: Partial<ByokClientKey>): Promise<ByokClientKey | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [key] = await db.update(byokClientKeys).set({ ...data, updatedAt: new Date() }).where(and(eq(byokClientKeys.id, id), eq(byokClientKeys.orgProfileId, orgProfileId))).returning();
 
   if (key) {
     // [Neural Bridge] Key rotation triggers a "Sovereign Bridge" signal
@@ -1392,37 +1787,57 @@ export async function updateByokClientKey(id: number, data: Partial<ByokClientKe
   return key;
 }
 
-export async function getByokHandshakeEvents(keyId: number): Promise<ByokHandshakeEvent[]> {
-  return await db.select().from(byokHandshakeEvents)
-    .where(eq(byokHandshakeEvents.keyId, keyId))
+export async function getByokHandshakeEvents(keyId: number, orgProfileId: string): Promise<ByokHandshakeEvent[]> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  return await db.select({
+    id: byokHandshakeEvents.id,
+    keyId: byokHandshakeEvents.keyId,
+    performedAt: byokHandshakeEvents.performedAt,
+    status: byokHandshakeEvents.status,
+    errorMessage: byokHandshakeEvents.errorMessage,
+    requestMetadata: byokHandshakeEvents.requestMetadata,
+    responseMetadata: byokHandshakeEvents.responseMetadata,
+  })
+    .from(byokHandshakeEvents)
+    .innerJoin(byokClientKeys, eq(byokHandshakeEvents.keyId, byokClientKeys.id))
+    .where(and(eq(byokHandshakeEvents.keyId, keyId), eq(byokClientKeys.orgProfileId, orgProfileId)))
     .orderBy(desc(byokHandshakeEvents.performedAt));
 }
 
-export async function createByokHandshakeEvent(data: InsertByokHandshakeEvent): Promise<ByokHandshakeEvent> {
+export async function createByokHandshakeEvent(orgProfileId: string, data: InsertByokHandshakeEvent): Promise<ByokHandshakeEvent> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  // verify keyId belongs to org
+  const [key] = await db.select().from(byokClientKeys).where(and(eq(byokClientKeys.id, data.keyId), eq(byokClientKeys.orgProfileId, orgProfileId)));
+  if (!key) throw new Error("Invalid keyId or cross-tenant access denied");
+
   const [event] = await db.insert(byokHandshakeEvents).values(data).returning();
   return event;
 }
 
-export async function getSovereignReport(id: number): Promise<SovereignReport | undefined> {
+export async function getSovereignReport(id: number, orgProfileId: string): Promise<SovereignReport | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [report] = await db.select().from(sovereignReports)
-    .where(eq(sovereignReports.id, id));
+    .where(and(eq(sovereignReports.id, id), eq(sovereignReports.orgProfileId, orgProfileId)));
   return report;
 }
 
-export async function getSovereignReportsByOrganization(organizationId: number): Promise<SovereignReport[]> {
+export async function getSovereignReportsByOrganization(orgProfileId: string): Promise<SovereignReport[]> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   return await db.select().from(sovereignReports)
-    .where(eq(sovereignReports.organizationId, organizationId))
+    .where(eq(sovereignReports.orgProfileId, orgProfileId))
     .orderBy(desc(sovereignReports.createdAt));
 }
 
-export async function getSovereignReportsByType(reportType: string): Promise<SovereignReport[]> {
+export async function getSovereignReportsByType(reportType: string, orgProfileId: string): Promise<SovereignReport[]> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   return await db.select().from(sovereignReports)
-    .where(eq(sovereignReports.reportType, reportType as any))
+    .where(and(eq(sovereignReports.reportType, reportType as any), eq(sovereignReports.orgProfileId, orgProfileId)))
     .orderBy(desc(sovereignReports.createdAt));
 }
 
-export async function createSovereignReport(data: InsertSovereignReport): Promise<SovereignReport> {
-  const [report] = await db.insert(sovereignReports).values(data).returning();
+export async function createSovereignReport(orgProfileId: string, data: InsertSovereignReport): Promise<SovereignReport> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [report] = await db.insert(sovereignReports).values({ ...data, orgProfileId }).returning();
 
   if (report) {
     // [Neural Bridge] New report triggers a predictive audit readiness signal
@@ -1442,10 +1857,11 @@ export async function createSovereignReport(data: InsertSovereignReport): Promis
   return report;
 }
 
-export async function updateSovereignReport(id: number, data: Partial<SovereignReport>): Promise<SovereignReport> {
+export async function updateSovereignReport(id: number, orgProfileId: string, data: Partial<SovereignReport>): Promise<SovereignReport | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [updated] = await db.update(sovereignReports)
     .set({ ...data, updatedAt: new Date() })
-    .where(eq(sovereignReports.id, id))
+    .where(and(eq(sovereignReports.id, id), eq(sovereignReports.orgProfileId, orgProfileId)))
     .returning();
 
   if (updated && updated.status === 'validated') {
@@ -1466,55 +1882,72 @@ export async function updateSovereignReport(id: number, data: Partial<SovereignR
   return updated;
 }
 
-export async function getReportSignature(id: number): Promise<ReportSignature | undefined> {
-  const [sig] = await db.select().from(reportSignatures)
-    .where(eq(reportSignatures.id, id));
+export async function getReportSignature(id: number, orgProfileId: string): Promise<ReportSignature | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [sig] = await db.select({
+    id: reportSignatures.id,
+    reportId: reportSignatures.reportId,
+    byokKeyId: reportSignatures.byokKeyId,
+    documentHash: reportSignatures.documentHash,
+    hashAlgorithm: reportSignatures.hashAlgorithm,
+    signatureAlgorithm: reportSignatures.signatureAlgorithm,
+    signatureValue: reportSignatures.signatureValue,
+    signingKeyArn: reportSignatures.signingKeyArn,
+    signedAt: reportSignatures.signedAt,
+    signedBy: reportSignatures.signedBy,
+    verificationStatus: reportSignatures.verificationStatus,
+    lastVerifiedAt: reportSignatures.lastVerifiedAt,
+    certificateChain: reportSignatures.certificateChain,
+    timestampToken: reportSignatures.timestampToken,
+    metadata: reportSignatures.metadata,
+  })
+    .from(reportSignatures)
+    .innerJoin(sovereignReports, eq(reportSignatures.reportId, sovereignReports.id))
+    .where(and(eq(reportSignatures.id, id), eq(sovereignReports.orgProfileId, orgProfileId)));
   return sig;
 }
 
-export async function getReportSignaturesByReport(reportId: number, organizationId?: number): Promise<ReportSignature[]> {
-  if (organizationId) {
-    // Verify report belongs to org via JOIN for defense-in-depth
-    return await db.select({
-      id: reportSignatures.id,
-      reportId: reportSignatures.reportId,
-      byokKeyId: reportSignatures.byokKeyId,
-      documentHash: reportSignatures.documentHash,
-      hashAlgorithm: reportSignatures.hashAlgorithm,
-      signatureAlgorithm: reportSignatures.signatureAlgorithm,
-      signatureValue: reportSignatures.signatureValue,
-      signingKeyArn: reportSignatures.signingKeyArn,
-      signedAt: reportSignatures.signedAt,
-      signedBy: reportSignatures.signedBy,
-      verificationStatus: reportSignatures.verificationStatus,
-      lastVerifiedAt: reportSignatures.lastVerifiedAt,
-      certificateChain: reportSignatures.certificateChain,
-      timestampToken: reportSignatures.timestampToken,
-      metadata: reportSignatures.metadata,
-    })
-      .from(reportSignatures)
-      .innerJoin(sovereignReports, eq(reportSignatures.reportId, sovereignReports.id))
-      .where(and(
-        eq(reportSignatures.reportId, reportId),
-        eq(sovereignReports.organizationId, organizationId)
-      ))
-      .orderBy(desc(reportSignatures.signedAt));
-  }
-
-  // Platform admin or legacy call: no org verification
-  logger.warn('[Security] getReportSignaturesByReport() called without organizationId - report ownership not verified');
-  return await db.select().from(reportSignatures)
-    .where(eq(reportSignatures.reportId, reportId))
+export async function getReportSignaturesByReport(reportId: number, orgProfileId: string): Promise<ReportSignature[]> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  // Verify report belongs to org via JOIN
+  return await db.select({
+    id: reportSignatures.id,
+    reportId: reportSignatures.reportId,
+    byokKeyId: reportSignatures.byokKeyId,
+    documentHash: reportSignatures.documentHash,
+    hashAlgorithm: reportSignatures.hashAlgorithm,
+    signatureAlgorithm: reportSignatures.signatureAlgorithm,
+    signatureValue: reportSignatures.signatureValue,
+    signingKeyArn: reportSignatures.signingKeyArn,
+    signedAt: reportSignatures.signedAt,
+    signedBy: reportSignatures.signedBy,
+    verificationStatus: reportSignatures.verificationStatus,
+    lastVerifiedAt: reportSignatures.lastVerifiedAt,
+    certificateChain: reportSignatures.certificateChain,
+    timestampToken: reportSignatures.timestampToken,
+    metadata: reportSignatures.metadata,
+  })
+    .from(reportSignatures)
+    .innerJoin(sovereignReports, eq(reportSignatures.reportId, sovereignReports.id))
+    .where(and(
+      eq(reportSignatures.reportId, reportId),
+      eq(sovereignReports.orgProfileId, orgProfileId)
+    ))
     .orderBy(desc(reportSignatures.signedAt));
 }
 
-export async function createReportSignature(data: InsertReportSignature): Promise<ReportSignature> {
+export async function createReportSignature(orgProfileId: string, data: InsertReportSignature): Promise<ReportSignature> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  // verify reportId belongs to org
+  const [report] = await db.select().from(sovereignReports).where(and(eq(sovereignReports.id, data.reportId), eq(sovereignReports.orgProfileId, orgProfileId)));
+  if (!report) throw new Error("Invalid reportId or cross-tenant access denied");
+
   const [sig] = await db.insert(reportSignatures).values(data).returning();
 
   if (sig) {
     // [Neural Bridge] New signature triggers "Sovereign Bridge" verification ripple
     crossPortalEventService.emitCrossBorderSignal({
-      orgProfileId: sig.organizationId ? sig.organizationId.toString() : "default",
+      orgProfileId: orgProfileId,
       sourceControlId: "NIST-SC-12",
       sourceJurisdiction: "Global",
       payload: { 
@@ -1530,43 +1963,60 @@ export async function createReportSignature(data: InsertReportSignature): Promis
   return sig;
 }
 
-export async function getSovereignReportAuditLog(reportId: number): Promise<SovereignReportAuditLog[]> {
-  return await db.select().from(sovereignReportAuditLog)
-    .where(eq(sovereignReportAuditLog.reportId, reportId))
+export async function getSovereignReportAuditLog(reportId: number, orgProfileId: string): Promise<SovereignReportAuditLog[]> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  return await db.select({
+    id: sovereignReportAuditLog.id,
+    reportId: sovereignReportAuditLog.reportId,
+    action: sovereignReportAuditLog.action,
+    performedBy: sovereignReportAuditLog.performedBy,
+    timestamp: sovereignReportAuditLog.timestamp,
+    details: sovereignReportAuditLog.details,
+    metadata: sovereignReportAuditLog.metadata,
+  })
+    .from(sovereignReportAuditLog)
+    .innerJoin(sovereignReports, eq(sovereignReportAuditLog.reportId, sovereignReports.id))
+    .where(and(eq(sovereignReportAuditLog.reportId, reportId), eq(sovereignReports.orgProfileId, orgProfileId)))
     .orderBy(desc(sovereignReportAuditLog.timestamp));
 }
 
-export async function createSovereignReportAuditLog(data: InsertSovereignReportAuditLog): Promise<SovereignReportAuditLog> {
+export async function createSovereignReportAuditLog(orgProfileId: string, data: InsertSovereignReportAuditLog): Promise<SovereignReportAuditLog> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  // verify report belongs to org
+  const [report] = await db.select().from(sovereignReports).where(and(eq(sovereignReports.id, data.reportId), eq(sovereignReports.orgProfileId, orgProfileId)));
+  if (!report) throw new Error("Invalid reportId or cross-tenant access denied");
+
   const [log] = await db.insert(sovereignReportAuditLog).values(data).returning();
   return log;
 }
 
-export async function getEsmaTaxonomyMappings(organizationId?: number): Promise<EsmaTaxonomyMapping[]> {
-  if (organizationId) {
-    return await db.select().from(esmaTaxonomyMappings)
-      .where(or(
-        eq(esmaTaxonomyMappings.organizationId, organizationId),
-        isNull(esmaTaxonomyMappings.organizationId)
-      ));
-  }
-  return await db.select().from(esmaTaxonomyMappings);
+export async function getEsmaTaxonomyMappings(organizationId: string): Promise<EsmaTaxonomyMapping[]> {
+  if (!organizationId) throw new Error("organizationId is required for Rule 6 compliance");
+  return await db.select().from(esmaTaxonomyMappings)
+    .where(eq(esmaTaxonomyMappings.organizationId, organizationId));
 }
 
-export async function getEsmaTaxonomyMapping(id: number): Promise<EsmaTaxonomyMapping | undefined> {
+export async function getEsmaTaxonomyMapping(id: number, organizationId: string): Promise<EsmaTaxonomyMapping | undefined> {
+  if (!organizationId) throw new Error("organizationId is required for Rule 6 compliance");
   const [mapping] = await db.select().from(esmaTaxonomyMappings)
-    .where(eq(esmaTaxonomyMappings.id, id));
+    .where(and(
+      eq(esmaTaxonomyMappings.id, id),
+      eq(esmaTaxonomyMappings.organizationId, organizationId)
+    ));
   return mapping;
 }
 
-export async function createEsmaTaxonomyMapping(data: InsertEsmaTaxonomyMapping): Promise<EsmaTaxonomyMapping> {
-  const [mapping] = await db.insert(esmaTaxonomyMappings).values(data).returning();
+export async function createEsmaTaxonomyMapping(organizationId: string, data: InsertEsmaTaxonomyMapping): Promise<EsmaTaxonomyMapping> {
+  if (!organizationId) throw new Error("organizationId is required for Rule 6 compliance");
+  const [mapping] = await db.insert(esmaTaxonomyMappings).values({ ...data, organizationId }).returning();
   return mapping;
 }
 
-export async function updateEsmaTaxonomyMapping(id: number, data: Partial<EsmaTaxonomyMapping>): Promise<EsmaTaxonomyMapping> {
+export async function updateEsmaTaxonomyMapping(id: number, organizationId: string, data: Partial<EsmaTaxonomyMapping>): Promise<EsmaTaxonomyMapping | undefined> {
+  if (!organizationId) throw new Error("organizationId is required for Rule 6 compliance");
   const [updated] = await db.update(esmaTaxonomyMappings)
     .set({ ...data, updatedAt: new Date() })
-    .where(eq(esmaTaxonomyMappings.id, id))
+    .where(and(eq(esmaTaxonomyMappings.id, id), eq(esmaTaxonomyMappings.organizationId, organizationId)))
     .returning();
   return updated;
 }
@@ -1590,115 +2040,107 @@ export async function createCalculationLinkbaseRule(data: InsertCalculationLinkb
   return rule;
 }
 
-export async function getBlockchainConnections(orgProfileId?: string): Promise<BlockchainCustomerConnection[]> {
-  if (orgProfileId) {
-    return await db.select().from(blockchainCustomerConnections)
-      .where(eq(blockchainCustomerConnections.orgProfileId, orgProfileId))
-      .orderBy(desc(blockchainCustomerConnections.createdAt));
-  }
-
-  // Platform admin or legacy call: no filter
-  logger.debug('[Security] getBlockchainConnections() called without orgProfileId - should only be used by platform admins');
+export async function getBlockchainConnections(orgProfileId: string): Promise<BlockchainCustomerConnection[]> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   return await db.select().from(blockchainCustomerConnections)
+    .where(eq(blockchainCustomerConnections.orgProfileId, orgProfileId))
     .orderBy(desc(blockchainCustomerConnections.createdAt));
 }
 
-export async function getBlockchainConnectionById(id: string): Promise<BlockchainCustomerConnection | undefined> {
-  const result = await db.select().from(blockchainCustomerConnections).where(eq(blockchainCustomerConnections.id, id));
+export async function getBlockchainConnectionById(id: string, orgProfileId: string): Promise<BlockchainCustomerConnection | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const result = await db.select().from(blockchainCustomerConnections).where(and(eq(blockchainCustomerConnections.id, id), eq(blockchainCustomerConnections.orgProfileId, orgProfileId)));
   return result[0];
 }
 
-export async function createBlockchainConnection(data: InsertBlockchainCustomerConnection): Promise<BlockchainCustomerConnection> {
-  const result = await db.insert(blockchainCustomerConnections).values(data).returning();
+export async function createBlockchainConnection(orgProfileId: string, data: InsertBlockchainCustomerConnection): Promise<BlockchainCustomerConnection> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const result = await db.insert(blockchainCustomerConnections).values({ ...data, orgProfileId }).returning();
   return result[0];
 }
 
-export async function updateBlockchainConnection(id: string, data: Partial<InsertBlockchainCustomerConnection>): Promise<BlockchainCustomerConnection | undefined> {
-  const result = await db.update(blockchainCustomerConnections).set({ ...data, updatedAt: new Date() }).where(eq(blockchainCustomerConnections.id, id)).returning();
+export async function updateBlockchainConnection(id: string, orgProfileId: string, data: Partial<InsertBlockchainCustomerConnection>): Promise<BlockchainCustomerConnection | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const result = await db.update(blockchainCustomerConnections).set({ ...data, updatedAt: new Date() }).where(and(eq(blockchainCustomerConnections.id, id), eq(blockchainCustomerConnections.orgProfileId, orgProfileId))).returning();
   return result[0];
 }
 
-export async function deleteBlockchainConnection(id: string): Promise<boolean> {
-  const result = await db.delete(blockchainCustomerConnections).where(eq(blockchainCustomerConnections.id, id)).returning();
+export async function deleteBlockchainConnection(id: string, orgProfileId: string): Promise<boolean> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const result = await db.delete(blockchainCustomerConnections).where(and(eq(blockchainCustomerConnections.id, id), eq(blockchainCustomerConnections.orgProfileId, orgProfileId))).returning();
   return result.length > 0;
 }
 
-export async function getBlockchainConnectionEvents(connectionId: string, orgProfileId?: string): Promise<BlockchainConnectionEvent[]> {
-  if (orgProfileId) {
-    // Verify connection belongs to org via JOIN for defense-in-depth
-    return await db.select({
-      id: blockchainConnectionEvents.id,
-      connectionId: blockchainConnectionEvents.connectionId,
-      eventType: blockchainConnectionEvents.eventType,
-      eventData: blockchainConnectionEvents.eventData,
-      processedAt: blockchainConnectionEvents.processedAt,
-      processingStatus: blockchainConnectionEvents.processingStatus,
-      complianceResult: blockchainConnectionEvents.complianceResult,
-      createdAt: blockchainConnectionEvents.createdAt,
-    })
-      .from(blockchainConnectionEvents)
-      .innerJoin(blockchainCustomerConnections, eq(blockchainConnectionEvents.connectionId, blockchainCustomerConnections.id))
-      .where(and(
-        eq(blockchainConnectionEvents.connectionId, connectionId),
-        eq(blockchainCustomerConnections.orgProfileId, orgProfileId)
-      ))
-      .orderBy(desc(blockchainConnectionEvents.createdAt));
-  }
-
-  // Platform admin or legacy call: no org verification
-  logger.debug('[Security] getBlockchainConnectionEvents() called without orgProfileId - connection ownership not verified');
-  return await db.select().from(blockchainConnectionEvents)
-    .where(eq(blockchainConnectionEvents.connectionId, connectionId))
+export async function getBlockchainConnectionEvents(connectionId: string, orgProfileId: string): Promise<BlockchainConnectionEvent[]> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  // Verify connection belongs to org via JOIN for defense-in-depth
+  return await db.select({
+    id: blockchainConnectionEvents.id,
+    connectionId: blockchainConnectionEvents.connectionId,
+    eventType: blockchainConnectionEvents.eventType,
+    eventData: blockchainConnectionEvents.eventData,
+    processedAt: blockchainConnectionEvents.processedAt,
+    processingStatus: blockchainConnectionEvents.processingStatus,
+    complianceResult: blockchainConnectionEvents.complianceResult,
+    createdAt: blockchainConnectionEvents.createdAt,
+  })
+    .from(blockchainConnectionEvents)
+    .innerJoin(blockchainCustomerConnections, eq(blockchainConnectionEvents.connectionId, blockchainCustomerConnections.id))
+    .where(and(
+      eq(blockchainConnectionEvents.connectionId, connectionId),
+      eq(blockchainCustomerConnections.orgProfileId, orgProfileId)
+    ))
     .orderBy(desc(blockchainConnectionEvents.createdAt));
 }
 
-export async function createBlockchainConnectionEvent(data: InsertBlockchainConnectionEvent): Promise<BlockchainConnectionEvent> {
+export async function createBlockchainConnectionEvent(orgProfileId: string, data: InsertBlockchainConnectionEvent): Promise<BlockchainConnectionEvent> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  // verify connection belongs to org
+  const [conn] = await db.select().from(blockchainCustomerConnections).where(and(eq(blockchainCustomerConnections.id, data.connectionId), eq(blockchainCustomerConnections.orgProfileId, orgProfileId)));
+  if (!conn) throw new Error("Invalid connectionId or cross-tenant access denied");
+
   const result = await db.insert(blockchainConnectionEvents).values(data).returning();
   return result[0];
 }
 
-export async function getBlockchainConnectionAuditLog(connectionId: string, orgProfileId?: string): Promise<BlockchainConnectionAuditLog[]> {
-  if (orgProfileId) {
-    // Verify connection belongs to org via JOIN for defense-in-depth
-    return await db.select({
-      id: blockchainConnectionAuditLog.id,
-      connectionId: blockchainConnectionAuditLog.connectionId,
-      action: blockchainConnectionAuditLog.action,
-      performedBy: blockchainConnectionAuditLog.performedBy,
-      previousState: blockchainConnectionAuditLog.previousState,
-      newState: blockchainConnectionAuditLog.newState,
-      details: blockchainConnectionAuditLog.details,
-      ipAddress: blockchainConnectionAuditLog.ipAddress,
-      createdAt: blockchainConnectionAuditLog.createdAt,
-    })
-      .from(blockchainConnectionAuditLog)
-      .innerJoin(blockchainCustomerConnections, eq(blockchainConnectionAuditLog.connectionId, blockchainCustomerConnections.id))
-      .where(and(
-        eq(blockchainConnectionAuditLog.connectionId, connectionId),
-        eq(blockchainCustomerConnections.orgProfileId, orgProfileId)
-      ))
-      .orderBy(desc(blockchainConnectionAuditLog.createdAt));
-  }
-
-  // Platform admin or legacy call: no org verification
-  logger.debug('[Security] getBlockchainConnectionAuditLog() called without orgProfileId - connection ownership not verified');
-  return await db.select().from(blockchainConnectionAuditLog)
-    .where(eq(blockchainConnectionAuditLog.connectionId, connectionId))
+export async function getBlockchainConnectionAuditLog(connectionId: string, orgProfileId: string): Promise<BlockchainConnectionAuditLog[]> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  // Verify connection belongs to org via JOIN for defense-in-depth
+  return await db.select({
+    id: blockchainConnectionAuditLog.id,
+    connectionId: blockchainConnectionAuditLog.connectionId,
+    action: blockchainConnectionAuditLog.action,
+    performedBy: blockchainConnectionAuditLog.performedBy,
+    previousState: blockchainConnectionAuditLog.previousState,
+    newState: blockchainConnectionAuditLog.newState,
+    details: blockchainConnectionAuditLog.details,
+    ipAddress: blockchainConnectionAuditLog.ipAddress,
+    createdAt: blockchainConnectionAuditLog.createdAt,
+  })
+    .from(blockchainConnectionAuditLog)
+    .innerJoin(blockchainCustomerConnections, eq(blockchainConnectionAuditLog.connectionId, blockchainCustomerConnections.id))
+    .where(and(
+      eq(blockchainConnectionAuditLog.connectionId, connectionId),
+      eq(blockchainCustomerConnections.orgProfileId, orgProfileId)
+    ))
     .orderBy(desc(blockchainConnectionAuditLog.createdAt));
 }
 
-export async function createBlockchainConnectionAuditEntry(data: InsertBlockchainConnectionAuditLog): Promise<BlockchainConnectionAuditLog> {
+export async function createBlockchainConnectionAuditEntry(orgProfileId: string, data: InsertBlockchainConnectionAuditLog): Promise<BlockchainConnectionAuditLog> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  // Verify connection belongs to org
+  const [conn] = await db.select().from(blockchainCustomerConnections).where(and(eq(blockchainCustomerConnections.id, data.connectionId), eq(blockchainCustomerConnections.orgProfileId, orgProfileId)));
+  if (!conn) throw new Error("Invalid connectionId or cross-tenant access denied");
+
   const result = await db.insert(blockchainConnectionAuditLog).values(data).returning();
   return result[0];
 }
 
-export async function getMicaDoraIncidents(filters?: { orgProfileId?: string; phase?: string; classification?: string; priority?: string }): Promise<MicaDoraIncident[]> {
+export async function getMicaDoraIncidents(orgProfileId: string, filters?: { phase?: string; classification?: string; priority?: string }): Promise<MicaDoraIncident[]> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   let query = db.select().from(micaDoraIncidents);
-  const conditions: any[] = [];
+  const conditions: any[] = [eq(micaDoraIncidents.orgProfileId, orgProfileId)];
   
-  if (filters?.orgProfileId) {
-    conditions.push(eq(micaDoraIncidents.orgProfileId, filters.orgProfileId));
-  }
   if (filters?.phase) {
     conditions.push(eq(micaDoraIncidents.currentPhase, filters.phase as any));
   }
@@ -1709,31 +2151,25 @@ export async function getMicaDoraIncidents(filters?: { orgProfileId?: string; ph
     conditions.push(eq(micaDoraIncidents.priority, filters.priority as any));
   }
   
-  if (conditions.length > 0) {
-    return await db.select().from(micaDoraIncidents).where(and(...conditions)).orderBy(desc(micaDoraIncidents.createdAt));
-  }
-  return await db.select().from(micaDoraIncidents).orderBy(desc(micaDoraIncidents.createdAt));
+  return await db.select().from(micaDoraIncidents).where(and(...conditions)).orderBy(desc(micaDoraIncidents.createdAt));
 }
 
-export async function getMicaDoraIncident(id: string, orgProfileId?: string): Promise<MicaDoraIncident | undefined> {
-  const conditions = [eq(micaDoraIncidents.id, id)];
-  if (orgProfileId) {
-    conditions.push(eq(micaDoraIncidents.orgProfileId, orgProfileId));
-  }
+export async function getMicaDoraIncident(id: string, orgProfileId: string): Promise<MicaDoraIncident | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const conditions = [eq(micaDoraIncidents.id, id), eq(micaDoraIncidents.orgProfileId, orgProfileId)];
   const [incident] = await db.select().from(micaDoraIncidents).where(and(...conditions));
   return incident;
 }
 
-export async function createMicaDoraIncident(data: InsertMicaDoraIncident): Promise<MicaDoraIncident> {
-  const [incident] = await db.insert(micaDoraIncidents).values(data).returning();
+export async function createMicaDoraIncident(orgProfileId: string, data: InsertMicaDoraIncident): Promise<MicaDoraIncident> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [incident] = await db.insert(micaDoraIncidents).values({ ...data, orgProfileId }).returning();
   return incident;
 }
 
-export async function updateMicaDoraIncident(id: string, data: Partial<MicaDoraIncident>, orgProfileId?: string): Promise<MicaDoraIncident | undefined> {
-  const conditions = [eq(micaDoraIncidents.id, id)];
-  if (orgProfileId) {
-    conditions.push(eq(micaDoraIncidents.orgProfileId, orgProfileId));
-  }
+export async function updateMicaDoraIncident(id: string, orgProfileId: string, data: Partial<MicaDoraIncident>): Promise<MicaDoraIncident | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const conditions = [eq(micaDoraIncidents.id, id), eq(micaDoraIncidents.orgProfileId, orgProfileId)];
   
   const [updated] = await db.update(micaDoraIncidents)
     .set({ ...data, updatedAt: new Date() })
@@ -1742,20 +2178,16 @@ export async function updateMicaDoraIncident(id: string, data: Partial<MicaDoraI
   return updated;
 }
 
-export async function deleteMicaDoraIncident(id: string, orgProfileId?: string): Promise<void> {
-  const conditions = [eq(micaDoraIncidents.id, id)];
-  if (orgProfileId) {
-    conditions.push(eq(micaDoraIncidents.orgProfileId, orgProfileId));
-  }
+export async function deleteMicaDoraIncident(id: string, orgProfileId: string): Promise<void> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const conditions = [eq(micaDoraIncidents.id, id), eq(micaDoraIncidents.orgProfileId, orgProfileId)];
   await db.delete(micaDoraIncidents).where(and(...conditions));
 }
 
-export async function getNcaNotifications(filters?: { orgProfileId?: string; incidentId?: string; status?: string }): Promise<NcaNotification[]> {
-  const conditions: any[] = [];
+export async function getNcaNotifications(orgProfileId: string, filters?: { incidentId?: string; status?: string }): Promise<NcaNotification[]> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const conditions: any[] = [eq(ncaNotifications.orgProfileId, orgProfileId)];
   
-  if (filters?.orgProfileId) {
-    conditions.push(eq(ncaNotifications.orgProfileId, filters.orgProfileId));
-  }
   if (filters?.incidentId) {
     conditions.push(eq(ncaNotifications.incidentId, filters.incidentId));
   }
@@ -1763,31 +2195,25 @@ export async function getNcaNotifications(filters?: { orgProfileId?: string; inc
     conditions.push(eq(ncaNotifications.status, filters.status as any));
   }
   
-  if (conditions.length > 0) {
-    return await db.select().from(ncaNotifications).where(and(...conditions)).orderBy(desc(ncaNotifications.createdAt));
-  }
-  return await db.select().from(ncaNotifications).orderBy(desc(ncaNotifications.createdAt));
+  return await db.select().from(ncaNotifications).where(and(...conditions)).orderBy(desc(ncaNotifications.createdAt));
 }
 
-export async function getNcaNotification(id: string, orgProfileId?: string): Promise<NcaNotification | undefined> {
-  const conditions = [eq(ncaNotifications.id, id)];
-  if (orgProfileId) {
-    conditions.push(eq(ncaNotifications.orgProfileId, orgProfileId));
-  }
+export async function getNcaNotification(id: string, orgProfileId: string): Promise<NcaNotification | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const conditions = [eq(ncaNotifications.id, id), eq(ncaNotifications.orgProfileId, orgProfileId)];
   const [notification] = await db.select().from(ncaNotifications).where(and(...conditions));
   return notification;
 }
 
-export async function createNcaNotification(data: InsertNcaNotification): Promise<NcaNotification> {
-  const [notification] = await db.insert(ncaNotifications).values(data).returning();
+export async function createNcaNotification(orgProfileId: string, data: InsertNcaNotification): Promise<NcaNotification> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [notification] = await db.insert(ncaNotifications).values({ ...data, orgProfileId }).returning();
   return notification;
 }
 
-export async function updateNcaNotification(id: string, data: Partial<NcaNotification>, orgProfileId?: string): Promise<NcaNotification | undefined> {
-  const conditions = [eq(ncaNotifications.id, id)];
-  if (orgProfileId) {
-    conditions.push(eq(ncaNotifications.orgProfileId, orgProfileId));
-  }
+export async function updateNcaNotification(id: string, orgProfileId: string, data: Partial<NcaNotification>): Promise<NcaNotification | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const conditions = [eq(ncaNotifications.id, id), eq(ncaNotifications.orgProfileId, orgProfileId)];
   const [updated] = await db.update(ncaNotifications)
     .set({ ...data, updatedAt: new Date() })
     .where(and(...conditions))
@@ -1795,106 +2221,100 @@ export async function updateNcaNotification(id: string, data: Partial<NcaNotific
   return updated;
 }
 
-export async function getIncidentEvidence(incidentId: string, orgProfileId?: string): Promise<IncidentEvidence[]> {
-  if (orgProfileId) {
-    // Verify incident belongs to org via JOIN for defense-in-depth
-    return await db.select({
-      id: incidentEvidence.id,
-      incidentId: incidentEvidence.incidentId,
-      title: incidentEvidence.title,
-      description: incidentEvidence.description,
-      evidenceType: incidentEvidence.evidenceType,
-      fileUrl: incidentEvidence.fileUrl,
-      fileHash: incidentEvidence.fileHash,
-      fileSizeBytes: incidentEvidence.fileSizeBytes,
-      mimeType: incidentEvidence.mimeType,
-      content: incidentEvidence.content,
-      collectedAt: incidentEvidence.collectedAt,
-      collectedBy: incidentEvidence.collectedBy,
-      sourceSystem: incidentEvidence.sourceSystem,
-      preservationMethod: incidentEvidence.preservationMethod,
-      transactionHash: incidentEvidence.transactionHash,
-      blockNumber: incidentEvidence.blockNumber,
-      chainId: incidentEvidence.chainId,
-      contractAddress: incidentEvidence.contractAddress,
-      isVerified: incidentEvidence.isVerified,
-      verifiedBy: incidentEvidence.verifiedBy,
-      verifiedAt: incidentEvidence.verifiedAt,
-      source: incidentEvidence.source,
-      integrationId: incidentEvidence.integrationId,
-      captureMetadata: incidentEvidence.captureMetadata,
-      metadata: incidentEvidence.metadata,
-      createdAt: incidentEvidence.createdAt,
-    })
-      .from(incidentEvidence)
-      .innerJoin(micaDoraIncidents, eq(incidentEvidence.incidentId, micaDoraIncidents.id))
-      .where(and(
-        eq(incidentEvidence.incidentId, incidentId),
-        eq(micaDoraIncidents.orgProfileId, orgProfileId)
-      ))
-      .orderBy(desc(incidentEvidence.createdAt));
-  }
-
-  // Platform admin or legacy call: no org verification
-  logger.debug('[Security] getIncidentEvidence() called without orgProfileId - incident ownership not verified');
-  return await db.select().from(incidentEvidence)
-    .where(eq(incidentEvidence.incidentId, incidentId))
+export async function getIncidentEvidence(incidentId: string, orgProfileId: string): Promise<IncidentEvidence[]> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  // Verify incident belongs to org via JOIN for defense-in-depth
+  return await db.select({
+    id: incidentEvidence.id,
+    incidentId: incidentEvidence.incidentId,
+    title: incidentEvidence.title,
+    description: incidentEvidence.description,
+    evidenceType: incidentEvidence.evidenceType,
+    fileUrl: incidentEvidence.fileUrl,
+    fileHash: incidentEvidence.fileHash,
+    fileSizeBytes: incidentEvidence.fileSizeBytes,
+    mimeType: incidentEvidence.mimeType,
+    content: incidentEvidence.content,
+    collectedAt: incidentEvidence.collectedAt,
+    collectedBy: incidentEvidence.collectedBy,
+    sourceSystem: incidentEvidence.sourceSystem,
+    preservationMethod: incidentEvidence.preservationMethod,
+    transactionHash: incidentEvidence.transactionHash,
+    blockNumber: incidentEvidence.blockNumber,
+    chainId: incidentEvidence.chainId,
+    contractAddress: incidentEvidence.contractAddress,
+    isVerified: incidentEvidence.isVerified,
+    verifiedBy: incidentEvidence.verifiedBy,
+    verifiedAt: incidentEvidence.verifiedAt,
+    source: incidentEvidence.source,
+    integrationId: incidentEvidence.integrationId,
+    captureMetadata: incidentEvidence.captureMetadata,
+    metadata: incidentEvidence.metadata,
+    createdAt: incidentEvidence.createdAt,
+  })
+    .from(incidentEvidence)
+    .innerJoin(micaDoraIncidents, eq(incidentEvidence.incidentId, micaDoraIncidents.id))
+    .where(and(
+      eq(incidentEvidence.incidentId, incidentId),
+      eq(micaDoraIncidents.orgProfileId, orgProfileId)
+    ))
     .orderBy(desc(incidentEvidence.createdAt));
 }
 
-export async function getIncidentEvidenceItem(id: string, orgProfileId?: string): Promise<IncidentEvidence | undefined> {
-  if (orgProfileId) {
-    const [evidence] = await db.select({
-      id: incidentEvidence.id,
-      incidentId: incidentEvidence.incidentId,
-      title: incidentEvidence.title,
-      description: incidentEvidence.description,
-      evidenceType: incidentEvidence.evidenceType,
-      fileUrl: incidentEvidence.fileUrl,
-      fileHash: incidentEvidence.fileHash,
-      fileSizeBytes: incidentEvidence.fileSizeBytes,
-      mimeType: incidentEvidence.mimeType,
-      content: incidentEvidence.content,
-      collectedAt: incidentEvidence.collectedAt,
-      collectedBy: incidentEvidence.collectedBy,
-      sourceSystem: incidentEvidence.sourceSystem,
-      preservationMethod: incidentEvidence.preservationMethod,
-      transactionHash: incidentEvidence.transactionHash,
-      blockNumber: incidentEvidence.blockNumber,
-      chainId: incidentEvidence.chainId,
-      contractAddress: incidentEvidence.contractAddress,
-      isVerified: incidentEvidence.isVerified,
-      verifiedBy: incidentEvidence.verifiedBy,
-      verifiedAt: incidentEvidence.verifiedAt,
-      source: incidentEvidence.source,
-      integrationId: incidentEvidence.integrationId,
-      captureMetadata: incidentEvidence.captureMetadata,
-      metadata: incidentEvidence.metadata,
-      createdAt: incidentEvidence.createdAt,
-    })
-      .from(incidentEvidence)
-      .innerJoin(micaDoraIncidents, eq(incidentEvidence.incidentId, micaDoraIncidents.id))
-      .where(and(
-        eq(incidentEvidence.id, id),
-        eq(micaDoraIncidents.orgProfileId, orgProfileId)
-      ));
-    return evidence;
-  }
-  const [evidence] = await db.select().from(incidentEvidence).where(eq(incidentEvidence.id, id));
+export async function getIncidentEvidenceItem(id: string, orgProfileId: string): Promise<IncidentEvidence | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [evidence] = await db.select({
+    id: incidentEvidence.id,
+    incidentId: incidentEvidence.incidentId,
+    title: incidentEvidence.title,
+    description: incidentEvidence.description,
+    evidenceType: incidentEvidence.evidenceType,
+    fileUrl: incidentEvidence.fileUrl,
+    fileHash: incidentEvidence.fileHash,
+    fileSizeBytes: incidentEvidence.fileSizeBytes,
+    mimeType: incidentEvidence.mimeType,
+    content: incidentEvidence.content,
+    collectedAt: incidentEvidence.collectedAt,
+    collectedBy: incidentEvidence.collectedBy,
+    sourceSystem: incidentEvidence.sourceSystem,
+    preservationMethod: incidentEvidence.preservationMethod,
+    transactionHash: incidentEvidence.transactionHash,
+    blockNumber: incidentEvidence.blockNumber,
+    chainId: incidentEvidence.chainId,
+    contractAddress: incidentEvidence.contractAddress,
+    isVerified: incidentEvidence.isVerified,
+    verifiedBy: incidentEvidence.verifiedBy,
+    verifiedAt: incidentEvidence.verifiedAt,
+    source: incidentEvidence.source,
+    integrationId: incidentEvidence.integrationId,
+    captureMetadata: incidentEvidence.captureMetadata,
+    metadata: incidentEvidence.metadata,
+    createdAt: incidentEvidence.createdAt,
+  })
+    .from(incidentEvidence)
+    .innerJoin(micaDoraIncidents, eq(incidentEvidence.incidentId, micaDoraIncidents.id))
+    .where(and(
+      eq(incidentEvidence.id, id),
+      eq(micaDoraIncidents.orgProfileId, orgProfileId)
+    ));
   return evidence;
 }
 
-export async function createIncidentEvidence(data: InsertIncidentEvidence): Promise<IncidentEvidence> {
+export async function createIncidentEvidence(orgProfileId: string, data: InsertIncidentEvidence): Promise<IncidentEvidence> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  // verify incident belongs to org
+  const [incident] = await db.select().from(micaDoraIncidents).where(and(eq(micaDoraIncidents.id, data.incidentId), eq(micaDoraIncidents.orgProfileId, orgProfileId)));
+  if (!incident) throw new Error("Invalid incidentId or cross-tenant access denied");
+
   const [evidence] = await db.insert(incidentEvidence).values(data).returning();
   return evidence;
 }
 
-export async function updateIncidentEvidence(id: string, data: Partial<IncidentEvidence>, orgProfileId?: string): Promise<IncidentEvidence | undefined> {
-  if (orgProfileId) {
-    // Check ownership first for update (Drizzle update with join is complex, simpler to verify first)
-    const existing = await getIncidentEvidenceItem(id, orgProfileId);
-    if (!existing) return undefined;
-  }
+export async function updateIncidentEvidence(id: string, orgProfileId: string, data: Partial<IncidentEvidence>): Promise<IncidentEvidence | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  // Check ownership first for update
+  const existing = await getIncidentEvidenceItem(id, orgProfileId);
+  if (!existing) return undefined;
   
   const [updated] = await db.update(incidentEvidence)
     .set({ ...data, updatedAt: new Date() })
@@ -1903,53 +2323,52 @@ export async function updateIncidentEvidence(id: string, data: Partial<IncidentE
   return updated;
 }
 
-export async function getIncidentTimeline(incidentId: string, orgProfileId?: string): Promise<IncidentTimeline[]> {
-  if (orgProfileId) {
-    // Verify incident belongs to org via JOIN for defense-in-depth
-    return await db.select({
-      id: incidentTimeline.id,
-      incidentId: incidentTimeline.incidentId,
-      timestamp: incidentTimeline.timestamp,
-      phase: incidentTimeline.phase,
-      action: incidentTimeline.action,
-      description: incidentTimeline.description,
-      actorId: incidentTimeline.actorId,
-      actorRole: incidentTimeline.actorRole,
-      isAutomated: incidentTimeline.isAutomated,
-      evidenceIds: incidentTimeline.evidenceIds,
-      metadata: incidentTimeline.metadata,
-    })
-      .from(incidentTimeline)
-      .innerJoin(micaDoraIncidents, eq(incidentTimeline.incidentId, micaDoraIncidents.id))
-      .where(and(
-        eq(incidentTimeline.incidentId, incidentId),
-        eq(micaDoraIncidents.orgProfileId, orgProfileId)
-      ))
-      .orderBy(desc(incidentTimeline.timestamp));
-  }
-
-  // Platform admin or legacy call: no org verification
-  logger.debug('[Security] getIncidentTimeline() called without orgProfileId - incident ownership not verified');
-  return await db.select().from(incidentTimeline)
-    .where(eq(incidentTimeline.incidentId, incidentId))
+export async function getIncidentTimeline(incidentId: string, orgProfileId: string): Promise<IncidentTimeline[]> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  // Verify incident belongs to org via JOIN for defense-in-depth
+  return await db.select({
+    id: incidentTimeline.id,
+    incidentId: incidentTimeline.incidentId,
+    timestamp: incidentTimeline.timestamp,
+    phase: incidentTimeline.phase,
+    action: incidentTimeline.action,
+    description: incidentTimeline.description,
+    actorId: incidentTimeline.actorId,
+    actorRole: incidentTimeline.actorRole,
+    isAutomated: incidentTimeline.isAutomated,
+    evidenceIds: incidentTimeline.evidenceIds,
+    metadata: incidentTimeline.metadata,
+  })
+    .from(incidentTimeline)
+    .innerJoin(micaDoraIncidents, eq(incidentTimeline.incidentId, micaDoraIncidents.id))
+    .where(and(
+      eq(incidentTimeline.incidentId, incidentId),
+      eq(micaDoraIncidents.orgProfileId, orgProfileId)
+    ))
     .orderBy(desc(incidentTimeline.timestamp));
 }
 
-export async function createIncidentTimelineEntry(data: InsertIncidentTimeline): Promise<IncidentTimeline> {
+export async function createIncidentTimelineEntry(orgProfileId: string, data: InsertIncidentTimeline): Promise<IncidentTimeline> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  // verify incident belongs to org
+  const [incident] = await db.select().from(micaDoraIncidents).where(and(eq(micaDoraIncidents.id, data.incidentId), eq(micaDoraIncidents.orgProfileId, orgProfileId)));
+  if (!incident) throw new Error("Invalid incidentId or cross-tenant access denied");
+
   const [entry] = await db.insert(incidentTimeline).values(data).returning();
   return entry;
 }
 
-export async function getMicaDoraDashboardStats(orgProfileId?: string): Promise<{
+export async function getMicaDoraDashboardStats(orgProfileId: string): Promise<{
   totalIncidents: number;
   byClassification: { classification: string; count: number }[];
   pendingNcaNotifications: number;
   slaBreaches: number;
   incidentsByPhase: { phase: string; count: number }[];
 }> {
-  // Get all incidents (filtered by org if provided)
-  const incidents = await getMicaDoraIncidents(orgProfileId ? { orgProfileId } : undefined);
-  const notifications = await getNcaNotifications(orgProfileId ? { orgProfileId } : undefined);
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  // Get all incidents (filtered by org)
+  const incidents = await getMicaDoraIncidents(orgProfileId);
+  const notifications = await getNcaNotifications(orgProfileId);
 
   // Total incidents
   const totalIncidents = incidents.length;

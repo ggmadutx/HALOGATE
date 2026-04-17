@@ -34,6 +34,7 @@ export async function getOrgProfiles(): Promise<OrgProfile[]> {
 const ORG_PROFILE_TTL = 3600; // 1 hour — org profiles change infrequently
 
 export async function getOrgProfile(id: string): Promise<OrgProfile | undefined> {
+  if (!id) throw new Error("id is required for Rule 6 compliance");
   const cacheKey = `org:profile:${id}`;
   const cached = await cache.get<OrgProfile>(cacheKey);
   if (cached) return cached;
@@ -83,6 +84,7 @@ export async function createOrgProfile(profile: InsertOrgProfile): Promise<OrgPr
 }
 
 export async function updateOrgProfile(id: string, data: Partial<OrgProfile>): Promise<OrgProfile | undefined> {
+  if (!id) throw new Error("id is required for Rule 6 compliance");
   const [updated] = await db
     .update(orgProfiles)
     .set({ ...data, updatedAt: new Date() })
@@ -151,46 +153,42 @@ export async function completeOnboarding(id: string, userId: string): Promise<Or
   return updated;
 }
 
-export async function getLifecycleTasks(orgProfileId?: string): Promise<LifecycleTask[]> {
-  if (orgProfileId) {
-    return db.select().from(lifecycleTasks)
-      .where(eq(lifecycleTasks.orgProfileId, orgProfileId))
-      .orderBy(desc(lifecycleTasks.createdAt));
-  }
-  return db.select().from(lifecycleTasks).orderBy(desc(lifecycleTasks.createdAt));
+export async function getLifecycleTasks(orgProfileId: string): Promise<LifecycleTask[]> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  return db.select().from(lifecycleTasks)
+    .where(eq(lifecycleTasks.orgProfileId, orgProfileId))
+    .orderBy(desc(lifecycleTasks.createdAt));
 }
 
-export async function getLifecycleTask(id: string): Promise<LifecycleTask | undefined> {
-  const [task] = await db.select().from(lifecycleTasks).where(eq(lifecycleTasks.id, id));
+export async function getLifecycleTask(id: string, orgProfileId: string): Promise<LifecycleTask | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [task] = await db.select().from(lifecycleTasks)
+    .where(and(eq(lifecycleTasks.id, id), eq(lifecycleTasks.orgProfileId, orgProfileId)));
   return task;
 }
 
-export async function getLifecycleTasksByStage(stage: string, orgProfileId?: string): Promise<LifecycleTask[]> {
-  if (orgProfileId) {
-    return db.select().from(lifecycleTasks)
-      .where(and(
-        eq(lifecycleTasks.lifecycleStage, stage as any),
-        eq(lifecycleTasks.orgProfileId, orgProfileId)
-      ))
-      .orderBy(desc(lifecycleTasks.createdAt));
-  }
-
-  logger.debug('[Security] getLifecycleTasksByStage() called without orgProfileId - should only be used by platform admins');
+export async function getLifecycleTasksByStage(stage: string, orgProfileId: string): Promise<LifecycleTask[]> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   return db.select().from(lifecycleTasks)
-    .where(eq(lifecycleTasks.lifecycleStage, stage as any))
+    .where(and(
+      eq(lifecycleTasks.lifecycleStage, stage as any),
+      eq(lifecycleTasks.orgProfileId, orgProfileId)
+    ))
     .orderBy(desc(lifecycleTasks.createdAt));
 }
 
 export async function createLifecycleTask(task: InsertLifecycleTask): Promise<LifecycleTask> {
+  if (!task.orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [created] = await db.insert(lifecycleTasks).values(task).returning();
   return created;
 }
 
-export async function updateLifecycleTask(id: string, data: Partial<LifecycleTask>): Promise<LifecycleTask | undefined> {
+export async function updateLifecycleTask(id: string, orgProfileId: string, data: Partial<LifecycleTask>): Promise<LifecycleTask | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [updated] = await db
     .update(lifecycleTasks)
     .set({ ...data, updatedAt: new Date() })
-    .where(eq(lifecycleTasks.id, id))
+    .where(and(eq(lifecycleTasks.id, id), eq(lifecycleTasks.orgProfileId, orgProfileId)))
     .returning();
   return updated;
 }
@@ -246,6 +244,7 @@ export async function getActiveAutomationRules(): Promise<AutomationRule[]> {
 
 export async function getAutomationRule(id: string): Promise<AutomationRule | undefined> {
   const [rule] = await db.select().from(automationRules).where(eq(automationRules.id, id));
+  // Automation rules are global templates in HALOGATE Phase 1
   return rule;
 }
 
@@ -264,6 +263,7 @@ export async function updateAutomationRule(id: string, data: Partial<AutomationR
 }
 
 export async function executeAutomationRule(ruleId: string, orgProfileId: string, triggerData: unknown): Promise<AutomationLog> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const rule = await getAutomationRule(ruleId);
   if (!rule) {
     throw new Error(`Automation rule ${ruleId} not found`);
@@ -318,6 +318,7 @@ export async function executeAutomationRule(ruleId: string, orgProfileId: string
         if (config.entityType === "checkpoint") {
           await updateLifecycleCheckpoint(
             config.entityId as string,
+            orgProfileId,
             { progressPercent: config.progressPercent as number }
           );
         }
@@ -438,12 +439,14 @@ export async function seedDefaultAutomationRules(): Promise<AutomationRule[]> {
 }
 
 export async function getLifecycleCheckpoints(orgProfileId: string): Promise<LifecycleCheckpoint[]> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   return db.select().from(lifecycleCheckpoints)
     .where(eq(lifecycleCheckpoints.orgProfileId, orgProfileId))
     .orderBy(lifecycleCheckpoints.stage);
 }
 
 export async function getLifecycleCheckpoint(orgProfileId: string, stage: string): Promise<LifecycleCheckpoint | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [checkpoint] = await db.select().from(lifecycleCheckpoints)
     .where(and(
       eq(lifecycleCheckpoints.orgProfileId, orgProfileId),
@@ -453,15 +456,17 @@ export async function getLifecycleCheckpoint(orgProfileId: string, stage: string
 }
 
 export async function createLifecycleCheckpoint(checkpoint: InsertLifecycleCheckpoint): Promise<LifecycleCheckpoint> {
+  if (!checkpoint.orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [created] = await db.insert(lifecycleCheckpoints).values(checkpoint).returning();
   return created;
 }
 
-export async function updateLifecycleCheckpoint(id: string, data: Partial<LifecycleCheckpoint>): Promise<LifecycleCheckpoint | undefined> {
+export async function updateLifecycleCheckpoint(id: string, orgProfileId: string, data: Partial<LifecycleCheckpoint>): Promise<LifecycleCheckpoint | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [updated] = await db
     .update(lifecycleCheckpoints)
     .set({ ...data, updatedAt: new Date() })
-    .where(eq(lifecycleCheckpoints.id, id))
+    .where(and(eq(lifecycleCheckpoints.id, id), eq(lifecycleCheckpoints.orgProfileId, orgProfileId)))
     .returning();
   return updated;
 }
@@ -472,6 +477,7 @@ export async function getLifecycleDashboard(orgProfileId: string): Promise<{
   taskCounts: { stage: string; total: number; completed: number }[];
   recentTasks: LifecycleTask[];
 }> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const profile = await getOrgProfile(orgProfileId);
   if (!profile) {
     throw new Error(`Org profile ${orgProfileId} not found`);

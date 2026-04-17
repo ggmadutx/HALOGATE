@@ -684,6 +684,88 @@ class AWSSESService {
     });
   }
 
+  async sendAiGovernanceDigest(params: {
+    to: string[];
+    organizationName: string;
+    organizationId: string;
+    totalSystems: number;
+    complianceScore: number;
+    riskDistribution: Record<string, number>;
+    criticalGaps: number;
+  }): Promise<string> {
+    const riskRows = Object.entries(params.riskDistribution)
+      .map(([risk, count]) => `
+        <tr>
+          <td style="padding: 8px; border-bottom: 1px solid #E2E8F0; text-transform: capitalize;">${risk}</td>
+          <td style="padding: 8px; border-bottom: 1px solid #E2E8F0; font-weight: bold;">${count}</td>
+        </tr>
+      `).join("");
+
+    const scoreColor = params.complianceScore >= 80 ? "#10B981" : params.complianceScore >= 50 ? "#F59E0B" : "#EF4444";
+
+    return this.sendEmail({
+      to: params.to,
+      subject: `Monthly AI Governance Posture Digest - ${params.organizationName}`,
+      html: `
+        <div style="font-family: Arial, sans-serif; color: #1F2937; max-width: 600px; margin: 0 auto; border: 1px solid #E2E8F0; border-radius: 8px; overflow: hidden;">
+          <div style="background-color: #0A192F; padding: 24px; color: #FFFFFF;">
+            <h1 style="margin: 0; font-size: 20px;">HALOGATE Boardroom Intelligence</h1>
+            <p style="margin: 4px 0 0; color: #94A3B8; font-size: 12px;">Monthly AI Governance & Regulatory Posture</p>
+          </div>
+          
+          <div style="padding: 24px;">
+            <h2 style="margin: 0 0 16px; font-size: 18px; color: #0A192F;">Executive Summary: ${params.organizationName}</h2>
+            
+            <div style="display: flex; gap: 16px; margin-bottom: 24px;">
+              <div style="flex: 1; background-color: #F8FAFC; padding: 16px; border-radius: 6px; border: 1px solid #E2E8F0; text-align: center;">
+                <div style="font-size: 24px; font-weight: bold; color: ${scoreColor};">${params.complianceScore}%</div>
+                <div style="font-size: 11px; color: #64748B; text-transform: uppercase;">Compliance Score</div>
+              </div>
+              <div style="flex: 1; background-color: #F8FAFC; padding: 16px; border-radius: 6px; border: 1px solid #E2E8F0; text-align: center;">
+                <div style="font-size: 24px; font-weight: bold; color: #0A192F;">${params.totalSystems}</div>
+                <div style="font-size: 11px; color: #64748B; text-transform: uppercase;">AI Systems</div>
+              </div>
+            </div>
+
+            <h3 style="font-size: 14px; text-transform: uppercase; color: #64748B; border-bottom: 2px solid #10B981; padding-bottom: 4px; margin-bottom: 12px;">Risk Distribution (EU AI Act)</h3>
+            <table style="width: 100%; border-collapse: collapse; margin-bottom: 24px;">
+              <thead>
+                <tr style="text-align: left; font-size: 12px; color: #64748B;">
+                  <th style="padding: 8px; border-bottom: 2px solid #E2E8F0;">Risk Category</th>
+                  <th style="padding: 8px; border-bottom: 2px solid #E2E8F0;">Inventory Count</th>
+                </tr>
+              </thead>
+              <tbody style="font-size: 14px;">
+                ${riskRows}
+              </tbody>
+            </table>
+
+            <div style="background-color: #FEF2F2; padding: 16px; border-left: 4px solid #EF4444; margin-bottom: 24px;">
+              <h4 style="margin: 0 0 4px; color: #991B1B; font-size: 14px;">High-Risk Action Items</h4>
+              <p style="margin: 0; color: #B91C1C; font-size: 13px;">There are ${params.criticalGaps} systems currently awaiting mandatory governance review or human-oversight certification.</p>
+            </div>
+
+            <div style="text-align: center;">
+              <a href="${process.env.VITE_APP_URL || 'https://app.halogate.io'}/audit/readiness" 
+                 style="display: inline-block; background-color: #10B981; color: #FFFFFF; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: bold;">
+                 Review Full Governance Dashboard
+              </a>
+            </div>
+          </div>
+          
+          <div style="background-color: #F8FAFC; padding: 16px; color: #64748B; font-size: 11px; text-align: center; border-top: 1px solid #E2E8F0;">
+            This is a cryptographically anchored monthly report provided by Halogate Forensic Ledger.<br/>
+            &copy; 2026 Halogate Inc. &middot; Enterprise Privacy Compliance Platform
+          </div>
+        </div>
+      `,
+      tags: {
+        type: "ai-governance-digest",
+        organizationId: params.organizationId,
+      },
+    });
+  }
+
   getStatus(): {
     initialized: boolean;
     hasCredentials: boolean;

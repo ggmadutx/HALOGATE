@@ -66,6 +66,7 @@ import { registerComplianceJobs } from "./cron/complianceJobs";
 import { registerPredictiveAnalyticsJobs } from "./cron/predictiveAnalyticsCron";
 import { registerBitcoinAnchoringJobs } from "./cron/bitcoinAnchoringJobs";
 import { registerMonthlyGovernanceJobs } from "./cron/monthlyGovernanceJobs";
+import { registerAiGovernanceMonthlyJob } from "./cron/aiGovernanceMonthlyDigestJob";
 import { complianceSchedulerService } from "./services/complianceSchedulerService";
 import { RemediationAgent } from "./services/remediationAgent";
 import { evidenceCollectionAgent } from "./services/evidenceCollectionAgent";
@@ -432,6 +433,7 @@ app.use((req, res, next) => {
           registerComplianceJobs();
           registerPredictiveAnalyticsJobs();
           registerMonthlyGovernanceJobs();
+          registerAiGovernanceMonthlyJob();
           governanceWorker.start();
           complianceSchedulerService.register();
 

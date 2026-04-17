@@ -17,6 +17,7 @@ export const jurisdictionReadinessStorage = {
    * Get all readiness items for an organization
    */
   async getReadiness(orgProfileId: string): Promise<JurisdictionMeshReadiness[]> {
+    if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
     return db.select()
       .from(jurisdictionMeshReadiness)
       .where(eq(jurisdictionMeshReadiness.orgProfileId, orgProfileId));
@@ -26,6 +27,7 @@ export const jurisdictionReadinessStorage = {
    * Get readiness for a specific entity code
    */
   async getEntityReadiness(orgProfileId: string, entityCode: string): Promise<JurisdictionMeshReadiness | undefined> {
+    if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
     const [result] = await db.select()
       .from(jurisdictionMeshReadiness)
       .where(
@@ -41,6 +43,7 @@ export const jurisdictionReadinessStorage = {
    * Upsert readiness for an entity
    */
   async upsertReadiness(orgProfileId: string, data: InsertJurisdictionMeshReadiness): Promise<JurisdictionMeshReadiness> {
+    if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
     const existing = await this.getEntityReadiness(orgProfileId, data.entityCode);
     
     if (existing) {
@@ -72,6 +75,7 @@ export const jurisdictionReadinessStorage = {
    * Bulk upsert readiness items (e.g. during a self-assessment)
    */
   async bulkUpdateReadiness(orgProfileId: string, items: InsertJurisdictionMeshReadiness[]): Promise<JurisdictionMeshReadiness[]> {
+    if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
     // For bulk, we'll iterate to ensure idempotency and correct isolation per item
     const results: JurisdictionMeshReadiness[] = [];
     for (const item of items) {

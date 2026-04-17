@@ -34,233 +34,458 @@ import {
   type InsertCarfReportableUser,
 } from "@shared/schema";
 
-export async function getReports(orgProfileId?: string, limit?: number, offset?: number): Promise<Report[]> {
-  if (orgProfileId) {
-    let query = db.select().from(reports)
-      .where(eq(reports.orgProfileId, orgProfileId))
-      .orderBy(desc(reports.createdAt));
-    if (limit) query = query.limit(limit) as any;
-    if (offset) query = query.offset(offset) as any;
-    return query;
-  }
-  logger.debug('[Security] getReports() called without orgProfileId - should only be used by platform admins');
-  let query = db.select().from(reports).orderBy(desc(reports.createdAt));
+export async function getReports(orgProfileId: string, limit?: number, offset?: number): Promise<Report[]> {
+  let query = db.select().from(reports)
+    .where(eq(reports.orgProfileId, orgProfileId))
+    .orderBy(desc(reports.createdAt));
   if (limit) query = query.limit(limit) as any;
   if (offset) query = query.offset(offset) as any;
   return query;
 }
 
-export async function getReport(id: number): Promise<Report | undefined> {
-  const [report] = await db.select().from(reports).where(eq(reports.id, id));
+export async function getReport(id: number, orgProfileId: string): Promise<Report | undefined> {
+  const [report] = await db.select().from(reports).where(and(eq(reports.id, id), eq(reports.orgProfileId, orgProfileId)));
   return report;
 }
 
-export async function createReport(data: InsertReport): Promise<Report> {
-  const [created] = await db.insert(reports).values(data).returning();
+export async function createReport(orgProfileId: string, data: InsertReport): Promise<Report> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [created] = await db.insert(reports).values({ ...data, orgProfileId }).returning();
   return created;
 }
 
-export async function updateReport(id: number, data: Partial<InsertReport>): Promise<Report | undefined> {
-  const [updated] = await db.update(reports).set({ ...data, updatedAt: new Date() }).where(eq(reports.id, id)).returning();
+export async function updateReport(id: number, orgProfileId: string, data: Partial<InsertReport>): Promise<Report | undefined> {
+  const [updated] = await db.update(reports)
+    .set({ ...data, updatedAt: new Date() })
+    .where(and(eq(reports.id, id), eq(reports.orgProfileId, orgProfileId)))
+    .returning();
   return updated;
 }
 
-export async function deleteReport(id: number): Promise<void> {
-  await db.delete(reports).where(eq(reports.id, id));
+export async function deleteReport(id: number, orgProfileId: string): Promise<void> {
+  await db.delete(reports).where(and(eq(reports.id, id), eq(reports.orgProfileId, orgProfileId)));
 }
 
-export async function getScheduledReports(orgProfileId?: string): Promise<ScheduledReport[]> {
-  if (orgProfileId) {
-    return db.select().from(scheduledReports)
-      .where(eq(scheduledReports.orgProfileId, orgProfileId))
-      .orderBy(desc(scheduledReports.createdAt));
-  }
-  logger.debug('[Security] getScheduledReports() called without orgProfileId - should only be used by platform admins');
-  return db.select().from(scheduledReports).orderBy(desc(scheduledReports.createdAt));
+export async function getScheduledReports(orgProfileId: string): Promise<ScheduledReport[]> {
+  return db.select().from(scheduledReports)
+    .where(eq(scheduledReports.orgProfileId, orgProfileId))
+    .orderBy(desc(scheduledReports.createdAt));
 }
 
-export async function getScheduledReport(id: number): Promise<ScheduledReport | undefined> {
-  const [report] = await db.select().from(scheduledReports).where(eq(scheduledReports.id, id));
+export async function getScheduledReport(id: number, orgProfileId: string): Promise<ScheduledReport | undefined> {
+  const [report] = await db.select().from(scheduledReports).where(and(eq(scheduledReports.id, id), eq(scheduledReports.orgProfileId, orgProfileId)));
   return report;
 }
 
-export async function createScheduledReport(report: InsertScheduledReport): Promise<ScheduledReport> {
-  const [created] = await db.insert(scheduledReports).values(report).returning();
+export async function createScheduledReport(orgProfileId: string, report: InsertScheduledReport): Promise<ScheduledReport> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [created] = await db.insert(scheduledReports).values({ ...report, orgProfileId }).returning();
   return created;
 }
 
-export async function updateScheduledReport(id: number, data: Partial<ScheduledReport>): Promise<ScheduledReport | undefined> {
-  const [updated] = await db.update(scheduledReports).set({ ...data, updatedAt: new Date() }).where(eq(scheduledReports.id, id)).returning();
+export async function updateScheduledReport(id: number, orgProfileId: string, data: Partial<ScheduledReport>): Promise<ScheduledReport | undefined> {
+  const [updated] = await db.update(scheduledReports)
+    .set({ ...data, updatedAt: new Date() })
+    .where(and(eq(scheduledReports.id, id), eq(scheduledReports.orgProfileId, orgProfileId)))
+    .returning();
   return updated;
 }
 
-export async function deleteScheduledReport(id: number): Promise<void> {
-  await db.delete(scheduledReports).where(eq(scheduledReports.id, id));
+export async function deleteScheduledReport(id: number, orgProfileId: string): Promise<void> {
+  await db.delete(scheduledReports).where(and(eq(scheduledReports.id, id), eq(scheduledReports.orgProfileId, orgProfileId)));
 }
 
-export async function getReportRunHistory(scheduledReportId: number, orgProfileId?: string): Promise<ReportRunHistory[]> {
-  if (orgProfileId) {
-    return db.select().from(reportRunHistory)
-      .where(and(
-        eq(reportRunHistory.scheduledReportId, scheduledReportId),
-        eq(reportRunHistory.orgProfileId, orgProfileId)
-      ))
-      .orderBy(desc(reportRunHistory.startedAt));
-  }
-  logger.debug('[Security] getReportRunHistory() called without orgProfileId - should only be used by platform admins');
-  return db.select().from(reportRunHistory)
-    .where(eq(reportRunHistory.scheduledReportId, scheduledReportId))
+export async function getReportRunHistory(scheduledReportId: number, orgProfileId: string): Promise<ReportRunHistory[]> {
+  // We join with scheduledReports to ensure orgProfileId matching for the run history
+  return db.select({
+    id: reportRunHistory.id,
+    scheduledReportId: reportRunHistory.scheduledReportId,
+    status: reportRunHistory.status,
+    fileUrl: reportRunHistory.fileUrl,
+    recordCount: reportRunHistory.recordCount,
+    errorMessage: reportRunHistory.errorMessage,
+    startedAt: reportRunHistory.startedAt,
+    completedAt: reportRunHistory.completedAt,
+  })
+    .from(reportRunHistory)
+    .innerJoin(scheduledReports, eq(reportRunHistory.scheduledReportId, scheduledReports.id))
+    .where(and(
+      eq(reportRunHistory.scheduledReportId, scheduledReportId),
+      eq(scheduledReports.orgProfileId, orgProfileId)
+    ))
     .orderBy(desc(reportRunHistory.startedAt));
 }
 
-export async function createReportRunHistory(run: InsertReportRunHistory): Promise<ReportRunHistory> {
+export async function createReportRunHistory(orgProfileId: string, run: InsertReportRunHistory): Promise<ReportRunHistory> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  
+  // Verify scheduled report ownership
+  const [scheduledReport] = await db.select().from(scheduledReports).where(and(eq(scheduledReports.id, run.scheduledReportId), eq(scheduledReports.orgProfileId, orgProfileId)));
+  if (!scheduledReport) throw new Error("Unauthorized to create run history for this scheduled report");
+
   const [created] = await db.insert(reportRunHistory).values(run).returning();
   return created;
 }
 
-export async function updateReportRunHistory(id: number, data: Partial<ReportRunHistory>): Promise<ReportRunHistory | undefined> {
+export async function updateReportRunHistory(id: number, orgProfileId: string, data: Partial<ReportRunHistory>): Promise<ReportRunHistory | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  
+  const [existing] = await db.select()
+    .from(reportRunHistory)
+    .innerJoin(scheduledReports, eq(reportRunHistory.scheduledReportId, scheduledReports.id))
+    .where(and(eq(reportRunHistory.id, id), eq(scheduledReports.orgProfileId, orgProfileId)));
+  
+  if (!existing) return undefined;
+
   const [updated] = await db.update(reportRunHistory).set(data).where(eq(reportRunHistory.id, id)).returning();
   return updated;
 }
 
-export async function getSovereignReport(id: number): Promise<SovereignReport | undefined> {
-  const [report] = await db.select().from(sovereignReports).where(eq(sovereignReports.id, id));
+export async function getSovereignReport(id: number, orgProfileId: string): Promise<SovereignReport | undefined> {
+  const [report] = await db.select().from(sovereignReports).where(and(eq(sovereignReports.id, id), eq(sovereignReports.orgProfileId, orgProfileId)));
   return report;
 }
 
-export async function getSovereignReportsByOrganization(organizationId: number): Promise<SovereignReport[]> {
-  return db.select().from(sovereignReports).where(eq(sovereignReports.organizationId, organizationId)).orderBy(desc(sovereignReports.createdAt));
+export async function getSovereignReportsByOrganization(orgProfileId: string): Promise<SovereignReport[]> {
+  return db.select().from(sovereignReports).where(eq(sovereignReports.orgProfileId, orgProfileId)).orderBy(desc(sovereignReports.createdAt));
 }
 
-export async function getSovereignReportsByType(reportType: string): Promise<SovereignReport[]> {
-  return db.select().from(sovereignReports).where(eq(sovereignReports.reportType, reportType)).orderBy(desc(sovereignReports.createdAt));
+export async function getSovereignReportsByType(reportType: string, orgProfileId: string): Promise<SovereignReport[]> {
+  return db.select().from(sovereignReports).where(and(eq(sovereignReports.reportType, reportType), eq(sovereignReports.orgProfileId, orgProfileId))).orderBy(desc(sovereignReports.createdAt));
 }
 
-export async function createSovereignReport(data: InsertSovereignReport): Promise<SovereignReport> {
-  const [created] = await db.insert(sovereignReports).values(data).returning();
+export async function createSovereignReport(orgProfileId: string, data: InsertSovereignReport): Promise<SovereignReport> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [created] = await db.insert(sovereignReports).values({ ...data, orgProfileId }).returning();
   return created;
 }
 
-export async function updateSovereignReport(id: number, data: Partial<SovereignReport>): Promise<SovereignReport> {
-  const [updated] = await db.update(sovereignReports).set({ ...data, updatedAt: new Date() }).where(eq(sovereignReports.id, id)).returning();
+export async function updateSovereignReport(id: number, orgProfileId: string, data: Partial<SovereignReport>): Promise<SovereignReport> {
+  const [updated] = await db.update(sovereignReports)
+    .set({ ...data, updatedAt: new Date() })
+    .where(and(eq(sovereignReports.id, id), eq(sovereignReports.orgProfileId, orgProfileId)))
+    .returning();
   return updated;
 }
 
-export async function getReportSignature(id: number): Promise<ReportSignature | undefined> {
-  const [signature] = await db.select().from(reportSignatures).where(eq(reportSignatures.id, id));
+export async function getReportSignature(id: number, orgProfileId: string): Promise<ReportSignature | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [signature] = await db.select({
+    id: reportSignatures.id,
+    reportId: reportSignatures.reportId,
+    byokKeyId: reportSignatures.byokKeyId,
+    documentHash: reportSignatures.documentHash,
+    hashAlgorithm: reportSignatures.hashAlgorithm,
+    signatureAlgorithm: reportSignatures.signatureAlgorithm,
+    signatureValue: reportSignatures.signatureValue,
+    signingKeyArn: reportSignatures.signingKeyArn,
+    signedAt: reportSignatures.signedAt,
+    signedBy: reportSignatures.signedBy,
+    verificationStatus: reportSignatures.verificationStatus,
+    lastVerifiedAt: reportSignatures.lastVerifiedAt,
+    certificateChain: reportSignatures.certificateChain,
+    timestampToken: reportSignatures.timestampToken,
+    metadata: reportSignatures.metadata,
+  })
+    .from(reportSignatures)
+    .innerJoin(sovereignReports, eq(reportSignatures.reportId, sovereignReports.id))
+    .where(and(eq(reportSignatures.id, id), eq(sovereignReports.orgProfileId, orgProfileId)));
   return signature;
 }
 
-export async function getReportSignaturesByReport(reportId: number, organizationId?: number): Promise<ReportSignature[]> {
-  if (organizationId) {
-    return db.select().from(reportSignatures)
-      .where(and(
-        eq(reportSignatures.reportId, reportId),
-        eq(reportSignatures.organizationId, organizationId)
-      ))
-      .orderBy(desc(reportSignatures.signedAt));
-  }
-  return db.select().from(reportSignatures)
-    .where(eq(reportSignatures.reportId, reportId))
+export async function getReportSignaturesByReport(reportId: number, orgProfileId: string): Promise<ReportSignature[]> {
+  return db.select({
+    id: reportSignatures.id,
+    reportId: reportSignatures.reportId,
+    byokKeyId: reportSignatures.byokKeyId,
+    documentHash: reportSignatures.documentHash,
+    hashAlgorithm: reportSignatures.hashAlgorithm,
+    signatureAlgorithm: reportSignatures.signatureAlgorithm,
+    signatureValue: reportSignatures.signatureValue,
+    signingKeyArn: reportSignatures.signingKeyArn,
+    signedAt: reportSignatures.signedAt,
+    signedBy: reportSignatures.signedBy,
+    verificationStatus: reportSignatures.verificationStatus,
+    lastVerifiedAt: reportSignatures.lastVerifiedAt,
+    certificateChain: reportSignatures.certificateChain,
+    timestampToken: reportSignatures.timestampToken,
+    metadata: reportSignatures.metadata,
+  })
+    .from(reportSignatures)
+    .innerJoin(sovereignReports, eq(reportSignatures.reportId, sovereignReports.id))
+    .where(and(
+      eq(reportSignatures.reportId, reportId),
+      eq(sovereignReports.orgProfileId, orgProfileId)
+    ))
     .orderBy(desc(reportSignatures.signedAt));
 }
 
-export async function createReportSignature(data: InsertReportSignature): Promise<ReportSignature> {
+export async function createReportSignature(orgProfileId: string, data: InsertReportSignature): Promise<ReportSignature> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  
+  // Verify report ownership
+  const [report] = await db.select().from(sovereignReports).where(and(eq(sovereignReports.id, data.reportId), eq(sovereignReports.orgProfileId, orgProfileId)));
+  if (!report) throw new Error("Unauthorized to create signature for this report");
+
   const [created] = await db.insert(reportSignatures).values(data).returning();
   return created;
 }
 
-export async function getSovereignReportAuditLog(reportId: number): Promise<SovereignReportAuditLog[]> {
-  return db.select().from(sovereignReportAuditLog).where(eq(sovereignReportAuditLog.reportId, reportId)).orderBy(desc(sovereignReportAuditLog.timestamp));
+export async function getSovereignReportAuditLog(reportId: number, orgProfileId: string): Promise<SovereignReportAuditLog[]> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  return db.select({
+    id: sovereignReportAuditLog.id,
+    reportId: sovereignReportAuditLog.reportId,
+    organizationId: sovereignReportAuditLog.organizationId,
+    action: sovereignReportAuditLog.action,
+    performedBy: sovereignReportAuditLog.performedBy,
+    timestamp: sovereignReportAuditLog.timestamp,
+    metadata: sovereignReportAuditLog.metadata,
+  })
+    .from(sovereignReportAuditLog)
+    .innerJoin(sovereignReports, eq(sovereignReportAuditLog.reportId, sovereignReports.id))
+    .where(and(eq(sovereignReportAuditLog.reportId, reportId), eq(sovereignReports.orgProfileId, orgProfileId)))
+    .orderBy(desc(sovereignReportAuditLog.timestamp));
 }
 
-export async function createSovereignReportAuditLog(data: InsertSovereignReportAuditLog): Promise<SovereignReportAuditLog> {
+export async function createSovereignReportAuditLog(orgProfileId: string, data: InsertSovereignReportAuditLog): Promise<SovereignReportAuditLog> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  
+  // Verify report ownership
+  const [report] = await db.select().from(sovereignReports).where(and(eq(sovereignReports.id, data.reportId), eq(sovereignReports.orgProfileId, orgProfileId)));
+  if (!report) throw new Error("Unauthorized to create audit log for this report");
+
   const [created] = await db.insert(sovereignReportAuditLog).values(data).returning();
   return created;
 }
 
-export async function getCarfReports(organizationId: string): Promise<CarfReport[]> {
-  return db.select().from(carfReports).where(eq(carfReports.organizationId, organizationId)).orderBy(desc(carfReports.createdAt));
+export async function getCarfReports(orgProfileId: string): Promise<CarfReport[]> {
+  return db.select().from(carfReports).where(eq(carfReports.orgProfileId, orgProfileId)).orderBy(desc(carfReports.createdAt));
 }
 
-export async function getCarfReport(id: string): Promise<CarfReport | undefined> {
-  const [report] = await db.select().from(carfReports).where(eq(carfReports.id, id));
+export async function getCarfReport(id: string, orgProfileId: string): Promise<CarfReport | undefined> {
+  const [report] = await db.select().from(carfReports).where(and(eq(carfReports.id, id), eq(carfReports.orgProfileId, orgProfileId)));
   return report;
 }
 
-export async function createCarfReport(data: InsertCarfReport): Promise<CarfReport> {
-  const [created] = await db.insert(carfReports).values(data).returning();
+export async function createCarfReport(orgProfileId: string, data: InsertCarfReport): Promise<CarfReport> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [created] = await db.insert(carfReports).values({ ...data, orgProfileId }).returning();
   return created;
 }
 
-export async function updateCarfReport(id: string, data: Partial<CarfReport>): Promise<CarfReport | undefined> {
-  const [updated] = await db.update(carfReports).set({ ...data, updatedAt: new Date() }).where(eq(carfReports.id, id)).returning();
+export async function updateCarfReport(id: string, orgProfileId: string, data: Partial<CarfReport>): Promise<CarfReport | undefined> {
+  const [updated] = await db.update(carfReports).set({ ...data, updatedAt: new Date() }).where(and(eq(carfReports.id, id), eq(carfReports.orgProfileId, orgProfileId))).returning();
   return updated;
 }
 
-export async function getCarfTransactions(reportId: string): Promise<CarfTransaction[]> {
-  return db.select().from(carfTransactions).where(eq(carfTransactions.reportId, reportId)).orderBy(desc(carfTransactions.transactionDate));
+export async function getCarfTransactions(reportId: string, orgProfileId: string): Promise<CarfTransaction[]> {
+  return db.select({
+    id: carfTransactions.id,
+    reportId: carfTransactions.reportId,
+    transactionHash: carfTransactions.transactionHash,
+    transactionType: carfTransactions.transactionType,
+    assetType: carfTransactions.assetType,
+    amount: carfTransactions.amount,
+    fiatValue: carfTransactions.fiatValue,
+    fiatCurrency: carfTransactions.fiatCurrency,
+    counterpartyVasp: carfTransactions.counterpartyVasp,
+    counterpartyWallet: carfTransactions.counterpartyWallet,
+    timestamp: carfTransactions.timestamp,
+    blockNumber: carfTransactions.blockNumber,
+    chainId: carfTransactions.chainId,
+    reportable: carfTransactions.reportable,
+    costBasis: carfTransactions.costBasis,
+    gainLoss: carfTransactions.gainLoss,
+    holdingPeriod: carfTransactions.holdingPeriod,
+    createdAt: carfTransactions.createdAt,
+  })
+    .from(carfTransactions)
+    .innerJoin(carfReports, eq(carfTransactions.reportId, carfReports.id))
+    .where(and(
+      eq(carfTransactions.reportId, reportId),
+      eq(carfReports.orgProfileId, orgProfileId)
+    ))
+    .orderBy(desc(carfTransactions.timestamp));
 }
 
-export async function createCarfTransaction(data: InsertCarfTransaction): Promise<CarfTransaction> {
+export async function createCarfTransaction(orgProfileId: string, data: InsertCarfTransaction): Promise<CarfTransaction> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  
+  // Verify CARF report ownership
+  const [report] = await db.select().from(carfReports).where(and(eq(carfReports.id, data.reportId), eq(carfReports.orgProfileId, orgProfileId)));
+  if (!report) throw new Error("Unauthorized to create transaction for this CARF report");
+
   const [created] = await db.insert(carfTransactions).values(data).returning();
   return created;
 }
 
-export async function createCarfTransactions(data: InsertCarfTransaction[]): Promise<CarfTransaction[]> {
+export async function createCarfTransactions(orgProfileId: string, data: InsertCarfTransaction[]): Promise<CarfTransaction[]> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   if (data.length === 0) return [];
+  
+  // Verify first item ownership
+  const [report] = await db.select().from(carfReports).where(and(eq(carfReports.id, data[0].reportId), eq(carfReports.orgProfileId, orgProfileId)));
+  if (!report) throw new Error("Unauthorized to create transactions for this CARF report");
+
   const created = await db.insert(carfTransactions).values(data).returning();
   return created;
 }
 
-export async function deleteCarfTransactionsByReport(reportId: string): Promise<void> {
-  await db.delete(carfTransactions).where(eq(carfTransactions.reportId, reportId));
+export async function deleteCarfTransactionsByReport(reportId: string, orgProfileId: string): Promise<void> {
+  // We need to ensure the report belongs to the organization
+  const [report] = await db.select().from(carfReports).where(and(eq(carfReports.id, reportId), eq(carfReports.orgProfileId, orgProfileId)));
+  if (report) {
+    await db.delete(carfTransactions).where(eq(carfTransactions.reportId, reportId));
+  }
 }
 
-export async function getCarfTaxObligations(reportId: string): Promise<CarfTaxObligation[]> {
-  return db.select().from(carfTaxObligations).where(eq(carfTaxObligations.reportId, reportId)).orderBy(carfTaxObligations.jurisdiction);
+export async function getCarfTaxObligations(reportId: string, orgProfileId: string): Promise<CarfTaxObligation[]> {
+  return db.select({
+    id: carfTaxObligations.id,
+    reportId: carfTaxObligations.reportId,
+    obligationType: carfTaxObligations.obligationType,
+    description: carfTaxObligations.description,
+    amount: carfTaxObligations.amount,
+    currency: carfTaxObligations.currency,
+    dueDate: carfTaxObligations.dueDate,
+    status: carfTaxObligations.status,
+    paidAt: carfTaxObligations.paidAt,
+    paymentReference: carfTaxObligations.paymentReference,
+    taxRate: carfTaxObligations.taxRate,
+    taxableAmount: carfTaxObligations.taxableAmount,
+    createdAt: carfTaxObligations.createdAt,
+  })
+    .from(carfTaxObligations)
+    .innerJoin(carfReports, eq(carfTaxObligations.reportId, carfReports.id))
+    .where(and(
+      eq(carfTaxObligations.reportId, reportId),
+      eq(carfReports.orgProfileId, orgProfileId)
+    ))
+    .orderBy(carfTaxObligations.dueDate);
 }
 
-export async function createCarfTaxObligation(data: InsertCarfTaxObligation): Promise<CarfTaxObligation> {
+export async function createCarfTaxObligation(orgProfileId: string, data: InsertCarfTaxObligation): Promise<CarfTaxObligation> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  
+  // Verify report ownership
+  const [report] = await db.select().from(carfReports).where(and(eq(carfReports.id, data.reportId), eq(carfReports.orgProfileId, orgProfileId)));
+  if (!report) throw new Error("Unauthorized to create tax obligation for this CARF report");
+
   const [created] = await db.insert(carfTaxObligations).values(data).returning();
   return created;
 }
 
-export async function createCarfTaxObligations(data: InsertCarfTaxObligation[]): Promise<CarfTaxObligation[]> {
+export async function createCarfTaxObligations(orgProfileId: string, data: InsertCarfTaxObligation[]): Promise<CarfTaxObligation[]> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   if (data.length === 0) return [];
+  
+  // Verify first item ownership
+  const [report] = await db.select().from(carfReports).where(and(eq(carfReports.id, data[0].reportId), eq(carfReports.orgProfileId, orgProfileId)));
+  if (!report) throw new Error("Unauthorized to create tax obligations for this CARF report");
+
   const created = await db.insert(carfTaxObligations).values(data).returning();
   return created;
 }
 
-export async function deleteCarfTaxObligationsByReport(reportId: string): Promise<void> {
-  await db.delete(carfTaxObligations).where(eq(carfTaxObligations.reportId, reportId));
+export async function deleteCarfTaxObligationsByReport(reportId: string, orgProfileId: string): Promise<void> {
+  const [report] = await db.select().from(carfReports).where(and(eq(carfReports.id, reportId), eq(carfReports.orgProfileId, orgProfileId)));
+  if (report) {
+    await db.delete(carfTaxObligations).where(eq(carfTaxObligations.reportId, reportId));
+  }
 }
 
-export async function getCarfReportableUsers(reportId: string): Promise<CarfReportableUser[]> {
-  return db.select().from(carfReportableUsers).where(eq(carfReportableUsers.reportId, reportId)).orderBy(carfReportableUsers.lastName);
+export async function getCarfReportableUsers(reportId: string, orgProfileId: string): Promise<CarfReportableUser[]> {
+  return db.select({
+    id: carfReportableUsers.id,
+    reportId: carfReportableUsers.reportId,
+    userId: carfReportableUsers.userId,
+    tinNumber: carfReportableUsers.tinNumber,
+    residenceCountry: carfReportableUsers.residenceCountry,
+    transactionCount: carfReportableUsers.transactionCount,
+    totalValue: carfReportableUsers.totalValue,
+    totalGains: carfReportableUsers.totalGains,
+    totalLosses: carfReportableUsers.totalLosses,
+    taxStatus: carfReportableUsers.taxStatus,
+    legalName: carfReportableUsers.legalName,
+    dateOfBirth: carfReportableUsers.dateOfBirth,
+    address: carfReportableUsers.address,
+    lastVerifiedAt: carfReportableUsers.lastVerifiedAt,
+    createdAt: carfReportableUsers.createdAt,
+    updatedAt: carfReportableUsers.updatedAt,
+  })
+    .from(carfReportableUsers)
+    .innerJoin(carfReports, eq(carfReportableUsers.reportId, carfReports.id))
+    .where(and(
+      eq(carfReportableUsers.reportId, reportId),
+      eq(carfReports.orgProfileId, orgProfileId)
+    ))
+    .orderBy(carfReportableUsers.legalName);
 }
 
-export async function getCarfReportableUser(id: string): Promise<CarfReportableUser | undefined> {
-  const [user] = await db.select().from(carfReportableUsers).where(eq(carfReportableUsers.id, id));
+export async function getCarfReportableUser(id: string, orgProfileId: string): Promise<CarfReportableUser | undefined> {
+  const [user] = await db.select({
+    id: carfReportableUsers.id,
+    reportId: carfReportableUsers.reportId,
+    userId: carfReportableUsers.userId,
+    tinNumber: carfReportableUsers.tinNumber,
+    residenceCountry: carfReportableUsers.residenceCountry,
+    transactionCount: carfReportableUsers.transactionCount,
+    totalValue: carfReportableUsers.totalValue,
+    totalGains: carfReportableUsers.totalGains,
+    totalLosses: carfReportableUsers.totalLosses,
+    taxStatus: carfReportableUsers.taxStatus,
+    legalName: carfReportableUsers.legalName,
+    dateOfBirth: carfReportableUsers.dateOfBirth,
+    address: carfReportableUsers.address,
+    lastVerifiedAt: carfReportableUsers.lastVerifiedAt,
+    createdAt: carfReportableUsers.createdAt,
+    updatedAt: carfReportableUsers.updatedAt,
+  })
+    .from(carfReportableUsers)
+    .innerJoin(carfReports, eq(carfReportableUsers.reportId, carfReports.id))
+    .where(and(eq(carfReportableUsers.id, id), eq(carfReports.orgProfileId, orgProfileId)));
   return user;
 }
 
-export async function createCarfReportableUser(data: InsertCarfReportableUser): Promise<CarfReportableUser> {
+export async function createCarfReportableUser(orgProfileId: string, data: InsertCarfReportableUser): Promise<CarfReportableUser> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  
+  // Verify CARF report ownership
+  const [report] = await db.select().from(carfReports).where(and(eq(carfReports.id, data.reportId), eq(carfReports.orgProfileId, orgProfileId)));
+  if (!report) throw new Error("Unauthorized to create reportable user for this CARF report");
+
   const [created] = await db.insert(carfReportableUsers).values(data).returning();
   return created;
 }
 
-export async function createCarfReportableUsers(data: InsertCarfReportableUser[]): Promise<CarfReportableUser[]> {
+export async function createCarfReportableUsers(orgProfileId: string, data: InsertCarfReportableUser[]): Promise<CarfReportableUser[]> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   if (data.length === 0) return [];
+  
+  // Verify first item ownership
+  const [report] = await db.select().from(carfReports).where(and(eq(carfReports.id, data[0].reportId), eq(carfReports.orgProfileId, orgProfileId)));
+  if (!report) throw new Error("Unauthorized to create reportable users for this CARF report");
+
   const created = await db.insert(carfReportableUsers).values(data).returning();
   return created;
 }
 
-export async function updateCarfReportableUser(id: string, data: Partial<CarfReportableUser>): Promise<CarfReportableUser | undefined> {
+export async function updateCarfReportableUser(id: string, orgProfileId: string, data: Partial<CarfReportableUser>): Promise<CarfReportableUser | undefined> {
+  // To update a reportable user, we should ensure the associated report belongs to the org
+  const [existing] = await db.select().from(carfReportableUsers)
+    .innerJoin(carfReports, eq(carfReportableUsers.reportId, carfReports.id))
+    .where(and(eq(carfReportableUsers.id, id), eq(carfReports.orgProfileId, orgProfileId)));
+
+  if (!existing) return undefined;
+
   const [updated] = await db.update(carfReportableUsers).set({ ...data, updatedAt: new Date() }).where(eq(carfReportableUsers.id, id)).returning();
   return updated;
 }
 
-export async function deleteCarfReportableUsersByReport(reportId: string): Promise<void> {
-  await db.delete(carfReportableUsers).where(eq(carfReportableUsers.reportId, reportId));
+export async function deleteCarfReportableUsersByReport(reportId: string, orgProfileId: string): Promise<void> {
+  const [report] = await db.select().from(carfReports).where(and(eq(carfReports.id, reportId), eq(carfReports.orgProfileId, orgProfileId)));
+  if (report) {
+    await db.delete(carfReportableUsers).where(eq(carfReportableUsers.reportId, reportId));
+  }
 }

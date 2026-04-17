@@ -2,6 +2,7 @@ import crypto from "crypto";
 import { storage } from "../storage";
 import type { CarfReport, CarfTransaction, CarfTaxObligation, InsertCarfTaxObligation } from "@shared/schema";
 import { logger } from "../logger";
+import { TenantEnforcement } from "../security/tenantEnforcement";
 
 const TAX_RATES: Record<string, { capitalGains: { shortTerm: number; longTerm: number }; income: number; currency: string }> = {
   DE: { capitalGains: { shortTerm: 0.25, longTerm: 0 }, income: 0.42, currency: "EUR" },
@@ -53,15 +54,18 @@ export interface TaxCalculationResult {
   obligations: InsertCarfTaxObligation[];
 }
 
-export async function calculateTaxableEvents(reportId: string): Promise<TaxCalculationResult> {
-  const report = await storage.getCarfReport(reportId);
+export async function calculateTaxableEvents(orgProfileId: string, role: string, reportId: string): Promise<TaxCalculationResult> {
+  // CRITICAL: Rule 6 Hard-Fail + Auditor check
+  TenantEnforcement.validateContext(orgProfileId, role, "Calculate CARF Taxable Events");
+
+  const report = await storage.getCarfReport(orgProfileId, reportId);
   if (!report) {
-    throw new Error(`Report ${reportId} not found`);
+    throw new Error(`Report ${reportId} not found or access denied for tenant ${orgProfileId}`);
   }
 
-  await storage.updateCarfReport(reportId, { status: "calculating" });
+  await storage.updateCarfReport(orgProfileId, reportId, { status: "calculating" });
 
-  const transactions = await storage.getCarfTransactions(reportId);
+  const transactions = await storage.getCarfTransactions(orgProfileId, reportId);
   const taxRates = TAX_RATES[report.jurisdiction] || TAX_RATES.DE;
 
   let shortTermGains = 0;
@@ -114,6 +118,7 @@ export async function calculateTaxableEvents(reportId: string): Promise<TaxCalcu
     const taxAmount = shortTermGains * taxRates.capitalGains.shortTerm;
     obligations.push({
       reportId,
+      orgProfileId, // Rule 6 Requirement
       obligationType: "short_term_capital_gains",
       description: `Short-term capital gains tax on crypto disposals (< 1 year holding)`,
       amount: taxAmount.toFixed(2),
@@ -129,6 +134,7 @@ export async function calculateTaxableEvents(reportId: string): Promise<TaxCalcu
     const taxAmount = longTermGains * taxRates.capitalGains.longTerm;
     obligations.push({
       reportId,
+      orgProfileId, // Rule 6 Requirement
       obligationType: "long_term_capital_gains",
       description: `Long-term capital gains tax on crypto disposals (> 1 year holding)`,
       amount: taxAmount.toFixed(2),
@@ -145,6 +151,7 @@ export async function calculateTaxableEvents(reportId: string): Promise<TaxCalcu
     const taxAmount = totalIncome * taxRates.income;
     obligations.push({
       reportId,
+      orgProfileId, // Rule 6 Requirement
       obligationType: "crypto_income",
       description: `Income tax on staking rewards and mining proceeds`,
       amount: taxAmount.toFixed(2),
@@ -156,13 +163,13 @@ export async function calculateTaxableEvents(reportId: string): Promise<TaxCalcu
     });
   }
 
-  await storage.deleteCarfTaxObligationsByReport(reportId);
+  await storage.deleteCarfTaxObligationsByReport(orgProfileId, reportId);
   if (obligations.length > 0) {
-    await storage.createCarfTaxObligations(obligations);
+    await storage.createCarfTaxObligations(orgProfileId, obligations);
   }
 
   const totalVolume = transactions.reduce((sum, tx) => sum + parseFloat(tx.fiatValue?.toString() || "0"), 0);
-  await storage.updateCarfReport(reportId, {
+  await storage.updateCarfReport(orgProfileId, reportId, {
     status: "ready",
     totalTransactions: transactions.length,
     totalVolume: totalVolume.toFixed(2),
@@ -182,18 +189,21 @@ export async function calculateTaxableEvents(reportId: string): Promise<TaxCalcu
   };
 }
 
-export async function generateDac8Report(reportId: string): Promise<string> {
-  const report = await storage.getCarfReport(reportId);
+export async function generateDac8Report(orgProfileId: string, reportId: string): Promise<string> {
+  // CRITICAL: Rule 6 Hard-Fail
+  TenantEnforcement.requireTenant(orgProfileId, "Generate DAC8 Report");
+
+  const report = await storage.getCarfReport(orgProfileId, reportId);
   if (!report) {
-    throw new Error(`Report ${reportId} not found`);
+    throw new Error(`Report ${reportId} not found or access denied for tenant ${orgProfileId}`);
   }
 
-  const transactions = await storage.getCarfTransactions(reportId);
-  const obligations = await storage.getCarfTaxObligations(reportId);
+  const transactions = await storage.getCarfTransactions(orgProfileId, reportId);
+  const obligations = await storage.getCarfTaxObligations(orgProfileId, reportId);
   const jurisdictionInfo = JURISDICTION_DETAILS[report.jurisdiction] || JURISDICTION_DETAILS.DE;
 
   const timestamp = new Date().toISOString();
-  const messageRefId = `CARF-${report.organizationId.slice(0, 8)}-${Date.now()}`;
+  const messageRefId = `CARF-${orgProfileId.slice(0, 8)}-${Date.now()}`;
 
   const transactionRecords = transactions
     .filter(tx => tx.reportable)
@@ -227,7 +237,7 @@ export async function generateDac8Report(reportId: string): Promise<string> {
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <crf:CRFBody xmlns:crf="urn:oecd:ties:carf:v1" xmlns:stf="urn:oecd:ties:crftypes:v1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="1.0">
   <crf:MessageSpec>
-    <stf:SendingCompanyIN>${report.organizationId}</stf:SendingCompanyIN>
+    <stf:SendingCompanyIN>${orgProfileId}</stf:SendingCompanyIN>
     <stf:TransmittingCountry>${report.jurisdiction}</stf:TransmittingCountry>
     <stf:ReceivingCountry>${report.jurisdiction}</stf:ReceivingCountry>
     <stf:MessageType>CARF</stf:MessageType>
@@ -237,7 +247,7 @@ export async function generateDac8Report(reportId: string): Promise<string> {
   </crf:MessageSpec>
   <crf:ReportingFI>
     <stf:ResCountryCode>${report.jurisdiction}</stf:ResCountryCode>
-    <stf:TIN>${report.organizationId}</stf:TIN>
+    <stf:TIN>${orgProfileId}</stf:TIN>
     <stf:Name>Reporting Entity</stf:Name>
   </crf:ReportingFI>
   <crf:ReportingGroup>
@@ -254,15 +264,18 @@ export async function generateDac8Report(reportId: string): Promise<string> {
   </crf:ReportingGroup>
 </crf:CRFBody>`;
 
-  await storage.updateCarfReport(reportId, { dac8XmlDocument: xml });
+  await storage.updateCarfReport(orgProfileId, reportId, { dac8XmlDocument: xml });
 
   return xml;
 }
 
-export async function submitToTaxAuthority(reportId: string, jurisdiction: string): Promise<{ success: boolean; submissionRef: string; message: string }> {
-  const report = await storage.getCarfReport(reportId);
+export async function submitToTaxAuthority(orgProfileId: string, role: string, reportId: string, jurisdiction: string): Promise<{ success: boolean; submissionRef: string; message: string }> {
+  // CRITICAL: Rule 6 Hard-Fail + Auditor check
+  TenantEnforcement.validateContext(orgProfileId, role, "Submit CARF Report");
+
+  const report = await storage.getCarfReport(orgProfileId, reportId);
   if (!report) {
-    throw new Error(`Report ${reportId} not found`);
+    throw new Error(`Report ${reportId} not found or access denied for tenant ${orgProfileId}`);
   }
 
   if (!report.dac8XmlDocument) {
@@ -280,7 +293,7 @@ export async function submitToTaxAuthority(reportId: string, jurisdiction: strin
 
   const submissionRef = generateSubmissionRef();
   
-  await storage.updateCarfReport(reportId, {
+  await storage.updateCarfReport(orgProfileId, reportId, {
     status: "submitted",
     submittedAt: new Date(),
     submissionReference: submissionRef,
@@ -288,7 +301,7 @@ export async function submitToTaxAuthority(reportId: string, jurisdiction: strin
 
   setTimeout(async () => {
     try {
-      await storage.updateCarfReport(reportId, {
+      await storage.updateCarfReport(orgProfileId, reportId, {
         status: "acknowledged",
         acknowledgedAt: new Date(),
       });

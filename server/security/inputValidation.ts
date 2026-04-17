@@ -4,12 +4,12 @@ import crypto from "crypto";
 import { logger } from "../logger";
 import { hashIp } from "../utils/logSanitizer";
 
-const MAX_PAYLOAD_SIZE = 50 * 1024;
+const MAX_PAYLOAD_SIZE = 2 * 1024 * 1024; // Increased to 2MB for regulatory ingestion
 const MAX_STRING_LENGTH = 10000;
 const MAX_ARRAY_LENGTH = 1000;
 
 export const safeString = z.string().max(MAX_STRING_LENGTH);
-export const safeText = z.string().max(100000);
+export const safeText = z.string().max(2000000); // Increased to match 2MB payload
 export const safeEmail = z.string().email().max(255);
 export const safeUrl = z.string().url().max(2000);
 export const safeId = z.union([
@@ -245,6 +245,7 @@ const SQL_INJECTION_EXEMPT_PATHS = [
   '/program-generator',
   '/data-inventory',
   '/dsars',
+  '/regulatory-ingestion',
   // Blockchain compliance demos contain generated compliance text with SQL-like keywords
   // (e.g., "Update policies for...", "Delete vendor records after...", "Execute compliance checks")
   '/vasp-licensing-demo',
