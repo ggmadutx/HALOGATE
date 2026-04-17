@@ -175,29 +175,3 @@ export function CertificationPageHeader({
   );
 }
 
-export function CertificationEmptyState({
-  icon: Icon = Target,
-  title,
-  description,
-  actionLabel,
-  onAction,
-  steps,
-}: {
-  icon?: React.ElementType;
-  title: string;
-  description: string;
-  actionLabel?: string;
-  onAction?: () => void;
-  steps?: string[];
-}) {
-  return (
-    <EmptyState
-      icon={Icon as any}
-      title={title}
-      description={description}
-      steps={steps}
-      actions={actionLabel && onAction ? [{ label: actionLabel, onClick: onAction }] : undefined}
-      data-testid="certification-empty-state"
-    />
-  );
-}

@@ -29,6 +29,7 @@ import {
   DropdownMenuTrigger
 } from "@/components/ui/dropdown-menu";
 import { Skeleton } from "@/components/ui/skeleton";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { PremiumCard, PremiumCardHeader, PremiumCardTitle, PremiumCardDescription, PremiumCardContent } from "@/components/ui/premium/PremiumCard";
 import {
   Users,
@@ -129,6 +130,63 @@ function getHealthColor(score: number) {
   return "text-destructive";
 }
 
+function ClientLifecycleTracker({ status, healthScore }: { status: Client["status"]; healthScore: number }) {
+  const stages = [
+    { id: "intake", label: "Intake", icon: FileText },
+    { id: "architecture", label: "Architecture", icon: Layers },
+    { id: "verification", label: "Verification", icon: ShieldCheck },
+    { id: "resilience", label: "Resilience", icon: Zap }
+  ];
+
+  let currentStageIndex = 0;
+  if (status === "onboarding") currentStageIndex = 0;
+  else if (status === "active" && healthScore < 50) currentStageIndex = 1;
+  else if (status === "active" && healthScore < 80) currentStageIndex = 2;
+  else if (status === "active" || status === "at_risk") currentStageIndex = 3;
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between">
+        <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Lifecycle Maturity</p>
+        <Badge variant="outline" className="text-[10px] border-primary/20 bg-primary/5 text-primary">
+          Stage {currentStageIndex + 1}: {stages[currentStageIndex].label}
+        </Badge>
+      </div>
+      <div className="relative flex justify-between items-center px-2">
+        <div className="absolute left-8 right-8 h-0.5 bg-muted/30 top-1/2 -translate-y-1/2 z-0" />
+        <div 
+          className="absolute left-8 h-0.5 bg-primary top-1/2 -translate-y-1/2 z-0 transition-all duration-1000" 
+          style={{ width: `${(currentStageIndex / (stages.length - 1)) * 100}%` }}
+        />
+        {stages.map((stage, idx) => {
+          const Icon = stage.icon;
+          const isCompleted = idx < currentStageIndex;
+          const isCurrent = idx === currentStageIndex;
+          
+          return (
+            <div key={stage.id} className="relative z-10 flex flex-col items-center gap-2">
+              <div className={cn(
+                "h-8 w-8 rounded-full flex items-center justify-center border-2 transition-all duration-500",
+                isCompleted ? "bg-primary border-primary text-foreground" :
+                isCurrent ? "bg-background border-primary text-primary shadow-[0_0_15px_rgba(var(--primary),0.3)]" :
+                "bg-muted border-muted-foreground/20 text-muted-foreground"
+              )}>
+                {isCompleted ? <CheckCircle2 className="h-4 w-4" /> : <Icon className="h-4 w-4" />}
+              </div>
+              <span className={cn(
+                "text-[10px] font-bold uppercase tracking-tight",
+                isCurrent ? "text-primary" : "text-muted-foreground"
+              )}>
+                {stage.label}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 function ConfidenceBadge({ lastUpdated }: { lastUpdated?: string }) {
   if (!lastUpdated) return null;
   
@@ -189,15 +247,42 @@ export default function PartnerClients() {
 
   if (isLoading) {
     return (
-      <div className="space-y-6 p-8"> <Skeleton className="h-8 w-64" /> <div className="grid grid-cols-1 md:grid-cols-4 gap-4"> {[1, 2, 3, 4].map((i) => (
-        <Skeleton key={i} className="h-32" /> ))}
-      </div> <Skeleton className="h-96" /> </div> );
+      <div className="min-h-screen p-8 space-y-8 atlas-mesh-gradient">
+        <div className="flex items-center gap-4">
+          <Skeleton className="h-12 w-12 rounded-lg" />
+          <div className="space-y-2">
+            <Skeleton className="h-8 w-48" />
+            <Skeleton className="h-4 w-64" />
+          </div>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+          {[1, 2, 3, 4].map((i) => (
+            <Skeleton key={i} className="h-32 rounded-xl" />
+          ))}
+        </div>
+        <Skeleton className="h-[500px] w-full rounded-xl" />
+      </div>
+    );
   }
 
   if (isError) {
     return (
-      <div className="space-y-6 p-8"> <div className="flex items-center justify-between gap-4 flex-wrap"> <div> <h1 className="text-2xl font-bold tracking-tight text-foreground"> My Clients
-      </h1> <p className="text-muted-foreground">Manage your client portfolio</p> </div> </div> <Card className="bg-popover border-border"> <CardContent className="p-6"> <div className="text-center py-8"> <AlertTriangle className="h-12 w-12 text-destructive mx-auto mb-4" /> <p className="text-lg font-medium text-destructive">Failed to load clients</p> <p className="text-muted-foreground">Please try again later or contact support.</p> </div> </CardContent> </Card> </div> );
+      <div className="min-h-screen atlas-mesh-gradient flex items-center justify-center p-8">
+        <EmptyState
+          variant="forensic"
+          icon={AlertTriangle}
+          title="Data Synchronization Failure"
+          description="We encountered a critical exception while reconciling your client portfolio. Our forensic intelligence layer is investigating."
+          actions={[
+            {
+              label: "Attempt Re-Sync",
+              onClick: () => window.location.reload(),
+              variant: "premium"
+            }
+          ]}
+        />
+      </div>
+    );
   }
 
   return (
@@ -291,6 +376,57 @@ export default function PartnerClients() {
               </div>
             </PremiumCardContent>
           </PremiumCard>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <PremiumCard className="glass-atlas">
+            <PremiumCardHeader>
+              <PremiumCardTitle className="text-sm font-medium flex items-center gap-2">
+                <TrendingUp className="h-4 w-4 text-primary" /> Portfolio Maturity
+              </PremiumCardTitle>
+              <PremiumCardDescription className="text-xs text-muted-foreground">Distribution of clients across relationship lifecycle stages</PremiumCardDescription>
+            </PremiumCardHeader>
+            <PremiumCardContent className="p-6">
+              <div className="grid grid-cols-4 gap-2">
+                {[
+                  { label: "Intake", count: clients.filter(c => c.status === "onboarding").length, color: "bg-blue-500" },
+                  { label: "Arch.", count: clients.filter(c => c.status === "active" && c.healthScore < 50).length, color: "bg-indigo-500" },
+                  { label: "Verif.", count: clients.filter(c => c.status === "active" && c.healthScore >= 50 && c.healthScore < 80).length, color: "bg-primary" },
+                  { label: "Resil.", count: clients.filter(c => (c.status === "active" || c.status === "at_risk") && c.healthScore >= 80).length, color: "bg-emerald-500" }
+                ].map((stage) => (
+                  <div key={stage.label} className="text-center space-y-2">
+                    <div className="h-16 flex flex-col items-center justify-end">
+                      <div 
+                        className={cn("w-full rounded-t-sm transition-all duration-1000", stage.color)} 
+                        style={{ height: `${totalClients > 0 ? (stage.count / totalClients) * 100 : 0}%`, minHeight: stage.count > 0 ? '4px' : '0' }}
+                      />
+                    </div>
+                    <div>
+                      <p className="text-lg font-bold">{stage.count}</p>
+                      <p className="text-[10px] uppercase font-bold text-muted-foreground">{stage.label}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </PremiumCardContent>
+          </PremiumCard>
+
+          <div className="space-y-4">
+             {/* We can add another summary here or leave it for later features */}
+             <div className="bg-primary/5 border border-primary/20 rounded-xl p-6 flex items-center justify-between">
+                <div>
+                  <h3 className="text-lg font-bold text-primary flex items-center gap-2">
+                    <Sparkles className="h-5 w-5" /> Relationship Intelligence
+                  </h3>
+                  <p className="text-sm text-muted-foreground max-w-[280px]">
+                    Your portfolio is currently <b>{Math.round(clients.reduce((acc, c) => acc + c.healthScore, 0) / (totalClients || 1))}%</b> ready for forensic-grade institutional audit.
+                  </p>
+                </div>
+                <div className="p-4 rounded-full bg-primary/10 border border-primary/20">
+                  <ShieldCheck className="h-8 w-8 text-primary shadow-glow" />
+                </div>
+             </div>
+          </div>
         </div>
 
         <PremiumCard data-testid="card-clients-table" className="glass-atlas">
@@ -399,8 +535,20 @@ export default function PartnerClients() {
                 })}
                 {filteredClients.length === 0 && (
                   <TableRow>
-                    <TableCell colSpan={7} className="text-center py-12 text-muted-foreground">
-                      {searchQuery ? "No clients match your search criteria." : "No clients yet. Submit your first client to initiate oversight."}
+                    <TableCell colSpan={7} className="p-0">
+                      <EmptyState
+                        variant="inline"
+                        icon={Building2}
+                        title={searchQuery ? "No Matching Portfolio" : "Portfolio Dormant"}
+                        description={searchQuery ? `Zero clients found for "${searchQuery}". Review your search parameters.` : "You have no active or onboarding clients. Deploy your first client to initiate relationship intelligence."}
+                        actions={!searchQuery ? [
+                          {
+                            label: "Deploy New Client",
+                            onClick: () => navigate("/partners/submit-client"),
+                            variant: "premium"
+                          }
+                        ] : undefined}
+                      />
                     </TableCell>
                   </TableRow>
                 )}
@@ -473,7 +621,9 @@ export default function PartnerClients() {
               <SheetDescription className="text-muted-foreground italic">Client Portfolio Intelligence Summary</SheetDescription>
             </SheetHeader>
             {selectedClient && (
-              <div className="mt-8 space-y-6">
+              <div className="mt-8 space-y-8">
+                <ClientLifecycleTracker status={selectedClient.status} healthScore={selectedClient.healthScore} />
+                
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-1">
                     <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Service Status</p>
@@ -516,7 +666,7 @@ export default function PartnerClients() {
                 {selectedClient.infrastructure && (
                   <div className="space-y-4">
                     <div className="flex items-center justify-between">
-                      <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Infrastructure Utilization</p>
+                      <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Sovereignty Deployment</p>
                       <p className="text-[10px] text-muted-foreground flex items-center gap-1">
                         <History className="h-3 w-3" />
                         Verified {format(new Date(selectedClient.infrastructure.lastUpdated), "HH:mm")}
@@ -546,7 +696,7 @@ export default function PartnerClients() {
                         <div className="flex items-center justify-between mb-2">
                           <div className="flex items-center gap-2">
                             <ShieldCheck className="h-4 w-4 text-primary" />
-                            <span className="text-sm font-medium text-slate-200">Compliance Frameworks</span>
+                            <span className="text-sm font-medium text-slate-200">Governance Blueprints</span>
                           </div>
                           <span className="text-xs font-bold text-muted-foreground">
                             {selectedClient.infrastructure.frameworks.used} / {selectedClient.infrastructure.frameworks.limit}

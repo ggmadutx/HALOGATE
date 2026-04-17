@@ -125,13 +125,13 @@ interface UpcomingDeadline {
 }
 
 const journeyPhases = [
- { id: "discovery", label: "Map Markets", icon: Globe },
- { id: "policy_legal", label: "Find Gaps", icon: Target },
- { id: "technical", label: "Close Controls", icon: Shield },
- { id: "operationalization", label: "Anchor Evidence", icon: Database },
- { id: "testing", label: "Audit Ready", icon: FileCheck },
- { id: "verification", label: "Expand", icon: CheckCircle2 },
- ];
+  { id: "discovery", label: "Map Sovereignty", icon: Globe },
+  { id: "policy_legal", label: "Bridge Strategic Gaps", icon: Target },
+  { id: "technical", label: "Forensic Control Verification", icon: Shield },
+  { id: "operationalization", label: "Commit Integrity Ledger", icon: Database },
+  { id: "testing", label: "Institutional Attestation", icon: FileCheck },
+  { id: "verification", label: "Market Access Authorization", icon: CheckCircle2 },
+];
 
 function ConfidenceBadge({ lastUpdated, framework = "default" }: { lastUpdated: string | Date; framework?: string }) {
   const { score, label, color } = getTruthConfidence(lastUpdated, framework);
@@ -471,10 +471,9 @@ interface MetricDefinition {
   getTrend?: (stats?: DashboardStats, extras?: DashboardExtras) => string | undefined;
 }
 
-const METRIC_OPTIONS: MetricDefinition[] = [
   {
     id: "active-dsars",
-    label: "Active DSARs",
+    label: "Sovereignty Requests",
     getValue: (s) => s?.activeDsars ?? 0,
     href: "/sovereign/rights",
     icon: Users,
@@ -484,7 +483,7 @@ const METRIC_OPTIONS: MetricDefinition[] = [
   },
   {
     id: "open-incidents",
-    label: "Open Incidents",
+    label: "Active Threat Intelligence",
     getValue: (s) => s?.openIncidents ?? 0,
     href: "/incident-hub",
     icon: AlertTriangle,
@@ -494,17 +493,17 @@ const METRIC_OPTIONS: MetricDefinition[] = [
   },
   {
     id: "training",
-    label: "Training",
+    label: "Institutional Readiness",
     getValue: (s) => `${s?.trainingCompletion ?? 0}%`,
     href: "/training",
     icon: GraduationCap,
     getColor: () => "text-indigo-500",
     getBgColor: () => "bg-indigo-500/10",
-    getTrend: () => "completion",
+    getTrend: () => "institutional context",
   },
   {
     id: "data-assets",
-    label: "Data Assets",
+    label: "Forensic Asset Inventory",
     getValue: (s) => s?.dataCategories ?? 0,
     href: "/sovereign/inventory",
     icon: Database,
@@ -514,7 +513,7 @@ const METRIC_OPTIONS: MetricDefinition[] = [
   },
   {
     id: "early-warnings",
-    label: "Early Warnings",
+    label: "Intelligence Alerts",
     getValue: (_, extras) => extras?.predictiveAlertCount ?? 0,
     href: "/lifecycle",
     icon: Brain,
@@ -524,7 +523,7 @@ const METRIC_OPTIONS: MetricDefinition[] = [
   },
   {
     id: "total-users",
-    label: "Team Members",
+    label: "Governance Stakeholders",
     getValue: (s) => s?.totalUsers ?? 0,
     href: "/settings",
     icon: Users,
@@ -533,7 +532,7 @@ const METRIC_OPTIONS: MetricDefinition[] = [
   },
   {
     id: "encryption-keys",
-    label: "Encryption Keys",
+    label: "Cryptographic Sovereignty",
     getValue: (s) => s?.encryptionKeys ?? 0,
     href: "/crypto-shredding",
     icon: Lock,
@@ -542,7 +541,7 @@ const METRIC_OPTIONS: MetricDefinition[] = [
   },
   {
     id: "pending-assessments",
-    label: "Pending PIAs",
+    label: "Pending DPIAs",
     getValue: (s) => s?.pendingDpias ?? 0,
     href: "/pia",
     icon: FileCheck,
@@ -552,27 +551,27 @@ const METRIC_OPTIONS: MetricDefinition[] = [
   },
   {
     id: "jurisdictions-active",
-    label: "Jurisdictions",
+    label: "Jurisdictional Mesh",
     getValue: (_, extras) => extras?.jurisdictionsActive ?? 0,
     href: "/market/mesh",
     icon: Globe,
     getColor: (_, extras) => (extras?.jurisdictionsActive ?? 0) > 0 ? "text-teal-500" : "text-muted-foreground",
     getBgColor: (_, extras) => (extras?.jurisdictionsActive ?? 0) > 0 ? "bg-teal-500/10" : "bg-muted",
-    getTrend: (_, extras) => (extras?.jurisdictionsActive ?? 0) > 0 ? "active markets" : "→ Map jurisdictions",
+    getTrend: (_, extras) => (extras?.jurisdictionsActive ?? 0) > 0 ? "active markets" : "→ Map regions",
   },
   {
     id: "frameworks-mapped",
-    label: "Frameworks",
+    label: "Regulatory Blueprints",
     getValue: (_, extras) => extras?.frameworksMapped ?? 0,
     href: "/compliance-autopilot",
     icon: Blocks,
     getColor: () => "text-indigo-500",
     getBgColor: () => "bg-indigo-500/10",
-    getTrend: (_, extras) => (extras?.frameworksMapped ?? 0) > 0 ? "mapped" : "→ Run bridge",
+    getTrend: (_, extras) => (extras?.frameworksMapped ?? 0) > 0 ? "mapped" : "→ Align blueprints",
   },
   {
     id: "mica-readiness",
-    label: "MiCA Ready",
+    label: "Capital Corridors",
     getValue: (_, extras) => `${extras?.micaReadiness ?? 0}%`,
     href: "/market/mica-dora",
     icon: TrendingUp,
@@ -584,17 +583,17 @@ const METRIC_OPTIONS: MetricDefinition[] = [
       const r = extras?.micaReadiness ?? 0;
       return r >= 80 ? "bg-emerald-500/10" : r >= 50 ? "bg-amber-500/10" : "bg-red-500/10";
     },
-    getTrend: (_, extras) => (extras?.micaReadiness ?? 0) > 0 ? "readiness" : "→ Take assessment",
+    getTrend: (_, extras) => (extras?.micaReadiness ?? 0) > 0 ? "readiness" : "→ Initiate pass",
   },
   {
     id: "ai-governance",
-    label: "AI Governance",
+    label: "AI Sovereignty",
     getValue: (_, extras) => `${(extras as any)?.aiCompliance ?? 0}%`,
     href: "/ai-governance",
     icon: Brain,
     getColor: () => "text-purple-500",
     getBgColor: () => "bg-purple-500/10",
-    getTrend: () => "certification active",
+    getTrend: () => "verification active",
   },
 ];
 

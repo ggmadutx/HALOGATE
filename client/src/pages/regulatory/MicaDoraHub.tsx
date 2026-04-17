@@ -412,9 +412,9 @@ function OversightTab() {
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="flex items-center justify-between">
-              <span className="text-sm text-muted-foreground">Auto-Remediation</span>
+              <span className="text-sm text-muted-foreground">Enable AI-Drafting for Remediation</span>
               <Badge className={settings?.autoRemediationEnabled ? "bg-green-500" : "bg-muted text-muted-foreground"}>
-                {settings?.autoRemediationEnabled ? "ENABLED" : "GOVERNED"}
+                {settings?.autoRemediationEnabled ? "ACTIVE" : "DISABLED"}
               </Badge>
             </div>
             <div className="flex items-center justify-between">

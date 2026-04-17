@@ -42,7 +42,9 @@ export type EdgeType =
   | 'market_access'       // Pathway to access the target market (may require additional steps)
   | 'gdpr_adequacy'       // EU Commission adequacy decision (data flows freely)
   | 'fatf_alignment'      // Jurisdiction is FATF-compliant / grey / black listed
-  | 'bridge_partnership'; // Commercial partnership using bridge licence
+  | 'bridge_partnership'  // Commercial partnership using bridge licence
+  | 'afcfta_alignment'    // AfCFTA regulatory alignment
+  | 'africa_eu_corridor'; // Strategic Africa-EU regulatory bridge channel
 
 export type EdgeStrength = 'direct' | 'strong' | 'moderate' | 'nascent';
 
@@ -50,6 +52,8 @@ export type BridgeRole =
   | 'primary_bridge'   // Key jurisdictions US firms should target for EU access
   | 'secondary_bridge' // Alternative bridges with more friction
   | 'us_gateway'       // Jurisdictions that ease Africa/EU firms entering US
+  | 'africa_gateway'   // Primary African gateways for international market ingress
+  | 'eu_gateway'       // Primary EU hubs for third-country firm landing
   | 'none';
 
 /** A jurisdiction (country or region) in the mesh */
@@ -187,8 +191,8 @@ export const JURISDICTION_NODES: JurisdictionNode[] = [
       type: 'iosco',
       notes: 'Mauritius FSC is IOSCO member (signatory to IOSCO MMoU). Bilateral Investment Treaty with the US. FATF-compliant AML/CFT framework. English-speaking, common-law jurisdiction familiar to US counsel.'
     },
-    bridgeRole: 'primary_bridge',
-    strategicValue: 'THE prime bridge jurisdiction. GDPR adequacy + VAITOS Act aligned with MiCA + IOSCO membership + English common law + strategic Indian Ocean location. A US firm partnering with or establishing a Mauritius FSC-licensed VASP gains the most credible pathway to EU market presence through an African licence.',
+    bridgeRole: 'africa_gateway',
+    strategicValue: 'Primary African Gateway to the EU (MiFID/MiCA Alignment Zone). THE prime bridge jurisdiction. GDPR adequacy + VAITOS Act aligned with MiCA + IOSCO membership + English common law + strategic Indian Ocean location.',
     frameworks: ['MU-VAITOS', 'AML-KYC', 'TravelRule', 'GDPR'],
   },
 
@@ -272,8 +276,29 @@ export const JURISDICTION_NODES: JurisdictionNode[] = [
       notes: 'US-Rwanda Trade and Investment Framework. FATF-aligned AML. Rwanda is actively attracting US fintech investment through KIFC incentives.'
     },
     bridgeRole: 'secondary_bridge',
-    strategicValue: 'Emerging as Africa\'s most innovation-friendly regulatory jurisdiction. KIFC offering competitive VASP licensing. EU bilateral investment treaties. Pro-business regulatory environment. Good stepping stone for firms that want a clean, emerging-market African licence.',
+    strategicValue: 'Emerging as Africa\'s most innovation-friendly regulatory jurisdiction. KIFC offering competitive VASP licensing. EU bilateral investment treaties. Pro-business regulatory environment. Good stepping stone for firms that want a clean, emerging market African licence.',
     frameworks: ['RW-KIFC', 'AML-KYC', 'TravelRule'],
+  },
+
+  // ── Germany (EU GATEWAY) ──────────────────────────────────────────────────
+  {
+    id: 'DE',
+    name: 'Germany',
+    shortName: 'Germany',
+    region: 'eu',
+    regulatoryBodies: ['BaFin', 'Deutsche Bundesbank'],
+    availableLicences: ['casp', 'banking', 'payment'],
+    euRelationship: {
+      type: 'member',
+      notes: 'Core EU member state. BaFin is a gold-standard NCA for MiCA CASP authorisation. Advanced regulatory clarity via Crypto Custody Licence (Kryptoverwahrgeschäft).'
+    },
+    usRelationship: {
+      type: 'iosco',
+      notes: 'BaFin is IOSCO member. Strong US-Germany regulatory cooperation (MoU). Largest economy in EU.'
+    },
+    bridgeRole: 'eu_gateway',
+    strategicValue: 'Primary EU hub for African and US digital asset ingress. Gold-standard BaFin oversight provides institutional notoriety. MiCA Article 60 recognition via BaFin is the high-prestige pathway.',
+    frameworks: ['MiCA', 'DORA', 'GDPR', 'AML-KYC', 'TravelRule'],
   },
 ];
 
@@ -571,6 +596,24 @@ export const LICENSING_EDGES: LicensingEdge[] = [
       'SA banking sector still rebuilding correspondent relationships post-grey list (ongoing in 2026)'
     ],
     notes: 'South Africa was removed from the FATF grey list in February 2025 after completing its action plan. FSCA and FIC successfully addressed all FATF recommendations. Banking friction points are progressively resolving through 2026. This substantially strengthens the ZA→EU bridge pathway.',
+  },
+
+  // ── Africa → EU Corridor (The Bridge) ─────────────────────────────────────
+  {
+    id: 'MU-DE-AFRICA-EU-CORRIDOR',
+    fromJurisdiction: 'MU',
+    toJurisdiction: 'DE',
+    edgeType: 'africa_eu_corridor',
+    strength: 'strong',
+    direction: 'bidirectional',
+    legalBasis: 'MoU / Halogate Managed Pathway — FSMA (MU) to BaFin (DE) Regulatory Bridge',
+    requirements: [
+      'Mauritius FSC VASP licence',
+      'BaFin MiCA Article 60 notification',
+      'Halogate Forensic State certification'
+    ],
+    limitations: ['Requires institutional-grade forensic attestations'],
+    notes: 'Strategic corridor for African CASP ingress to EU markets. BaFin serves as the primary EU landing point.',
   },
 ];
 

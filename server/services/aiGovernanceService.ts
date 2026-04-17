@@ -137,8 +137,9 @@ export class AiGovernanceService {
   /**
    * AI Assessments Management
    */
-  async getAssessments(aiSystemId: string) {
-    return db.select().from(aiAssessments).where(eq(aiAssessments.aiSystemId, aiSystemId)).orderBy(desc(aiAssessments.createdAt));
+  async getAssessments(aiSystemId: string, orgProfileId: string) {
+    TenantEnforcement.requireTenant(orgProfileId);
+    return db.select().from(aiAssessments).where(and(eq(aiAssessments.aiSystemId, aiSystemId), eq(aiAssessments.orgProfileId, orgProfileId))).orderBy(desc(aiAssessments.createdAt));
   }
 
   async createAssessment(orgProfileId: string, role: string, data: any) {
@@ -150,8 +151,9 @@ export class AiGovernanceService {
   /**
    * Bias Testing Management
    */
-  async getBiasTests(aiSystemId: string) {
-    return db.select().from(biasTests).where(eq(biasTests.aiSystemId, aiSystemId)).orderBy(desc(biasTests.createdAt));
+  async getBiasTests(aiSystemId: string, orgProfileId: string) {
+    TenantEnforcement.requireTenant(orgProfileId);
+    return db.select().from(biasTests).where(and(eq(biasTests.aiSystemId, aiSystemId), eq(biasTests.orgProfileId, orgProfileId))).orderBy(desc(biasTests.createdAt));
   }
 
   async createBiasTest(orgProfileId: string, role: string, data: any) {
@@ -163,8 +165,9 @@ export class AiGovernanceService {
   /**
    * Training Datasets Management
    */
-  async getDatasets(aiSystemId: string) {
-    return db.select().from(trainingDatasets).where(eq(trainingDatasets.aiSystemId, aiSystemId)).orderBy(desc(trainingDatasets.createdAt));
+  async getDatasets(aiSystemId: string, orgProfileId: string) {
+    TenantEnforcement.requireTenant(orgProfileId);
+    return db.select().from(trainingDatasets).where(and(eq(trainingDatasets.aiSystemId, aiSystemId), eq(trainingDatasets.orgProfileId, orgProfileId))).orderBy(desc(trainingDatasets.createdAt));
   }
 
   async createDataset(orgProfileId: string, role: string, data: any) {
@@ -176,8 +179,9 @@ export class AiGovernanceService {
   /**
    * AI Risk Assessments Management
    */
-  async getRiskAssessments(aiSystemId: string) {
-    return db.select().from(aiRiskAssessments).where(eq(aiRiskAssessments.aiSystemId, aiSystemId)).orderBy(desc(aiRiskAssessments.createdAt));
+  async getRiskAssessments(aiSystemId: string, orgProfileId: string) {
+    TenantEnforcement.requireTenant(orgProfileId);
+    return db.select().from(aiRiskAssessments).where(and(eq(aiRiskAssessments.aiSystemId, aiSystemId), eq(aiRiskAssessments.orgProfileId, orgProfileId))).orderBy(desc(aiRiskAssessments.createdAt));
   }
 
   async createRiskAssessment(orgProfileId: string, role: string, data: any) {
@@ -220,7 +224,7 @@ export class AiGovernanceService {
         notes,
         timestamp: new Date().toISOString()
       },
-      "global",
+      orgProfileId,
       { confidence: 1.0, logicBranch: "governance-approval" }
     );
 
@@ -252,7 +256,7 @@ export class AiGovernanceService {
         notes,
         timestamp: new Date().toISOString()
       },
-      "global",
+      orgProfileId,
       { confidence: 1.0, logicBranch: "governance-rejection" }
     );
 

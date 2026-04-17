@@ -82,7 +82,9 @@ export function registerAiGovernanceRoutes(app: Express) {
    */
   app.get("/api/ai-governance/systems/:id/assessments", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const assessments = await aiGovernanceService.getAssessments(req.params.id);
+      const orgProfileId = await getSecureOrgProfileIdFromDb(req);
+      if (!orgProfileId) return res.status(403).json({ error: "Organization context required" });
+      const assessments = await aiGovernanceService.getAssessments(req.params.id, orgProfileId);
       res.json(assessments);
     } catch (error) {
       logger.error("Error fetching AI assessments:", error);
@@ -105,8 +107,15 @@ export function registerAiGovernanceRoutes(app: Express) {
    * GET /api/ai-governance/systems/:id/bias-tests
    */
   app.get("/api/ai-governance/systems/:id/bias-tests", isAuthenticated, async (req: Request, res: Response) => {
-    const tests = await aiGovernanceService.getBiasTests(req.params.id);
-    res.json(tests);
+    try {
+      const orgProfileId = await getSecureOrgProfileIdFromDb(req);
+      if (!orgProfileId) return res.status(403).json({ error: "Organization context required" });
+      const tests = await aiGovernanceService.getBiasTests(req.params.id, orgProfileId);
+      res.json(tests);
+    } catch (error) {
+      logger.error("Error fetching bias tests:", error);
+      res.status(500).json({ error: "Failed to fetch bias tests" });
+    }
   });
 
   /**
@@ -124,8 +133,15 @@ export function registerAiGovernanceRoutes(app: Express) {
    * GET /api/ai-governance/systems/:id/datasets
    */
   app.get("/api/ai-governance/systems/:id/datasets", isAuthenticated, async (req: Request, res: Response) => {
-    const datasets = await aiGovernanceService.getDatasets(req.params.id);
-    res.json(datasets);
+    try {
+      const orgProfileId = await getSecureOrgProfileIdFromDb(req);
+      if (!orgProfileId) return res.status(403).json({ error: "Organization context required" });
+      const datasets = await aiGovernanceService.getDatasets(req.params.id, orgProfileId);
+      res.json(datasets);
+    } catch (error) {
+      logger.error("Error fetching training datasets:", error);
+      res.status(500).json({ error: "Failed to fetch training datasets" });
+    }
   });
 
   /**
@@ -176,8 +192,15 @@ export function registerAiGovernanceRoutes(app: Express) {
    * GET /api/ai-governance/systems/:id/risk-assessments
    */
   app.get("/api/ai-governance/systems/:id/risk-assessments", isAuthenticated, async (req: Request, res: Response) => {
-    const assessments = await aiGovernanceService.getRiskAssessments(req.params.id);
-    res.json(assessments);
+    try {
+      const orgProfileId = await getSecureOrgProfileIdFromDb(req);
+      if (!orgProfileId) return res.status(403).json({ error: "Organization context required" });
+      const assessments = await aiGovernanceService.getRiskAssessments(req.params.id, orgProfileId);
+      res.json(assessments);
+    } catch (error) {
+      logger.error("Error fetching AI risk assessments:", error);
+      res.status(500).json({ error: "Failed to fetch AI risk assessments" });
+    }
   });
 
   /**

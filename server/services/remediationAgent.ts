@@ -3,13 +3,15 @@ import {
   complianceControls, 
   remediationPlans, 
   remediationTasks,
-  auditLogs 
+  auditLogs,
+  orgProfiles
 } from "@shared/schema";
 import { eq, and } from "drizzle-orm";
 import { logger } from "../logger";
 import { crossPortalEventService } from "./crossPortalEventService";
 import { agentLLMService } from "./agentLLMService";
 import { burnInTelemetryService } from "./burnInTelemetryService";
+import { TenantEnforcement } from "../security/tenantEnforcement";
 
 export interface RemediationPlanResult {
   planId: string;
@@ -76,14 +78,17 @@ export class RemediationAgent {
     orgProfileId: string,
     userId?: string
   ): Promise<RemediationPlanResult | null> {
-    logger.info(`[RemediationAgent] Analyzing gap for control: ${controlDbId} (Org: ${orgProfileId})`);
+    TenantEnforcement.requireTenant(orgProfileId);
 
     try {
-      // 1. Fetch Control Context
+      // 1. Fetch Control Context - Rule 6 Hardened
       const [control] = await db
         .select()
         .from(complianceControls)
-        .where(eq(complianceControls.id, controlDbId))
+        .where(and(
+          eq(complianceControls.id, controlDbId),
+          eq(complianceControls.orgProfileId, orgProfileId)
+        ))
         .limit(1);
 
       if (!control) {
@@ -152,30 +157,10 @@ export class RemediationAgent {
 
       // 3. Persist Plan and Tasks in a transaction
       return await db.transaction(async (tx) => {
-        // [Phase 8 Logic] Determine if we should auto-activate for "Healing"
-        const [org] = await tx
-          .select()
-          .from(orgProfiles)
-          .where(eq(orgProfiles.id, orgProfileId))
-          .limit(1);
-
-        const autoEnabled = org?.autoRemediationEnabled ?? false;
-        const driftThreshold = parseFloat(org?.driftThreshold || "0.6");
+        const shouldAutoActivate = false; // [Rule 6 Hardening] No silent takeover. AI proposals are DRAFT ONLY.
+        const finalStatus = "draft";
         
-        // Priority Score is usually 0-100. Normalize to 0-1 for threshold check.
-        const normalizedPriority = planData.priorityScore / 100;
-
-        logger.info(`[RemediationAgent] Decision Logic - Enabled: ${autoEnabled}, Priority: ${normalizedPriority}, Threshold: ${driftThreshold}, Complexity: ${planData.complexity}`);
-
-        const shouldAutoActivate = autoEnabled && 
-                                   planData.complexity === 'simple' && 
-                                   normalizedPriority >= driftThreshold;
-
-        const finalStatus = shouldAutoActivate ? "active" : "draft";
-        
-        if (shouldAutoActivate) {
-          logger.info(`[RemediationAgent] ✨ AUTO-ACTIVATING plan for control ${control.controlId}`);
-        }
+        logger.info(`[RemediationAgent] AI Remediation proposed as ${finalStatus} for control ${control.controlId}. Manual sign-off required.`);
 
         const [newPlan] = await tx.insert(remediationPlans).values({
           orgProfileId,

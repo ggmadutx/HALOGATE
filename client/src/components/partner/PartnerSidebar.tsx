@@ -70,30 +70,30 @@ interface NavItem {
 const partnerNavItems: NavItem[] = [
   { id: "dashboard", title: "Dashboard", href: "/partners/portal", icon: LayoutDashboard, category: "Overview" },
 
-  { id: "clients", title: "My Clients", href: "/partners/clients", icon: Users, category: "Clients" },
-  { id: "client-health", title: "Client Hub", href: "/partners/client-health", icon: ShieldCheck, category: "Clients" },
-  { id: "submit-client", title: "Submit Client", href: "/partners/submit-client", icon: UserPlus, category: "Clients" },
+  { id: "clients", title: "Verify Client Posture", href: "/partners/clients", icon: Users, category: "MANAGE ECOSYSTEM" },
+  { id: "client-health", title: "Command Client Health", href: "/partners/client-health", icon: ShieldCheck, category: "MANAGE ECOSYSTEM" },
+  { id: "submit-client", title: "Register New Sovereign", href: "/partners/submit-client", icon: UserPlus, category: "MANAGE ECOSYSTEM" },
 
-  { id: "governance", title: "Governance Builder", href: "/partners/governance-builder", icon: Building2, category: "Pipeline" },
-  { id: "deals", title: "Deal Pipeline", href: "/partners/deals", icon: TrendingUp, category: "Pipeline" },
-  { id: "demo-access", title: "Demo Access", href: "/partners/demo-access", icon: Gauge, category: "Pipeline" },
-  { id: "managed-services", title: "Managed Services", href: "/partners/managed-services", icon: Briefcase, category: "Pipeline" },
+  { id: "governance", title: "Architect Governance", href: "/partners/governance-builder", icon: Building2, category: "BUILD REVENUE" },
+  { id: "deals", title: "Accelerate Revenue", href: "/partners/deals", icon: TrendingUp, category: "BUILD REVENUE" },
+  { id: "demo-access", title: "Showcase Value", href: "/partners/demo-access", icon: Gauge, category: "BUILD REVENUE" },
+  { id: "managed-services", title: "Deliver Expertise", href: "/partners/managed-services", icon: Briefcase, category: "BUILD REVENUE" },
 
-  { id: "commissions", title: "Commissions", href: "/partners/commissions", icon: DollarSign, category: "Earnings" },
-  { id: "profitability", title: "Profitability", href: "/partners/profitability", icon: BarChart3, category: "Earnings" },
-  { id: "mdf", title: "MDF Claims", href: "/partners/mdf", icon: Gift, category: "Earnings" },
+  { id: "commissions", title: "Track Rewards", href: "/partners/commissions", icon: DollarSign, category: "OPTIMIZE PROFIT" },
+  { id: "profitability", title: "Analyze Margins", href: "/partners/profitability", icon: BarChart3, category: "OPTIMIZE PROFIT" },
+  { id: "mdf", title: "Leverage MDF", href: "/partners/mdf", icon: Gift, category: "OPTIMIZE PROFIT" },
 
-  { id: "command-center", title: "Command Center", href: "/partners/command-center", icon: Gauge, category: "Operations" },
-  { id: "qbr", title: "Quarterly Review", href: "/partners/qbr", icon: Calendar, category: "Operations" },
-  { id: "escalations", title: "Escalations", href: "/partners/escalations", icon: FileText, category: "Operations" },
+  { id: "command-center", title: "Execute Operations", href: "/partners/command-center", icon: Gauge, category: "DRIVE EXCELLENCE" },
+  { id: "qbr", title: "Verify QBR Success", href: "/partners/qbr", icon: Calendar, category: "DRIVE EXCELLENCE" },
+  { id: "escalations", title: "Resolve Critical Issues", href: "/partners/escalations", icon: FileText, category: "DRIVE EXCELLENCE" },
 
-  { id: "training", title: "Training & Certs", href: "/partners/training", icon: GraduationCap, category: "Enablement" },
-  { id: "battlecard", title: "Sales Battlecard", href: "/partners/battlecard", icon: Swords, category: "Enablement" },
-  { id: "tier", title: "Tier Progress", href: "/partners/tier", icon: Award, category: "Enablement" },
-  { id: "onboarding", title: "Onboarding Checklist", href: "/partners/onboarding", icon: ShieldCheck, category: "Enablement" },
+  { id: "training", title: "Master Platform Skills", href: "/partners/training", icon: GraduationCap, category: "EMPOWER TEAMS" },
+  { id: "battlecard", title: "Win the Market", href: "/partners/battlecard", icon: Swords, category: "EMPOWER TEAMS" },
+  { id: "tier", title: "Ascend Partnership", href: "/partners/tier", icon: Award, category: "EMPOWER TEAMS" },
+  { id: "onboarding", title: "Verify Readiness", href: "/partners/onboarding", icon: ShieldCheck, category: "EMPOWER TEAMS" },
 
-  { id: "resources", title: "Resources & Docs", href: "/partners/resources", icon: BookOpen, category: "Resources" },
-  { id: "support", title: "Support", href: "/partners/support", icon: Headphones, category: "Resources" },
+  { id: "resources", title: "Knowledge Base", href: "/partners/resources", icon: BookOpen, category: "RESOURCES" },
+  { id: "support", title: "Support", href: "/partners/support", icon: Headphones, category: "RESOURCES" },
 ];
 
 export function PartnerSidebar() {

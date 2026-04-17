@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Skeleton } from "@/components/ui/skeleton";
-import { RegulatoryEmptyState } from "@/components/ui/RegulatoryEmptyState";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
  Dialog,
@@ -399,7 +399,7 @@ export default function Policies() {
  exportsLimit={exportsLimit}
  onDismiss={() => setShowExportLimitNudge(false)}
  /> </DialogContent> </Dialog> {/* Page Header */}
- <div className="flex flex-col md:flex-row md:items-center justify-between gap-4"> <div> <h1 className="text-2xl font-semibold">Policy Documents</h1> <p className="text-muted-foreground mt-1">Manage privacy policies and compliance documentation</p> {/* Show remaining exports for DIY tier */}
+  <div className="flex flex-col md:flex-row md:items-center justify-between gap-4"> <div> <h1 className="text-2xl font-semibold">Policy Architecture</h1> <p className="text-muted-foreground mt-1">Govern institutional guardrails and forensic documentation</p> {/* Show remaining exports for DIY tier */}
  {isDIYTier && (
  <p className="text-sm text-muted-foreground mt-1"> {exportsLimit - exportsUsed} of {exportsLimit} exports remaining this month
  </p> )}
@@ -418,7 +418,7 @@ export default function Policies() {
  <Package className="h-4 w-4 mr-2" /> )}
  Export All
  </Button><Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}><Button data-testid="button-create-policy" className="flex-1 md:flex-none" data-tour-step="policy-create" onClick={() => setIsCreateDialogOpen(true)}><Plus className="h-4 w-4 mr-2" /> Create Policy
- </Button><DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto"> <DialogHeader> <DialogTitle>Create New Policy</DialogTitle> <DialogDescription> Draft a new policy document for your privacy program
+  </Button><DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto"> <DialogHeader> <DialogTitle>Architect New Policy</DialogTitle> <DialogDescription> Draft high-fidelity guardrails for your institutional architecture
  </DialogDescription> </DialogHeader> <Form {...form}> <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4"> <div className="grid gap-4 md:grid-cols-2"> <FormField
  control={form.control}
  name="title"
@@ -585,19 +585,20 @@ export default function Policies() {
  })}
  </div> ) : (
  <>
- <RegulatoryEmptyState
-   icon={FileText}
-   title="No policies found"
-   description="Policies are the foundation of your compliance program. Define acceptable use, data handling, incident response, and security standards that map to your regulatory frameworks."
-   regulatory="ISO 27001 Clause 5.2 and GDPR Art. 24 require documented policies demonstrating organizational accountability."
-   steps={[
-     "Create a policy from scratch or seed from templates",
-     "Link policies to applicable frameworks and controls",
-     "Set review cycles and assign policy owners",
-   ]}
-   actionLabel="Create Your First Policy"
-   onAction={() => setIsCreateDialogOpen(true)}
- />
+  <EmptyState
+    variant="forensic"
+    showGriot={true}
+    icon={FileText}
+    title="Architecting Institutional Guardrails"
+    description="Policies are the foundation of your institutional architecture. Define operational guardrails, data sovereignty protocols, and response standards that map directly to your regulatory mesh."
+    regulatory="ISO 27001 Clause 5.2 and GDPR Art. 24 require documented protocols demonstrating organizational sovereignty."
+    steps={[
+      "Architect a policy from scratch or deploy from institutional templates",
+      "Align policies to applicable blueprints and mesh controls",
+      "Establish review cycles and assign institutional owners",
+    ]}
+    actions={[{ label: "Initialize First Policy", onClick: () => setIsCreateDialogOpen(true), variant: "premium" }]}
+  />
  <div className="flex justify-center mt-3">
  <Button
  onClick={() => seedMutation.mutate()}

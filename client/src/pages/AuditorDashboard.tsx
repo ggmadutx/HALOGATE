@@ -20,7 +20,7 @@ import {
   Database,
   Eye
 } from "lucide-react";
-import { GriotEmptyState } from "@/components/ui/GriotEmptyState";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { 
@@ -179,8 +179,11 @@ export default function AuditorDashboard() {
                 </div>
               ))}
               {(!evidencePacks || evidencePacks.length === 0) && (
-                <GriotEmptyState 
-                  module="audit" 
+                <EmptyState 
+                  variant="forensic" 
+                  showGriot={true}
+                  title="Awaiting Institutional Evidence" 
+                  description="No signed evidence packages are currently registered in the integrity ledger."
                   className="border-none shadow-none bg-transparent py-2"
                 />
               )}
@@ -304,9 +307,12 @@ export default function AuditorDashboard() {
                 {(!auditLogs || auditLogs.length === 0) && (
                   <TableRow>
                     <TableCell colSpan={6} className="p-0 border-none">
-                      <GriotEmptyState 
-                        module="audit" 
-                        className="border-none shadow-none bg-transparent"
+                      <EmptyState 
+                        variant="inline"
+                        showGriot={true}
+                        title="No Adversarial Breaches Detected"
+                        description="The Boundary Integrity sentinel has not identified any orphaned rows or isolation failures in this session."
+                        className="bg-transparent"
                       />
                     </TableCell>
                   </TableRow>

@@ -34,7 +34,8 @@ import {
   BarChart3,
   AlertTriangle
 } from "lucide-react";
-import { CertificationPageHeader, CertificationEmptyState } from "@/components/audit/CertificationPageHeader";
+import { CertificationPageHeader } from "@/components/audit/CertificationPageHeader";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { getCertificationConfig } from "@/lib/certificationConfig";
 
 function parseAuditTeam(team: any): string {
@@ -249,12 +250,21 @@ export default function InternalAuditPlans({ showHeader = true }: { showHeader?:
  recordCount={plans?.length ?? 0}
  /> )}
  {showHeader && (
- <div className="flex flex-col gap-2"> <h1 className="text-2xl font-semibold" data-testid="page-title">Internal Audit Plans</h1> <p className="text-muted-foreground">Plan and schedule internal audits</p> </div> )}
+ <div className="flex flex-col gap-2"> <h1 className="text-2xl font-semibold" data-testid="page-title">Institutional Audit Architecture</h1> <p className="text-muted-foreground">Govern institutional audit cycles and forensic verification schedules</p> </div> )}
 
  <Card data-testid="card-audit-program-overview"> <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 pb-2"> <CardTitle className="text-base font-medium">Annual Audit Program Overview ({currentYear})</CardTitle> <BarChart3 className="h-4 w-4 text-muted-foreground" /> </CardHeader> <CardContent className="space-y-4"> <div className="grid grid-cols-1 sm:grid-cols-3 gap-4"> <div className="space-y-1"> <p className="text-sm text-muted-foreground">Planned vs Completed</p> <p className="text-lg font-semibold" data-testid="text-planned-vs-completed">{completedThisYear} / {totalPlannedThisYear}</p> </div> <div className="space-y-1"> <p className="text-sm text-muted-foreground">Coverage</p> <p className="text-lg font-semibold" data-testid="text-coverage-percent">{coveragePercent}%</p> </div> <div className="space-y-1"> <p className="text-sm text-muted-foreground">Next Scheduled Audit</p> <p className="text-lg font-semibold" data-testid="text-next-scheduled"> {nextScheduled ? nextScheduled.startDate : "None scheduled"}
  </p> </div> </div> <div className="space-y-1"> <div className="flex items-center justify-between gap-2"> <span className="text-sm text-muted-foreground">Completion Progress</span> <span className="text-sm font-medium">{coveragePercent}%</span> </div> <Progress value={coveragePercent} className="h-2" data-testid="progress-audit-completion" /> </div> </CardContent> </Card> <div className="grid grid-cols-1 md:grid-cols-4 gap-4"> <Card data-testid="stat-total-audit-plans"><CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 pb-2"><CardTitle className="text-sm font-medium">Total Plans</CardTitle><ClipboardList className="h-4 w-4 text-muted-foreground" /></CardHeader><CardContent><div className="text-2xl font-bold">{total}</div></CardContent></Card> <Card data-testid="stat-planned-audit-plans"><CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 pb-2"><CardTitle className="text-sm font-medium">Planned</CardTitle><Calendar className="h-4 w-4 text-blue-600 dark:text-blue-400" /></CardHeader><CardContent><div className="text-2xl font-bold text-blue-600 dark:text-blue-400">{planned}</div></CardContent></Card> <Card data-testid="stat-in-progress-audit-plans"><CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 pb-2"><CardTitle className="text-sm font-medium">In Progress</CardTitle><Clock className="h-4 w-4 text-yellow-600 dark:text-yellow-400" /></CardHeader><CardContent><div className="text-2xl font-bold text-yellow-600 dark:text-yellow-400">{inProgress}</div></CardContent></Card> <Card data-testid="stat-completed-audit-plans"><CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 pb-2"><CardTitle className="text-sm font-medium">Completed</CardTitle><CheckCircle2 className="h-4 w-4 text-green-600 dark:text-green-400" /></CardHeader><CardContent><div className="text-2xl font-bold text-green-600 dark:text-green-400">{completed}</div></CardContent></Card> </div> <div className="flex flex-wrap items-center justify-between gap-4"> <div className="relative flex-1 min-w-[200px]"> <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" /> <Input placeholder="Search audit plans..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="pl-10" data-testid="input-search-audit-plans" /> </div> <Button onClick={() => { setForm({ ...emptyForm }); setIsDialogOpen(true); }} data-testid="button-add-audit-plans"> <Plus className="h-4 w-4 mr-2" />Add Audit Plan
  </Button> </div> <Card> <Table> <TableHeader> <TableRow> <TableHead className="w-8"></TableHead> <TableHead>Audit ID</TableHead><TableHead>Title</TableHead><TableHead>Scope</TableHead> <TableHead>Lead Auditor</TableHead><TableHead>Status</TableHead><TableHead>Start Date</TableHead> <TableHead>End Date</TableHead><TableHead>Findings</TableHead><TableHead>Actions</TableHead> </TableRow> </TableHeader> <TableBody> {filtered.length === 0 ? (
- <TableRow><TableCell colSpan={10} className="text-center text-muted-foreground py-8">No audit plans found</TableCell></TableRow> ) : filtered.map((plan: any) => (
+  <TableRow><TableCell colSpan={10} className="p-0">
+  <EmptyState
+  variant="forensic"
+  showGriot={true}
+  title="Architecting Institutional Audits"
+  description="No forensic audit cycles are currently scheduled. Define your institutional audit scope to ensure continuous verification maturity."
+  actions={[{ label: "Add Audit Cycle", onClick: () => { setForm({ ...emptyForm }); setIsDialogOpen(true); }, variant: "premium" }]}
+  steps={certConfig?.gettingStartedSteps}
+  />
+  </TableCell></TableRow> ) : filtered.map((plan: any) => (
  <> <TableRow key={plan.id} data-testid={`row-audit-plans-${plan.id}`}> <TableCell> {plan.status === "Completed" && (
  <Button size="icon" variant="ghost" aria-label="Expand" onClick={() => toggleRow(plan.id)} data-testid={`button-expand-${plan.id}`}> {expandedRows.has(plan.id) ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
  </Button> )}

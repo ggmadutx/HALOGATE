@@ -310,7 +310,7 @@ export default function OperationsCommandCenter() {
 
  return (
  <div className="space-y-6"> {/* Header */}
- <div className="flex items-center justify-between gap-4 flex-wrap"> <div className="flex items-center gap-3"> <div className="p-2.5 rounded-lg bg-blue-500/10 border border-blue-500/30"> <Activity className="h-6 w-6 text-blue-600" /> </div> <div> <h1 className="text-2xl font-bold tracking-tight text-slate-900"> Operations Command Center
+ <div className="flex items-center justify-between gap-4 flex-wrap"> <div className="flex items-center gap-3"> <div className="p-2.5 rounded-lg bg-blue-500/10 border border-blue-500/30"> <Activity className="h-6 w-6 text-blue-600" /> </div> <div> <h1 className="text-2xl font-bold tracking-tight text-slate-900"> Sovereignty Hub
  </h1> <p className="text-muted-foreground">Real-time platform monitoring and customer intelligence</p> </div> </div> <div className="flex items-center gap-2"> <Badge variant="outline" className="bg-blue-500/10 text-blue-600 border-blue-500/30"> <ShieldCheck className="h-3 w-3 mr-1" /> Halogate Staff
  </Badge> {health && <StatusBadge status={health.status} />}
  <Button
@@ -332,22 +332,22 @@ export default function OperationsCommandCenter() {
 
  {/* Key Metrics Grid */}
  <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4"> <MetricCard
- title="Total Organizations"
+ title="Authorized Institutions"
  value={overview?.customerSuccess.totalOrganizations || 0}
- change={`+${overview?.customerSuccess.newOrganizationsThisMonth || 0} this month`}
+ change={`+${overview?.customerSuccess.newOrganizationsThisMonth || 0} new authorizations`}
  trend="up"
  icon={Users}
  iconColor="text-blue-600"
  iconBg="bg-blue-500/10"
  loading={isLoading}
  /> <MetricCard
- title="Monthly Recurring Revenue"
+ title="Capital Under Management"
  value={
  overview
  ? `$${(overview.customerSuccess.monthlyRecurringRevenue / 1000).toFixed(1)}k`
  : "$0"
  }
- change="MRR"
+ change="Institutional MRR"
  trend="up"
  icon={DollarSign}
  iconColor="text-emerald-600"
@@ -389,8 +389,8 @@ export default function OperationsCommandCenter() {
  </> )
  )}
  </CardContent> </Card> {/* Customer Success */}
- <Card data-tour-step="customer-success"> <CardHeader> <div className="flex items-center justify-between"> <div> <CardTitle className="flex items-center gap-2"> <TrendingUp className="h-5 w-5 text-emerald-600" /> Customer Success
- </CardTitle> <CardDescription>Organization health and metrics</CardDescription> </div> <Button variant="outline" size="sm" asChild><Link href="/halogate-admin/customer-health"> View All
+ <Card data-tour-step="customer-success"> <CardHeader> <div className="flex items-center justify-between"> <div> <CardTitle className="flex items-center gap-2"> <TrendingUp className="h-5 w-5 text-emerald-600" /> Institutional Readiness
+ </CardTitle> <CardDescription>Organization health and maturity metrics</CardDescription> </div> <Button variant="outline" size="sm" asChild><Link href="/halogate-admin/customer-health"> View All
  <ArrowUpRight className="h-3 w-3 ml-1" /> </Link></Button> </div> </CardHeader> <CardContent className="space-y-4"> {isLoading ? (
  <> <Skeleton className="h-16 w-full" /> <Skeleton className="h-16 w-full" /> </> ) : (
  overview && (
@@ -448,8 +448,8 @@ export default function OperationsCommandCenter() {
  </> )
  )}
  </CardContent> </Card> </div> {/* Framework Management */}
- <Card data-tour-step="framework-management"> <CardHeader> <div className="flex items-center justify-between gap-4 flex-wrap"> <div> <CardTitle className="flex items-center gap-2"> <Layers className="h-5 w-5 text-indigo-600" /> Framework Management
- </CardTitle> <CardDescription>Compliance frameworks, controls, and seed status</CardDescription> </div> {frameworksData && (
+ <Card data-tour-step="framework-management"> <CardHeader> <div className="flex items-center justify-between gap-4 flex-wrap"> <div> <CardTitle className="flex items-center gap-2"> <Layers className="h-5 w-5 text-indigo-600" /> Blueprint Orchestration
+ </CardTitle> <CardDescription>Strategic blueprints, safeguards, and verification status</CardDescription> </div> {frameworksData && (
  <div className="flex items-center gap-2"> <Badge variant="outline" className="bg-indigo-500/10 text-indigo-600 border-indigo-500/30"> {frameworksData.frameworks.length} Frameworks
  </Badge> <Badge variant="outline" className="bg-slate-500/10 text-slate-600 border-slate-500/30"> {frameworksData.frameworks.reduce((sum, f) => sum + f.controlCount, 0)} Controls
  </Badge> </div> )}
@@ -466,8 +466,8 @@ export default function OperationsCommandCenter() {
  <div className="text-center py-8"> <Layers className="h-12 w-12 mx-auto mb-3 text-slate-400" /> <p className="font-medium text-slate-900">No Frameworks Seeded</p> <p className="text-sm text-muted-foreground mt-1"> Seed compliance frameworks to get started
  </p> </div> )}
  </CardContent> </Card> {/* Critical Alerts */}
- <Card id="alerts" data-tour-step="critical-alerts"> <CardHeader> <div className="flex items-center justify-between"> <div> <CardTitle className="flex items-center gap-2"> <Zap className="h-5 w-5 text-amber-600" /> Critical Alerts
- </CardTitle> <CardDescription>Issues requiring immediate attention</CardDescription> </div> {overview && (
+ <Card id="alerts" data-tour-step="critical-alerts"> <CardHeader> <div className="flex items-center justify-between"> <div> <CardTitle className="flex items-center gap-2"> <Zap className="h-5 w-5 text-amber-600" /> Active Threats & Exceptions
+ </CardTitle> <CardDescription>High-risk events requiring immediate resolution</CardDescription> </div> {overview && (
  <div className="flex items-center gap-2"> <Badge variant="outline" className="bg-red-500/10 text-red-600 border-red-500/30"> {overview.alerts.critical} Critical
  </Badge> <Badge variant="outline" className="bg-amber-500/10 text-amber-600 border-amber-500/30"> {overview.alerts.warning} Warning
  </Badge> </div> )}
@@ -478,8 +478,8 @@ export default function OperationsCommandCenter() {
  </div> ) : (
  <div className="text-center py-8"> <CheckCircle2 className="h-12 w-12 mx-auto mb-3 text-emerald-500" /> <p className="font-medium text-slate-900">All systems operational</p> <p className="text-sm text-muted-foreground mt-1">No alerts requiring attention</p> </div> )}
  </CardContent> </Card> {/* Quick Operations & Pending Approvals */}
- <div className="grid gap-6 lg:grid-cols-3"> <Card className="lg:col-span-2"> <CardHeader> <CardTitle className="flex items-center gap-2"> <Zap className="h-5 w-5 text-amber-600" /> Quick Operations
- </CardTitle> <CardDescription>One-click admin actions and navigation</CardDescription> </CardHeader> <CardContent> <div className="grid grid-cols-2 sm:grid-cols-3 gap-3"> <Button
+ <div className="grid gap-6 lg:grid-cols-3"> <Card className="lg:col-span-2"> <CardHeader> <CardTitle className="flex items-center gap-2"> <Zap className="h-5 w-5 text-amber-600" /> Sovereignty Operations
+ </CardTitle> <CardDescription>Automated admin actions and forensic tools</CardDescription> </CardHeader> <CardContent> <div className="grid grid-cols-2 sm:grid-cols-3 gap-3"> <Button
  variant="outline"
  className="flex flex-col items-center gap-2 h-auto py-4"
  onClick={() => warmCacheMutation.mutate()}
@@ -513,8 +513,8 @@ export default function OperationsCommandCenter() {
  className="flex flex-col items-center gap-2 h-auto py-4"
  asChild
  data-testid="button-cache-stats"
- ><Link href="/halogate-admin/cache-monitoring"> <HardDrive className="h-5 w-5 text-purple-600" /> <span className="text-xs font-medium">Cache Stats</span> </Link></Button> </div> </CardContent> </Card> <Card> <CardHeader> <CardTitle className="flex items-center gap-2"> <Clock className="h-5 w-5 text-blue-600" /> Pending Approvals
- </CardTitle> <CardDescription>Items awaiting review</CardDescription> </CardHeader> <CardContent> {isSummaryLoading ? (
+ ><Link href="/halogate-admin/cache-monitoring"> <HardDrive className="h-5 w-5 text-purple-600" /> <span className="text-xs font-medium">Cache Stats</span> </Link></Button> </div> </CardContent> </Card> <Card> <CardHeader> <CardTitle className="flex items-center gap-2"> <Clock className="h-5 w-5 text-blue-600" /> Authorization Queue
+ </CardTitle> <CardDescription>Governance items awaiting verification</CardDescription> </CardHeader> <CardContent> {isSummaryLoading ? (
  <div className="space-y-3"> <Skeleton className="h-10 w-full" /> <Skeleton className="h-10 w-full" /> <Skeleton className="h-10 w-full" /> <Skeleton className="h-10 w-full" /> </div> ) : (
  <div className="space-y-2"> {approvalItems.map((item) => (
  <Link

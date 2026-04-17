@@ -33,12 +33,13 @@ export const jurisdictionRegionEnum = pgEnum("jurisdiction_region", [
 ]);
 
 export const bridgeRoleEnum = pgEnum("bridge_role", [
-  "primary_bridge", "secondary_bridge", "us_gateway", "eu_gateway", "none",
+  "primary_bridge", "secondary_bridge", "us_gateway", "eu_gateway", "africa_gateway", "none",
 ]);
 
 export const licensingEdgeTypeEnum = pgEnum("licensing_edge_type", [
   "equivalence", "passporting", "mou", "market_access",
   "gdpr_adequacy", "fatf_alignment", "bridge_partnership", "regulation_s",
+  "afcfta_alignment", "africa_eu_corridor",
 ]);
 
 export const edgeStrengthEnum = pgEnum("edge_strength", [

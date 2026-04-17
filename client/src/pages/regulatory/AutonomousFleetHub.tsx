@@ -135,15 +135,15 @@ export default function AutonomousFleetHub() {
 
         <Card className="bg-background/60 backdrop-blur-md border border-primary/10 shadow-xl hover:shadow-primary/5 transition-all">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">Auto-Remediation</CardTitle>
+            <CardTitle className="text-sm font-medium">Enable AI-Drafting for Remediation</CardTitle>
             <Shield className={`h-4 w-4 ${settings?.autoRemediationEnabled ? 'text-blue-500' : 'text-muted-foreground'}`} />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{settings?.autoRemediationEnabled ? 'Enabled' : 'Governed'}</div>
+            <div className="text-2xl font-bold">{settings?.autoRemediationEnabled ? 'Active' : 'Disabled'}</div>
             <p className="text-xs text-muted-foreground mt-1">
               {settings?.autoRemediationEnabled 
-                ? 'Autonomous transitions active' 
-                : 'All actions require signature'
+                ? 'AI autonomously drafts remediation plans' 
+                : 'AI drafting restricted to high-risk events'
               }
             </p>
             <div className="mt-4 flex items-center gap-2">

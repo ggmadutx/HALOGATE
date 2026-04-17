@@ -23,7 +23,7 @@ import {
  SelectTrigger,
  SelectValue} from "@/components/ui/select";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { RegulatoryEmptyState } from "@/components/ui/RegulatoryEmptyState";
+import { EmptyState } from "@/components/ui/EmptyState";
 import {
   GitBranch,
   Workflow,
@@ -144,8 +144,8 @@ export default function DiagramHub() {
  const diagramList = diagrams || [];
 
  return (
- <div className="min-h-screen bg-background"> <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8"> <div className="space-y-2"> <Badge variant="secondary" data-testid="badge-visual-diagramming">Visual Diagramming</Badge> <div className="flex flex-wrap items-center justify-between gap-4"> <div> <h1 className="text-2xl font-bold text-foreground" data-testid="text-page-title">Diagram Studio</h1> <p className="text-muted-foreground mt-1 max-w-2xl">Create and manage visual diagrams for data flows,</p> </div> <Button onClick={() => openCreateDialog()} data-testid="button-new-diagram"> <Plus className="h-4 w-4 mr-2" /> New Diagram
- </Button> </div> </div> <div> <h2 className="text-lg font-semibold text-foreground mb-4" data-testid="text-section-types">Create New</h2> <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"> {DIAGRAM_TYPES.map((dt) => {
+ <div className="min-h-screen bg-background"> <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8"> <div className="space-y-2"> <Badge variant="secondary" data-testid="badge-visual-diagramming">Sovereignty Visualization</Badge> <div className="flex flex-wrap items-center justify-between gap-4"> <div> <h1 className="text-2xl font-bold text-foreground" data-testid="text-page-title">Architecture Blueprint Studio</h1> <p className="text-muted-foreground mt-1 max-w-2xl">Design and manage institutional blueprints for data sovereignty,</p> </div> <Button onClick={() => openCreateDialog()} data-testid="button-new-diagram"> <Plus className="h-4 w-4 mr-2" /> New Blueprint
+ </Button> </div> </div> <div> <h2 className="text-lg font-semibold text-foreground mb-4" data-testid="text-section-types">Architect New</h2> <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"> {DIAGRAM_TYPES.map((dt) => {
  const Icon = dt.icon;
  return (
  <Card
@@ -159,18 +159,19 @@ export default function DiagramHub() {
  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"> {[1, 2, 3].map((i) => (
  <Card key={i}> <CardHeader> <Skeleton className="h-5 w-3/4" /> <Skeleton className="h-4 w-1/2 mt-2" /> </CardHeader> <CardContent> <Skeleton className="h-4 w-full" /> <Skeleton className="h-4 w-2/3 mt-2" /> </CardContent> </Card> ))}
  </div> ) : diagramList.length === 0 ? (
- <RegulatoryEmptyState
+ <EmptyState
+   variant="forensic"
+   showGriot={true}
    icon={FileText}
-   title="No compliance diagrams yet"
-   description="Diagrams help you visualize data flows, risk architectures, and incident response plans — critical artifacts for auditors evaluating your compliance posture."
-   regulatory="Data flow diagrams are required under GDPR Art. 30 to document processing activities and cross-border transfers."
+   title="Architecting Sovereign Blueprints"
+   description="Architecture blueprints provide forensic visibility into data sovereignty, risk topologies, and institutional response plans — critical artifacts for auditors evaluating your institutional maturity."
+   regulatory="Architecture blueprints are mandatory under GDPR Art. 30 and MiCA Article 62 to document processing sovereignty and cross-border controls."
    steps={[
-     "Choose a diagram type (data flow, risk assessment, etc.)",
-     "Map your systems, data subjects, and processing flows",
-     "Export as evidence artifacts for your audit package",
+     "Select an architecture type (data sovereignty, risk topology, etc.)",
+     "Map your institutional systems, data subjects, and sovereignty flows",
+     "Export as forensic evidence for your institutional attestation",
    ]}
-   actionLabel="Create Your First Diagram"
-   onAction={() => openCreateDialog()}
+   actions={[{ label: "Initialize First Blueprint", onClick: () => openCreateDialog(), variant: "premium" }]}
  /> ) : (
  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"> {diagramList.map((diagram) => {
  const typeInfo = TYPE_CONFIG[diagram.type];
