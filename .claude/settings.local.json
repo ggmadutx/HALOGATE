@@ -292,7 +292,8 @@
       "Bash(sed -n '1,12p' /home/runner/workspace/client/src/pages/compliance/PolicyWorkspace.tsx)",
       "Bash(sed -n '620,720p' /home/runner/workspace/client/src/pages/compliance/PolicyWorkspace.tsx)",
       "Bash(npx --no-install tsc --noEmit)",
-      "Bash(bun build *)"
+      "Bash(bun build *)",
+      "Bash(awk '{print $NF}')"
     ]
   }
 }
