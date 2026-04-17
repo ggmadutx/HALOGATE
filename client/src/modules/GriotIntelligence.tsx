@@ -2,7 +2,7 @@ import { lazyWithRetry as lazy } from "@/lib/lazyWithRetry";
 import { useState } from "react";
 import { useRoute, useLocation } from "wouter";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Activity, Sparkles, Brain, Scale, Newspaper, ArrowLeft } from "lucide-react";
+import { Activity, Sparkles, Brain, Scale, Newspaper, ArrowLeft, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 const OpsCenter = lazy(() => import("@/pages/Dashboard"));
 const GriotAI = lazy(() => import("@/pages/ai/GriotAssistant"));
 const AIGovernance = lazy(() => import("@/pages/ai/AIGovernance"));
+const MilaEnforcementReport = lazy(() => import("@/pages/ai/MilaEnforcementReport"));
 const RegulatoryIntelligence = lazy(() => import("@/pages/regulatory/RegulatoryIntelligence"));
 
 export default function GriotIntelligence() {
@@ -60,6 +61,10 @@ export default function GriotIntelligence() {
                 <Brain className="h-4 w-4" />
                 AI Governance
               </TabsTrigger>
+              <TabsTrigger value="ai-report" className="gap-2 h-10 px-6 data-[state=active]:bg-background data-[state=active]:shadow-sm">
+                <ShieldCheck className="h-4 w-4" />
+                Executive Posture
+              </TabsTrigger>
               <TabsTrigger value="intel" className="gap-2 h-10 px-6 data-[state=active]:bg-background data-[state=active]:shadow-sm">
                 <Newspaper className="h-4 w-4" />
                 Reg Intelligence
@@ -81,6 +86,9 @@ export default function GriotIntelligence() {
             </TabsContent>
             <TabsContent value="ai-gov" className="mt-0 ring-offset-background focus-visible:outline-none">
               <AIGovernance />
+            </TabsContent>
+            <TabsContent value="ai-report" className="mt-0 ring-offset-background focus-visible:outline-none">
+              <MilaEnforcementReport />
             </TabsContent>
             <TabsContent value="intel" className="mt-0 ring-offset-background focus-visible:outline-none">
               <RegulatoryIntelligence />

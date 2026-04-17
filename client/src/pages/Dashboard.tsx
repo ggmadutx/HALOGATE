@@ -586,6 +586,16 @@ const METRIC_OPTIONS: MetricDefinition[] = [
     },
     getTrend: (_, extras) => (extras?.micaReadiness ?? 0) > 0 ? "readiness" : "→ Take assessment",
   },
+  {
+    id: "ai-governance",
+    label: "AI Governance",
+    getValue: (_, extras) => `${(extras as any)?.aiCompliance ?? 0}%`,
+    href: "/ai-governance",
+    icon: Brain,
+    getColor: () => "text-purple-500",
+    getBgColor: () => "bg-purple-500/10",
+    getTrend: () => "certification active",
+  },
 ];
 
 const DEFAULT_METRICS = ["jurisdictions-active", "frameworks-mapped", "mica-readiness", "open-incidents", "early-warnings"];
@@ -799,25 +809,15 @@ function AutomatedFeedCard() {
             <Bot className="w-4 h-4 text-primary" />
             Sovereignty Signal Feed
           </CardTitle>
-          <Badge variant="outline" className="text-xs tabular-nums">{feedItems.length} active</Badge>
+          <Badge variant="secondary" className="tabular-nums">{feedItems.length}</Badge>
         </div>
       </CardHeader>
-      <CardContent className="space-y-1.5">
+      <CardContent className="space-y-4">
         {isLoading ? (
-          <div className="space-y-2">
-            <Skeleton className="h-12 w-full" />
-            <Skeleton className="h-12 w-full" />
+          <div className="space-y-3">
+            {[1, 2, 3].map((i) => <Skeleton key={i} className="h-12 w-full" />)}
           </div>
         ) : (
-          feedItems.map((item) => (
-            <Link href={item.href} key={item.id}>
-              <div className="flex items-start gap-3 p-2.5 rounded-lg hover:bg-accent/50 transition-all group" data-testid={`feed-item-${item.id}`}>
-                <div className="flex items-center justify-center w-7 h-7 rounded-full bg-primary/10 shrink-0 mt-0.5">
-                  <Activity className="w-3.5 h-3.5 text-primary" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-xs">
-                    <span className="font-semibold text-primary">{item.agent}</span>
                     {" "}{item.action}.
                   </p>
                   <div className="flex items-center gap-2 mt-1">
@@ -1220,13 +1220,13 @@ export default function Dashboard() {
       )}
 
       {/* Signal-first: action items lead, then live feed alongside */}
-      <div className="grid gap-4 lg:grid-cols-5">
           <ActionItemsCard 
             stats={stats} 
             upcomingDeadlines={upcomingDeadlines} 
             roadmapTasks={roadmapTasks}
           />
-        <div className="lg:col-span-3">
+        <div className="lg:col-span-3 space-y-4">
+          <AiGovernanceCard />
           <AutomatedFeedCard />
         </div>
       </div>
@@ -1247,6 +1247,7 @@ export default function Dashboard() {
           jurisdictionsActive={jurisdictionsActive}
           frameworksMapped={frameworksMapped}
           micaReadiness={micaReadiness}
+          aiCompliance={aiSummary?.avgCompliance}
         />
       </div>
 

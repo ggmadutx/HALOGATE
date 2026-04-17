@@ -250,7 +250,7 @@ function ReportList({ onSelectReport }: { onSelectReport: (id: string) => void }
  </Button> </TableCell> </TableRow> )}
  </TableBody> </Table> </Card> </TabsContent> </Tabs> <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}> <DialogContent className="max-w-lg" data-testid="dialog-create-report"> <DialogHeader> <DialogTitle>Create New Audit Report</DialogTitle> <DialogDescription>Select a template and fill in the report metadata to get started.</DialogDescription> </DialogHeader> <div className="space-y-4 max-h-[60vh] overflow-y-auto pr-1"> <div className="space-y-2"> <Label>Template</Label> <Select value={createForm.templateId} onValueChange={handleTemplateSelect}> <SelectTrigger data-testid="select-template"><SelectValue placeholder="Select a template" /></SelectTrigger> <SelectContent> {templates.map((t) => (
  <SelectItem key={t.id} value={t.id}>{t.name}</SelectItem> ))}
- </SelectContent> </Select> </div> <div className="space-y-2"> <Label>Report Title</Label> <Input value={createForm.title} onChange={(e) => setCreateForm((p) => ({ ...p, title: e.target.value }))} placeholder="e.g. ISO 27001 Stage 2 Audit Report" data-testid="input-report-title" /> </div> <div className="space-y-2"> <Label>Standard</Label> <Select value={createForm.standard} onValueChange={(v) => setCreateForm((p) => ({ ...p, standard: v }))}> <SelectTrigger data-testid="select-standard"><SelectValue placeholder="Select standard" /></SelectTrigger> <SelectContent> <SelectItem value="ISO-27001">ISO 27001</SelectItem> <SelectItem value="ISO-27701">ISO 27701</SelectItem> <SelectItem value="Combined">Combined</SelectItem> </SelectContent> </Select> </div> <div className="space-y-2"> <Label>Scope</Label> <Textarea value={createForm.scope} onChange={(e) => setCreateForm((p) => ({ ...p, scope: e.target.value }))} placeholder="Define the audit scope..." data-testid="input-scope" /> </div> <div className="grid grid-cols-2 gap-4"> <div className="space-y-2"> <Label>Audit Period Start</Label> <Input type="date" value={createForm.auditPeriodStart} onChange={(e) => setCreateForm((p) => ({ ...p, auditPeriodStart: e.target.value }))} data-testid="input-period-start" /> </div> <div className="space-y-2"> <Label>Audit Period End</Label> <Input type="date" value={createForm.auditPeriodEnd} onChange={(e) => setCreateForm((p) => ({ ...p, auditPeriodEnd: e.target.value }))} data-testid="input-period-end" /> </div> </div> <div className="space-y-2"> <Label>Auditor Name</Label> <Input value={createForm.auditorName} onChange={(e) => setCreateForm((p) => ({ ...p, auditorName: e.target.value }))} placeholder="Lead auditor name" data-testid="input-auditor-name" /> </div> <div className="space-y-2"> <Label>Auditor Organization</Label> <Input value={createForm.auditorOrg} onChange={(e) => setCreateForm((p) => ({ ...p, auditorOrg: e.target.value }))} placeholder="Certification body" data-testid="input-auditor-org" /> </div> </div> <DialogFooter> <Button variant="outline" onClick={() => setIsCreateDialogOpen(false)} data-testid="button-cancel-create">Cancel</Button> <Button onClick={handleCreate} disabled={createMutation.isPending} data-testid="button-submit-create"> {createMutation.isPending ? "Creating..." : "Create Report"}
+ </SelectContent> </Select> </div> <div className="space-y-2"> <Label>Report Title</Label> <Input value={createForm.title} onChange={(e) => setCreateForm((p) => ({ ...p, title: e.target.value }))} placeholder="e.g. ISO 27001 Stage 2 Audit Report" data-testid="input-report-title" /> </div> <div className="space-y-2"> <Label>Standard</Label> <Select value={createForm.standard} onValueChange={(v) => setCreateForm((p) => ({ ...p, standard: v }))}> <SelectTrigger data-testid="select-standard"><SelectValue placeholder="Select standard" /></SelectTrigger> <SelectContent> <SelectItem value="ISO-27001">ISO 27001</SelectItem> <SelectItem value="ISO-27701">ISO 27701</SelectItem> <SelectItem value="EU-AI-ACT">EU AI Act</SelectItem> <SelectItem value="MILA">MILA Forensic</SelectItem> <SelectItem value="Combined">Combined</SelectItem> </SelectContent> </Select> </div> <div className="space-y-2"> <Label>Scope</Label> <Textarea value={createForm.scope} onChange={(e) => setCreateForm((p) => ({ ...p, scope: e.target.value }))} placeholder="Define the audit scope..." data-testid="input-scope" /> </div> <div className="grid grid-cols-2 gap-4"> <div className="space-y-2"> <Label>Audit Period Start</Label> <Input type="date" value={createForm.auditPeriodStart} onChange={(e) => setCreateForm((p) => ({ ...p, auditPeriodStart: e.target.value }))} data-testid="input-period-start" /> </div> <div className="space-y-2"> <Label>Audit Period End</Label> <Input type="date" value={createForm.auditPeriodEnd} onChange={(e) => setCreateForm((p) => ({ ...p, auditPeriodEnd: e.target.value }))} data-testid="input-period-end" /> </div> </div> <div className="space-y-2"> <Label>Auditor Name</Label> <Input value={createForm.auditorName} onChange={(e) => setCreateForm((p) => ({ ...p, auditorName: e.target.value }))} placeholder="Lead auditor name" data-testid="input-auditor-name" /> </div> <div className="space-y-2"> <Label>Auditor Organization</Label> <Input value={createForm.auditorOrg} onChange={(e) => setCreateForm((p) => ({ ...p, auditorOrg: e.target.value }))} placeholder="Certification body" data-testid="input-auditor-org" /> </div> </div> <DialogFooter> <Button variant="outline" onClick={() => setIsCreateDialogOpen(false)} data-testid="button-cancel-create">Cancel</Button> <Button onClick={handleCreate} disabled={createMutation.isPending} data-testid="button-submit-create"> {createMutation.isPending ? "Creating..." : "Create Report"}
  </Button> </DialogFooter> </DialogContent> </Dialog> </div> );
 }
 
@@ -321,6 +321,30 @@ function ReportEditor({ reportId, onBack }: { reportId: string; onBack: () => vo
  toast({ title: "Finding updated successfully" });
  },
  onError: () => toast({ title: "Failed to update finding", variant: "destructive" })});
+
+ const aiExportPdfMutation = useMutation({
+   mutationFn: (reportType: 'mila' | 'eu-ai-act') => 
+     fetch("/api/ai-governance/reporting/export", {
+       method: "POST",
+       headers: { "Content-Type": "application/json" },
+       body: JSON.stringify({ reportType }),
+     }),
+   onSuccess: async (res) => {
+     if (!res.ok) throw new Error("Failed to generate PDF");
+     const blob = await res.blob();
+     const url = window.URL.createObjectURL(blob);
+     const a = document.createElement('a');
+     a.href = url;
+     const reportType = report?.standard === "MILA" ? "MILA_Forensic_Report" : "EU_AI_Act_Readiness";
+     a.download = `HALOGATE_${reportType}_${new Date().toISOString().split('T')[0]}.pdf`;
+     document.body.appendChild(a);
+     a.click();
+     window.URL.revokeObjectURL(url);
+     a.remove();
+     toast({ title: "Premium PDF generated successfully" });
+   },
+   onError: () => toast({ title: "Failed to generate premium AI report", variant: "destructive" })
+ });
 
  const exportMutation = useMutation({
  mutationFn: () => apiRequest("POST", `/api/audit-reports/${reportId}/export`),
@@ -470,7 +494,25 @@ function ReportEditor({ reportId, onBack }: { reportId: string; onBack: () => vo
  > <Download className="h-4 w-4 mr-2" />Download JSON
  </Button> </div> <pre className="bg-muted/50 p-4 rounded-md overflow-auto max-h-[500px] text-xs font-mono" data-testid="export-preview"> {JSON.stringify(exportData, null, 2)}
  </pre> </div> ) : (
- <div className="text-center text-muted-foreground py-12"> <Download className="h-8 w-8 mx-auto mb-2 opacity-50" /> <p>Click "Generate Export" to create a downloadable report</p> </div> )}
+ <div className="flex flex-col items-center justify-center text-center text-muted-foreground py-12 space-y-4"> 
+    <Download className="h-8 w-8 mx-auto opacity-50" /> 
+    <p>Click "Generate Export" to create a downloadable report</p>
+    {(report.standard === "EU-AI-ACT" || report.standard === "MILA") && (
+      <div className="pt-4 border-t w-full max-w-md">
+        <p className="text-sm font-medium text-foreground mb-4">Boardroom-Grade AI Governance Export</p>
+        <Button 
+          variant="default" 
+          className="w-full bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white shadow-lg"
+          onClick={() => aiExportPdfMutation.mutate(report.standard === "MILA" ? "mila" : "eu-ai-act")}
+          disabled={aiExportPdfMutation.isPending}
+        >
+          <BarChart3 className="h-4 w-4 mr-2" />
+          {aiExportPdfMutation.isPending ? "Generating Premium PDF..." : `Generate Premium ${report.standard} PDF Report`}
+        </Button>
+        <p className="text-[10px] mt-2 opacity-70">Forensic-level certification included. Optimized for executive review.</p>
+      </div>
+    )}
+  </div> )}
  </CardContent> </Card> </TabsContent> </Tabs> <Dialog open={isSectionDialogOpen} onOpenChange={setIsSectionDialogOpen}> <DialogContent className="max-w-2xl" data-testid="dialog-edit-section"> <DialogHeader> <DialogTitle>Edit Section: {selectedSection?.title}</DialogTitle> <DialogDescription>Edit the section content in JSON format. For simple text, just type your content.</DialogDescription> </DialogHeader> <div className="space-y-4"> <Textarea
  value={editingSectionContent}
  onChange={(e) => setEditingSectionContent(e.target.value)}

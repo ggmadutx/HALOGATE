@@ -23,7 +23,8 @@ import {
   LifeBuoy,
   FolderOpen,
   Package,
-  ArrowRight
+  ArrowRight,
+  Brain
 } from "lucide-react";
 import { useLocation } from "wouter";
 import { PageBreadcrumb } from "@/components/navigation/PageBreadcrumb";
@@ -84,7 +85,8 @@ const categoryIcons: Record<string, typeof FileCheck> = {
  capa: ClipboardCheck,
  bcdr: LifeBuoy,
  documents: FolderOpen,
- risks: AlertTriangle};
+ risks: AlertTriangle,
+ ai_governance: Brain};
 
 // Demo data for when API is unavailable or user not authenticated
 const demoReadinessData: AuditReadinessData = {
@@ -319,4 +321,5 @@ const categoryLabels: Record<string, string> = {
  capa: 'CAPA',
  bcdr: 'BCDR',
  documents: 'Documents',
- risks: 'Risk Register'};
+ risks: 'Risk Register',
+ ai_governance: 'AI Governance'};
