@@ -344,7 +344,7 @@ export class MandatoryRulesChecker {
       "server/services/smartContractAuditService.ts",
       "server/services/vaspLicensingService.ts",
       "server/services/doraResilienceService.ts",
-      "server/services/TaxonomyService.ts"
+      "server/services/taxonomyService.ts"
     ];
 
     let failures = 0;
