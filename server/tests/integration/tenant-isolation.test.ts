@@ -76,6 +76,15 @@ describe('Tenant Isolation - Integration Tests', () => {
     }).returning();
     orgB = createdOrgB;
 
+    // Create 'platform' organization for administrative bypass and foreign keys
+    await db.insert(orgProfiles).values({
+      id: 'platform',
+      name: 'HALOGATE Platform Infrastructure',
+      industry: 'technology',
+      size: '1000+',
+      createdAt: new Date(),
+    }).onConflictDoNothing();
+
     // Create test users with unique identifiers
     const [createdUserA] = await db.insert(users).values({
       id: userAId,
@@ -235,6 +244,9 @@ describe('Tenant Isolation - Integration Tests', () => {
 
     await db.delete(orgProfiles).where(eq(orgProfiles.id, orgA.id));
     await db.delete(orgProfiles).where(eq(orgProfiles.id, orgB.id));
+    // Note: 'platform' org is left as a permanent system record or cleaned up if needed
+    // In these tests, we'll leave it for other potential test suites or clean it if strictly necessary
+    await db.delete(orgProfiles).where(eq(orgProfiles.id, 'platform'));
 
     console.log('✅ Cleanup complete');
   });
@@ -259,24 +271,22 @@ describe('Tenant Isolation - Integration Tests', () => {
     });
 
     it('should allow platform admin to see all policies', async () => {
-      const allPolicies = await storage.getPolicies(); // No orgProfileId = admin
+      // Rule 6 enforcement: Must provide 'platform' context
+      const allPolicies = await storage.getPolicies('platform');
 
       expect(allPolicies.some(p => p.id === policyOrgA)).toBe(true);
       expect(allPolicies.some(p => p.id === policyOrgB)).toBe(true);
     });
 
     it('should prevent Org A user from accessing Org B policy by ID', async () => {
-      const policy = await storage.getPolicy(policyOrgB);
+      // Rule 6 enforcement: Must provide a context. If we simulate Org A context:
+      const policy = await storage.getPolicy(policyOrgB, orgA.id);
 
-      // Policy exists in database
-      expect(policy).toBeDefined();
-      expect(policy?.orgProfileId).toBe(orgB.id);
+      // Should return undefined (scoped to Org A)
+      expect(policy).toBeUndefined();
 
-      // But application logic should validate ownership
-      // In a real endpoint, this would return 403
-      if (policy && policy.orgProfileId !== orgA.id) {
-        expect(policy.orgProfileId).not.toBe(orgA.id);
-      }
+      // Verification of Hard-Fail without context
+      await expect(storage.getPolicy(policyOrgB)).rejects.toThrow(/orgProfileId is required/);
     });
   });
 
@@ -337,11 +347,13 @@ describe('Tenant Isolation - Integration Tests', () => {
     });
 
     it('should prevent direct vendor access across tenants', async () => {
-      const vendor = await storage.getVendor(vendorOrgB);
+      // Rule 6 enforcement: Must provide a context.
+      const vendor = await storage.getVendor(vendorOrgB, orgA.id);
 
-      expect(vendor).toBeDefined();
-      expect(vendor?.orgProfileId).toBe(orgB.id);
-      expect(vendor?.orgProfileId).not.toBe(orgA.id);
+      expect(vendor).toBeUndefined();
+      
+      // Verification of Hard-Fail without context
+      await expect(storage.getVendor(vendorOrgB)).rejects.toThrow(/orgProfileId is required/);
     });
 
     it('should verify NO vendors with NULL org_profile_id exist', async () => {
@@ -364,11 +376,14 @@ describe('Tenant Isolation - Integration Tests', () => {
     });
 
     it('should prevent Org A user from accessing Org B DSAR by ID', async () => {
-      const dsar = await storage.getDsarRequest(dsarOrgB);
+      // Rule 6 enforcement: Must provide a context. If we simulate Org A context:
+      const dsar = await storage.getDsarRequest(dsarOrgB, orgA.id);
 
-      expect(dsar).toBeDefined();
-      expect(dsar?.orgProfileId).toBe(orgB.id);
-      expect(dsar?.orgProfileId).not.toBe(orgA.id);
+      // Should return undefined (scoped to Org A) or throw if we didn't provide a context
+      expect(dsar).toBeUndefined();
+      
+      // Verification of Hard-Fail without context
+      await expect(storage.getDsarRequest(dsarOrgB)).rejects.toThrow(/orgProfileId is required/);
     });
 
     it('should filter DSAR requests by organization in queries', async () => {
@@ -428,7 +443,8 @@ describe('Tenant Isolation - Integration Tests', () => {
     });
 
     it('should allow platform admin to see all users', async () => {
-      const allUsers = await storage.getAllUsers(); // No orgProfileId
+      // Rule 6 enforcement: Must provide 'platform' context
+      const allUsers = await storage.getAllUsers('platform');
 
       expect(allUsers.some(u => u.id === userOrgA.id)).toBe(true);
       expect(allUsers.some(u => u.id === userOrgB.id)).toBe(true);
@@ -462,34 +478,37 @@ describe('Tenant Isolation - Integration Tests', () => {
 
     it('should validate resource ownership on direct ID access', async () => {
       // User from Org A tries to access Org B's policy by ID
-      const policyB = await storage.getPolicy(policyOrgB);
+      // Rule 6 enforcement: Must provide a context.
+      const policyB = await storage.getPolicy(policyOrgB, orgA.id);
 
-      expect(policyB).toBeDefined();
-      expect(policyB?.orgProfileId).toBe(orgB.id);
+      // Should be filtered out by the storage layer
+      expect(policyB).toBeUndefined();
 
-      // Application layer should check:
-      // if (policy.orgProfileId !== user.orgProfileId) return 403
-      expect(policyB?.orgProfileId).not.toBe(orgA.id);
+      // If called with Org B context, it works
+      const authorizedPolicyB = await storage.getPolicy(policyOrgB, orgB.id);
+      expect(authorizedPolicyB).toBeDefined();
+      expect(authorizedPolicyB?.orgProfileId).toBe(orgB.id);
     });
   });
 
   describe('8. Platform Admin Access Controls', () => {
     it('should allow platform admin to access all organizations', async () => {
-      // Platform admin can see all policies
-      const allPolicies = await storage.getPolicies();
+      // Platform admin can see all policies (verified via policies as a proxy for org-wide access)
+      const allPolicies = await storage.getPolicies('platform');
       expect(allPolicies.some(p => p.orgProfileId === orgA.id)).toBe(true);
       expect(allPolicies.some(p => p.orgProfileId === orgB.id)).toBe(true);
     });
 
     it('should allow platform admin to access all vendors', async () => {
-      const allVendors = await storage.getVendors();
+      const allVendors = await storage.getVendors('platform');
       expect(allVendors.some(v => v.orgProfileId === orgA.id)).toBe(true);
       expect(allVendors.some(v => v.orgProfileId === orgB.id)).toBe(true);
     });
 
     it('should allow platform admin to access all DSAR requests', async () => {
-      const allDsars = await storage.getDsarRequests();
-      console.error("ALL DSARS", allDsars); const directFetch = await db.select().from(dsarRequests); console.error("DIRECT FETCH DSARS", directFetch); expect(allDsars.some(d => d.orgProfileId === orgA.id)).toBe(true);
+      // Rule 6 enforcement: Must explicitly state 'platform' context for bypass
+      const allDsars = await storage.getDsarRequests('platform');
+      expect(allDsars.some(d => d.orgProfileId === orgA.id)).toBe(true);
       expect(allDsars.some(d => d.orgProfileId === orgB.id)).toBe(true);
     });
 

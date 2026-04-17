@@ -19,6 +19,7 @@ import cron from 'node-cron';
 import { awsEventBridgeService } from '../aws/awsEventBridgeService';
 import { logger } from '../logger';
 import { nanoid } from 'nanoid';
+import { tenantStorage, createSystemContext } from '../lib/asyncTenantContext';
 
 export type JobPriority = 'critical' | 'high' | 'medium' | 'low';
 export type JobStatus = 'pending' | 'running' | 'completed' | 'failed' | 'disabled';
@@ -338,11 +339,9 @@ class UnifiedJobScheduler {
     const startTime = Date.now();
 
     try {
-      const timeoutPromise = new Promise<never>((_, reject) => {
-        setTimeout(() => reject(new Error('Job execution timeout')), job.timeoutMs || 300000);
+      await tenantStorage.run(createSystemContext(), async () => {
+        await Promise.race([job.handler(), timeoutPromise]);
       });
-
-      await Promise.race([job.handler(), timeoutPromise]);
 
       execution.status = 'completed';
       execution.endTime = new Date();
@@ -393,7 +392,9 @@ class UnifiedJobScheduler {
     this.executionHistory.push(retryExecution);
 
     try {
-      await job.handler();
+      await tenantStorage.run(createSystemContext({ userId: `${SYSTEM_ADMIN_ID}_RETRY_${retryExecution.retryCount}` }), async () => {
+        await job.handler();
+      });
       retryExecution.status = 'completed';
       retryExecution.endTime = new Date();
       retryExecution.durationMs = Date.now() - retryExecution.startTime.getTime();

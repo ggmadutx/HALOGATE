@@ -22,6 +22,7 @@ import {
 import { billingAccounts, orgProfiles, invoices, payments } from "@shared/schema";
 import { eq, desc } from "drizzle-orm";
 import { nanoid } from "nanoid";
+import { getTenantContext } from "../lib/asyncTenantContext";
 
 // ─── Initialisation ───────────────────────────────────────────────────────────
 
@@ -76,7 +77,7 @@ export class StripeService {
    * Persists the Stripe customer ID on the billing account row.
    */
   static async ensureCustomer(params: {
-    orgProfileId: string;
+    orgProfileId?: string;
     email: string;
     name: string;
     address?: {
@@ -88,10 +89,13 @@ export class StripeService {
     };
     metadata?: Record<string, string>;
   }): Promise<string> {
+    const resolvedOrgId = params.orgProfileId || getTenantContext()?.organizationId;
+    if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
+
     const [account] = await db
       .select()
       .from(billingAccounts)
-      .where(eq(billingAccounts.orgProfileId, params.orgProfileId))
+      .where(eq(billingAccounts.orgProfileId, resolvedOrgId))
       .limit(1);
 
     if (account?.stripeCustomerId) return account.stripeCustomerId;
@@ -138,9 +142,11 @@ export class StripeService {
     tier: string;
     billingCycle: "monthly" | "annual";
     trialDays?: number;
-    orgProfileId: string;
+    orgProfileId?: string;
     enclaveLocation?: string;
   }): Promise<{ subscriptionId: string; status: string; currentPeriodEnd: Date }> {
+    const resolvedOrgId = params.orgProfileId || getTenantContext()?.organizationId;
+    if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
     const prices = TIER_PRICE_IDS[params.tier];
     if (!prices) throw new Error(`No Stripe price configured for tier: ${params.tier}`);
     const priceId = params.billingCycle === "annual" ? prices.annual : prices.monthly;
@@ -157,7 +163,7 @@ export class StripeService {
           stripeSubscriptionStatus: "active",
           updatedAt: new Date(),
         })
-        .where(eq(billingAccounts.orgProfileId, params.orgProfileId));
+        .where(eq(billingAccounts.orgProfileId, resolvedOrgId));
 
       logger.info("[Stripe] Simulated subscription created", { mockSubId, tier: params.tier });
       return { subscriptionId: mockSubId, status: "active", currentPeriodEnd: periodEnd };
@@ -171,7 +177,7 @@ export class StripeService {
       collection_method: "send_invoice",
       days_until_due: 30,
       automatic_tax: { enabled: !!params.enclaveLocation },
-      metadata: { orgProfileId: params.orgProfileId, tier: params.tier },
+      metadata: { orgProfileId: resolvedOrgId, tier: params.tier },
     };
 
     if (params.trialDays && params.trialDays > 0) {
@@ -187,7 +193,7 @@ export class StripeService {
         stripeSubscriptionStatus: subscription.status,
         updatedAt: new Date(),
       })
-      .where(eq(billingAccounts.orgProfileId, params.orgProfileId));
+      .where(eq(billingAccounts.orgProfileId, resolvedOrgId));
 
     logger.info("[Stripe] Subscription created", { subscriptionId: subscription.id, tier: params.tier });
     return {
@@ -245,7 +251,9 @@ export class StripeService {
   /**
    * Retrieve a Stripe Invoice and sync it to the local invoices table.
    */
-  static async syncInvoice(stripeInvoiceId: string, orgProfileId: string): Promise<void> {
+  static async syncInvoice(stripeInvoiceId: string, orgProfileId?: string): Promise<void> {
+    const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+    if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
     if (isStripeSimulated) return;
 
     const stripe = await getStripe();
@@ -267,8 +275,8 @@ export class StripeService {
         amountDue: ((inv.amount_due || 0) / 100).toFixed(2),
         updatedAt: new Date(),
       })
-      .where(eq(invoices.orgProfileId, orgProfileId));
-  }
+      .where(eq(invoices.orgProfileId, resolvedOrgId));
+}
 
   /**
    * Finalize and send a Stripe Invoice.
@@ -289,11 +297,13 @@ export class StripeService {
    */
   static async createOneOffInvoice(params: {
     customerId: string;
-    orgProfileId: string;
+    orgProfileId?: string;
     lineItems: Array<{ description: string; amount: number; quantity?: number }>;
     daysUntilDue?: number;
     metadata?: Record<string, string>;
   }): Promise<string> {
+    const resolvedOrgId = params.orgProfileId || getTenantContext()?.organizationId;
+    if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
     if (isStripeSimulated) {
       const mockId = `in_mock_${nanoid(12)}`;
       logger.info("[Stripe] Simulated one-off invoice created", { mockId });
@@ -309,7 +319,7 @@ export class StripeService {
         currency: "usd",
         description: item.description,
         quantity: item.quantity ?? 1,
-        metadata: { orgProfileId: params.orgProfileId },
+        metadata: { orgProfileId: resolvedOrgId },
       });
     }
 
@@ -318,7 +328,7 @@ export class StripeService {
       collection_method: "send_invoice",
       days_until_due: params.daysUntilDue ?? 30,
       automatic_tax: { enabled: true },
-      metadata: { orgProfileId: params.orgProfileId, ...params.metadata },
+      metadata: { orgProfileId: resolvedOrgId, ...params.metadata },
     });
 
     logger.info("[Stripe] One-off invoice created", { invoiceId: invoice.id });
@@ -536,7 +546,7 @@ export class StripeService {
    * Create a Stripe Checkout Session (card payment, self-serve orgs).
    */
   static async createCheckoutSession(params: {
-    orgProfileId: string;
+    orgProfileId?: string;
     customerEmail: string;
     priceId: string;
     location: keyof typeof SOVEREIGN_ENCLAVE_LOCATIONS;
@@ -544,6 +554,8 @@ export class StripeService {
     cancelUrl: string;
     isTrial?: boolean;
   }) {
+    const resolvedOrgId = params.orgProfileId || getTenantContext()?.organizationId;
+    if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
     if (isStripeSimulated) {
       return { id: `cs_mock_${nanoid(12)}`, url: `${params.successUrl}&session_id=mock` };
     }
@@ -560,9 +572,9 @@ export class StripeService {
       customer_update: { address: "auto", name: "auto" },
       subscription_data: {
         trial_period_days: params.isTrial ? 14 : undefined,
-        metadata: { orgProfileId: params.orgProfileId, enclaveLocation: params.location },
+        metadata: { orgProfileId: resolvedOrgId, enclaveLocation: params.location },
       },
-      metadata: { orgProfileId: params.orgProfileId },
+      metadata: { orgProfileId: resolvedOrgId },
     });
 
     logger.info("[Stripe] Checkout session created", { sessionId: session.id });

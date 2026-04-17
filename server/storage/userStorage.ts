@@ -29,22 +29,26 @@ export async function getUserByEmail(email: string, orgProfileId?: string): Prom
   return user;
 }
 
-export async function upsertUser(userData: UpsertUser): Promise<User> {
-  if (!userData.orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance in user upserts");
+export async function upsertUser(userData: UpsertUser, orgProfileId?: string): Promise<User> {
+  const resolvedOrgId = orgProfileId || userData.orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance in user upserts");
+  
+  const finalUserData = { ...userData, orgProfileId: resolvedOrgId };
+
   // First try to find existing user by email
-  if (userData.email) {
-    const [existingUser] = await db.select().from(users).where(and(eq(users.email, userData.email), eq(users.orgProfileId, userData.orgProfileId)));
+  if (finalUserData.email) {
+    const [existingUser] = await db.select().from(users).where(and(eq(users.email, finalUserData.email), eq(users.orgProfileId, resolvedOrgId)));
     if (existingUser) {
       // Update existing user by email
       const [updated] = await db
         .update(users)
         .set({
-          firstName: userData.firstName,
-          lastName: userData.lastName,
-          profileImageUrl: userData.profileImageUrl,
+          firstName: finalUserData.firstName,
+          lastName: finalUserData.lastName,
+          profileImageUrl: finalUserData.profileImageUrl,
           updatedAt: new Date(),
         })
-        .where(and(eq(users.email, userData.email), eq(users.orgProfileId, userData.orgProfileId)))
+        .where(and(eq(users.email, finalUserData.email), eq(users.orgProfileId, resolvedOrgId)))
         .returning();
       return updated;
     }
@@ -53,11 +57,11 @@ export async function upsertUser(userData: UpsertUser): Promise<User> {
   // Insert new user (with conflict on id for edge cases)
   const [user] = await db
     .insert(users)
-    .values(userData)
+    .values(finalUserData as any)
     .onConflictDoUpdate({
       target: users.id,
       set: {
-        ...userData,
+        ...finalUserData,
         updatedAt: new Date(),
       },
     })
@@ -66,20 +70,22 @@ export async function upsertUser(userData: UpsertUser): Promise<User> {
 }
 
 export async function getAllUsers(orgProfileId?: string): Promise<User[]> {
-  if (!orgProfileId || orgProfileId === 'platform') {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId || resolvedOrgId === 'platform') {
     return db.select().from(users)
       .orderBy(desc(users.createdAt));
   }
   return db.select().from(users)
-    .where(eq(users.orgProfileId, orgProfileId))
+    .where(eq(users.orgProfileId, resolvedOrgId))
     .orderBy(desc(users.createdAt));
 }
 
 export async function getUsersByOrgProfile(orgProfileId?: string): Promise<User[]> {
-  if (!orgProfileId || orgProfileId === 'platform') {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId || resolvedOrgId === 'platform') {
     return db.select().from(users).orderBy(desc(users.createdAt));
   }
-  return db.select().from(users).where(eq(users.orgProfileId, orgProfileId)).orderBy(desc(users.createdAt));
+  return db.select().from(users).where(eq(users.orgProfileId, resolvedOrgId)).orderBy(desc(users.createdAt));
 }
 
 export async function getUserPreferences(userId: string, orgProfileId?: string): Promise<UserPreferences | null> {
@@ -99,7 +105,7 @@ export async function getUserPreferences(userId: string, orgProfileId?: string):
   })
     .from(userPreferences)
     .innerJoin(users, eq(userPreferences.userId, users.id))
-    .where(and(eq(userPreferences.userId, userId), eq(users.orgProfileId, orgProfileId)));
+    .where(and(eq(userPreferences.userId, userId), eq(users.orgProfileId, resolvedOrgId)));
   return prefs || null;
 }
 
@@ -108,10 +114,10 @@ export async function upsertUserPreferences(userId: string, orgProfileId?: strin
   if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
   
   // Verify user ownership
-  const [user] = await db.select().from(users).where(and(eq(users.id, userId), eq(users.orgProfileId, orgProfileId)));
+  const [user] = await db.select().from(users).where(and(eq(users.id, userId), eq(users.orgProfileId, resolvedOrgId)));
   if (!user) throw new Error("Unauthorized access to user preferences");
 
-  const existing = await getUserPreferences(userId, orgProfileId);
+  const existing = await getUserPreferences(userId, resolvedOrgId);
   
   let mergedPrefs = { ...prefs };
   
@@ -162,7 +168,7 @@ export async function updateUser(id: string, orgProfileId?: string, data: Partia
   const [updated] = await db
     .update(users)
     .set({ ...data, updatedAt: new Date() })
-    .where(and(eq(users.id, id), eq(users.orgProfileId, orgProfileId)))
+    .where(and(eq(users.id, id), eq(users.orgProfileId, resolvedOrgId)))
     .returning();
   return updated;
 }
@@ -188,7 +194,7 @@ export async function getUserSessions(userId: string, orgProfileId?: string): Pr
     .innerJoin(users, eq(userSessions.userId, users.id))
     .where(and(
       eq(userSessions.userId, userId),
-      eq(users.orgProfileId, orgProfileId)
+      eq(users.orgProfileId, resolvedOrgId)
     ))
     .orderBy(desc(userSessions.loginAt));
 }
@@ -211,7 +217,7 @@ export async function getUserSession(id: string, orgProfileId?: string): Promise
   })
     .from(userSessions)
     .innerJoin(users, eq(userSessions.userId, users.id))
-    .where(and(eq(userSessions.id, id), eq(users.orgProfileId, orgProfileId)));
+    .where(and(eq(userSessions.id, id), eq(users.orgProfileId, resolvedOrgId)));
   return session;
 }
 
@@ -220,7 +226,7 @@ export async function createUserSession(orgProfileId?: string, session: InsertUs
   if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
   
   // Verify user ownership
-  const [user] = await db.select().from(users).where(and(eq(users.id, session.userId), eq(users.orgProfileId, orgProfileId)));
+  const [user] = await db.select().from(users).where(and(eq(users.id, session.userId), eq(users.orgProfileId, resolvedOrgId)));
   if (!user) throw new Error("Unauthorized to create session for this user");
 
   const [created] = await db.insert(userSessions).values(session).returning();
@@ -234,7 +240,7 @@ export async function updateUserSession(id: string, orgProfileId?: string, data:
   const [existing] = await db.select()
     .from(userSessions)
     .innerJoin(users, eq(userSessions.userId, users.id))
-    .where(and(eq(userSessions.id, id), eq(users.orgProfileId, orgProfileId)));
+    .where(and(eq(userSessions.id, id), eq(users.orgProfileId, resolvedOrgId)));
   
   if (!existing) return undefined;
 
@@ -249,7 +255,7 @@ export async function terminateSession(id: string, orgProfileId?: string, reason
   const [existing] = await db.select()
     .from(userSessions)
     .innerJoin(users, eq(userSessions.userId, users.id))
-    .where(and(eq(userSessions.id, id), eq(users.orgProfileId, orgProfileId)));
+    .where(and(eq(userSessions.id, id), eq(users.orgProfileId, resolvedOrgId)));
   
   if (!existing) return undefined;
 
@@ -266,7 +272,7 @@ export async function terminateAllOtherSessions(userId: string, orgProfileId?: s
   if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
   
   // Verify user ownership
-  const [user] = await db.select().from(users).where(and(eq(users.id, userId), eq(users.orgProfileId, orgProfileId)));
+  const [user] = await db.select().from(users).where(and(eq(users.id, userId), eq(users.orgProfileId, resolvedOrgId)));
   if (!user) throw new Error("Unauthorized to terminate sessions for this user");
 
   const result = await db.update(userSessions).set({
@@ -293,7 +299,7 @@ export async function getActiveSessionsCount(userId: string, orgProfileId?: stri
       and(
         eq(userSessions.userId, userId), 
         eq(userSessions.isActive, true),
-        eq(users.orgProfileId, orgProfileId)
+        eq(users.orgProfileId, resolvedOrgId)
       )
     );
   return result[0]?.value || 0;

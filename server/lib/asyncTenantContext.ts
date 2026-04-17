@@ -8,9 +8,28 @@ export interface TenantContext {
   dataClassification: "public" | "internal" | "confidential" | "restricted";
   region?: string;
   environment: "development" | "staging" | "production";
+  executionSource?: string;
+  jobName?: string;
 }
 
 const tenantStorage = new AsyncLocalStorage<TenantContext>();
+
+export const SYSTEM_ADMIN_ID = "SYSTEM_ADMIN_0000";
+export const PLATFORM_ORG_ID = "platform";
+
+/**
+ * Creates a standard system/platform context for background jobs
+ */
+export function createSystemContext(options?: Partial<TenantContext> & { jobName?: string }): TenantContext {
+  const { jobName, ...rest } = options || {};
+  return createTenantContext(PLATFORM_ORG_ID, {
+    userId: SYSTEM_ADMIN_ID,
+    dataClassification: "internal",
+    executionSource: jobName ? "background_job" : "system_process",
+    jobName,
+    ...rest,
+  });
+}
 
 export function getTenantContext(): TenantContext | undefined {
   return tenantStorage.getStore();

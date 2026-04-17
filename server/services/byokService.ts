@@ -25,6 +25,7 @@ import crypto from "crypto";
 import { storage } from "../storage";
 import type { InsertByokClientKey, InsertByokHandshakeEvent, ByokClientKey } from "@shared/schema";
 import { logger } from "../logger";
+import { getTenantContext } from "../lib/asyncTenantContext";
 
 export class ComplianceValidationError extends Error {
   public readonly code: string;
@@ -110,7 +111,7 @@ class BYOKService {
    * Client provides their AWS KMS Key ARN
    */
   async registerKey(
-    orgProfileId: string,
+    orgProfileId: string | undefined,
     keyArn: string,
     keyAlias: string | undefined,
     registeredBy: string
@@ -126,8 +127,11 @@ class BYOKService {
     }
     const region = arnParts[3];
 
+    const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+    if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
+
     const keyData: InsertByokClientKey = {
-      orgProfileId,
+      orgProfileId: resolvedOrgId,
       keyArn,
       keyAlias,
       keyType: "SYMMETRIC_DEFAULT",
@@ -555,8 +559,10 @@ class BYOKService {
   /**
    * Get all BYOK keys for an organization
    */
-  async getOrganizationKeys(orgProfileId: string): Promise<ByokClientKey[]> {
-    return storage.getByokClientKeysByOrganization(orgProfileId);
+  async getOrganizationKeys(orgProfileId?: string): Promise<ByokClientKey[]> {
+    const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+    if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
+    return storage.getByokClientKeysByOrganization(resolvedOrgId);
   }
 
   /**

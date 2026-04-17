@@ -17,6 +17,7 @@ import { nanoid } from "nanoid";
 import { logger } from "../logger";
 import { StripeService } from "./stripe";
 import { createBillingAccountForOrg } from "./billingAccountService";
+import { getTenantContext } from "../lib/asyncTenantContext";
 
 // TRADITIONAL TRACK - Standard Compliance
 // Annual-only contracts. Monthly figures are for installment billing only.
@@ -157,7 +158,7 @@ function generateReceiptNumber(): string {
 }
 
 export async function createSubscriptionInvoice(
-  orgProfileId: string,
+  orgProfileId?: string,
   options?: {
     periodStart?: Date;
     periodEnd?: Date;
@@ -169,10 +170,13 @@ export async function createSubscriptionInvoice(
     }>;
   }
 ): Promise<{ invoice: Invoice; lineItems: any[] }> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
+
   const [org] = await db
     .select()
     .from(orgProfiles)
-    .where(eq(orgProfiles.id, orgProfileId));
+    .where(eq(orgProfiles.id, resolvedOrgId));
 
   if (!org) {
     throw new Error("Organization not found");
@@ -181,7 +185,7 @@ export async function createSubscriptionInvoice(
   const [billingAccount] = await db
     .select()
     .from(billingAccounts)
-    .where(eq(billingAccounts.orgProfileId, orgProfileId));
+    .where(eq(billingAccounts.orgProfileId, resolvedOrgId));
 
   if (!billingAccount) {
     throw new Error("Billing account not found. Please set up billing first.");
@@ -263,7 +267,7 @@ export async function createSubscriptionInvoice(
     .insert(invoices)
     .values({
       billingAccountId: billingAccount.id,
-      orgProfileId,
+      orgProfileId: resolvedOrgId,
       invoiceNumber: generateInvoiceNumber(),
       status: "draft",
       issueDate: now,
@@ -293,7 +297,7 @@ export async function createSubscriptionInvoice(
     createdLineItems.push(lineItem);
   }
 
-  logger.info(`[Billing] Created invoice ${invoice.invoiceNumber} for org ${orgProfileId} - Total: $${total.toFixed(2)}`);
+  logger.info(`[Billing] Created invoice ${invoice.invoiceNumber} for org ${resolvedOrgId} - Total: $${total.toFixed(2)}`);
 
   return { invoice, lineItems: createdLineItems };
 }
@@ -420,7 +424,7 @@ export async function recordPayment(
 }
 
 export async function getInvoicesForOrg(
-  orgProfileId: string,
+  orgProfileId?: string,
   options?: {
     status?: string;
     limit?: number;
@@ -438,10 +442,13 @@ export async function getInvoicesForOrg(
     hasPreviousPage: boolean;
   };
 }> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
+
   const allInvoices = await db
     .select()
     .from(invoices)
-    .where(eq(invoices.orgProfileId, orgProfileId))
+    .where(eq(invoices.orgProfileId, resolvedOrgId))
     .orderBy(desc(invoices.issueDate));
 
   let filtered = allInvoices;
@@ -529,7 +536,7 @@ export async function generateInvoicePDFForDownload(invoiceId: string): Promise<
 }
 
 export async function getPaymentHistory(
-  orgProfileId: string,
+  orgProfileId?: string,
   options?: { limit?: number; offset?: number; page?: number }
 ): Promise<{
   data: Payment[];
@@ -542,10 +549,13 @@ export async function getPaymentHistory(
     hasPreviousPage: boolean;
   };
 }> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
+
   const [billingAccount] = await db
     .select()
     .from(billingAccounts)
-    .where(eq(billingAccounts.orgProfileId, orgProfileId));
+    .where(eq(billingAccounts.orgProfileId, resolvedOrgId));
 
   if (!billingAccount) {
     return {
@@ -587,17 +597,20 @@ export async function getPaymentHistory(
   };
 }
 
-export async function getBillingAccountSummary(orgProfileId: string): Promise<{
+export async function getBillingAccountSummary(orgProfileId?: string): Promise<{
   account: BillingAccount | null;
   outstandingBalance: number;
   totalPaid: number;
   invoiceCount: number;
   overdueCount: number;
 }> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
+
   const [account] = await db
     .select()
     .from(billingAccounts)
-    .where(eq(billingAccounts.orgProfileId, orgProfileId));
+    .where(eq(billingAccounts.orgProfileId, resolvedOrgId));
 
   if (!account) {
     return {
@@ -612,7 +625,7 @@ export async function getBillingAccountSummary(orgProfileId: string): Promise<{
   const orgInvoices = await db
     .select()
     .from(invoices)
-    .where(eq(invoices.orgProfileId, orgProfileId));
+    .where(eq(invoices.orgProfileId, resolvedOrgId));
 
   const outstandingBalance = orgInvoices
     .filter(inv => inv.status !== "paid" && inv.status !== "cancelled")
@@ -916,7 +929,7 @@ export async function getAllPaymentsAdmin(): Promise<any[]> {
 
 // CRITICAL FIX (BUG-003): Trial-to-Paid Conversion Flow
 export async function convertTrialToPaid(
-  orgProfileId: string,
+  orgProfileId?: string,
   selectedTier: string,
   billingCycleFrequency: "monthly" | "annual",
   paymentMethod: "ach" | "wire" | "check" | "card",
@@ -935,11 +948,14 @@ export async function convertTrialToPaid(
   const tier = selectedTier || "essentials";
   const pricing = TIER_PRICING[tier] || TIER_PRICING.essentials;
 
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
+
   // Create or update billing account
   const [billingAccount] = await db
     .select()
     .from(billingAccounts)
-    .where(eq(billingAccounts.orgProfileId, orgProfileId));
+    .where(eq(billingAccounts.orgProfileId, resolvedOrgId));
 
   let account: BillingAccount;
 
@@ -968,7 +984,7 @@ export async function convertTrialToPaid(
     const [created] = await db
       .insert(billingAccounts)
       .values({
-        orgProfileId,
+        orgProfileId: resolvedOrgId,
         billingName: billingDetails?.billingName,
         billingEmail: billingDetails?.billingEmail,
         billingAddress: billingDetails?.billingAddress,
@@ -994,15 +1010,15 @@ export async function convertTrialToPaid(
       trialEndsAt: null,
       updatedAt: new Date(),
     })
-    .where(eq(orgProfiles.id, orgProfileId));
+    .where(eq(orgProfiles.id, resolvedOrgId));
 
   // ── Stripe: ensure customer record + create subscription ──────────────────
   try {
-    const [org] = await db.select().from(orgProfiles).where(eq(orgProfiles.id, orgProfileId)).limit(1);
+    const [org] = await db.select().from(orgProfiles).where(eq(orgProfiles.id, resolvedOrgId)).limit(1);
     const customerId = await StripeService.ensureCustomer({
-      orgProfileId,
+      orgProfileId: resolvedOrgId,
       email: billingDetails?.billingEmail || account.billingEmail || "",
-      name: billingDetails?.billingName || account.billingName || org?.name || orgProfileId,
+      name: billingDetails?.billingName || account.billingName || org?.name || resolvedOrgId,
       address: {
         line1: billingDetails?.billingAddress || account.billingAddress || undefined,
         city: billingDetails?.billingCity || account.billingCity || undefined,
@@ -1016,21 +1032,21 @@ export async function convertTrialToPaid(
       customerId,
       tier,
       billingCycle: billingCycleFrequency,
-      orgProfileId,
+      orgProfileId: resolvedOrgId,
       enclaveLocation: account.enclaveLocation || undefined,
     });
 
-    logger.info(`[Billing] Stripe subscription created for org ${orgProfileId}: ${stripeResult.subscriptionId}`);
+    logger.info(`[Billing] Stripe subscription created for org ${resolvedOrgId}: ${stripeResult.subscriptionId}`);
   } catch (stripeErr: any) {
     // Stripe subscription creation is non-fatal: local invoice flow continues
     logger.error(`[Billing] Stripe subscription creation failed (non-fatal): ${stripeErr.message}`);
   }
 
   // Generate first local invoice (kept for audit trail and portal display)
-  const { invoice } = await createSubscriptionInvoice(orgProfileId);
+  const { invoice } = await createSubscriptionInvoice(resolvedOrgId);
   await finalizeInvoice(invoice.id);
 
-  logger.info(`[Billing] Trial converted to paid: org ${orgProfileId}, tier ${tier}, invoice ${invoice.invoiceNumber}`);
+  logger.info(`[Billing] Trial converted to paid: org ${resolvedOrgId}, tier ${tier}, invoice ${invoice.invoiceNumber}`);
 
   return {
     success: true,
@@ -1111,12 +1127,15 @@ export async function processRefund(
 }
 
 export async function cancelSubscription(
-  orgProfileId: string,
+  orgProfileId?: string,
   reason: string,
   effectiveDate?: Date,
   issueRefund?: boolean
 ): Promise<{ success: boolean; message: string }> {
   const effective = effectiveDate || new Date();
+
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
 
   // Update billing account to cancelled
   await db
@@ -1125,7 +1144,7 @@ export async function cancelSubscription(
       status: "suspended",
       updatedAt: new Date(),
     })
-    .where(eq(billingAccounts.orgProfileId, orgProfileId));
+    .where(eq(billingAccounts.orgProfileId, resolvedOrgId));
 
   // Update org profile
   await db
@@ -1134,7 +1153,7 @@ export async function cancelSubscription(
       subscriptionTier: null,
       updatedAt: new Date(),
     })
-    .where(eq(orgProfiles.id, orgProfileId));
+    .where(eq(orgProfiles.id, resolvedOrgId));
 
   // Cancel all pending invoices
   await db
@@ -1145,7 +1164,7 @@ export async function cancelSubscription(
       updatedAt: new Date(),
     })
     .where(and(
-      eq(invoices.orgProfileId, orgProfileId),
+      eq(invoices.orgProfileId, resolvedOrgId),
       inArray(invoices.status, ["draft", "pending"])
     ));
 
@@ -1154,7 +1173,7 @@ export async function cancelSubscription(
     const [account] = await db
       .select({ stripeSubscriptionId: billingAccounts.stripeSubscriptionId })
       .from(billingAccounts)
-      .where(eq(billingAccounts.orgProfileId, orgProfileId))
+      .where(eq(billingAccounts.orgProfileId, resolvedOrgId))
       .limit(1);
 
     if (account?.stripeSubscriptionId) {
@@ -1165,7 +1184,7 @@ export async function cancelSubscription(
     logger.error(`[Billing] Stripe cancellation failed (non-fatal): ${stripeErr.message}`);
   }
 
-  logger.info(`[Billing] Subscription cancelled: org ${orgProfileId}, reason: ${reason}`);
+  logger.info(`[Billing] Subscription cancelled: org ${resolvedOrgId}, reason: ${reason}`);
 
   return {
     success: true,
@@ -1175,7 +1194,7 @@ export async function cancelSubscription(
 
 // CRITICAL FIX (BUG-006): Prorated Billing for Mid-Cycle Tier Changes
 export async function calculateProration(
-  orgProfileId: string,
+  orgProfileId?: string,
   oldTier: string,
   newTier: string,
   changeDate: Date
@@ -1186,10 +1205,13 @@ export async function calculateProration(
   daysRemaining: number;
   description: string;
 }> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
+
   const [billingAccount] = await db
     .select()
     .from(billingAccounts)
-    .where(eq(billingAccounts.orgProfileId, orgProfileId));
+    .where(eq(billingAccounts.orgProfileId, resolvedOrgId));
 
   if (!billingAccount) {
     throw new Error("Billing account not found");
@@ -1236,11 +1258,14 @@ export async function calculateProration(
 }
 
 export async function applyProrationToInvoice(
-  orgProfileId: string,
+  orgProfileId?: string,
   oldTier: string,
   newTier: string
 ): Promise<{ invoice: Invoice; prorationApplied: boolean }> {
-  const proration = await calculateProration(orgProfileId, oldTier, newTier, new Date());
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
+
+  const proration = await calculateProration(resolvedOrgId, oldTier, newTier, new Date());
 
   // Create invoice with proration line items
   const additionalLineItems = [
@@ -1258,7 +1283,7 @@ export async function applyProrationToInvoice(
     },
   ];
 
-  const { invoice } = await createSubscriptionInvoice(orgProfileId, {
+  const { invoice } = await createSubscriptionInvoice(resolvedOrgId, {
     additionalLineItems,
   });
 
@@ -1267,7 +1292,7 @@ export async function applyProrationToInvoice(
     const [account] = await db
       .select({ stripeSubscriptionId: billingAccounts.stripeSubscriptionId, billingCycleFrequency: billingAccounts.billingCycleFrequency })
       .from(billingAccounts)
-      .where(eq(billingAccounts.orgProfileId, orgProfileId))
+      .where(eq(billingAccounts.orgProfileId, resolvedOrgId))
       .limit(1);
 
     if (account?.stripeSubscriptionId) {

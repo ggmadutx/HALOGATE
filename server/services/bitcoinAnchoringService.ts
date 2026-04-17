@@ -30,6 +30,7 @@ import { KmsAnchorSigner } from './kmsAnchorSigner';
 import { emitPlatformEvent, PLATFORM_EVENTS } from '../events/events';
 import { crossPortalEventService } from './crossPortalEventService';
 import { merkleTreeService } from './merkleTreeService';
+import { getTenantContext } from '../lib/asyncTenantContext';
 
 const MEMPOOL_EXPLORER_MAINNET = 'https://mempool.space/tx/';
 const MEMPOOL_EXPLORER_TESTNET = 'https://mempool.space/testnet/tx/';
@@ -570,7 +571,10 @@ class BitcoinAnchoringService {
 
   // ─── Verification packages ───────────────────────────────────────────────────
 
-  async generateVerificationPackage(orgProfileId: string, documentHash: string): Promise<VerificationPackageJson | null> {
+  async generateVerificationPackage(orgProfileId?: string, documentHash: string): Promise<VerificationPackageJson | null> {
+    const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+    if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
+
     const proofs = await db.select().from(merkleProofs).where(eq(merkleProofs.documentHash, documentHash));
     if (proofs.length === 0) {
       logger.warn(`[BitcoinAnchoring] No proof for doc hash ${documentHash.slice(0, 16)}...`);
@@ -581,8 +585,8 @@ class BitcoinAnchoringService {
     const [tree] = await db.select().from(merkleTrees).where(eq(merkleTrees.id, proof.treeId));
     if (!tree) return null;
 
-    if (tree.orgProfileId && tree.orgProfileId !== orgProfileId) {
-      logger.warn(`[BitcoinAnchoring] Cross-tenant access denied: orgProfileId=${orgProfileId} vs tree.orgProfileId=${tree.orgProfileId}`);
+    if (tree.orgProfileId && tree.orgProfileId !== resolvedOrgId) {
+      logger.warn(`[BitcoinAnchoring] Cross-tenant access denied: orgProfileId=${resolvedOrgId} vs tree.orgProfileId=${tree.orgProfileId}`);
       return null;
     }
 
@@ -654,7 +658,7 @@ class BitcoinAnchoringService {
     };
 
     await db.insert(evidenceVerificationPackages).values({
-      orgProfileId,
+      orgProfileId: resolvedOrgId,
       certificateId: certId,
       documentHash,
       documentTitle: proof.documentTitle,
@@ -798,9 +802,13 @@ class BitcoinAnchoringService {
   getDailyAnchorStatus = this.getAnchorStatus.bind(this);
 
   async getAnchorHistory(orgProfileId?: string, limit: number = 50): Promise<any[]> {
-    const query = orgProfileId
-      ? db.select().from(bitcoinAnchors).where(eq(bitcoinAnchors.orgProfileId, orgProfileId)).orderBy(desc(bitcoinAnchors.createdAt)).limit(limit)
-      : db.select().from(bitcoinAnchors).orderBy(desc(bitcoinAnchors.createdAt)).limit(limit);
+    const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+    
+    // We allow platform-level history if explicitly requested and no org context exists, 
+    // but default to tenant scoping for safety.
+    const query = resolvedOrgId
+      ? db.select().from(bitcoinAnchors).where(eq(bitcoinAnchors.orgProfileId, resolvedOrgId)).orderBy(desc(bitcoinAnchors.createdAt)).limit(limit)
+      : db.select().from(bitcoinAnchors).where(eq(bitcoinAnchors.anchorType, 'meta_root')).orderBy(desc(bitcoinAnchors.createdAt)).limit(limit);
 
     const anchors = await query;
     return anchors.map(a => ({

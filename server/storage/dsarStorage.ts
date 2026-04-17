@@ -2,6 +2,7 @@ import { db } from "../db";
 import { eq, desc, and } from "drizzle-orm";
 import { emitPlatformEvent, PLATFORM_EVENTS } from "../events/events";
 import { logger } from "../logger";
+import { getTenantContext } from "../lib/asyncTenantContext";
 import { createDsarSubmissionTask } from "../services/phase2AutomationService";
 import {
   dsarRequests,
@@ -18,22 +19,18 @@ import {
   type InsertDsarSlaConfig,
 } from "@shared/schema";
 
-export async function getDsarRequests(orgProfileId?: string): Promise<DsarRequest[]> { console.error("RUNNING GETDSARREQUESTS WITH:", orgProfileId);
-  if (!orgProfileId || orgProfileId === 'platform') {
-    return db.select().from(dsarRequests)
-      .orderBy(desc(dsarRequests.createdAt));
-  }
+export async function getDsarRequests(orgProfileId?: string): Promise<DsarRequest[]> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
   return db.select().from(dsarRequests)
-    .where(eq(dsarRequests.orgProfileId, orgProfileId))
+    .where(eq(dsarRequests.orgProfileId, resolvedOrgId))
     .orderBy(desc(dsarRequests.createdAt));
 }
 
 export async function getDsarRequest(id: string, orgProfileId?: string): Promise<DsarRequest | undefined> {
-  const whereClause = orgProfileId && orgProfileId !== 'platform'
-    ? and(eq(dsarRequests.id, id), eq(dsarRequests.orgProfileId, orgProfileId))
-    : eq(dsarRequests.id, id);
-
-  const [dsar] = await db.select().from(dsarRequests).where(whereClause);
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [dsar] = await db.select().from(dsarRequests).where(and(eq(dsarRequests.id, id), eq(dsarRequests.orgProfileId, resolvedOrgId)));
   return dsar;
 }
 
@@ -73,9 +70,11 @@ export async function updateDsarRequest(id: string, orgProfileId: string, data: 
   return updated;
 }
 
-export async function getDsarResponseTemplates(orgProfileId: string): Promise<DsarResponseTemplate[]> {
+export async function getDsarResponseTemplates(orgProfileId?: string): Promise<DsarResponseTemplate[]> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
   return db.select().from(dsarResponseTemplates)
-    .where(eq(dsarResponseTemplates.orgProfileId, orgProfileId))
+    .where(eq(dsarResponseTemplates.orgProfileId, resolvedOrgId))
     .orderBy(desc(dsarResponseTemplates.createdAt));
 }
 
@@ -123,12 +122,10 @@ export async function deleteDsarResponseTemplate(id: string, orgProfileId: strin
 }
 
 export async function getPublicDsarRequests(orgProfileId?: string): Promise<PublicDsarRequest[]> {
-  if (!orgProfileId || orgProfileId === 'platform') {
-    return db.select().from(publicDsarRequests)
-      .orderBy(desc(publicDsarRequests.createdAt));
-  }
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
   return db.select().from(publicDsarRequests)
-    .where(eq(publicDsarRequests.orgProfileId, orgProfileId))
+    .where(eq(publicDsarRequests.orgProfileId, resolvedOrgId))
     .orderBy(desc(publicDsarRequests.createdAt));
 }
 
@@ -161,8 +158,10 @@ export async function updatePublicDsarRequest(id: string, orgProfileId: string, 
   return updated;
 }
 
-export async function getDsarSlaConfig(orgProfileId: string): Promise<DsarSlaConfig | undefined> {
-  const [config] = await db.select().from(dsarSlaConfig).where(eq(dsarSlaConfig.orgProfileId, orgProfileId));
+export async function getDsarSlaConfig(orgProfileId?: string): Promise<DsarSlaConfig | undefined> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [config] = await db.select().from(dsarSlaConfig).where(eq(dsarSlaConfig.orgProfileId, resolvedOrgId));
   return config;
 }
 

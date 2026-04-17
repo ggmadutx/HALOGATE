@@ -2,8 +2,8 @@ import crypto from "crypto";
 import { db } from "../db";
 import { auditLogs } from "@shared/schema";
 import { eq, desc } from "drizzle-orm";
-import { logger } from "../logger";
 import { BigQueryOffloadService } from "./bigQueryOffloadService";
+import { getTenantContext } from "../lib/asyncTenantContext";
 
 export interface AuditLogEntry {
   orgProfileId?: number | string;
@@ -49,7 +49,8 @@ export class AuditLogService {
       const now = new Date();
       const retentionExpiresAt = await AuditLogService.getRetentionExpiry();
 
-      const orgProfileId = entry.orgProfileId != null ? String(entry.orgProfileId) : null;
+      const resolvedOrgId = entry.orgProfileId != null ? String(entry.orgProfileId) : getTenantContext()?.organizationId;
+      const orgProfileId = resolvedOrgId || null;
 
       let previousHash: string | null = null;
       if (orgProfileId != null) {
@@ -159,11 +160,14 @@ export class AuditLogService {
   }
 
   static async verifyChainIntegrity(
-    orgProfileId: string,
+    orgProfileId?: string,
     limit: number = 100
   ): Promise<{ valid: boolean; entriesChecked: number; brokenAt?: string; details?: string }> {
     try {
-      const orgId = orgProfileId;
+      const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+      if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
+
+      const orgId = resolvedOrgId;
       const entries = await db
         .select()
         .from(auditLogs)
@@ -228,7 +232,7 @@ export class AuditLogService {
     }
   }
 
-  static async getChainVerificationReport(orgProfileId: string): Promise<{
+  static async getChainVerificationReport(orgProfileId?: string): Promise<{
     reportId: string;
     generatedAt: string;
     orgProfileId: string;
@@ -243,7 +247,10 @@ export class AuditLogService {
     const generatedAt = new Date().toISOString();
 
     try {
-      const result = await AuditLogService.verifyChainIntegrity(orgProfileId);
+      const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+      if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
+
+      const result = await AuditLogService.verifyChainIntegrity(resolvedOrgId);
 
       let chainStatus: 'INTACT' | 'BROKEN' | 'EMPTY';
       let summary: string;
@@ -274,7 +281,7 @@ export class AuditLogService {
       return {
         reportId,
         generatedAt,
-        orgProfileId,
+        orgProfileId: resolvedOrgId,
         chainStatus,
         entriesChecked: result.entriesChecked,
         ...(result.brokenAt ? { brokenAt: result.brokenAt } : {}),
@@ -289,7 +296,7 @@ export class AuditLogService {
       return {
         reportId,
         generatedAt,
-        orgProfileId,
+        orgProfileId: orgProfileId || getTenantContext()?.organizationId || "unknown",
         chainStatus: 'BROKEN',
         entriesChecked: 0,
         details: `Verification could not be completed due to an error: ${error.message}`,

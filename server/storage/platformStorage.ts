@@ -1,6 +1,7 @@
 import { db } from "../db";
-import { and, count, desc, eq, isNull, or } from "drizzle-orm";
+import { and, count, desc, eq, isNull, or, sql } from "drizzle-orm";
 import { logger } from "../logger";
+import { getTenantContext } from "../lib/asyncTenantContext";
 import {
   airdropCompliance,
   cannedResponses,
@@ -76,32 +77,38 @@ import {
   type UserMilestone,
 } from "@shared/schema";
 
-export async function getNotifications(userId: string, orgProfileId: string): Promise<Notification[]> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+export async function getNotifications(userId: string, orgProfileId?: string): Promise<Notification[]> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  
   return db.select().from(notifications)
     .where(and(
       eq(notifications.userId, userId),
-      eq(notifications.orgProfileId, orgProfileId)
+      eq(notifications.orgProfileId, resolvedOrgId)
     ))
     .orderBy(desc(notifications.createdAt));
 }
 
-export async function getNotification(id: number, orgProfileId: string): Promise<Notification | undefined> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+export async function getNotification(id: number, orgProfileId?: string): Promise<Notification | undefined> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  
   const [notification] = await db.select().from(notifications)
-    .where(and(eq(notifications.id, id), eq(notifications.orgProfileId, orgProfileId)));
+    .where(and(eq(notifications.id, id), eq(notifications.orgProfileId, resolvedOrgId)));
   return notification;
 }
 
-export async function getUnreadNotificationCount(userId: string, orgProfileId: string): Promise<number> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
-  const result = await db.select().from(notifications)
+export async function getUnreadNotificationCount(userId: string, orgProfileId?: string): Promise<number> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  
+  const result = await db.select({ count: count() }).from(notifications)
     .where(and(
       eq(notifications.userId, userId),
-      eq(notifications.orgProfileId, orgProfileId),
-      eq(notifications.isRead, false)
+      eq(notifications.orgProfileId, resolvedOrgId),
+      eq(notifications.read, false)
     ));
-  return result.length;
+  return Number(result[0]?.count) || 0;
 }
 
 export async function createNotification(data: InsertNotification): Promise<Notification> {

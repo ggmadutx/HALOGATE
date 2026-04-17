@@ -1,6 +1,7 @@
 import { db } from "../db";
 import { and, desc, eq } from "drizzle-orm";
 import { logger } from "../logger";
+import { getTenantContext } from "../lib/asyncTenantContext";
 import {
   carfReports,
   carfTaxObligations,
@@ -95,8 +96,9 @@ export async function getResellerPartners(): Promise<ResellerPartner[]> {
   return db.select().from(resellerPartners).orderBy(desc(resellerPartners.createdAt));
 }
 
-export async function getResellerPartnerByCode(code: string): Promise<ResellerPartner | undefined> {
-  const [partner] = await db.select().from(resellerPartners).where(eq(resellerPartners.partnerCode, code));
+export async function getResellerPartnerByCode(code: string, orgProfileId?: string): Promise<ResellerPartner | undefined> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  const [partner] = await db.select().from(resellerPartners).where(and(eq(resellerPartners.partnerCode, code), resolvedOrgId && resolvedOrgId !== 'platform' ? eq(resellerPartners.id, resolvedOrgId) : undefined));
   return partner;
 }
 
@@ -111,9 +113,10 @@ export async function createResellerPartner(orgProfileId: string, data: InsertRe
   return partner;
 }
 
-export async function getResellerClientSubmissions(resellerId: string): Promise<ResellerClientSubmission[]> {
-  if (!resellerId) throw new Error("resellerId is required for Rule 6 compliance");
-  return db.select().from(resellerClientSubmissions).where(eq(resellerClientSubmissions.resellerId, resellerId)).orderBy(desc(resellerClientSubmissions.createdAt));
+export async function getResellerClientSubmissions(resellerId?: string): Promise<ResellerClientSubmission[]> {
+  const resolvedId = resellerId || getTenantContext()?.organizationId;
+  if (!resolvedId) throw new Error("resellerId is required for Rule 6 compliance");
+  return db.select().from(resellerClientSubmissions).where(eq(resellerClientSubmissions.resellerId, resolvedId)).orderBy(desc(resellerClientSubmissions.createdAt));
 }
 
 export async function getResellerClientSubmission(id: string, resellerId: string): Promise<ResellerClientSubmission | undefined> {
@@ -138,8 +141,9 @@ export async function updateResellerClientSubmission(id: string, resellerId: str
   return submission;
 }
 
-export async function getResellerPartner(id: string): Promise<ResellerPartner | undefined> {
-  const [partner] = await db.select().from(resellerPartners).where(eq(resellerPartners.id, id));
+export async function getResellerPartner(id: string, orgProfileId?: string): Promise<ResellerPartner | undefined> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  const [partner] = await db.select().from(resellerPartners).where(and(eq(resellerPartners.id, id), resolvedOrgId && resolvedOrgId !== 'platform' ? eq(resellerPartners.id, resolvedOrgId) : undefined));
   return partner;
 }
 
@@ -149,9 +153,10 @@ export async function updateResellerPartner(id: string, orgProfileId: string, da
   return partner;
 }
 
-export async function getPartnerCommissions(partnerId: string): Promise<PartnerCommission[]> {
-  if (!partnerId) throw new Error("partnerId is required for Rule 6 compliance");
-  return db.select().from(partnerCommissions).where(eq(partnerCommissions.partnerId, partnerId)).orderBy(desc(partnerCommissions.createdAt));
+export async function getPartnerCommissions(partnerId?: string): Promise<PartnerCommission[]> {
+  const resolvedPartnerId = partnerId || getTenantContext()?.organizationId;
+  if (!resolvedPartnerId) throw new Error("partnerId is required for Rule 6 compliance");
+  return db.select().from(partnerCommissions).where(eq(partnerCommissions.partnerId, resolvedPartnerId)).orderBy(desc(partnerCommissions.createdAt));
 }
 
 export async function createPartnerCommission(partnerId: string, data: InsertPartnerCommission): Promise<PartnerCommission> {
@@ -177,8 +182,10 @@ export async function updateCommissionStatus(id: string, partnerId: string, stat
   return commission;
 }
 
-export async function getPartnerDealsByPartner(partnerId: string): Promise<PartnerDeal[]> {
-  return db.select().from(partnerDeals).where(eq(partnerDeals.partnerId, partnerId)).orderBy(desc(partnerDeals.registeredAt));
+export async function getPartnerDealsByPartner(partnerId?: string): Promise<PartnerDeal[]> {
+  const resolvedPartnerId = partnerId || getTenantContext()?.organizationId;
+  if (!resolvedPartnerId) throw new Error("partnerId is required for Rule 6 compliance");
+  return db.select().from(partnerDeals).where(eq(partnerDeals.partnerId, resolvedPartnerId)).orderBy(desc(partnerDeals.registeredAt));
 }
 
 export async function createPartnerDeal(partnerId: string, data: InsertPartnerDeal): Promise<PartnerDeal> {
@@ -187,8 +194,10 @@ export async function createPartnerDeal(partnerId: string, data: InsertPartnerDe
   return deal;
 }
 
-export async function getPartnerTierHistory(partnerId: string): Promise<PartnerTierHistory[]> {
-  return db.select().from(partnerTierHistory).where(eq(partnerTierHistory.partnerId, partnerId)).orderBy(desc(partnerTierHistory.createdAt));
+export async function getPartnerTierHistory(partnerId?: string): Promise<PartnerTierHistory[]> {
+  const resolvedPartnerId = partnerId || getTenantContext()?.organizationId;
+  if (!resolvedPartnerId) throw new Error("partnerId is required for Rule 6 compliance");
+  return db.select().from(partnerTierHistory).where(eq(partnerTierHistory.partnerId, resolvedPartnerId)).orderBy(desc(partnerTierHistory.createdAt));
 }
 
 export async function createTierHistoryEntry(partnerId: string, data: InsertPartnerTierHistory): Promise<PartnerTierHistory> {
@@ -197,8 +206,10 @@ export async function createTierHistoryEntry(partnerId: string, data: InsertPart
   return entry;
 }
 
-export async function getPartnerPerformanceSnapshots(partnerId: string): Promise<PartnerPerformanceSnapshot[]> {
-  return db.select().from(partnerPerformanceSnapshots).where(eq(partnerPerformanceSnapshots.partnerId, partnerId)).orderBy(desc(partnerPerformanceSnapshots.snapshotYear), desc(partnerPerformanceSnapshots.snapshotMonth));
+export async function getPartnerPerformanceSnapshots(partnerId?: string): Promise<PartnerPerformanceSnapshot[]> {
+  const resolvedPartnerId = partnerId || getTenantContext()?.organizationId;
+  if (!resolvedPartnerId) throw new Error("partnerId is required for Rule 6 compliance");
+  return db.select().from(partnerPerformanceSnapshots).where(eq(partnerPerformanceSnapshots.partnerId, resolvedPartnerId)).orderBy(desc(partnerPerformanceSnapshots.snapshotYear), desc(partnerPerformanceSnapshots.snapshotMonth));
 }
 
 export async function createPerformanceSnapshot(partnerId: string, data: InsertPartnerPerformanceSnapshot): Promise<PartnerPerformanceSnapshot> {
@@ -233,8 +244,10 @@ export async function updateResellerPartnerTier(id: string, tier: string, update
   return updatedPartner;
 }
 
-export async function getMdfRequestsByPartner(partnerId: string): Promise<MdfRequest[]> {
-  return db.select().from(mdfRequests).where(eq(mdfRequests.partnerId, partnerId)).orderBy(desc(mdfRequests.createdAt));
+export async function getMdfRequestsByPartner(partnerId?: string): Promise<MdfRequest[]> {
+  const resolvedPartnerId = partnerId || getTenantContext()?.organizationId;
+  if (!resolvedPartnerId) throw new Error("partnerId is required for Rule 6 compliance");
+  return db.select().from(mdfRequests).where(eq(mdfRequests.partnerId, resolvedPartnerId)).orderBy(desc(mdfRequests.createdAt));
 }
 
 export async function getMdfRequest(id: string, partnerId: string): Promise<MdfRequest | undefined> {
@@ -255,8 +268,10 @@ export async function updateMdfRequest(id: string, partnerId: string, data: Part
   return request;
 }
 
-export async function getPartnerSpecializations(partnerId: string): Promise<PartnerSpecialization[]> {
-  return db.select().from(partnerSpecializations).where(eq(partnerSpecializations.partnerId, partnerId)).orderBy(desc(partnerSpecializations.createdAt));
+export async function getPartnerSpecializations(partnerId?: string): Promise<PartnerSpecialization[]> {
+  const resolvedPartnerId = partnerId || getTenantContext()?.organizationId;
+  if (!resolvedPartnerId) throw new Error("partnerId is required for Rule 6 compliance");
+  return db.select().from(partnerSpecializations).where(eq(partnerSpecializations.partnerId, resolvedPartnerId)).orderBy(desc(partnerSpecializations.createdAt));
 }
 
 export async function createPartnerSpecialization(partnerId: string, data: InsertPartnerSpecialization): Promise<PartnerSpecialization> {
@@ -271,8 +286,10 @@ export async function updatePartnerSpecialization(id: string, partnerId: string,
   return specialization;
 }
 
-export async function getQbrSessionsByPartner(partnerId: string): Promise<QbrSession[]> {
-  return db.select().from(qbrSessions).where(eq(qbrSessions.partnerId, partnerId)).orderBy(desc(qbrSessions.createdAt));
+export async function getQbrSessionsByPartner(partnerId?: string): Promise<QbrSession[]> {
+  const resolvedPartnerId = partnerId || getTenantContext()?.organizationId;
+  if (!resolvedPartnerId) throw new Error("partnerId is required for Rule 6 compliance");
+  return db.select().from(qbrSessions).where(eq(qbrSessions.partnerId, resolvedPartnerId)).orderBy(desc(qbrSessions.createdAt));
 }
 
 export async function getQbrSession(id: string, partnerId: string): Promise<QbrSession | undefined> {

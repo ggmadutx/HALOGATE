@@ -1,5 +1,6 @@
 import { db } from "../db";
 import { and, eq } from "drizzle-orm";
+import { getTenantContext } from "../lib/asyncTenantContext";
 import { 
   jurisdictionMeshReadiness, 
   type JurisdictionMeshReadiness, 
@@ -16,23 +17,25 @@ export const jurisdictionReadinessStorage = {
   /**
    * Get all readiness items for an organization
    */
-  async getReadiness(orgProfileId: string): Promise<JurisdictionMeshReadiness[]> {
-    if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  async getReadiness(orgProfileId?: string): Promise<JurisdictionMeshReadiness[]> {
+    const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+    if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
     return db.select()
       .from(jurisdictionMeshReadiness)
-      .where(eq(jurisdictionMeshReadiness.orgProfileId, orgProfileId));
+      .where(eq(jurisdictionMeshReadiness.orgProfileId, resolvedOrgId));
   },
 
   /**
    * Get readiness for a specific entity code
    */
-  async getEntityReadiness(orgProfileId: string, entityCode: string): Promise<JurisdictionMeshReadiness | undefined> {
-    if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  async getEntityReadiness(entityCode: string, orgProfileId?: string): Promise<JurisdictionMeshReadiness | undefined> {
+    const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+    if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
     const [result] = await db.select()
       .from(jurisdictionMeshReadiness)
       .where(
         and(
-          eq(jurisdictionMeshReadiness.orgProfileId, orgProfileId),
+          eq(jurisdictionMeshReadiness.orgProfileId, resolvedOrgId),
           eq(jurisdictionMeshReadiness.entityCode, entityCode)
         )
       );
@@ -42,9 +45,10 @@ export const jurisdictionReadinessStorage = {
   /**
    * Upsert readiness for an entity
    */
-  async upsertReadiness(orgProfileId: string, data: InsertJurisdictionMeshReadiness): Promise<JurisdictionMeshReadiness> {
-    if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
-    const existing = await this.getEntityReadiness(orgProfileId, data.entityCode);
+  async upsertReadiness(data: InsertJurisdictionMeshReadiness, orgProfileId?: string): Promise<JurisdictionMeshReadiness> {
+    const resolvedOrgId = orgProfileId || data.orgProfileId || getTenantContext()?.organizationId;
+    if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
+    const existing = await this.getEntityReadiness(data.entityCode, resolvedOrgId);
     
     if (existing) {
       const [updated] = await db.update(jurisdictionMeshReadiness)
@@ -54,7 +58,7 @@ export const jurisdictionReadinessStorage = {
         })
         .where(
           and(
-            eq(jurisdictionMeshReadiness.orgProfileId, orgProfileId),
+            eq(jurisdictionMeshReadiness.orgProfileId, resolvedOrgId),
             eq(jurisdictionMeshReadiness.entityCode, data.entityCode)
           )
         )
@@ -64,7 +68,7 @@ export const jurisdictionReadinessStorage = {
       const [created] = await db.insert(jurisdictionMeshReadiness)
         .values({
           ...data,
-          orgProfileId // Enforce orgProfileId
+          orgProfileId: resolvedOrgId // Enforce orgProfileId
         })
         .returning();
       return created;
@@ -74,12 +78,13 @@ export const jurisdictionReadinessStorage = {
   /**
    * Bulk upsert readiness items (e.g. during a self-assessment)
    */
-  async bulkUpdateReadiness(orgProfileId: string, items: InsertJurisdictionMeshReadiness[]): Promise<JurisdictionMeshReadiness[]> {
-    if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  async bulkUpdateReadiness(items: InsertJurisdictionMeshReadiness[], orgProfileId?: string): Promise<JurisdictionMeshReadiness[]> {
+    const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+    if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
     // For bulk, we'll iterate to ensure idempotency and correct isolation per item
     const results: JurisdictionMeshReadiness[] = [];
     for (const item of items) {
-      results.push(await this.upsertReadiness(orgProfileId, item));
+      results.push(await this.upsertReadiness(item, resolvedOrgId));
     }
     return results;
   }

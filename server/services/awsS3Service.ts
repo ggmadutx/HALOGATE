@@ -148,6 +148,7 @@ import { Upload } from "@aws-sdk/lib-storage";
 import { nanoid } from "nanoid";
 import { Readable } from "stream";
 import { logger } from "../logger";
+import { getTenantContext } from "../lib/asyncTenantContext";
 
 export interface AWSS3Config {
   region: string;
@@ -415,8 +416,14 @@ class AWSS3Service {
   }): Promise<S3UploadResult> {
     if (!this.s3Client) throw new Error("AWS S3 not initialized");
 
+    const resolvedTenantId = params.tenantId || getTenantContext()?.organizationId;
+    // We only fail if no tenant context is available at all
+    if (!resolvedTenantId && !params.bucket) {
+       throw new Error("tenantId is required for Rule 6 compliance");
+    }
+
     const bucket = params.bucket || this.defaultBucket;
-    const key = params.tenantId ? `tenants/${params.tenantId}/${params.key}` : params.key;
+    const key = resolvedTenantId ? `tenants/${resolvedTenantId}/${params.key}` : params.key;
 
     try {
       const upload = new Upload({
@@ -461,8 +468,11 @@ class AWSS3Service {
   }): Promise<{ body: Buffer; contentType?: string; metadata?: Record<string, string> }> {
     if (!this.s3Client) throw new Error("AWS S3 not initialized");
 
+    const resolvedTenantId = params.tenantId || getTenantContext()?.organizationId;
+    if (!resolvedTenantId) throw new Error("tenantId is required for Rule 6 compliance");
+
     const bucket = params.bucket || this.defaultBucket;
-    const key = params.tenantId ? `tenants/${params.tenantId}/${params.key}` : params.key;
+    const key = `tenants/${resolvedTenantId}/${params.key}`;
 
     try {
       const command = new GetObjectCommand({
@@ -501,8 +511,11 @@ class AWSS3Service {
   }): Promise<void> {
     if (!this.s3Client) throw new Error("AWS S3 not initialized");
 
+    const resolvedTenantId = params.tenantId || getTenantContext()?.organizationId;
+    if (!resolvedTenantId) throw new Error("tenantId is required for Rule 6 compliance");
+
     const bucket = params.bucket || this.defaultBucket;
-    const key = params.tenantId ? `tenants/${params.tenantId}/${params.key}` : params.key;
+    const key = `tenants/${resolvedTenantId}/${params.key}`;
 
     try {
       const command = new DeleteObjectCommand({
@@ -527,10 +540,11 @@ class AWSS3Service {
   }): Promise<S3ObjectInfo[]> {
     if (!this.s3Client) throw new Error("AWS S3 not initialized");
 
+    const resolvedTenantId = params.tenantId || getTenantContext()?.organizationId;
+    if (!resolvedTenantId) throw new Error("tenantId is required for Rule 6 compliance");
+
     const bucket = params.bucket || this.defaultBucket;
-    const prefix = params.tenantId
-      ? `tenants/${params.tenantId}/${params.prefix || ""}`
-      : params.prefix;
+    const prefix = `tenants/${resolvedTenantId}/${params.prefix || ""}`;
 
     try {
       const command = new ListObjectsV2Command({
@@ -566,8 +580,11 @@ class AWSS3Service {
   }): Promise<boolean> {
     if (!this.s3Client) throw new Error("AWS S3 not initialized");
 
+    const resolvedTenantId = params.tenantId || getTenantContext()?.organizationId;
+    if (!resolvedTenantId) throw new Error("tenantId is required for Rule 6 compliance");
+
     const bucket = params.bucket || this.defaultBucket;
-    const key = params.tenantId ? `tenants/${params.tenantId}/${params.key}` : params.key;
+    const key = `tenants/${resolvedTenantId}/${params.key}`;
 
     try {
       const command = new HeadObjectCommand({
@@ -590,14 +607,13 @@ class AWSS3Service {
   }): Promise<void> {
     if (!this.s3Client) throw new Error("AWS S3 not initialized");
 
+    const resolvedTenantId = params.tenantId || getTenantContext()?.organizationId;
+    if (!resolvedTenantId) throw new Error("tenantId is required for Rule 6 compliance");
+
     const sourceBucket = params.sourceBucket || this.defaultBucket;
     const destBucket = params.destBucket || this.defaultBucket;
-    const sourceKey = params.tenantId
-      ? `tenants/${params.tenantId}/${params.sourceKey}`
-      : params.sourceKey;
-    const destKey = params.tenantId
-      ? `tenants/${params.tenantId}/${params.destKey}`
-      : params.destKey;
+    const sourceKey = `tenants/${resolvedTenantId}/${params.sourceKey}`;
+    const destKey = `tenants/${resolvedTenantId}/${params.destKey}`;
 
     try {
       const command = new CopyObjectCommand({
@@ -627,8 +643,11 @@ class AWSS3Service {
   }): Promise<string> {
     if (!this.s3Client) throw new Error("AWS S3 not initialized");
 
+    const resolvedTenantId = params.tenantId || getTenantContext()?.organizationId;
+    if (!resolvedTenantId) throw new Error("tenantId is required for Rule 6 compliance");
+
     const bucket = params.bucket || this.defaultBucket;
-    const key = params.tenantId ? `tenants/${params.tenantId}/${params.key}` : params.key;
+    const key = `tenants/${resolvedTenantId}/${params.key}`;
 
     try {
       const command = new PutObjectCommand({
@@ -660,8 +679,11 @@ class AWSS3Service {
   }): Promise<string> {
     if (!this.s3Client) throw new Error("AWS S3 not initialized");
 
+    const resolvedTenantId = params.tenantId || getTenantContext()?.organizationId;
+    if (!resolvedTenantId) throw new Error("tenantId is required for Rule 6 compliance");
+
     const bucket = params.bucket || this.defaultBucket;
-    const key = params.tenantId ? `tenants/${params.tenantId}/${params.key}` : params.key;
+    const key = `tenants/${resolvedTenantId}/${params.key}`;
 
     try {
       const command = new GetObjectCommand({
@@ -686,11 +708,13 @@ class AWSS3Service {
 
   // Tenant-specific helpers
   async uploadAuditExport(params: {
-    tenantId: string;
+    tenantId?: string;
     exportType: "controls" | "policies" | "evidence" | "dsar" | "full";
     content: Buffer | string;
     filename: string;
   }): Promise<S3UploadResult> {
+    const resolvedTenantId = params.tenantId || getTenantContext()?.organizationId;
+    if (!resolvedTenantId) throw new Error("tenantId is required for Rule 6 compliance");
     const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
     const key = `exports/${params.exportType}/${timestamp}-${params.filename}`;
 
@@ -698,7 +722,7 @@ class AWSS3Service {
       key,
       body: typeof params.content === "string" ? Buffer.from(params.content) : params.content,
       contentType: this.getContentType(params.filename),
-      tenantId: params.tenantId,
+      tenantId: resolvedTenantId,
       metadata: {
         exportType: params.exportType,
         timestamp: new Date().toISOString(),
@@ -707,11 +731,13 @@ class AWSS3Service {
   }
 
   async uploadComplianceReport(params: {
-    tenantId: string;
+    tenantId?: string;
     framework: string;
     content: Buffer;
     filename: string;
   }): Promise<S3UploadResult> {
+    const resolvedTenantId = params.tenantId || getTenantContext()?.organizationId;
+    if (!resolvedTenantId) throw new Error("tenantId is required for Rule 6 compliance");
     const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
     const key = `reports/${params.framework}/${timestamp}-${params.filename}`;
 
@@ -719,7 +745,7 @@ class AWSS3Service {
       key,
       body: params.content,
       contentType: "application/pdf",
-      tenantId: params.tenantId,
+      tenantId: resolvedTenantId,
       metadata: {
         framework: params.framework,
         generatedAt: new Date().toISOString(),
@@ -728,19 +754,21 @@ class AWSS3Service {
   }
 
   async uploadEvidence(params: {
-    tenantId: string;
+    tenantId?: string;
     controlId: string;
     content: Buffer;
     filename: string;
     contentType: string;
   }): Promise<S3UploadResult> {
+    const resolvedTenantId = params.tenantId || getTenantContext()?.organizationId;
+    if (!resolvedTenantId) throw new Error("tenantId is required for Rule 6 compliance");
     const key = `evidence/${params.controlId}/${params.filename}`;
 
     return this.uploadObject({
       key,
       body: params.content,
       contentType: params.contentType,
-      tenantId: params.tenantId,
+      tenantId: resolvedTenantId,
       metadata: {
         controlId: params.controlId,
         uploadedAt: new Date().toISOString(),
@@ -749,19 +777,23 @@ class AWSS3Service {
   }
 
   async listTenantExports(
-    tenantId: string,
+    tenantId?: string,
     exportType?: string
   ): Promise<S3ObjectInfo[]> {
+    const resolvedTenantId = tenantId || getTenantContext()?.organizationId;
+    if (!resolvedTenantId) throw new Error("tenantId is required for Rule 6 compliance");
     const prefix = exportType ? `exports/${exportType}/` : "exports/";
-    return this.listObjects({ prefix, tenantId });
+    return this.listObjects({ prefix, tenantId: resolvedTenantId });
   }
 
   async listTenantReports(
-    tenantId: string,
+    tenantId?: string,
     framework?: string
   ): Promise<S3ObjectInfo[]> {
+    const resolvedTenantId = tenantId || getTenantContext()?.organizationId;
+    if (!resolvedTenantId) throw new Error("tenantId is required for Rule 6 compliance");
     const prefix = framework ? `reports/${framework}/` : "reports/";
-    return this.listObjects({ prefix, tenantId });
+    return this.listObjects({ prefix, tenantId: resolvedTenantId });
   }
 
   private getContentType(filename: string): string {

@@ -33,6 +33,7 @@ import { calculateAuditReadiness } from '../services/auditReadinessCalculator';
 import { notifyOrg, notifyAllOrgs } from '../services/complianceNotificationService';
 import { sendSlackNotification } from '../utils/notifications';
 import { orgProfiles, evidenceItems } from '@shared/schema';
+import { tenantStorage, createTenantContext } from '../lib/asyncTenantContext';
 
 const MONTHLY_GOVERNANCE_SCHEDULE = process.env.MONTHLY_GOVERNANCE_SCHEDULE || '0 7 1 * *';
 const MONTHLY_GOVERNANCE_ENABLED = process.env.MONTHLY_GOVERNANCE_ENABLED !== 'false';
@@ -503,41 +504,43 @@ async function runMonthlyGovernanceReports(): Promise<void> {
   const orgSummaries: string[] = [];
 
   for (const org of orgs) {
-    try {
-      const report = await generateOrgReport(org.id, org.companyName || 'Unknown');
-      if (!report) {
+    await tenantStorage.run(createTenantContext(org.id, { userId: 'SYSTEM_GOVERNANCE_JOB' }), async () => {
+      try {
+        const report = await generateOrgReport(org.id, org.companyName || 'Unknown');
+        if (!report) {
+          failCount++;
+          return;
+        }
+
+        const reportMarkdown = buildReportMarkdown(report);
+
+        await Promise.all([
+          persistReportAsEvidence(report, reportMarkdown),
+          persistReportRun(report),
+        ]);
+
+        await notifyOrg({
+          orgProfileId: org.id,
+          type: 'system',
+          title: `Monthly Governance Report — ${reportPeriod}`,
+          message: `Your automated monthly governance report is ready. Mandatory rules compliance: ${report.mandatoryRules.overallCompliance}%, audit readiness: ${report.auditReadiness.overallScore}%. Review in the Evidence Hub.`,
+          link: '/audit/evidence-hub',
+          priority: report.mandatoryRules.failed > 0 ? 'high' : 'normal',
+        });
+
+        const statusEmoji = report.mandatoryRules.overallCompliance === 100 ? '✅' : '⚠️';
+        orgSummaries.push(
+          `${statusEmoji} ${org.companyName || org.id}: Rules ${report.mandatoryRules.overallCompliance}% | Readiness ${report.auditReadiness.overallScore}% | Evidence ${report.evidenceSummary.totalCollected} items`
+        );
+
+        successCount++;
+        logger.info(`[MonthlyGovernance] ✅ Report complete for "${org.companyName}" — compliance: ${report.mandatoryRules.overallCompliance}%, readiness: ${report.auditReadiness.overallScore}%`);
+      } catch (err) {
         failCount++;
-        continue;
+        logger.error(`[MonthlyGovernance] ❌ Report generation failed for org ${org.id}`, { error: err });
+        orgSummaries.push(`❌ ${org.companyName || org.id}: Report generation failed`);
       }
-
-      const reportMarkdown = buildReportMarkdown(report);
-
-      await Promise.all([
-        persistReportAsEvidence(report, reportMarkdown),
-        persistReportRun(report),
-      ]);
-
-      await notifyOrg({
-        orgProfileId: org.id,
-        type: 'system',
-        title: `Monthly Governance Report — ${reportPeriod}`,
-        message: `Your automated monthly governance report is ready. Mandatory rules compliance: ${report.mandatoryRules.overallCompliance}%, audit readiness: ${report.auditReadiness.overallScore}%. Review in the Evidence Hub.`,
-        link: '/audit/evidence-hub',
-        priority: report.mandatoryRules.failed > 0 ? 'high' : 'normal',
-      });
-
-      const statusEmoji = report.mandatoryRules.overallCompliance === 100 ? '✅' : '⚠️';
-      orgSummaries.push(
-        `${statusEmoji} ${org.companyName || org.id}: Rules ${report.mandatoryRules.overallCompliance}% | Readiness ${report.auditReadiness.overallScore}% | Evidence ${report.evidenceSummary.totalCollected} items`
-      );
-
-      successCount++;
-      logger.info(`[MonthlyGovernance] ✅ Report complete for "${org.companyName}" — compliance: ${report.mandatoryRules.overallCompliance}%, readiness: ${report.auditReadiness.overallScore}%`);
-    } catch (err) {
-      failCount++;
-      logger.error(`[MonthlyGovernance] ❌ Report generation failed for org ${org.id}`, { error: err });
-      orgSummaries.push(`❌ ${org.companyName || org.id}: Report generation failed`);
-    }
+    });
   }
 
   const durationMs = Date.now() - startTime;

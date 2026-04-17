@@ -168,20 +168,28 @@ import {
 } from "@shared/schema-certification-gaps";
 import { createVendorRiskRegisterEntry } from "../services/phase2AutomationService";
 
-export async function getIncidents(orgProfileId: string): Promise<Incident[]> {
-  if (!orgProfileId || orgProfileId === 'platform') {
+import { getTenantContext } from "../lib/asyncTenantContext";
+
+export async function getIncidents(orgProfileId?: string): Promise<Incident[]> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
+
+  if (resolvedOrgId === 'platform') {
     return db.select().from(incidents)
       .orderBy(desc(incidents.createdAt));
   }
 
   return db.select().from(incidents)
-    .where(eq(incidents.orgProfileId, orgProfileId))
+    .where(eq(incidents.orgProfileId, resolvedOrgId))
     .orderBy(desc(incidents.createdAt));
 }
 
 export async function getIncident(id: string, orgProfileId?: string): Promise<Incident | undefined> {
-  const whereClause = orgProfileId && orgProfileId !== 'platform'
-    ? and(eq(incidents.id, id), eq(incidents.orgProfileId, orgProfileId))
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
+
+  const whereClause = resolvedOrgId !== 'platform'
+    ? and(eq(incidents.id, id), eq(incidents.orgProfileId, resolvedOrgId))
     : eq(incidents.id, id);
 
   const [incident] = await db.select().from(incidents).where(whereClause);
@@ -329,23 +337,26 @@ export async function updateIncident(id: string, orgProfileId: string, data: Par
   });
 }
 
-export async function getSmartContractAudits(orgProfileId: string): Promise<SmartContractAudit[]> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+export async function getSmartContractAudits(orgProfileId?: string): Promise<SmartContractAudit[]> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
   return db.select().from(smartContractAudits)
-    .where(eq(smartContractAudits.orgProfileId, orgProfileId))
-    .orderBy(desc(smartContractAudits.createdAt));
+    .where(eq(smartContractAudits.orgProfileId, resolvedOrgId))
+    .orderBy(desc(smartContractAudits.auditDate));
 }
 
-export async function getSmartContractAudit(id: string, orgProfileId: string): Promise<SmartContractAudit | undefined> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
-  const [audit] = await db.select().from(smartContractAudits).where(and(eq(smartContractAudits.id, id), eq(smartContractAudits.orgProfileId, orgProfileId)));
+export async function getSmartContractAudit(id: string, orgProfileId?: string): Promise<SmartContractAudit | undefined> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [audit] = await db.select().from(smartContractAudits).where(and(eq(smartContractAudits.id, id), eq(smartContractAudits.orgProfileId, resolvedOrgId)));
   return audit;
 }
 
-export async function createSmartContractAudit(audit: InsertSmartContractAudit): Promise<SmartContractAudit> {
-  if (!audit.orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
-  const [created] = await db.insert(smartContractAudits).values(audit).returning();
-  return created;
+export async function createSmartContractAudit(orgProfileId: string, data: InsertSmartContractAudit): Promise<SmartContractAudit> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [audit] = await db.insert(smartContractAudits).values({ ...data, orgProfileId: resolvedOrgId }).returning();
+  return audit;
 }
 
 export async function updateSmartContractAudit(id: string, orgProfileId: string, data: Partial<SmartContractAudit>): Promise<SmartContractAudit | undefined> {
@@ -358,253 +369,291 @@ export async function updateSmartContractAudit(id: string, orgProfileId: string,
   return updated;
 }
 
-export async function getLawEnforcementRequests(orgProfileId: string): Promise<LawEnforcementRequest[]> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
-  return db.select().from(lawEnforcementRequests).where(eq(lawEnforcementRequests.orgProfileId, orgProfileId)).orderBy(desc(lawEnforcementRequests.createdAt));
+export async function getLawEnforcementRequests(orgProfileId?: string): Promise<LawEnforcementRequest[]> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  return db.select().from(lawEnforcementRequests)
+    .where(eq(lawEnforcementRequests.orgProfileId, resolvedOrgId))
+    .orderBy(desc(lawEnforcementRequests.receivedAt));
 }
 
-export async function getLawEnforcementRequest(id: string, orgProfileId: string): Promise<LawEnforcementRequest | undefined> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
-  const [request] = await db.select().from(lawEnforcementRequests).where(and(eq(lawEnforcementRequests.id, id), eq(lawEnforcementRequests.orgProfileId, orgProfileId)));
+export async function getLawEnforcementRequest(id: string, orgProfileId?: string): Promise<LawEnforcementRequest | undefined> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [request] = await db.select().from(lawEnforcementRequests).where(and(eq(lawEnforcementRequests.id, id), eq(lawEnforcementRequests.orgProfileId, resolvedOrgId)));
   return request;
 }
 
-export async function createLawEnforcementRequest(request: InsertLawEnforcementRequest & { caseNumber: string }): Promise<LawEnforcementRequest> {
-  if (!request.orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
-  const [created] = await db.insert(lawEnforcementRequests).values(request).returning();
-  return created;
+export async function createLawEnforcementRequest(orgProfileId: string, data: InsertLawEnforcementRequest): Promise<LawEnforcementRequest> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [request] = await db.insert(lawEnforcementRequests).values({ ...data, orgProfileId: resolvedOrgId }).returning();
+  return request;
 }
 
 export async function updateLawEnforcementRequest(id: string, orgProfileId: string, data: Partial<LawEnforcementRequest>): Promise<LawEnforcementRequest | undefined> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
-  const [updated] = await db
-    .update(lawEnforcementRequests)
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [updated] = await db.update(lawEnforcementRequests)
     .set({ ...data, updatedAt: new Date() })
-    .where(and(eq(lawEnforcementRequests.id, id), eq(lawEnforcementRequests.orgProfileId, orgProfileId)))
+    .where(and(eq(lawEnforcementRequests.id, id), eq(lawEnforcementRequests.orgProfileId, resolvedOrgId)))
     .returning();
   return updated;
 }
 
-export async function getDestructionCertificates(orgProfileId: string): Promise<DestructionCertificate[]> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+export async function getDestructionCertificates(orgProfileId?: string): Promise<DestructionCertificate[]> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
   return db.select().from(destructionCertificates)
-    .where(eq(destructionCertificates.orgProfileId, orgProfileId))
+    .where(eq(destructionCertificates.orgProfileId, resolvedOrgId))
     .orderBy(desc(destructionCertificates.createdAt));
 }
 
-export async function getDestructionCertificate(id: string, orgProfileId: string): Promise<DestructionCertificate | undefined> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
-  const [cert] = await db.select().from(destructionCertificates).where(and(eq(destructionCertificates.id, id), eq(destructionCertificates.orgProfileId, orgProfileId)));
+export async function getDestructionCertificate(id: string, orgProfileId?: string): Promise<DestructionCertificate | undefined> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [cert] = await db.select().from(destructionCertificates).where(and(eq(destructionCertificates.id, id), eq(destructionCertificates.orgProfileId, resolvedOrgId)));
   return cert;
 }
 
-export async function createDestructionCertificate(cert: InsertDestructionCertificate & { certificateNumber: string }): Promise<DestructionCertificate> {
-  if (!cert.orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
-  const [created] = await db.insert(destructionCertificates).values(cert).returning();
+export async function createDestructionCertificate(orgProfileId: string, cert: InsertDestructionCertificate & { certificateNumber: string }): Promise<DestructionCertificate> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [created] = await db.insert(destructionCertificates).values({ ...cert, orgProfileId: resolvedOrgId }).returning();
   return created;
 }
 
 export async function updateDestructionCertificate(id: string, orgProfileId: string, data: Partial<DestructionCertificate>): Promise<DestructionCertificate | undefined> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [updated] = await db
     .update(destructionCertificates)
     .set({ ...data, updatedAt: new Date() })
-    .where(and(eq(destructionCertificates.id, id), eq(destructionCertificates.orgProfileId, orgProfileId)))
+    .where(and(eq(destructionCertificates.id, id), eq(destructionCertificates.orgProfileId, resolvedOrgId)))
     .returning();
   return updated;
 }
 
-export async function getPricingInquiries(orgProfileId: string): Promise<PricingInquiry[]> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
-  return db.select().from(pricingInquiries).where(eq(pricingInquiries.orgProfileId, orgProfileId)).orderBy(desc(pricingInquiries.createdAt));
+export async function getPricingInquiries(orgProfileId?: string): Promise<PricingInquiry[]> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  return db.select().from(pricingInquiries).where(eq(pricingInquiries.orgProfileId, resolvedOrgId)).orderBy(desc(pricingInquiries.createdAt));
 }
 
-export async function getPricingInquiry(id: string, orgProfileId: string): Promise<PricingInquiry | undefined> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
-  const [inquiry] = await db.select().from(pricingInquiries).where(and(eq(pricingInquiries.id, id), eq(pricingInquiries.orgProfileId, orgProfileId))).limit(1);
+export async function getPricingInquiry(id: string, orgProfileId?: string): Promise<PricingInquiry | undefined> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [inquiry] = await db.select().from(pricingInquiries).where(and(eq(pricingInquiries.id, id), eq(pricingInquiries.orgProfileId, resolvedOrgId))).limit(1);
   return inquiry;
 }
 
-export async function createPricingInquiry(inquiry: InsertPricingInquiry): Promise<PricingInquiry> {
-  if (!inquiry.orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
-  const [created] = await db.insert(pricingInquiries).values(inquiry).returning();
+export async function createPricingInquiry(orgProfileId: string, inquiry: InsertPricingInquiry): Promise<PricingInquiry> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [created] = await db.insert(pricingInquiries).values({ ...inquiry, orgProfileId: resolvedOrgId }).returning();
   return created;
 }
 
 export async function updatePricingInquiry(id: string, orgProfileId: string, data: Partial<PricingInquiry>): Promise<PricingInquiry | undefined> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [updated] = await db
     .update(pricingInquiries)
     .set({ ...data, updatedAt: new Date() })
-    .where(and(eq(pricingInquiries.id, id), eq(pricingInquiries.orgProfileId, orgProfileId)))
+    .where(and(eq(pricingInquiries.id, id), eq(pricingInquiries.orgProfileId, resolvedOrgId)))
     .returning();
   return updated;
 }
 
-export async function getRegulationAnalyses(orgProfileId: string): Promise<RegulationAnalysis[]> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
-  return db.select().from(regulationAnalyses).where(eq(regulationAnalyses.orgProfileId, orgProfileId)).orderBy(desc(regulationAnalyses.createdAt));
+export async function getRegulationAnalyses(orgProfileId?: string): Promise<RegulationAnalysis[]> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  return db.select().from(regulationAnalyses).where(eq(regulationAnalyses.orgProfileId, resolvedOrgId)).orderBy(desc(regulationAnalyses.createdAt));
 }
 
-export async function getRegulationAnalysis(id: string, orgProfileId: string): Promise<RegulationAnalysis | undefined> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
-  const [analysis] = await db.select().from(regulationAnalyses).where(and(eq(regulationAnalyses.id, id), eq(regulationAnalyses.orgProfileId, orgProfileId))).limit(1);
+export async function getRegulationAnalysis(id: string, orgProfileId?: string): Promise<RegulationAnalysis | undefined> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [analysis] = await db.select().from(regulationAnalyses).where(and(eq(regulationAnalyses.id, id), eq(regulationAnalyses.orgProfileId, resolvedOrgId))).limit(1);
   return analysis;
 }
 
-export async function createRegulationAnalysis(analysis: InsertRegulationAnalysis): Promise<RegulationAnalysis> {
-  if (!analysis.orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
-  const [created] = await db.insert(regulationAnalyses).values(analysis).returning();
+export async function createRegulationAnalysis(orgProfileId: string, analysis: InsertRegulationAnalysis): Promise<RegulationAnalysis> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [created] = await db.insert(regulationAnalyses).values({ ...analysis, orgProfileId: resolvedOrgId }).returning();
   return created;
 }
 
 export async function updateRegulationAnalysis(id: string, orgProfileId: string, data: Partial<RegulationAnalysis>): Promise<RegulationAnalysis | undefined> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [updated] = await db
     .update(regulationAnalyses)
     .set({ ...data, updatedAt: new Date() })
-    .where(and(eq(regulationAnalyses.id, id), eq(regulationAnalyses.orgProfileId, orgProfileId)))
+    .where(and(eq(regulationAnalyses.id, id), eq(regulationAnalyses.orgProfileId, resolvedOrgId)))
     .returning();
   return updated;
 }
 
-export async function getGeneratedControls(analysisId: string, orgProfileId: string): Promise<GeneratedControl[]> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
-  return db.select().from(generatedControls).where(and(eq(generatedControls.analysisId, analysisId), eq(generatedControls.orgProfileId, orgProfileId))).orderBy(desc(generatedControls.createdAt));
+export async function getGeneratedControls(analysisId: string, orgProfileId?: string): Promise<GeneratedControl[]> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  return db.select().from(generatedControls).where(and(eq(generatedControls.analysisId, analysisId), eq(generatedControls.orgProfileId, resolvedOrgId))).orderBy(desc(generatedControls.createdAt));
 }
 
-export async function getAllGeneratedControls(orgProfileId: string): Promise<GeneratedControl[]> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
-  return db.select().from(generatedControls).where(eq(generatedControls.orgProfileId, orgProfileId)).orderBy(desc(generatedControls.createdAt));
+export async function getAllGeneratedControls(orgProfileId?: string): Promise<GeneratedControl[]> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  return db.select().from(generatedControls).where(eq(generatedControls.orgProfileId, resolvedOrgId)).orderBy(desc(generatedControls.createdAt));
 }
 
-export async function createGeneratedControl(control: InsertGeneratedControl): Promise<GeneratedControl> {
-  if (!control.orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
-  const [created] = await db.insert(generatedControls).values(control).returning();
+export async function createGeneratedControl(orgProfileId: string, control: InsertGeneratedControl): Promise<GeneratedControl> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [created] = await db.insert(generatedControls).values({ ...control, orgProfileId: resolvedOrgId }).returning();
   return created;
 }
 
 export async function updateGeneratedControl(id: string, orgProfileId: string, data: Partial<GeneratedControl>): Promise<GeneratedControl | undefined> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [updated] = await db
     .update(generatedControls)
     .set(data)
-    .where(and(eq(generatedControls.id, id), eq(generatedControls.orgProfileId, orgProfileId)))
+    .where(and(eq(generatedControls.id, id), eq(generatedControls.orgProfileId, resolvedOrgId)))
     .returning();
   return updated;
 }
 
-export async function getPlaybookScenarios(orgProfileId: string): Promise<PlaybookScenario[]> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
-  return db.select().from(playbookScenarios).where(eq(playbookScenarios.orgProfileId, orgProfileId)).orderBy(desc(playbookScenarios.createdAt));
+export async function getPlaybookScenarios(orgProfileId?: string): Promise<PlaybookScenario[]> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  return db.select().from(playbookScenarios).where(eq(playbookScenarios.orgProfileId, resolvedOrgId)).orderBy(desc(playbookScenarios.createdAt));
 }
 
-export async function getPlaybookScenario(id: string, orgProfileId: string): Promise<PlaybookScenario | undefined> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
-  const [scenario] = await db.select().from(playbookScenarios).where(and(eq(playbookScenarios.id, id), eq(playbookScenarios.orgProfileId, orgProfileId))).limit(1);
+export async function getPlaybookScenario(id: string, orgProfileId?: string): Promise<PlaybookScenario | undefined> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [scenario] = await db.select().from(playbookScenarios).where(and(eq(playbookScenarios.id, id), eq(playbookScenarios.orgProfileId, resolvedOrgId))).limit(1);
   return scenario;
 }
 
-export async function createPlaybookScenario(scenario: InsertPlaybookScenario): Promise<PlaybookScenario> {
-  if (!scenario.orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
-  const [created] = await db.insert(playbookScenarios).values(scenario).returning();
+export async function createPlaybookScenario(orgProfileId: string, scenario: InsertPlaybookScenario): Promise<PlaybookScenario> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [created] = await db.insert(playbookScenarios).values({ ...scenario, orgProfileId: resolvedOrgId }).returning();
   return created;
 }
 
 export async function updatePlaybookScenario(id: string, orgProfileId: string, data: Partial<PlaybookScenario>): Promise<PlaybookScenario | undefined> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [updated] = await db
     .update(playbookScenarios)
     .set({ ...data, updatedAt: new Date() })
-    .where(and(eq(playbookScenarios.id, id), eq(playbookScenarios.orgProfileId, orgProfileId)))
+    .where(and(eq(playbookScenarios.id, id), eq(playbookScenarios.orgProfileId, resolvedOrgId)))
     .returning();
   return updated;
 }
 
-export async function getPlaybookPhases(scenarioId: string, orgProfileId: string): Promise<PlaybookPhase[]> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
-  return db.select().from(playbookPhases).where(and(eq(playbookPhases.scenarioId, scenarioId), eq(playbookPhases.orgProfileId, orgProfileId))).orderBy(playbookPhases.orderIndex);
+export async function getPlaybookPhases(scenarioId: string, orgProfileId?: string): Promise<PlaybookPhase[]> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  return db.select().from(playbookPhases).where(and(eq(playbookPhases.scenarioId, scenarioId), eq(playbookPhases.orgProfileId, resolvedOrgId))).orderBy(playbookPhases.orderIndex);
 }
 
-export async function getPlaybookPhase(id: string, orgProfileId: string): Promise<PlaybookPhase | undefined> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
-  const [phase] = await db.select().from(playbookPhases).where(and(eq(playbookPhases.id, id), eq(playbookPhases.orgProfileId, orgProfileId))).limit(1);
+export async function getPlaybookPhase(id: string, orgProfileId?: string): Promise<PlaybookPhase | undefined> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [phase] = await db.select().from(playbookPhases).where(and(eq(playbookPhases.id, id), eq(playbookPhases.orgProfileId, resolvedOrgId))).limit(1);
   return phase;
 }
 
-export async function createPlaybookPhase(phase: InsertPlaybookPhase): Promise<PlaybookPhase> {
-  if (!phase.orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
-  const [created] = await db.insert(playbookPhases).values(phase).returning();
+export async function createPlaybookPhase(orgProfileId: string, phase: InsertPlaybookPhase): Promise<PlaybookPhase> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [created] = await db.insert(playbookPhases).values({ ...phase, orgProfileId: resolvedOrgId }).returning();
   return created;
 }
 
 export async function updatePlaybookPhase(id: string, orgProfileId: string, data: Partial<PlaybookPhase>): Promise<PlaybookPhase | undefined> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [updated] = await db
     .update(playbookPhases)
     .set(data)
-    .where(and(eq(playbookPhases.id, id), eq(playbookPhases.orgProfileId, orgProfileId)))
+    .where(and(eq(playbookPhases.id, id), eq(playbookPhases.orgProfileId, resolvedOrgId)))
     .returning();
   return updated;
 }
 
-export async function getPlaybookMilestones(phaseId: string, orgProfileId: string): Promise<PlaybookMilestone[]> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
-  return db.select().from(playbookMilestones).where(and(eq(playbookMilestones.phaseId, phaseId), eq(playbookMilestones.orgProfileId, orgProfileId))).orderBy(playbookMilestones.orderIndex);
+export async function getPlaybookMilestones(phaseId: string, orgProfileId?: string): Promise<PlaybookMilestone[]> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  return db.select().from(playbookMilestones).where(and(eq(playbookMilestones.phaseId, phaseId), eq(playbookMilestones.orgProfileId, resolvedOrgId))).orderBy(playbookMilestones.orderIndex);
 }
 
-export async function getPlaybookMilestone(id: string, orgProfileId: string): Promise<PlaybookMilestone | undefined> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
-  const [milestone] = await db.select().from(playbookMilestones).where(and(eq(playbookMilestones.id, id), eq(playbookMilestones.orgProfileId, orgProfileId))).limit(1);
+export async function getPlaybookMilestone(id: string, orgProfileId?: string): Promise<PlaybookMilestone | undefined> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [milestone] = await db.select().from(playbookMilestones).where(and(eq(playbookMilestones.id, id), eq(playbookMilestones.orgProfileId, resolvedOrgId))).limit(1);
   return milestone;
 }
 
-export async function createPlaybookMilestone(milestone: InsertPlaybookMilestone): Promise<PlaybookMilestone> {
-  if (!milestone.orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
-  const [created] = await db.insert(playbookMilestones).values(milestone).returning();
+export async function createPlaybookMilestone(orgProfileId: string, milestone: InsertPlaybookMilestone): Promise<PlaybookMilestone> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [created] = await db.insert(playbookMilestones).values({ ...milestone, orgProfileId: resolvedOrgId }).returning();
   return created;
 }
 
 export async function updatePlaybookMilestone(id: string, orgProfileId: string, data: Partial<PlaybookMilestone>): Promise<PlaybookMilestone | undefined> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [updated] = await db
     .update(playbookMilestones)
     .set(data)
-    .where(and(eq(playbookMilestones.id, id), eq(playbookMilestones.orgProfileId, orgProfileId)))
+    .where(and(eq(playbookMilestones.id, id), eq(playbookMilestones.orgProfileId, resolvedOrgId)))
     .returning();
   return updated;
 }
 
-export async function getPlaybookActionItems(milestoneId: string, orgProfileId: string): Promise<PlaybookActionItem[]> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
-  return db.select().from(playbookActionItems).where(and(eq(playbookActionItems.milestoneId, milestoneId), eq(playbookActionItems.orgProfileId, orgProfileId))).orderBy(playbookActionItems.orderIndex);
+export async function getPlaybookActionItems(milestoneId: string, orgProfileId?: string): Promise<PlaybookActionItem[]> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  return db.select().from(playbookActionItems).where(and(eq(playbookActionItems.milestoneId, milestoneId), eq(playbookActionItems.orgProfileId, resolvedOrgId))).orderBy(playbookActionItems.orderIndex);
 }
 
-export async function getPlaybookActionItem(id: string, orgProfileId: string): Promise<PlaybookActionItem | undefined> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
-  const [item] = await db.select().from(playbookActionItems).where(and(eq(playbookActionItems.id, id), eq(playbookActionItems.orgProfileId, orgProfileId))).limit(1);
+export async function getPlaybookActionItem(id: string, orgProfileId?: string): Promise<PlaybookActionItem | undefined> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [item] = await db.select().from(playbookActionItems).where(and(eq(playbookActionItems.id, id), eq(playbookActionItems.orgProfileId, resolvedOrgId))).limit(1);
   return item;
 }
 
-export async function createPlaybookActionItem(item: InsertPlaybookActionItem): Promise<PlaybookActionItem> {
-  if (!item.orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
-  const [created] = await db.insert(playbookActionItems).values(item).returning();
+export async function createPlaybookActionItem(orgProfileId: string, item: InsertPlaybookActionItem): Promise<PlaybookActionItem> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [created] = await db.insert(playbookActionItems).values({ ...item, orgProfileId: resolvedOrgId }).returning();
   return created;
 }
 
 export async function updatePlaybookActionItem(id: string, orgProfileId: string, data: Partial<PlaybookActionItem>): Promise<PlaybookActionItem | undefined> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [updated] = await db
     .update(playbookActionItems)
     .set({ ...data, updatedAt: new Date() })
-    .where(and(eq(playbookActionItems.id, id), eq(playbookActionItems.orgProfileId, orgProfileId)))
+    .where(and(eq(playbookActionItems.id, id), eq(playbookActionItems.orgProfileId, resolvedOrgId)))
     .returning();
   return updated;
 }
 
-export async function getPlaybookChangeLogs(orgProfileId: string, entityType?: string, entityId?: string): Promise<PlaybookChangeLog[]> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
-  const conditions = [eq(playbookChangeLogs.orgProfileId, orgProfileId)];
+export async function getPlaybookChangeLogs(orgProfileId?: string, entityType?: string, entityId?: string): Promise<PlaybookChangeLog[]> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const conditions = [eq(playbookChangeLogs.orgProfileId, resolvedOrgId)];
   if (entityType) conditions.push(eq(playbookChangeLogs.entityType, entityType));
   if (entityId) conditions.push(eq(playbookChangeLogs.entityId, entityId));
   return db.select().from(playbookChangeLogs)
@@ -622,8 +671,8 @@ export async function seedChainLinkageScenario(orgProfileId: string): Promise<Pl
   if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const scenarioName = "Company DeFi Privacy Transformation";
   
-  // Check if already seeded
-  const [existing] = await db.select().from(playbookScenarios).where(eq(playbookScenarios.name, scenarioName));
+  // Check if already seeded for this organization
+  const [existing] = await db.select().from(playbookScenarios).where(and(eq(playbookScenarios.name, scenarioName), eq(playbookScenarios.orgProfileId, orgProfileId)));
   if (existing) {
     return existing;
   }
@@ -635,6 +684,7 @@ export async function seedChainLinkageScenario(orgProfileId: string): Promise<Pl
     companyType: "DeFi",
     userCount: 50000,
     durationMonths: 12,
+    orgProfileId: orgProfileId,
     targetMarkets: ["EU", "Singapore", "USA"],
     currentChallenges: [
       "User emails and IPs stored in standard AWS RDS",
@@ -795,8 +845,8 @@ export async function seedChainLinkageScenario(orgProfileId: string): Promise<Pl
 
 export async function seedConsentGateScenario(orgProfileId: string): Promise<PlaybookScenario> {
   if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
-  // Check if scenario already exists
-  const existingScenario = await db.select().from(playbookScenarios).where(eq(playbookScenarios.name, "Consent Gate Lifecycle Implementation")).limit(1);
+  // Check if scenario already exists for this organization
+  const existingScenario = await db.select().from(playbookScenarios).where(and(eq(playbookScenarios.name, "Consent Gate Lifecycle Implementation"), eq(playbookScenarios.orgProfileId, orgProfileId))).limit(1);
   if (existingScenario.length > 0) {
     return existingScenario[0];
   }
@@ -807,6 +857,7 @@ export async function seedConsentGateScenario(orgProfileId: string): Promise<Pla
     companyType: "DeFi",
     userCount: 50000,
     durationMonths: 3,
+    orgProfileId: orgProfileId,
     targetMarkets: ["EU", "Singapore", "USA"],
     currentChallenges: [
       "Traditional cookie banners fire trackers before user clicks",
@@ -980,8 +1031,8 @@ export async function seedBreachResponseScenario(orgProfileId: string): Promise<
   if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const scenarioName = "Privacy Breach Response";
   
-  // Check if already seeded
-  const [existing] = await db.select().from(playbookScenarios).where(eq(playbookScenarios.name, scenarioName));
+  // Check if already seeded for this organization
+  const [existing] = await db.select().from(playbookScenarios).where(and(eq(playbookScenarios.name, scenarioName), eq(playbookScenarios.orgProfileId, orgProfileId)));
   if (existing) {
     return existing;
   }
@@ -990,6 +1041,7 @@ export async function seedBreachResponseScenario(orgProfileId: string): Promise<
     name: scenarioName,
     description: "72-Hour War Room protocol for breach detection, containment, forensics, and regulatory notification under GDPR and SOC 2.",
     companyType: "Financial Services",
+    orgProfileId: orgProfileId,
     targetMarkets: ["EU", "US", "Global"],
     currentChallenges: [
       "72-hour GDPR notification deadline is legally binding",
@@ -2831,18 +2883,25 @@ export async function updateConsentRecord(id: string, data: Partial<ConsentRecor
 }
 
 export async function getVendors(orgProfileId?: string): Promise<VendorRegistryEntry[]> {
-  if (!orgProfileId || orgProfileId === 'platform') {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
+
+  if (resolvedOrgId === 'platform') {
     return db.select().from(vendorRegistry)
       .orderBy(desc(vendorRegistry.createdAt));
   }
+
   return db.select().from(vendorRegistry)
-    .where(eq(vendorRegistry.orgProfileId, orgProfileId))
+    .where(eq(vendorRegistry.orgProfileId, resolvedOrgId))
     .orderBy(desc(vendorRegistry.createdAt));
 }
 
 export async function getVendor(id: string, orgProfileId?: string): Promise<VendorRegistryEntry | undefined> {
-  const whereClause = orgProfileId && orgProfileId !== 'platform'
-    ? and(eq(vendorRegistry.id, id), eq(vendorRegistry.orgProfileId, orgProfileId))
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
+
+  const whereClause = resolvedOrgId !== 'platform'
+    ? and(eq(vendorRegistry.id, id), eq(vendorRegistry.orgProfileId, resolvedOrgId))
     : eq(vendorRegistry.id, id);
 
   const [vendor] = await db.select().from(vendorRegistry).where(whereClause);
@@ -2885,16 +2944,22 @@ export async function createVendor(vendor: InsertVendorRegistryEntry): Promise<V
   return created;
 }
 
-export async function updateVendor(id: string, data: Partial<VendorRegistryEntry>): Promise<VendorRegistryEntry | undefined> {
+export async function updateVendor(id: string, data: Partial<VendorRegistryEntry>, orgProfileId?: string): Promise<VendorRegistryEntry | undefined> {
+  const resolvedOrgId = orgProfileId || data.orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
+
   // HIGH PRIORITY FIX: Validate vendor onboarding workflow before approval with tenant scoping
   const [existing] = await db
     .select()
     .from(vendorRegistry)
-    .where(and(eq(vendorRegistry.id, id), data.orgProfileId ? eq(vendorRegistry.orgProfileId, data.orgProfileId) : undefined))
+    .where(and(
+      eq(vendorRegistry.id, id),
+      resolvedOrgId !== 'platform' ? eq(vendorRegistry.orgProfileId, resolvedOrgId) : undefined
+    ))
     .limit(1);
 
   if (!existing) {
-    throw new Error("Vendor not found");
+    throw new Error("Vendor not found or access denied");
   }
 
   // If attempting to approve vendor, ensure risk assessment is complete
@@ -2955,6 +3020,7 @@ export async function updateVendor(id: string, data: Partial<VendorRegistryEntry
       .where(
         and(
           eq(dataProcessingAgreements.vendorId, id),
+          resolvedOrgId !== 'platform' ? eq(dataProcessingAgreements.orgProfileId, resolvedOrgId) : undefined,
           or(
             eq(dataProcessingAgreements.status, "signed"),
             eq(dataProcessingAgreements.status, "draft"),
@@ -2976,6 +3042,7 @@ export async function updateVendor(id: string, data: Partial<VendorRegistryEntry
       .from(dataFlowConnections)
       .where(
         and(
+          resolvedOrgId !== 'platform' ? eq(dataFlowConnections.orgProfileId, resolvedOrgId) : undefined,
           or(
             eq(dataFlowConnections.sourceId, id),
             eq(dataFlowConnections.targetId, id)
@@ -2990,7 +3057,6 @@ export async function updateVendor(id: string, data: Partial<VendorRegistryEntry
         `All data transfers to/from this vendor must cease before termination.`
       );
     }
-
     // Require documented termination reason (minimum 20 characters for meaningful explanation)
     if (!data.terminationReason || data.terminationReason.trim().length < 20) {
       throw new Error(
@@ -3004,13 +3070,17 @@ export async function updateVendor(id: string, data: Partial<VendorRegistryEntry
     }
 
     logger.info(`[Vendor] Terminated vendor: ${existing.name} - Reason: ${data.terminationReason}`);
+
     logger.info(`[Vendor] - Verified no active DPAs or data flows`);
   }
 
   const [updated] = await db
     .update(vendorRegistry)
     .set({ ...data, updatedAt: new Date() })
-    .where(and(eq(vendorRegistry.id, id), data.orgProfileId ? eq(vendorRegistry.orgProfileId, data.orgProfileId) : undefined))
+    .where(and(
+      eq(vendorRegistry.id, id),
+      resolvedOrgId !== 'platform' ? eq(vendorRegistry.orgProfileId, resolvedOrgId) : undefined
+    ))
     .returning();
 
   return updated;
@@ -3372,64 +3442,75 @@ export async function upsertComplianceScore(orgProfileId: string, framework: str
   return created;
 }
 
-export async function getDashboardExports(orgProfileId: string): Promise<DashboardExport[]> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
-  return db.select().from(dashboardExports).where(eq(dashboardExports.orgProfileId, orgProfileId)).orderBy(desc(dashboardExports.createdAt));
+export async function getDashboardExports(orgProfileId?: string): Promise<DashboardExport[]> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  return db.select().from(dashboardExports).where(eq(dashboardExports.orgProfileId, resolvedOrgId)).orderBy(desc(dashboardExports.createdAt));
 }
 
-export async function getDashboardExport(id: string, orgProfileId: string): Promise<DashboardExport | undefined> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
-  const [exportRecord] = await db.select().from(dashboardExports).where(and(eq(dashboardExports.id, id), eq(dashboardExports.orgProfileId, orgProfileId)));
+export async function getDashboardExport(id: string, orgProfileId?: string): Promise<DashboardExport | undefined> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [exportRecord] = await db.select().from(dashboardExports).where(and(eq(dashboardExports.id, id), eq(dashboardExports.orgProfileId, resolvedOrgId)));
   return exportRecord;
 }
 
-export async function createDashboardExport(data: InsertDashboardExport): Promise<DashboardExport> {
-  if (!data.orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
-  const [exportRecord] = await db.insert(dashboardExports).values(data).returning();
+export async function createDashboardExport(orgProfileId: string, data: InsertDashboardExport): Promise<DashboardExport> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [exportRecord] = await db.insert(dashboardExports).values({ ...data, orgProfileId: resolvedOrgId }).returning();
   return exportRecord;
 }
 
 export async function updateDashboardExport(id: string, orgProfileId: string, data: Partial<InsertDashboardExport>): Promise<DashboardExport | undefined> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
-  const [exportRecord] = await db.update(dashboardExports).set(data).where(and(eq(dashboardExports.id, id), eq(dashboardExports.orgProfileId, orgProfileId))).returning();
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [exportRecord] = await db.update(dashboardExports).set(data).where(and(eq(dashboardExports.id, id), eq(dashboardExports.orgProfileId, resolvedOrgId))).returning();
   return exportRecord;
 }
 
 export async function deleteDashboardExport(id: string, orgProfileId: string): Promise<void> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
-  await db.delete(dashboardExports).where(and(eq(dashboardExports.id, id), eq(dashboardExports.orgProfileId, orgProfileId)));
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  await db.delete(dashboardExports).where(and(eq(dashboardExports.id, id), eq(dashboardExports.orgProfileId, resolvedOrgId)));
 }
 
-export async function getAiSystems(orgProfileId: string): Promise<AiSystem[]> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
-  return db.select().from(aiSystems).where(eq(aiSystems.orgProfileId, orgProfileId)).orderBy(desc(aiSystems.createdAt));
+export async function getAiSystems(orgProfileId?: string): Promise<AiSystem[]> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  return db.select().from(aiSystems).where(eq(aiSystems.orgProfileId, resolvedOrgId)).orderBy(desc(aiSystems.createdAt));
 }
 
-export async function getAiSystem(id: string, orgProfileId: string): Promise<AiSystem | undefined> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
-  const [system] = await db.select().from(aiSystems).where(and(eq(aiSystems.id, id), eq(aiSystems.orgProfileId, orgProfileId)));
+export async function getAiSystem(id: string, orgProfileId?: string): Promise<AiSystem | undefined> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [system] = await db.select().from(aiSystems).where(and(eq(aiSystems.id, id), eq(aiSystems.orgProfileId, resolvedOrgId)));
   return system;
 }
 
-export async function createAiSystem(data: InsertAiSystem): Promise<AiSystem> {
-  if (!data.orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
-  const [system] = await db.insert(aiSystems).values(data as typeof aiSystems.$inferInsert).returning();
+export async function createAiSystem(orgProfileId: string, data: InsertAiSystem): Promise<AiSystem> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [system] = await db.insert(aiSystems).values({ ...data, orgProfileId: resolvedOrgId } as typeof aiSystems.$inferInsert).returning();
   return system;
 }
 
 export async function updateAiSystem(id: string, orgProfileId: string, data: Partial<InsertAiSystem>): Promise<AiSystem | undefined> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
-  const [system] = await db.update(aiSystems).set({ ...(data as any), updatedAt: new Date() }).where(and(eq(aiSystems.id, id), eq(aiSystems.orgProfileId, orgProfileId))).returning();
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [system] = await db.update(aiSystems).set({ ...(data as any), updatedAt: new Date() }).where(and(eq(aiSystems.id, id), eq(aiSystems.orgProfileId, resolvedOrgId))).returning();
   return system;
 }
 
 export async function deleteAiSystem(id: string, orgProfileId: string): Promise<void> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
-  await db.delete(aiSystems).where(and(eq(aiSystems.id, id), eq(aiSystems.orgProfileId, orgProfileId)));
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  await db.delete(aiSystems).where(and(eq(aiSystems.id, id), eq(aiSystems.orgProfileId, resolvedOrgId)));
 }
 
-export async function getAiAssessments(aiSystemId: string, orgProfileId: string): Promise<AiAssessment[]> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+export async function getAiAssessments(aiSystemId: string, orgProfileId?: string): Promise<AiAssessment[]> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
   return db.select({
     id: aiAssessments.id,
     aiSystemId: aiAssessments.aiSystemId,
@@ -3447,23 +3528,26 @@ export async function getAiAssessments(aiSystemId: string, orgProfileId: string)
   })
     .from(aiAssessments)
     .innerJoin(aiSystems, eq(aiAssessments.aiSystemId, aiSystems.id))
-    .where(and(eq(aiAssessments.aiSystemId, aiSystemId), eq(aiSystems.orgProfileId, orgProfileId)))
+    .where(and(eq(aiAssessments.aiSystemId, aiSystemId), eq(aiSystems.orgProfileId, resolvedOrgId)))
     .orderBy(desc(aiAssessments.createdAt));
 }
 
-export async function createAiAssessment(data: InsertAiAssessment): Promise<AiAssessment> {
-  const [assessment] = await db.insert(aiAssessments).values(data).returning();
+export async function createAiAssessment(orgProfileId: string, data: InsertAiAssessment): Promise<AiAssessment> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [assessment] = await db.insert(aiAssessments).values({ ...data, orgProfileId: resolvedOrgId } as any).returning();
   return assessment;
 }
 
 export async function updateAiAssessment(id: string, orgProfileId: string, data: Partial<InsertAiAssessment>): Promise<AiAssessment | undefined> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [assessment] = await db.update(aiAssessments)
     .set({ ...data, updatedAt: new Date() })
     .where(and(
       eq(aiAssessments.id, id),
       inArray(aiAssessments.aiSystemId, 
-        db.select({ id: aiSystems.id }).from(aiSystems).where(eq(aiSystems.orgProfileId, orgProfileId))
+        db.select({ id: aiSystems.id }).from(aiSystems).where(eq(aiSystems.orgProfileId, resolvedOrgId))
       )
     ))
     .returning();
@@ -3471,19 +3555,21 @@ export async function updateAiAssessment(id: string, orgProfileId: string, data:
 }
 
 export async function deleteAiAssessment(id: string, orgProfileId: string): Promise<void> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
   // Verification join
   const [existing] = await db.select({ id: aiAssessments.id })
     .from(aiAssessments)
     .innerJoin(aiSystems, eq(aiAssessments.aiSystemId, aiSystems.id))
-    .where(and(eq(aiAssessments.id, id), eq(aiSystems.orgProfileId, orgProfileId)));
+    .where(and(eq(aiAssessments.id, id), eq(aiSystems.orgProfileId, resolvedOrgId)));
 
   if (!existing) throw new Error("AI assessment not found or unauthorized");
   await db.delete(aiAssessments).where(eq(aiAssessments.id, id));
 }
 
-export async function getBiasTests(aiSystemId: string, orgProfileId: string): Promise<BiasTest[]> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+export async function getBiasTests(aiSystemId: string, orgProfileId?: string): Promise<BiasTest[]> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
   return db.select({
     id: biasTests.id,
     aiSystemId: biasTests.aiSystemId,
@@ -3501,23 +3587,26 @@ export async function getBiasTests(aiSystemId: string, orgProfileId: string): Pr
   })
     .from(biasTests)
     .innerJoin(aiSystems, eq(biasTests.aiSystemId, aiSystems.id))
-    .where(and(eq(biasTests.aiSystemId, aiSystemId), eq(aiSystems.orgProfileId, orgProfileId)))
+    .where(and(eq(biasTests.aiSystemId, aiSystemId), eq(aiSystems.orgProfileId, resolvedOrgId)))
     .orderBy(desc(biasTests.createdAt));
 }
 
-export async function createBiasTest(data: InsertBiasTest): Promise<BiasTest> {
-  const [test] = await db.insert(biasTests).values(data).returning();
+export async function createBiasTest(orgProfileId: string, data: InsertBiasTest): Promise<BiasTest> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [test] = await db.insert(biasTests).values({ ...data, orgProfileId: resolvedOrgId } as any).returning();
   return test;
 }
 
 export async function updateBiasTest(id: string, orgProfileId: string, data: Partial<InsertBiasTest>): Promise<BiasTest | undefined> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [test] = await db.update(biasTests)
     .set(data)
     .where(and(
       eq(biasTests.id, id),
       inArray(biasTests.aiSystemId, 
-        db.select({ id: aiSystems.id }).from(aiSystems).where(eq(aiSystems.orgProfileId, orgProfileId))
+        db.select({ id: aiSystems.id }).from(aiSystems).where(eq(aiSystems.orgProfileId, resolvedOrgId))
       )
     ))
     .returning();
@@ -3525,18 +3614,20 @@ export async function updateBiasTest(id: string, orgProfileId: string, data: Par
 }
 
 export async function deleteBiasTest(id: string, orgProfileId: string): Promise<void> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [existing] = await db.select({ id: biasTests.id })
     .from(biasTests)
     .innerJoin(aiSystems, eq(biasTests.aiSystemId, aiSystems.id))
-    .where(and(eq(biasTests.id, id), eq(aiSystems.orgProfileId, orgProfileId)));
+    .where(and(eq(biasTests.id, id), eq(aiSystems.orgProfileId, resolvedOrgId)));
 
   if (!existing) throw new Error("Bias test not found or unauthorized");
   await db.delete(biasTests).where(eq(biasTests.id, id));
 }
 
-export async function getTrainingDatasets(aiSystemId: string, orgProfileId: string): Promise<TrainingDataset[]> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+export async function getTrainingDatasets(aiSystemId: string, orgProfileId?: string): Promise<TrainingDataset[]> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
   return db.select({
     id: trainingDatasets.id,
     aiSystemId: trainingDatasets.aiSystemId,
@@ -3554,23 +3645,26 @@ export async function getTrainingDatasets(aiSystemId: string, orgProfileId: stri
   })
     .from(trainingDatasets)
     .innerJoin(aiSystems, eq(trainingDatasets.aiSystemId, aiSystems.id))
-    .where(and(eq(trainingDatasets.aiSystemId, aiSystemId), eq(aiSystems.orgProfileId, orgProfileId)))
+    .where(and(eq(trainingDatasets.aiSystemId, aiSystemId), eq(aiSystems.orgProfileId, resolvedOrgId)))
     .orderBy(desc(trainingDatasets.createdAt));
 }
 
-export async function createTrainingDataset(data: InsertTrainingDataset): Promise<TrainingDataset> {
-  const [dataset] = await db.insert(trainingDatasets).values(data).returning();
+export async function createTrainingDataset(orgProfileId: string, data: InsertTrainingDataset): Promise<TrainingDataset> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [dataset] = await db.insert(trainingDatasets).values({ ...data, orgProfileId: resolvedOrgId } as any).returning();
   return dataset;
 }
 
 export async function updateTrainingDataset(id: string, orgProfileId: string, data: Partial<InsertTrainingDataset>): Promise<TrainingDataset | undefined> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [dataset] = await db.update(trainingDatasets)
     .set({ ...data, updatedAt: new Date() })
     .where(and(
       eq(trainingDatasets.id, id),
       inArray(trainingDatasets.aiSystemId, 
-        db.select({ id: aiSystems.id }).from(aiSystems).where(eq(aiSystems.orgProfileId, orgProfileId))
+        db.select({ id: aiSystems.id }).from(aiSystems).where(eq(aiSystems.orgProfileId, resolvedOrgId))
       )
     ))
     .returning();
@@ -3578,21 +3672,23 @@ export async function updateTrainingDataset(id: string, orgProfileId: string, da
 }
 
 export async function deleteTrainingDataset(id: string, orgProfileId: string): Promise<void> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [existing] = await db.select({ id: trainingDatasets.id })
     .from(trainingDatasets)
     .innerJoin(aiSystems, eq(trainingDatasets.aiSystemId, aiSystems.id))
-    .where(and(eq(trainingDatasets.id, id), eq(aiSystems.orgProfileId, orgProfileId)));
+    .where(and(eq(trainingDatasets.id, id), eq(aiSystems.orgProfileId, resolvedOrgId)));
 
   if (!existing) throw new Error("Training dataset not found or unauthorized");
   await db.delete(trainingDatasets).where(eq(trainingDatasets.id, id));
 }
 
-export async function getAiRiskAssessments(aiSystemId: string, orgProfileId: string): Promise<AiRiskAssessment[]> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+export async function getAiRiskAssessments(aiSystemId: string, orgProfileId?: string): Promise<AiRiskAssessment[]> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
   return db.select({
     id: aiRiskAssessments.id,
-    aiSystemId: aiRiskAssessments.aiSystemId,
+    aiSystemId: aiRiskAssessments.aiRiskAssessments.aiSystemId,
     assessorName: aiRiskAssessments.assessorName,
     assessmentDate: aiRiskAssessments.assessmentDate,
     riskScore: aiRiskAssessments.riskScore,
@@ -3605,12 +3701,13 @@ export async function getAiRiskAssessments(aiSystemId: string, orgProfileId: str
   })
     .from(aiRiskAssessments)
     .innerJoin(aiSystems, eq(aiRiskAssessments.aiSystemId, aiSystems.id))
-    .where(and(eq(aiRiskAssessments.aiSystemId, aiSystemId), eq(aiSystems.orgProfileId, orgProfileId)))
+    .where(and(eq(aiRiskAssessments.aiSystemId, aiSystemId), eq(aiSystems.orgProfileId, resolvedOrgId)))
     .orderBy(desc(aiRiskAssessments.assessmentDate));
 }
 
-export async function getAiRiskAssessment(id: string, orgProfileId: string): Promise<AiRiskAssessment | undefined> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+export async function getAiRiskAssessment(id: string, orgProfileId?: string): Promise<AiRiskAssessment | undefined> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [assessment] = await db.select({
     id: aiRiskAssessments.id,
     aiSystemId: aiRiskAssessments.aiSystemId,
@@ -3626,27 +3723,30 @@ export async function getAiRiskAssessment(id: string, orgProfileId: string): Pro
   })
     .from(aiRiskAssessments)
     .innerJoin(aiSystems, eq(aiRiskAssessments.aiSystemId, aiSystems.id))
-    .where(and(eq(aiRiskAssessments.id, id), eq(aiSystems.orgProfileId, orgProfileId)));
+    .where(and(eq(aiRiskAssessments.id, id), eq(aiSystems.orgProfileId, resolvedOrgId)));
   return assessment;
 }
 
-export async function createAiRiskAssessment(data: InsertAiRiskAssessment): Promise<AiRiskAssessment> {
+export async function createAiRiskAssessment(orgProfileId: string, data: InsertAiRiskAssessment): Promise<AiRiskAssessment> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
   // Verification: Ensure the AI system belongs to the org
-  const [aiSystem] = await db.select().from(aiSystems).where(eq(aiSystems.id, data.aiSystemId));
-  if (!aiSystem) throw new Error("AI system not found");
+  const [aiSystem] = await db.select().from(aiSystems).where(and(eq(aiSystems.id, data.aiSystemId), eq(aiSystems.orgProfileId, resolvedOrgId)));
+  if (!aiSystem) throw new Error("AI system not found or unauthorized");
   
-  const [assessment] = await db.insert(aiRiskAssessments).values(data as typeof aiRiskAssessments.$inferInsert).returning();
+  const [assessment] = await db.insert(aiRiskAssessments).values({ ...(data as typeof aiRiskAssessments.$inferInsert), orgProfileId: resolvedOrgId } as any).returning();
   return assessment;
 }
 
 export async function updateAiRiskAssessment(id: string, orgProfileId: string, data: Partial<InsertAiRiskAssessment>): Promise<AiRiskAssessment | undefined> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [assessment] = await db.update(aiRiskAssessments)
     .set({ ...(data as any), updatedAt: new Date() })
     .where(and(
       eq(aiRiskAssessments.id, id),
       inArray(aiRiskAssessments.aiSystemId, 
-        db.select({ id: aiSystems.id }).from(aiSystems).where(eq(aiSystems.orgProfileId, orgProfileId))
+        db.select({ id: aiSystems.id }).from(aiSystems).where(eq(aiSystems.orgProfileId, resolvedOrgId))
       )
     ))
     .returning();
@@ -3663,41 +3763,47 @@ export async function deleteAiRiskAssessment(id: string, orgProfileId: string): 
   if (!existing) throw new Error("AI risk assessment not found or unauthorized");
   await db.delete(aiRiskAssessments).where(eq(aiRiskAssessments.id, id));
 }
-export async function getAiConversations(userId: string, orgProfileId: string): Promise<AiConversation[]> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
-  return db.select().from(aiConversations).where(and(eq(aiConversations.userId, userId), eq(aiConversations.orgProfileId, orgProfileId))).orderBy(desc(aiConversations.updatedAt));
+export async function getAiConversations(userId: string, orgProfileId?: string): Promise<AiConversation[]> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  return db.select().from(aiConversations).where(and(eq(aiConversations.userId, userId), eq(aiConversations.orgProfileId, resolvedOrgId))).orderBy(desc(aiConversations.updatedAt));
 }
 
-export async function getAiConversation(id: number, orgProfileId: string): Promise<AiConversation | undefined> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
-  const [conversation] = await db.select().from(aiConversations).where(and(eq(aiConversations.id, id), eq(aiConversations.orgProfileId, orgProfileId)));
+export async function getAiConversation(id: number, orgProfileId?: string): Promise<AiConversation | undefined> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [conversation] = await db.select().from(aiConversations).where(and(eq(aiConversations.id, id), eq(aiConversations.orgProfileId, resolvedOrgId)));
   return conversation;
 }
 
-export async function createAiConversation(data: InsertAiConversation): Promise<AiConversation> {
-  if (!data.orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
-  const [conversation] = await db.insert(aiConversations).values(data).returning();
+export async function createAiConversation(orgProfileId: string, data: InsertAiConversation): Promise<AiConversation> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [conversation] = await db.insert(aiConversations).values({ ...data, orgProfileId: resolvedOrgId }).returning();
   return conversation;
 }
 
 export async function updateAiConversation(id: number, orgProfileId: string, data: Partial<InsertAiConversation>): Promise<AiConversation | undefined> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
-  const [conversation] = await db.update(aiConversations).set({ ...data, updatedAt: new Date() }).where(and(eq(aiConversations.id, id), eq(aiConversations.orgProfileId, orgProfileId))).returning();
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [conversation] = await db.update(aiConversations).set({ ...data, updatedAt: new Date() }).where(and(eq(aiConversations.id, id), eq(aiConversations.orgProfileId, resolvedOrgId))).returning();
   return conversation;
 }
 
 export async function deleteAiConversation(id: number, orgProfileId: string): Promise<void> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
   // Verify ownership
-  const [existing] = await db.select({ id: aiConversations.id }).from(aiConversations).where(and(eq(aiConversations.id, id), eq(aiConversations.orgProfileId, orgProfileId)));
+  const [existing] = await db.select({ id: aiConversations.id }).from(aiConversations).where(and(eq(aiConversations.id, id), eq(aiConversations.orgProfileId, resolvedOrgId)));
   if (!existing) throw new Error("Conversation not found or unauthorized");
 
   await db.delete(aiMessages).where(eq(aiMessages.conversationId, id));
   await db.delete(aiConversations).where(eq(aiConversations.id, id));
 }
 
-export async function getAiMessages(conversationId: number, orgProfileId: string): Promise<AiMessage[]> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+export async function getAiMessages(conversationId: number, orgProfileId?: string): Promise<AiMessage[]> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
   return db.select({
     id: aiMessages.id,
     conversationId: aiMessages.conversationId,
@@ -3707,7 +3813,7 @@ export async function getAiMessages(conversationId: number, orgProfileId: string
   })
     .from(aiMessages)
     .innerJoin(aiConversations, eq(aiMessages.conversationId, aiConversations.id))
-    .where(and(eq(aiMessages.conversationId, conversationId), eq(aiConversations.orgProfileId, orgProfileId)))
+    .where(and(eq(aiMessages.conversationId, conversationId), eq(aiConversations.orgProfileId, resolvedOrgId)))
     .orderBy(aiMessages.createdAt);
 }
 
@@ -3718,11 +3824,11 @@ export async function createAiMessage(data: InsertAiMessage): Promise<AiMessage>
   return message;
 }
 
-export async function getReports(orgProfileId: string, limit?: number, offset?: number): Promise<Report[]> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
-  const query = db.select().from(reports).where(eq(reports.orgProfileId, orgProfileId));
+export async function getReports(orgProfileId?: string, limit?: number, offset?: number): Promise<Report[]> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
 
-  query.orderBy(desc(reports.createdAt));
+  let query = db.select().from(reports).where(eq(reports.orgProfileId, resolvedOrgId)).orderBy(desc(reports.createdAt));
 
   if (limit !== undefined) {
     query.limit(limit);
@@ -3734,49 +3840,58 @@ export async function getReports(orgProfileId: string, limit?: number, offset?: 
   return query;
 }
 
-export async function getReport(id: number, orgProfileId: string): Promise<Report | undefined> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
-  const [report] = await db.select().from(reports).where(and(eq(reports.id, id), eq(reports.orgProfileId, orgProfileId)));
+export async function getReport(id: number, orgProfileId?: string): Promise<Report | undefined> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
+
+  const [report] = await db.select().from(reports)
+    .where(and(eq(reports.id, id), eq(reports.orgProfileId, resolvedOrgId)));
   return report;
 }
 
-export async function createReport(data: InsertReport): Promise<Report> {
-  if (!data.orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
-  const [report] = await db.insert(reports).values(data).returning();
+export async function createReport(orgProfileId: string, data: InsertReport): Promise<Report> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [report] = await db.insert(reports).values({ ...data, orgProfileId: resolvedOrgId }).returning();
   return report;
 }
 
 export async function updateReport(id: number, orgProfileId: string, data: Partial<InsertReport>): Promise<Report | undefined> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
-  const [report] = await db.update(reports).set(data).where(and(eq(reports.id, id), eq(reports.orgProfileId, orgProfileId))).returning();
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [report] = await db.update(reports).set(data).where(and(eq(reports.id, id), eq(reports.orgProfileId, resolvedOrgId))).returning();
   return report;
 }
 
 export async function deleteReport(id: number, orgProfileId: string): Promise<void> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
-  await db.delete(reports).where(and(eq(reports.id, id), eq(reports.orgProfileId, orgProfileId)));
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  await db.delete(reports).where(and(eq(reports.id, id), eq(reports.orgProfileId, resolvedOrgId)));
 }
 
-export async function getRegulatoryHierarchyByOrg(orgProfileId: string): Promise<RegulatoryHierarchy[]> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+export async function getRegulatoryHierarchyByOrg(orgProfileId?: string): Promise<RegulatoryHierarchy[]> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
   return db.select().from(regulatoryHierarchy)
-    .where(eq(regulatoryHierarchy.orgProfileId, orgProfileId))
+    .where(eq(regulatoryHierarchy.orgProfileId, resolvedOrgId))
     .orderBy(regulatoryHierarchy.hierarchyLevel, regulatoryHierarchy.regulationName);
 }
 
-export async function getRegulatoryHierarchyByLevel(hierarchyLevel: string, orgProfileId: string): Promise<RegulatoryHierarchy[]> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+export async function getRegulatoryHierarchyByLevel(hierarchyLevel: string, orgProfileId?: string): Promise<RegulatoryHierarchy[]> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
   return db.select().from(regulatoryHierarchy)
     .where(and(
       eq(regulatoryHierarchy.hierarchyLevel, hierarchyLevel as any),
-      eq(regulatoryHierarchy.orgProfileId, orgProfileId)
+      eq(regulatoryHierarchy.orgProfileId, resolvedOrgId)
     ))
     .orderBy(regulatoryHierarchy.regulationName);
 }
 
-export async function createRegulatoryHierarchy(data: InsertRegulatoryHierarchy): Promise<RegulatoryHierarchy> {
-  if (!data.orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
-  const [hierarchy] = await db.insert(regulatoryHierarchy).values(data as typeof regulatoryHierarchy.$inferInsert).returning();
+export async function createRegulatoryHierarchy(orgProfileId: string, data: InsertRegulatoryHierarchy): Promise<RegulatoryHierarchy> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [hierarchy] = await db.insert(regulatoryHierarchy).values({ ...data, orgProfileId: resolvedOrgId } as typeof regulatoryHierarchy.$inferInsert).returning();
   return hierarchy;
 }
 
@@ -3797,60 +3912,68 @@ export async function seedRegulatoryHierarchy(orgProfileId: string): Promise<voi
   }
 }
 
-export async function getLegalBasisJustifications(orgProfileId: string): Promise<LegalBasisJustification[]> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+export async function getLegalBasisJustifications(orgProfileId?: string): Promise<LegalBasisJustification[]> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
   return db.select().from(legalBasisJustifications)
-    .where(eq(legalBasisJustifications.orgProfileId, orgProfileId))
+    .where(eq(legalBasisJustifications.orgProfileId, resolvedOrgId))
     .orderBy(desc(legalBasisJustifications.createdAt));
 }
 
-export async function getLegalBasisJustificationById(id: string, orgProfileId: string): Promise<LegalBasisJustification | undefined> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+export async function getLegalBasisJustificationById(id: string, orgProfileId?: string): Promise<LegalBasisJustification | undefined> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [justification] = await db.select().from(legalBasisJustifications)
-    .where(and(eq(legalBasisJustifications.id, id), eq(legalBasisJustifications.orgProfileId, orgProfileId)));
+    .where(and(eq(legalBasisJustifications.id, id), eq(legalBasisJustifications.orgProfileId, resolvedOrgId)));
   return justification;
 }
 
-export async function createLegalBasisJustification(data: InsertLegalBasisJustification): Promise<LegalBasisJustification> {
-  if (!data.orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
-  const [justification] = await db.insert(legalBasisJustifications).values(data as typeof legalBasisJustifications.$inferInsert).returning();
+export async function createLegalBasisJustification(orgProfileId: string, data: InsertLegalBasisJustification): Promise<LegalBasisJustification> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [justification] = await db.insert(legalBasisJustifications).values({ ...data, orgProfileId: resolvedOrgId } as typeof legalBasisJustifications.$inferInsert).returning();
   return justification;
 }
 
 export async function updateLegalBasisJustification(id: string, orgProfileId: string, data: Partial<InsertLegalBasisJustification>): Promise<LegalBasisJustification> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [justification] = await db.update(legalBasisJustifications)
     .set({ ...(data as any), updatedAt: new Date() })
-    .where(and(eq(legalBasisJustifications.id, id), eq(legalBasisJustifications.orgProfileId, orgProfileId)))
+    .where(and(eq(legalBasisJustifications.id, id), eq(legalBasisJustifications.orgProfileId, resolvedOrgId)))
     .returning();
   return justification;
 }
 
-export async function getLegitimateInterestAssessments(orgProfileId: string): Promise<LegitimateInterestAssessment[]> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+export async function getLegitimateInterestAssessments(orgProfileId?: string): Promise<LegitimateInterestAssessment[]> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
   return db.select().from(legitimateInterestAssessments)
-    .where(eq(legitimateInterestAssessments.orgProfileId, orgProfileId))
+    .where(eq(legitimateInterestAssessments.orgProfileId, resolvedOrgId))
     .orderBy(desc(legitimateInterestAssessments.createdAt));
 }
 
-export async function getLegitimateInterestAssessmentById(id: string, orgProfileId: string): Promise<LegitimateInterestAssessment | undefined> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+export async function getLegitimateInterestAssessmentById(id: string, orgProfileId?: string): Promise<LegitimateInterestAssessment | undefined> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [assessment] = await db.select().from(legitimateInterestAssessments)
-    .where(and(eq(legitimateInterestAssessments.id, id), eq(legitimateInterestAssessments.orgProfileId, orgProfileId)));
+    .where(and(eq(legitimateInterestAssessments.id, id), eq(legitimateInterestAssessments.orgProfileId, resolvedOrgId)));
   return assessment;
 }
 
-export async function createLegitimateInterestAssessment(data: InsertLegitimateInterestAssessment): Promise<LegitimateInterestAssessment> {
-  if (!data.orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
-  const [assessment] = await db.insert(legitimateInterestAssessments).values(data as typeof legitimateInterestAssessments.$inferInsert).returning();
+export async function createLegitimateInterestAssessment(orgProfileId: string, data: InsertLegitimateInterestAssessment): Promise<LegitimateInterestAssessment> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [assessment] = await db.insert(legitimateInterestAssessments).values({ ...data, orgProfileId: resolvedOrgId } as typeof legitimateInterestAssessments.$inferInsert).returning();
   return assessment;
 }
 
 export async function updateLegitimateInterestAssessment(id: string, orgProfileId: string, data: Partial<InsertLegitimateInterestAssessment>): Promise<LegitimateInterestAssessment> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [assessment] = await db.update(legitimateInterestAssessments)
     .set({ ...(data as any), updatedAt: new Date() })
-    .where(and(eq(legitimateInterestAssessments.id, id), eq(legitimateInterestAssessments.orgProfileId, orgProfileId)))
+    .where(and(eq(legitimateInterestAssessments.id, id), eq(legitimateInterestAssessments.orgProfileId, resolvedOrgId)))
     .returning();
   return assessment;
 }
@@ -3880,31 +4003,35 @@ export async function seedRegulatoryCrossReferences(): Promise<void> {
   // Note: regulatoryCrossReferencesSeedData not yet implemented in enterprise-seed-data.ts
 }
 
-export async function getEnterpriseControls(orgProfileId: string): Promise<EnterpriseControl[]> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+export async function getEnterpriseControls(orgProfileId?: string): Promise<EnterpriseControl[]> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
   return db.select().from(enterpriseControls)
-    .where(eq(enterpriseControls.orgProfileId, orgProfileId))
+    .where(eq(enterpriseControls.orgProfileId, resolvedOrgId))
     .orderBy(enterpriseControls.controlId);
 }
 
-export async function getEnterpriseControlById(id: string, orgProfileId: string): Promise<EnterpriseControl | undefined> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+export async function getEnterpriseControlById(id: string, orgProfileId?: string): Promise<EnterpriseControl | undefined> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [control] = await db.select().from(enterpriseControls)
-    .where(and(eq(enterpriseControls.id, id), eq(enterpriseControls.orgProfileId, orgProfileId)));
+    .where(and(eq(enterpriseControls.id, id), eq(enterpriseControls.orgProfileId, resolvedOrgId)));
   return control;
 }
 
-export async function createEnterpriseControl(data: InsertEnterpriseControl): Promise<EnterpriseControl> {
-  if (!data.orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
-  const [control] = await db.insert(enterpriseControls).values(data as typeof enterpriseControls.$inferInsert).returning();
+export async function createEnterpriseControl(orgProfileId: string, data: InsertEnterpriseControl): Promise<EnterpriseControl> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [control] = await db.insert(enterpriseControls).values({ ...data, orgProfileId: resolvedOrgId } as typeof enterpriseControls.$inferInsert).returning();
   return control;
 }
 
 export async function updateEnterpriseControl(id: string, orgProfileId: string, data: Partial<InsertEnterpriseControl>): Promise<EnterpriseControl> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [control] = await db.update(enterpriseControls)
     .set({ ...(data as any), updatedAt: new Date() })
-    .where(and(eq(enterpriseControls.id, id), eq(enterpriseControls.orgProfileId, orgProfileId)))
+    .where(and(eq(enterpriseControls.id, id), eq(enterpriseControls.orgProfileId, resolvedOrgId)))
     .returning();
   return control;
 }
@@ -3929,31 +4056,37 @@ export async function seedEnterpriseControls(orgProfileId: string): Promise<void
   }
 }
 
-export async function getBreachIncidents(orgProfileId: string): Promise<BreachIncident[]> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+export async function getBreachIncidents(orgProfileId?: string): Promise<BreachIncident[]> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
+
   return db.select().from(breachIncidents)
-    .where(eq(breachIncidents.orgProfileId, orgProfileId))
+    .where(eq(breachIncidents.orgProfileId, resolvedOrgId))
     .orderBy(desc(breachIncidents.createdAt));
 }
 
-export async function getBreachIncidentById(id: string, orgProfileId: string): Promise<BreachIncident | undefined> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+export async function getBreachIncidentById(id: string, orgProfileId?: string): Promise<BreachIncident | undefined> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
+
   const [incident] = await db.select().from(breachIncidents)
-    .where(and(eq(breachIncidents.id, id), eq(breachIncidents.orgProfileId, orgProfileId)));
+    .where(and(eq(breachIncidents.id, id), eq(breachIncidents.orgProfileId, resolvedOrgId)));
   return incident;
 }
 
-export async function createBreachIncident(data: InsertBreachIncident): Promise<BreachIncident> {
-  if (!data.orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
-  const [incident] = await db.insert(breachIncidents).values(data as typeof breachIncidents.$inferInsert).returning();
+export async function createBreachIncident(orgProfileId: string, data: InsertBreachIncident): Promise<BreachIncident> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [incident] = await db.insert(breachIncidents).values({ ...data, orgProfileId: resolvedOrgId } as typeof breachIncidents.$inferInsert).returning();
   return incident;
 }
 
 export async function updateBreachIncident(id: string, orgProfileId: string, data: Partial<InsertBreachIncident>): Promise<BreachIncident> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [incident] = await db.update(breachIncidents)
     .set({ ...(data as any), updatedAt: new Date() })
-    .where(and(eq(breachIncidents.id, id), eq(breachIncidents.orgProfileId, orgProfileId)))
+    .where(and(eq(breachIncidents.id, id), eq(breachIncidents.orgProfileId, resolvedOrgId)))
     .returning();
   return incident;
 }
@@ -3975,84 +4108,95 @@ export async function seedBreachNotificationRequirements(): Promise<void> {
   }
 }
 
-export async function getConsentPreferences(orgProfileId: string): Promise<ConsentPreference[]> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+export async function getConsentPreferences(orgProfileId?: string): Promise<ConsentPreference[]> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
   return db.select().from(consentPreferences)
-    .where(eq(consentPreferences.orgProfileId, orgProfileId))
+    .where(eq(consentPreferences.orgProfileId, resolvedOrgId))
     .orderBy(desc(consentPreferences.lastUpdatedAt));
 }
 
 export async function getConsentPreferenceByDataSubject(orgProfileId: string, dataSubjectId: string): Promise<ConsentPreference | undefined> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [preference] = await db.select().from(consentPreferences)
     .where(and(
-      eq(consentPreferences.orgProfileId, orgProfileId),
+      eq(consentPreferences.orgProfileId, resolvedOrgId),
       eq(consentPreferences.dataSubjectId, dataSubjectId)
     ));
   return preference;
 }
 
-export async function createConsentPreference(data: InsertConsentPreference): Promise<ConsentPreference> {
-  if (!data.orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
-  const [preference] = await db.insert(consentPreferences).values(data).returning();
+export async function createConsentPreference(orgProfileId: string, data: InsertConsentPreference): Promise<ConsentPreference> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [preference] = await db.insert(consentPreferences).values({ ...data, orgProfileId: resolvedOrgId }).returning();
   return preference;
 }
 
 export async function updateConsentPreference(id: string, orgProfileId: string, data: Partial<InsertConsentPreference>): Promise<ConsentPreference> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [preference] = await db.update(consentPreferences)
     .set({ ...data, lastUpdatedAt: new Date() })
-    .where(and(eq(consentPreferences.id, id), eq(consentPreferences.orgProfileId, orgProfileId)))
+    .where(and(eq(consentPreferences.id, id), eq(consentPreferences.orgProfileId, resolvedOrgId)))
     .returning();
   return preference;
 }
 
-export async function getCookieScans(orgProfileId: string): Promise<CookieScan[]> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+export async function getCookieScans(orgProfileId?: string): Promise<CookieScan[]> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
   return db.select().from(cookieScans)
-    .where(eq(cookieScans.orgProfileId, orgProfileId))
+    .where(eq(cookieScans.orgProfileId, resolvedOrgId))
     .orderBy(desc(cookieScans.lastScanned));
 }
 
-export async function createCookieScan(data: InsertCookieScan): Promise<CookieScan> {
-  if (!data.orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
-  const [scan] = await db.insert(cookieScans).values(data).returning();
+export async function createCookieScan(orgProfileId: string, data: InsertCookieScan): Promise<CookieScan> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [scan] = await db.insert(cookieScans).values({ ...data, orgProfileId: resolvedOrgId }).returning();
   return scan;
 }
 
-export async function getConsentIntegrations(orgProfileId: string): Promise<ConsentIntegration[]> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+export async function getConsentIntegrations(orgProfileId?: string): Promise<ConsentIntegration[]> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
   return db.select().from(consentIntegrations)
-    .where(eq(consentIntegrations.orgProfileId, orgProfileId))
+    .where(eq(consentIntegrations.orgProfileId, resolvedOrgId))
     .orderBy(desc(consentIntegrations.lastSync));
 }
 
-export async function createConsentIntegration(data: InsertConsentIntegration): Promise<ConsentIntegration> {
-  if (!data.orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
-  const [integration] = await db.insert(consentIntegrations).values(data).returning();
+export async function createConsentIntegration(orgProfileId: string, data: InsertConsentIntegration): Promise<ConsentIntegration> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [integration] = await db.insert(consentIntegrations).values({ ...data, orgProfileId: resolvedOrgId }).returning();
   return integration;
 }
 
 export async function updateConsentIntegration(id: string, orgProfileId: string, data: Partial<InsertConsentIntegration>): Promise<ConsentIntegration> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [integration] = await db.update(consentIntegrations)
     .set({ ...data, updatedAt: new Date() })
-    .where(and(eq(consentIntegrations.id, id), eq(consentIntegrations.orgProfileId, orgProfileId)))
+    .where(and(eq(consentIntegrations.id, id), eq(consentIntegrations.orgProfileId, resolvedOrgId)))
     .returning();
   return integration;
 }
 
-export async function getConsentActivityLog(orgProfileId: string, limit: number = 20): Promise<ConsentActivityLog[]> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+export async function getConsentActivityLog(orgProfileId?: string, limit: number = 20): Promise<ConsentActivityLog[]> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
   return db.select().from(consentActivityLog)
-    .where(eq(consentActivityLog.orgProfileId, orgProfileId))
+    .where(eq(consentActivityLog.orgProfileId, resolvedOrgId))
     .orderBy(desc(consentActivityLog.timestamp))
     .limit(limit);
 }
 
-export async function createConsentActivityLog(data: InsertConsentActivityLog): Promise<ConsentActivityLog> {
-  if (!data.orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
-  const [activity] = await db.insert(consentActivityLog).values(data).returning();
+export async function createConsentActivityLog(orgProfileId: string, data: InsertConsentActivityLog): Promise<ConsentActivityLog> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [activity] = await db.insert(consentActivityLog).values({ ...data, orgProfileId: resolvedOrgId }).returning();
   return activity;
 }
 
@@ -4121,37 +4265,41 @@ export async function seedConsentHubData(orgProfileId: string): Promise<void> {
   }
 }
 
-export async function getComplianceWorkbookProgress(id: number, organizationId: number): Promise<ComplianceWorkbookProgress | undefined> {
-  if (!organizationId) throw new Error("organizationId is required for Rule 6 compliance");
+export async function getComplianceWorkbookProgress(id: number, organizationId?: number): Promise<ComplianceWorkbookProgress | undefined> {
+  const resolvedOrgId = organizationId || getTenantContext()?.organizationId ? Number(getTenantContext()?.organizationId) : undefined;
+  if (!resolvedOrgId) throw new Error("organizationId is required for Rule 6 compliance");
   const [progress] = await db.select().from(complianceWorkbookProgress)
-    .where(and(eq(complianceWorkbookProgress.id, id), eq(complianceWorkbookProgress.organizationId, organizationId)));
+    .where(and(eq(complianceWorkbookProgress.id, id), eq(complianceWorkbookProgress.organizationId, resolvedOrgId)));
   return progress;
 }
 
-export async function getAllComplianceWorkbookProgress(organizationId: number): Promise<ComplianceWorkbookProgress[]> {
-  if (!organizationId) throw new Error("organizationId is required for Rule 6 compliance");
+export async function getAllComplianceWorkbookProgress(organizationId?: number): Promise<ComplianceWorkbookProgress[]> {
+  const resolvedOrgId = organizationId || getTenantContext()?.organizationId ? Number(getTenantContext()?.organizationId) : undefined;
+  if (!resolvedOrgId) throw new Error("organizationId is required for Rule 6 compliance");
   return await db.select().from(complianceWorkbookProgress)
-    .where(eq(complianceWorkbookProgress.organizationId, organizationId))
+    .where(eq(complianceWorkbookProgress.organizationId, resolvedOrgId))
     .orderBy(desc(complianceWorkbookProgress.createdAt));
 }
 
-export async function getUserProgress(userId: number, contentId: number, organizationId: number): Promise<ComplianceWorkbookProgress | undefined> {
-  if (!organizationId) throw new Error("organizationId is required for Rule 6 compliance");
+export async function getUserProgress(userId: number, contentId: number, organizationId?: number): Promise<ComplianceWorkbookProgress | undefined> {
+  const resolvedOrgId = organizationId || getTenantContext()?.organizationId ? Number(getTenantContext()?.organizationId) : undefined;
+  if (!resolvedOrgId) throw new Error("organizationId is required for Rule 6 compliance");
   const [progress] = await db.select().from(complianceWorkbookProgress)
     .where(and(
       eq(complianceWorkbookProgress.userId, userId),
       eq(complianceWorkbookProgress.contentId, contentId),
-      eq(complianceWorkbookProgress.organizationId, organizationId)
+      eq(complianceWorkbookProgress.organizationId, resolvedOrgId)
     ));
   return progress;
 }
 
 export async function getUserAllProgress(userId: number, organizationId?: number): Promise<ComplianceWorkbookProgress[]> {
-  if (organizationId) {
+  const resolvedOrgId = organizationId || getTenantContext()?.organizationId ? Number(getTenantContext()?.organizationId) : undefined;
+  if (resolvedOrgId) {
     return await db.select().from(complianceWorkbookProgress)
       .where(and(
         eq(complianceWorkbookProgress.userId, userId),
-        eq(complianceWorkbookProgress.organizationId, organizationId)
+        eq(complianceWorkbookProgress.organizationId, resolvedOrgId)
       ))
       .orderBy(desc(complianceWorkbookProgress.createdAt));
   }
@@ -4162,29 +4310,33 @@ export async function getUserAllProgress(userId: number, organizationId?: number
     .orderBy(desc(complianceWorkbookProgress.createdAt));
 }
 
-export async function createComplianceWorkbookProgress(data: InsertComplianceWorkbookProgress): Promise<ComplianceWorkbookProgress> {
-  if (!data.organizationId) throw new Error("organizationId is required for Rule 6 compliance");
-  const [progress] = await db.insert(complianceWorkbookProgress).values(data).returning();
+export async function createComplianceWorkbookProgress(organizationId: number, data: InsertComplianceWorkbookProgress): Promise<ComplianceWorkbookProgress> {
+  const resolvedOrgId = organizationId || getTenantContext()?.organizationId ? Number(getTenantContext()?.organizationId) : undefined;
+  if (!resolvedOrgId) throw new Error("organizationId is required for Rule 6 compliance");
+  const [progress] = await db.insert(complianceWorkbookProgress).values({ ...data, organizationId: resolvedOrgId }).returning();
   return progress;
 }
 
 export async function updateComplianceWorkbookProgress(id: number, organizationId: number, data: Partial<ComplianceWorkbookProgress>): Promise<ComplianceWorkbookProgress | undefined> {
-  if (!organizationId) throw new Error("organizationId is required for Rule 6 compliance");
+  const resolvedOrgId = organizationId || getTenantContext()?.organizationId ? Number(getTenantContext()?.organizationId) : undefined;
+  if (!resolvedOrgId) throw new Error("organizationId is required for Rule 6 compliance");
   const [updated] = await db.update(complianceWorkbookProgress)
     .set(data)
-    .where(and(eq(complianceWorkbookProgress.id, id), eq(complianceWorkbookProgress.organizationId, organizationId)))
+    .where(and(eq(complianceWorkbookProgress.id, id), eq(complianceWorkbookProgress.organizationId, resolvedOrgId)))
     .returning();
   return updated;
 }
 
 export async function deleteComplianceWorkbookProgress(id: number, organizationId: number): Promise<boolean> {
-  if (!organizationId) throw new Error("organizationId is required for Rule 6 compliance");
-  const result = await db.delete(complianceWorkbookProgress).where(and(eq(complianceWorkbookProgress.id, id), eq(complianceWorkbookProgress.organizationId, organizationId))).returning();
+  const resolvedOrgId = organizationId || getTenantContext()?.organizationId ? Number(getTenantContext()?.organizationId) : undefined;
+  if (!resolvedOrgId) throw new Error("organizationId is required for Rule 6 compliance");
+  const result = await db.delete(complianceWorkbookProgress).where(and(eq(complianceWorkbookProgress.id, id), eq(complianceWorkbookProgress.organizationId, resolvedOrgId))).returning();
   return result.length > 0;
 }
 
-export async function getComplianceChecklistItem(id: number, orgProfileId: string): Promise<ComplianceChecklistItem | undefined> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+export async function getComplianceChecklistItem(id: number, orgProfileId?: string): Promise<ComplianceChecklistItem | undefined> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const [item] = await db.select({
     id: complianceChecklistItems.id,
     contentId: complianceChecklistItems.contentId,
@@ -4199,12 +4351,13 @@ export async function getComplianceChecklistItem(id: number, orgProfileId: strin
   })
     .from(complianceChecklistItems)
     .innerJoin(blockchainComplianceContent, eq(complianceChecklistItems.contentId, blockchainComplianceContent.id))
-    .where(and(eq(complianceChecklistItems.id, id), eq(blockchainComplianceContent.orgProfileId, orgProfileId)));
+    .where(and(eq(complianceChecklistItems.id, id), eq(blockchainComplianceContent.orgProfileId, resolvedOrgId)));
   return item;
 }
 
-export async function getChecklistItems(contentId: number, orgProfileId: string): Promise<ComplianceChecklistItem[]> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+export async function getChecklistItems(contentId: number, orgProfileId?: string): Promise<ComplianceChecklistItem[]> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
   return await db.select({
     id: complianceChecklistItems.id,
     contentId: complianceChecklistItems.contentId,
@@ -4219,7 +4372,7 @@ export async function getChecklistItems(contentId: number, orgProfileId: string)
   })
     .from(complianceChecklistItems)
     .innerJoin(blockchainComplianceContent, eq(complianceChecklistItems.contentId, blockchainComplianceContent.id))
-    .where(and(eq(complianceChecklistItems.contentId, contentId), eq(blockchainComplianceContent.orgProfileId, orgProfileId)))
+    .where(and(eq(complianceChecklistItems.contentId, contentId), eq(blockchainComplianceContent.orgProfileId, resolvedOrgId)))
     .orderBy(complianceChecklistItems.itemOrder);
 }
 
@@ -4293,9 +4446,10 @@ export async function linkPolicyToControl(
   notes?: string,
   createdBy?: string
 ): Promise<PolicyControlMapping> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
   const [mapping] = await db
     .insert(policyControlMappings)
-    .values({ orgProfileId, policyId, controlId, mappingType, notes, createdBy })
+    .values({ orgProfileId: resolvedOrgId, policyId, controlId, mappingType, notes, createdBy })
     .onConflictDoNothing()
     .returning();
   return mapping;
@@ -4306,11 +4460,12 @@ export async function unlinkPolicyFromControl(
   policyId: string,
   controlId: string
 ): Promise<void> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
   await db
     .delete(policyControlMappings)
     .where(
       and(
-        eq(policyControlMappings.orgProfileId, orgProfileId),
+        eq(policyControlMappings.orgProfileId, resolvedOrgId),
         eq(policyControlMappings.policyId, policyId),
         eq(policyControlMappings.controlId, controlId)
       )

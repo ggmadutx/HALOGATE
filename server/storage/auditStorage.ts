@@ -2,6 +2,7 @@ import { db } from "../db";
 import { and, desc, eq, gte, lte } from "drizzle-orm";
 import { crossPortalEventService } from "../services/crossPortalEventService";
 import { logger } from "../logger";
+import { getTenantContext } from "../lib/asyncTenantContext";
 import {
   auditFindings,
   auditLogs,
@@ -35,20 +36,22 @@ import {
   type PiaTemplate,
 } from "@shared/schema";
 
-export async function getAuditLogs(orgProfileId: string, limit = 50): Promise<AuditLog[]> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
-  if (orgProfileId === 'platform') {
+export async function getAuditLogs(orgProfileId?: string, limit = 50): Promise<AuditLog[]> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
+
+  if (resolvedOrgId === 'platform') {
     return db.select().from(auditLogs)
       .orderBy(desc(auditLogs.createdAt))
       .limit(limit);
   }
   return db.select().from(auditLogs)
-    .where(eq(auditLogs.orgProfileId, orgProfileId))
+    .where(eq(auditLogs.orgProfileId, resolvedOrgId))
     .orderBy(desc(auditLogs.createdAt))
     .limit(limit);
 }
 
-export async function getAuditLogsWithFilters(orgProfileId: string, filters: {
+export async function getAuditLogsWithFilters(orgProfileId?: string, filters: {
   page?: number;
   limit?: number;
   action?: string;
@@ -57,13 +60,14 @@ export async function getAuditLogsWithFilters(orgProfileId: string, filters: {
   startDate?: Date;
   endDate?: Date;
 }): Promise<{ logs: AuditLog[]; total: number }> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const { page = 1, limit = 20, action, resourceType, userId, startDate, endDate } = filters;
   const offset = (page - 1) * limit;
 
   const conditions: any[] = [];
-  if (orgProfileId !== 'platform') {
-    conditions.push(eq(auditLogs.orgProfileId, orgProfileId));
+  if (resolvedOrgId !== 'platform') {
+    conditions.push(eq(auditLogs.orgProfileId, resolvedOrgId));
   }
   
   if (action) {
@@ -108,16 +112,18 @@ export async function createAuditLog(log: InsertAuditLog): Promise<AuditLog> {
   return created;
 }
 
-export async function getMaturityAssessments(orgProfileId: string): Promise<MaturityAssessment[]> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+export async function getMaturityAssessments(orgProfileId?: string): Promise<MaturityAssessment[]> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
   return db.select().from(maturityAssessments)
-    .where(eq(maturityAssessments.orgProfileId, orgProfileId))
+    .where(eq(maturityAssessments.orgProfileId, resolvedOrgId))
     .orderBy(desc(maturityAssessments.createdAt));
 }
 
-export async function getMaturityAssessment(id: string, orgProfileId: string): Promise<MaturityAssessment | undefined> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
-  const [assessment] = await db.select().from(maturityAssessments).where(and(eq(maturityAssessments.id, id), eq(maturityAssessments.orgProfileId, orgProfileId)));
+export async function getMaturityAssessment(id: string, orgProfileId?: string): Promise<MaturityAssessment | undefined> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [assessment] = await db.select().from(maturityAssessments).where(and(eq(maturityAssessments.id, id), eq(maturityAssessments.orgProfileId, resolvedOrgId)));
   return assessment;
 }
 
@@ -229,10 +235,11 @@ export async function updateMaturityResponse(id: string, orgProfileId: string, d
   return updated;
 }
 
-export async function getAuditFindings(orgProfileId: string): Promise<AuditFinding[]> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+export async function getAuditFindings(orgProfileId?: string): Promise<AuditFinding[]> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
   return db.select().from(auditFindings)
-    .where(eq(auditFindings.orgProfileId, orgProfileId))
+    .where(eq(auditFindings.orgProfileId, resolvedOrgId))
     .orderBy(desc(auditFindings.createdAt));
 }
 
@@ -292,10 +299,11 @@ export async function updateAuditFinding(id: string, orgProfileId: string, data:
   return updated;
 }
 
-export async function getAuditFindingsCount(orgProfileId: string): Promise<number> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+export async function getAuditFindingsCount(orgProfileId?: string): Promise<number> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
   const { count } = await import("drizzle-orm");
-  const result = await db.select({ total: count() }).from(auditFindings).where(eq(auditFindings.orgProfileId, orgProfileId));
+  const result = await db.select({ total: count() }).from(auditFindings).where(eq(auditFindings.orgProfileId, resolvedOrgId));
   return result[0]?.total ?? 0;
 }
 
@@ -366,9 +374,10 @@ export async function updateDsarSlaConfig(id: string, orgProfileId: string, data
   return updated;
 }
 
-export async function getBenchmarkScores(orgProfileId: string): Promise<BenchmarkScore[]> {
-  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
-  return db.select().from(benchmarkScores).where(eq(benchmarkScores.orgProfileId, orgProfileId)).orderBy(benchmarkScores.framework, benchmarkScores.category);
+export async function getBenchmarkScores(orgProfileId?: string): Promise<BenchmarkScore[]> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  return db.select().from(benchmarkScores).where(eq(benchmarkScores.orgProfileId, resolvedOrgId)).orderBy(benchmarkScores.framework, benchmarkScores.category);
 }
 
 export async function getBenchmarkScoresByFramework(orgProfileId: string, framework: string): Promise<BenchmarkScore[]> {

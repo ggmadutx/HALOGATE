@@ -4,6 +4,7 @@ import { eq, and, gte, desc } from "drizzle-orm";
 import { crossPortalEventService } from "./crossPortalEventService";
 import { agentLLMService } from "./agentLLMService";
 import { logger } from "../logger";
+import { tenantStorage, createTenantContext } from "../lib/asyncTenantContext";
 
 /**
  * Neural Briefing Service
@@ -154,7 +155,9 @@ class NeuralBriefingService {
       const profiles = await db.select().from(orgProfiles);
 
       for (const profile of profiles) {
-        await this.generateBriefing(profile.id, "daily");
+        await tenantStorage.run(createTenantContext(profile.id, { userId: 'SYSTEM_NEURAL_AGENT' }), async () => {
+          await this.generateBriefing(profile.id, "daily");
+        });
       }
       logger.info(`[NeuralBriefing] Global briefing cycle complete for ${profiles.length} organizations.`);
     } catch (err) {
