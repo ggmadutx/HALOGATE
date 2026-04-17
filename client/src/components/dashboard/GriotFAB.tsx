@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { GriotSideSheet } from "@/components/halogate-ui/GriotSideSheet";
+import { useBridge } from "@/hooks/useBridge";
 import {
   Tooltip,
   TooltipContent,
@@ -36,8 +37,22 @@ function GriotMark({ className }: { className?: string }) {
 export function GriotFAB() {
   const [open, setOpen] = useState(false);
 
+  const { state, corridorLabel } = useBridge();
+  const corridorId = state.isActive && state.sourceCountry && state.targetCountry
+    ? `${state.sourceCountry.code.toLowerCase()}-${state.targetCountry.code.toLowerCase()}`
+    : null;
+
   const { data: briefing } = useQuery<NeuralBriefing | null>({
-    queryKey: ["/api/neural-briefings/latest"],
+    queryKey: ["/api/neural-briefings/latest", corridorId ?? "global"],
+    queryFn: async () => {
+      const url = corridorId
+        ? `/api/neural-briefings/latest?corridorId=${encodeURIComponent(corridorId)}`
+        : "/api/neural-briefings/latest";
+      const res = await fetch(url, { credentials: "include" });
+      if (res.status === 404 || res.status === 204) return null;
+      if (!res.ok) throw new Error(`${res.status}`);
+      return res.json();
+    },
     refetchOnWindowFocus: false,
     staleTime: 5 * 60 * 1000,
   });
@@ -87,7 +102,7 @@ export function GriotFAB() {
         </TooltipProvider>
       </div>
 
-      <GriotSideSheet open={open} onClose={() => setOpen(false)} />
+      <GriotSideSheet open={open} onClose={() => setOpen(false)} corridorId={corridorId} corridorLabel={corridorLabel || undefined} />
     </>
   );
 }

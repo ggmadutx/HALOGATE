@@ -229,8 +229,22 @@ export function SovereignIntelligenceCenter() {
   const [expanded, setExpanded] = useState(false);
   const [driftDismissed, setDriftDismissed] = useState(false);
 
+  const { state, corridorLabel } = useBridge();
+  const corridorId = state.isActive && state.sourceCountry && state.targetCountry
+    ? `${state.sourceCountry.code.toLowerCase()}-${state.targetCountry.code.toLowerCase()}`
+    : null;
+
   const { data: briefing, isLoading: briefingLoading } = useQuery<NeuralBriefing | null>({
-    queryKey: ["/api/neural-briefings/latest"],
+    queryKey: ["/api/neural-briefings/latest", corridorId ?? "global"],
+    queryFn: async () => {
+      const url = corridorId
+        ? `/api/neural-briefings/latest?corridorId=${encodeURIComponent(corridorId)}`
+        : "/api/neural-briefings/latest";
+      const res = await fetch(url, { credentials: "include" });
+      if (res.status === 404 || res.status === 204) return null;
+      if (!res.ok) throw new Error(`${res.status}: ${res.statusText}`);
+      return res.json();
+    },
     refetchOnWindowFocus: false,
     staleTime: 5 * 60 * 1000,
   });
@@ -238,16 +252,32 @@ export function SovereignIntelligenceCenter() {
   const markReadMutation = useMutation({
     mutationFn: (id: number) => apiRequest("PATCH", `/api/neural-briefings/${id}/read`),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/neural-briefings/latest"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/neural-briefings/latest", corridorId ?? "global"] });
     },
   });
 
   const { data: insightsData, isLoading: insightsLoading } = useQuery<InsightsResponse>({
-    queryKey: ["/api/predictive/insights"],
+    queryKey: ["/api/predictive/insights", corridorId ?? "global"],
+    queryFn: async () => {
+      const url = corridorId
+        ? `/api/predictive/insights?corridorId=${encodeURIComponent(corridorId)}`
+        : "/api/predictive/insights";
+      const res = await fetch(url, { credentials: "include" });
+      if (!res.ok) throw new Error(`${res.status}: ${res.statusText}`);
+      return res.json();
+    },
   });
 
   const { data: regulatoryAlerts } = useQuery<GriotPredictiveAlert[]>({
-    queryKey: ["/api/regulatory-ingestion/active-alerts"],
+    queryKey: ["/api/regulatory-ingestion/active-alerts", corridorId ?? "global"],
+    queryFn: async () => {
+      const url = corridorId
+        ? `/api/regulatory-ingestion/active-alerts?corridorId=${encodeURIComponent(corridorId)}`
+        : "/api/regulatory-ingestion/active-alerts";
+      const res = await fetch(url, { credentials: "include" });
+      if (!res.ok) throw new Error(`${res.status}: ${res.statusText}`);
+      return res.json();
+    },
   });
 
   const activeRegulatoryAlert = !driftDismissed && regulatoryAlerts && regulatoryAlerts.length > 0
@@ -289,9 +319,15 @@ export function SovereignIntelligenceCenter() {
               <div>
                 <CardTitle className="text-base font-bold flex items-center gap-2">
                   Sovereign Intelligence
+                  {corridorId && (
+                    <span className="inline-flex items-center gap-1 rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5 text-[10px] font-medium text-primary/80">
+                      <Globe className="h-2.5 w-2.5" />
+                      {corridorLabel}
+                    </span>
+                  )}
                 </CardTitle>
                 <p className="text-[11px] text-muted-foreground/80 mt-0.5">
-                  {briefingLoading ? "Loading..." : activeRegulatoryAlert ? "Regulatory drift detected" : briefing ? "Griot has a briefing for you" : "Predictive compliance signals"}
+                  {briefingLoading ? "Loading..." : corridorId ? `Corridor intelligence — ${corridorLabel}` : activeRegulatoryAlert ? "Regulatory drift detected" : briefing ? "Griot has a briefing for you" : "Predictive compliance signals"}
                 </p>
               </div>
             </div>
@@ -456,7 +492,7 @@ export function SovereignIntelligenceCenter() {
         </CardContent>
       </Card>
 
-      <GriotSideSheet open={sheetOpen} onClose={() => setSheetOpen(false)} />
+      <GriotSideSheet open={sheetOpen} onClose={() => setSheetOpen(false)} corridorId={corridorId} corridorLabel={corridorLabel || undefined} />
     </>
   );
 }

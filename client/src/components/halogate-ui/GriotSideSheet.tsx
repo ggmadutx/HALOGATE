@@ -9,6 +9,8 @@ import { cn } from "@/lib/utils"
 interface GriotSideSheetProps {
   open: boolean
   onClose: () => void
+  corridorId?: string | null
+  corridorLabel?: string
 }
 
 interface Message {
@@ -23,7 +25,7 @@ interface Conversation {
   title: string
 }
 
-export function GriotSideSheet({ open, onClose }: GriotSideSheetProps) {
+export function GriotSideSheet({ open, onClose, corridorId, corridorLabel }: GriotSideSheetProps) {
   const [input, setInput] = useState("")
   const [conversationId, setConversationId] = useState<number | null>(null)
   const [localMessages, setLocalMessages] = useState<Message[]>([])
@@ -124,11 +126,20 @@ export function GriotSideSheet({ open, onClose }: GriotSideSheetProps) {
   }
 
   const handleQuickAction = (label: string) => {
+    const corridor = corridorId && corridorLabel ? corridorLabel : null;
     const prompts: Record<string, string> = {
-      "Risk Profile": "Give me a summary of my current compliance risk profile across all active corridors.",
-      "Evidence Gaps": "What are the most critical evidence gaps I need to close for my upcoming audit?",
-      "Corridor Status": "What's the current status of my Africa-EU-US compliance corridors? Which ones need attention?",
-      "Audit Prep": "Help me prepare for my next audit — what are the top priorities I should focus on?",
+      "Risk Profile": corridor
+        ? `Give me a summary of my current compliance risk profile for the ${corridor} corridor.`
+        : "Give me a summary of my current compliance risk profile across all active corridors.",
+      "Evidence Gaps": corridor
+        ? `What are the most critical evidence gaps I need to close for the ${corridor} corridor?`
+        : "What are the most critical evidence gaps I need to close for my upcoming audit?",
+      "Corridor Status": corridor
+        ? `What's the current status of my ${corridor} corridor? What controls need the most attention?`
+        : "What's the current status of my Africa-EU-US compliance corridors? Which ones need attention?",
+      "Audit Prep": corridor
+        ? `Help me prepare for my next audit on the ${corridor} corridor — what are the top priorities?`
+        : "Help me prepare for my next audit — what are the top priorities I should focus on?",
     }
     handleSend(prompts[label] || `Tell me about ${label}`)
   }
@@ -168,9 +179,15 @@ export function GriotSideSheet({ open, onClose }: GriotSideSheetProps) {
 
             <div ref={scrollRef} className="flex-1 overflow-y-auto p-5 space-y-4">
               <div className="rounded-lg bg-amber-500/5 dark:bg-amber-500/10 border border-amber-500/10 dark:border-amber-500/20 p-3.5">
-                <p className="text-xs leading-relaxed text-foreground/80">
-                  Hi — I'm Griot, here to help you navigate compliance across your active corridors. Ask me anything about your frameworks, evidence, or regulatory requirements.
-                </p>
+                {corridorId && corridorLabel ? (
+                  <p className="text-xs leading-relaxed text-foreground/80">
+                    Hi — I'm Griot. You're currently focused on the <strong className="text-foreground">{corridorLabel}</strong> corridor. Ask me about your frameworks, evidence gaps, or regulatory requirements for this corridor.
+                  </p>
+                ) : (
+                  <p className="text-xs leading-relaxed text-foreground/80">
+                    Hi — I'm Griot, here to help you navigate compliance across your active corridors. Ask me anything about your frameworks, evidence, or regulatory requirements.
+                  </p>
+                )}
               </div>
 
               {!hasMessages && (
