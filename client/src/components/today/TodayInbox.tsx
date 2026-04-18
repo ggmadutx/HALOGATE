@@ -5,12 +5,21 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import {
+  Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList,
+} from "@/components/ui/command";
+import {
+  Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
+} from "@/components/ui/dialog";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
 import {
   DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
 import {
   Inbox, CheckCircle2, AlertTriangle, Shield, Users, Building2, ClipboardList, FileText, Handshake,
-  ChevronRight, Clock, MoreHorizontal, BellOff, ExternalLink, Loader2,
+  Clock, MoreHorizontal, BellOff, ExternalLink, Loader2, UserPlus, Download,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -49,17 +58,31 @@ const URGENCY_BANDS: Array<{ key: WorkItemUrgencyBand; label: string; tone: stri
   { key: "later",    label: "Later",     tone: "text-muted-foreground" },
 ];
 
+interface DirectoryUser {
+  id: string;
+  email?: string;
+  firstName?: string;
+  lastName?: string;
+  role?: string;
+}
+
 interface TodayInboxProps {
   portal: WorkItemPortal;
   initialLimit?: number;
   className?: string;
+  defaultScope?: "team" | "mine";
 }
 
-export function TodayInbox({ portal, initialLimit = 8, className }: TodayInboxProps) {
-  const [scope, setScope] = useState<"team" | "mine">("team");
+export function TodayInbox({ portal, initialLimit = 8, className, defaultScope }: TodayInboxProps) {
+  const [scope, setScope] = useState<"team" | "mine">(
+    defaultScope ?? (portal === "customer" ? "mine" : "team"),
+  );
   const [filter, setFilter] = useState<"all" | WorkItemPriority>("all");
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [showAll, setShowAll] = useState(false);
+  const [snoozeFor, setSnoozeFor] = useState<{ ids: string[]; bulk: boolean } | null>(null);
+  const [snoozeHours, setSnoozeHours] = useState(24);
+  const [snoozeReason, setSnoozeReason] = useState("");
   const { toast } = useToast();
 
   const queryKey = ["/api/work-items", { portal, scope }] as const;
@@ -71,6 +94,20 @@ export function TodayInbox({ portal, initialLimit = 8, className }: TodayInboxPr
       return res.json();
     },
     refetchInterval: 60_000,
+  });
+
+  // Directory of assignable users (loaded lazily when first needed).
+  const [directoryWanted, setDirectoryWanted] = useState(false);
+  const { data: directory } = useQuery<DirectoryUser[]>({
+    queryKey: ["/api/users"],
+    queryFn: async () => {
+      const res = await fetch("/api/users", { credentials: "include" });
+      if (!res.ok) return [];
+      const json = await res.json();
+      return Array.isArray(json) ? json : (json.users ?? []);
+    },
+    enabled: directoryWanted,
+    staleTime: 60_000,
   });
 
   const items = useMemo(() => {
@@ -89,32 +126,56 @@ export function TodayInbox({ portal, initialLimit = 8, className }: TodayInboxPr
   const completeMutation = useMutation({
     mutationFn: async (itemId: string) =>
       apiRequest("POST", `/api/work-items/${encodeURIComponent(itemId)}/actions/complete`),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/work-items"] });
-    },
-    onError: (e: any) => toast({ title: "Could not complete", description: e?.message || "Try again", variant: "destructive" }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["/api/work-items"] }),
+    onError: (e: Error) => toast({ title: "Could not complete", description: e?.message || "Try again", variant: "destructive" }),
   });
 
   const snoozeMutation = useMutation({
-    mutationFn: async ({ itemId, hours }: { itemId: string; hours: number }) => {
-      const snoozeUntil = new Date(Date.now() + hours * 60 * 60 * 1000).toISOString();
-      return apiRequest("POST", `/api/work-items/${encodeURIComponent(itemId)}/actions/snooze`, { snoozeUntil });
+    mutationFn: async (vars: { ids: string[]; hours: number; reason?: string; bulk: boolean }) => {
+      const snoozeUntil = new Date(Date.now() + vars.hours * 60 * 60 * 1000).toISOString();
+      if (vars.bulk) {
+        return apiRequest("POST", "/api/work-items/bulk", {
+          itemIds: vars.ids, action: "snooze", snoozeUntil, reason: vars.reason,
+        });
+      }
+      return apiRequest("POST", `/api/work-items/${encodeURIComponent(vars.ids[0])}/actions/snooze`, {
+        snoozeUntil, reason: vars.reason,
+      });
     },
-    onSuccess: () => {
+    onSuccess: (_data, vars) => {
       queryClient.invalidateQueries({ queryKey: ["/api/work-items"] });
+      setSnoozeFor(null);
+      setSnoozeReason("");
+      if (vars.bulk) setSelected(new Set());
+      toast({ title: `Snoozed ${vars.ids.length} item${vars.ids.length !== 1 ? "s" : ""}` });
     },
-    onError: (e: any) => toast({ title: "Could not snooze", description: e?.message || "Try again", variant: "destructive" }),
+    onError: (e: Error) => toast({ title: "Could not snooze", description: e?.message || "Try again", variant: "destructive" }),
   });
 
-  const bulkMutation = useMutation({
-    mutationFn: async ({ itemIds, action, snoozeUntil }: { itemIds: string[]; action: "complete" | "snooze"; snoozeUntil?: string }) =>
-      apiRequest("POST", "/api/work-items/bulk", { itemIds, action, snoozeUntil }),
-    onSuccess: (_data, variables) => {
+  const assignMutation = useMutation({
+    mutationFn: async ({ ids, assignTo, bulk }: { ids: string[]; assignTo: string; bulk: boolean }) => {
+      if (bulk) {
+        return apiRequest("POST", "/api/work-items/bulk", { itemIds: ids, action: "assign", assignTo });
+      }
+      return apiRequest("POST", `/api/work-items/${encodeURIComponent(ids[0])}/actions/assign`, { assignTo });
+    },
+    onSuccess: (_d, vars) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/work-items"] });
+      if (vars.bulk) setSelected(new Set());
+      toast({ title: `Assigned ${vars.ids.length} item${vars.ids.length !== 1 ? "s" : ""}` });
+    },
+    onError: (e: Error) => toast({ title: "Could not assign", description: e?.message || "Try again", variant: "destructive" }),
+  });
+
+  const bulkCompleteMutation = useMutation({
+    mutationFn: async (ids: string[]) =>
+      apiRequest("POST", "/api/work-items/bulk", { itemIds: ids, action: "complete" }),
+    onSuccess: (_d, ids) => {
       queryClient.invalidateQueries({ queryKey: ["/api/work-items"] });
       setSelected(new Set());
-      toast({ title: `${variables.itemIds.length} item${variables.itemIds.length !== 1 ? "s" : ""} ${variables.action === "complete" ? "completed" : "snoozed"}` });
+      toast({ title: `${ids.length} item${ids.length !== 1 ? "s" : ""} completed` });
     },
-    onError: (e: any) => toast({ title: "Bulk action failed", description: e?.message || "Try again", variant: "destructive" }),
+    onError: (e: Error) => toast({ title: "Bulk complete failed", description: e?.message || "Try again", variant: "destructive" }),
   });
 
   const toggleSelect = (id: string) => {
@@ -125,14 +186,18 @@ export function TodayInbox({ portal, initialLimit = 8, className }: TodayInboxPr
     });
   };
 
+  const handleExport = () => {
+    const url = `/api/work-items/export.csv?portal=${portal}&scope=${scope}`;
+    window.location.href = url;
+  };
+
   // ----- loading / error / empty -----
   if (isLoading) {
     return (
       <Card className={className} data-testid="card-today-inbox-loading">
         <CardHeader className="pb-3 border-b">
           <CardTitle className="text-base font-bold flex items-center gap-2">
-            <Inbox className="h-4 w-4 text-primary" />
-            Today
+            <Inbox className="h-4 w-4 text-primary" /> Today
           </CardTitle>
         </CardHeader>
         <CardContent className="p-4 space-y-2">
@@ -147,8 +212,7 @@ export function TodayInbox({ portal, initialLimit = 8, className }: TodayInboxPr
       <Card className={className} data-testid="card-today-inbox-error">
         <CardHeader className="pb-3 border-b">
           <CardTitle className="text-base font-bold flex items-center gap-2">
-            <Inbox className="h-4 w-4 text-primary" />
-            Today
+            <Inbox className="h-4 w-4 text-primary" /> Today
           </CardTitle>
         </CardHeader>
         <CardContent className="py-8 text-center text-sm text-muted-foreground">
@@ -164,10 +228,14 @@ export function TodayInbox({ portal, initialLimit = 8, className }: TodayInboxPr
         <CardHeader className="pb-3 border-b">
           <div className="flex items-center justify-between gap-3">
             <CardTitle className="text-base font-bold flex items-center gap-2">
-              <Inbox className="h-4 w-4 text-primary" />
-              Today
+              <Inbox className="h-4 w-4 text-primary" /> Today
             </CardTitle>
-            <ScopeToggle scope={scope} setScope={setScope} />
+            <div className="flex items-center gap-2">
+              <ScopeToggle scope={scope} setScope={setScope} />
+              <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={handleExport} data-testid="button-export-csv">
+                <Download className="h-3 w-3 mr-1" /> Export
+              </Button>
+            </div>
           </div>
         </CardHeader>
         <CardContent className="flex flex-col items-center justify-center py-12 text-center">
@@ -188,154 +256,201 @@ export function TodayInbox({ portal, initialLimit = 8, className }: TodayInboxPr
     .filter(b => b.list.length > 0);
 
   return (
-    <Card className={className} data-testid="card-today-inbox">
-      <CardHeader className="pb-3 border-b">
-        <div className="flex items-center justify-between gap-3 flex-wrap">
-          <div>
-            <CardTitle className="text-base font-bold flex items-center gap-2">
-              <Inbox className="h-4 w-4 text-primary" />
-              Today
-            </CardTitle>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              {counts.total} item{counts.total !== 1 ? "s" : ""} · {counts.overdue} overdue · {counts.today} today
-            </p>
+    <>
+      <Card className={className} data-testid="card-today-inbox">
+        <CardHeader className="pb-3 border-b">
+          <div className="flex items-center justify-between gap-3 flex-wrap">
+            <div>
+              <CardTitle className="text-base font-bold flex items-center gap-2">
+                <Inbox className="h-4 w-4 text-primary" /> Today
+              </CardTitle>
+              <p className="text-xs text-muted-foreground mt-0.5">
+                {counts.total} item{counts.total !== 1 ? "s" : ""} · {counts.overdue} overdue · {counts.today} today
+              </p>
+            </div>
+            <div className="flex items-center gap-2 flex-wrap">
+              <ScopeToggle scope={scope} setScope={setScope} />
+              <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={handleExport} data-testid="button-export-csv">
+                <Download className="h-3 w-3 mr-1" /> Export
+              </Button>
+              <div className="flex items-center gap-1.5">
+                {(["all", "critical", "high", "medium"] as const).map(f => {
+                  const count = f === "all" ? counts.total : counts[f];
+                  if (f !== "all" && count === 0) return null;
+                  return (
+                    <button
+                      key={f}
+                      onClick={() => setFilter(f)}
+                      data-testid={`filter-priority-${f}`}
+                      className={cn(
+                        "text-[10px] font-semibold uppercase tracking-wide px-2 py-1 rounded-md border transition-colors",
+                        filter === f
+                          ? "bg-primary text-primary-foreground border-primary"
+                          : "bg-muted/30 text-muted-foreground border-border hover:bg-muted",
+                      )}
+                    >
+                      {f} {count > 0 && <span className="ml-0.5 tabular-nums">{count}</span>}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
           </div>
-          <div className="flex items-center gap-2 flex-wrap">
-            <ScopeToggle scope={scope} setScope={setScope} />
-            <div className="flex items-center gap-1.5">
-              {(["all", "critical", "high", "medium"] as const).map(f => {
-                const count = f === "all" ? counts.total : counts[f];
-                if (f !== "all" && count === 0) return null;
+
+          {selected.size > 0 && (
+            <div className="mt-3 flex items-center gap-2 rounded-md border border-primary/30 bg-primary/5 px-3 py-2 flex-wrap" data-testid="bar-bulk-actions">
+              <Checkbox
+                checked={allSelected}
+                onCheckedChange={() => setSelected(allSelected ? new Set() : new Set(allFilteredIds))}
+                data-testid="checkbox-bulk-all"
+              />
+              <span className="text-xs font-medium">{selected.size} selected</span>
+              <div className="flex-1" />
+              <Button
+                size="sm" variant="outline" className="h-7 text-xs"
+                disabled={bulkCompleteMutation.isPending}
+                onClick={() => bulkCompleteMutation.mutate(Array.from(selected))}
+                data-testid="button-bulk-complete"
+              >
+                {bulkCompleteMutation.isPending ? <Loader2 className="h-3 w-3 mr-1 animate-spin" /> : <CheckCircle2 className="h-3 w-3 mr-1" />}
+                Complete
+              </Button>
+              <Button
+                size="sm" variant="outline" className="h-7 text-xs"
+                onClick={() => { setSnoozeFor({ ids: Array.from(selected), bulk: true }); setSnoozeHours(24); }}
+                data-testid="button-bulk-snooze"
+              >
+                <BellOff className="h-3 w-3 mr-1" /> Snooze
+              </Button>
+              <AssignPopover
+                directory={directory ?? []}
+                disabled={assignMutation.isPending}
+                onOpen={() => setDirectoryWanted(true)}
+                onAssign={(assignTo) => assignMutation.mutate({ ids: Array.from(selected), assignTo, bulk: true })}
+                triggerTestId="button-bulk-assign"
+              />
+              <Button
+                size="sm" variant="ghost" className="h-7 text-xs"
+                onClick={() => setSelected(new Set())}
+                data-testid="button-bulk-clear"
+              >
+                Clear
+              </Button>
+            </div>
+          )}
+        </CardHeader>
+
+        <CardContent className="p-0">
+          {items.length === 0 ? (
+            <p className="px-4 py-8 text-sm text-center text-muted-foreground">No items match this filter.</p>
+          ) : (
+            <div className="divide-y divide-border">
+              {visibleBands.map(band => {
+                const list = showAll ? band.list : band.list.slice(0, initialLimit);
                 return (
-                  <button
-                    key={f}
-                    onClick={() => setFilter(f)}
-                    data-testid={`filter-priority-${f}`}
-                    className={cn(
-                      "text-[10px] font-semibold uppercase tracking-wide px-2 py-1 rounded-md border transition-colors",
-                      filter === f
-                        ? "bg-primary text-primary-foreground border-primary"
-                        : "bg-muted/30 text-muted-foreground border-border hover:bg-muted",
+                  <div key={band.key} data-testid={`band-${band.key}`}>
+                    <div className="flex items-center gap-2 px-4 py-2 bg-muted/20 border-b border-border/50">
+                      <span className={cn("text-[10px] font-bold uppercase tracking-wider", band.tone)}>
+                        {band.label}
+                      </span>
+                      <span className="text-[10px] tabular-nums text-muted-foreground">{band.list.length}</span>
+                    </div>
+                    {list.map(item => (
+                      <WorkItemRow
+                        key={item.id}
+                        item={item}
+                        directory={directory ?? []}
+                        selected={selected.has(item.id)}
+                        onSelect={() => toggleSelect(item.id)}
+                        onComplete={() => completeMutation.mutate(item.id)}
+                        onSnoozeWithReason={() => { setSnoozeFor({ ids: [item.id], bulk: false }); setSnoozeHours(24); }}
+                        onAssign={(assignTo) => assignMutation.mutate({ ids: [item.id], assignTo, bulk: false })}
+                        isPending={completeMutation.isPending || assignMutation.isPending}
+                      />
+                    ))}
+                    {!showAll && band.list.length > initialLimit && (
+                      <div className="px-4 py-2 text-center bg-muted/10">
+                        <Button variant="ghost" size="sm" className="h-6 text-xs" onClick={() => setShowAll(true)} data-testid="button-show-all-band">
+                          + {band.list.length - initialLimit} more in {band.label}
+                        </Button>
+                      </div>
                     )}
-                  >
-                    {f} {count > 0 && <span className="ml-0.5 tabular-nums">{count}</span>}
-                  </button>
+                  </div>
                 );
               })}
             </div>
-          </div>
-        </div>
+          )}
+          {showAll && items.length > initialLimit && (
+            <div className="p-3 border-t border-border bg-muted/10 text-center">
+              <Button variant="ghost" size="sm" onClick={() => setShowAll(false)} className="h-7 text-xs" data-testid="button-show-less">
+                Show less
+              </Button>
+            </div>
+          )}
+        </CardContent>
+      </Card>
 
-        {/* Bulk action bar */}
-        {selected.size > 0 && (
-          <div className="mt-3 flex items-center gap-2 rounded-md border border-primary/30 bg-primary/5 px-3 py-2" data-testid="bar-bulk-actions">
-            <Checkbox
-              checked={allSelected}
-              onCheckedChange={() => setSelected(allSelected ? new Set() : new Set(allFilteredIds))}
-              data-testid="checkbox-bulk-all"
-            />
-            <span className="text-xs font-medium">{selected.size} selected</span>
-            <div className="flex-1" />
-            <Button
-              size="sm" variant="outline" className="h-7 text-xs"
-              disabled={bulkMutation.isPending}
-              onClick={() => bulkMutation.mutate({ itemIds: Array.from(selected), action: "complete" })}
-              data-testid="button-bulk-complete"
-            >
-              {bulkMutation.isPending ? <Loader2 className="h-3 w-3 mr-1 animate-spin" /> : <CheckCircle2 className="h-3 w-3 mr-1" />}
-              Complete
-            </Button>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  size="sm" variant="outline" className="h-7 text-xs"
-                  disabled={bulkMutation.isPending}
-                  data-testid="button-bulk-snooze"
-                >
-                  <BellOff className="h-3 w-3 mr-1" /> Snooze
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
+      <Dialog open={!!snoozeFor} onOpenChange={(o) => { if (!o) { setSnoozeFor(null); setSnoozeReason(""); } }}>
+        <DialogContent data-testid="dialog-snooze">
+          <DialogHeader>
+            <DialogTitle>Snooze {snoozeFor?.ids.length ?? 0} item{(snoozeFor?.ids.length ?? 0) !== 1 ? "s" : ""}</DialogTitle>
+            <DialogDescription>
+              Choose how long to hide this from your inbox. A reason is recorded in the audit log.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3">
+            <div>
+              <Label className="text-xs">Snooze for</Label>
+              <div className="mt-1 flex gap-1">
                 {[
-                  { label: "4 hours", hours: 4 },
-                  { label: "1 day", hours: 24 },
-                  { label: "3 days", hours: 24 * 3 },
-                  { label: "1 week", hours: 24 * 7 },
+                  { label: "4h", h: 4 }, { label: "1d", h: 24 },
+                  { label: "3d", h: 72 }, { label: "1w", h: 168 },
                 ].map(opt => (
-                  <DropdownMenuItem
-                    key={opt.hours}
-                    onClick={() => bulkMutation.mutate({
-                      itemIds: Array.from(selected),
-                      action: "snooze",
-                      snoozeUntil: new Date(Date.now() + opt.hours * 60 * 60 * 1000).toISOString(),
-                    })}
-                    data-testid={`menu-bulk-snooze-${opt.hours}h`}
+                  <button
+                    key={opt.h}
+                    onClick={() => setSnoozeHours(opt.h)}
+                    data-testid={`snooze-duration-${opt.h}`}
+                    className={cn(
+                      "text-xs px-3 py-1.5 rounded-md border transition-colors",
+                      snoozeHours === opt.h
+                        ? "bg-primary text-primary-foreground border-primary"
+                        : "bg-muted/30 border-border hover:bg-muted",
+                    )}
                   >
                     {opt.label}
-                  </DropdownMenuItem>
+                  </button>
                 ))}
-              </DropdownMenuContent>
-            </DropdownMenu>
+              </div>
+            </div>
+            <div>
+              <Label htmlFor="snooze-reason" className="text-xs">Reason (optional but recommended)</Label>
+              <Textarea
+                id="snooze-reason"
+                value={snoozeReason}
+                onChange={(e) => setSnoozeReason(e.target.value)}
+                placeholder="e.g. waiting on vendor response"
+                className="mt-1 text-sm"
+                rows={3}
+                data-testid="input-snooze-reason"
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="ghost" onClick={() => { setSnoozeFor(null); setSnoozeReason(""); }} data-testid="button-snooze-cancel">Cancel</Button>
             <Button
-              size="sm" variant="ghost" className="h-7 text-xs"
-              onClick={() => setSelected(new Set())}
-              data-testid="button-bulk-clear"
+              onClick={() => snoozeFor && snoozeMutation.mutate({
+                ids: snoozeFor.ids, hours: snoozeHours, reason: snoozeReason.trim() || undefined, bulk: snoozeFor.bulk,
+              })}
+              disabled={snoozeMutation.isPending}
+              data-testid="button-snooze-confirm"
             >
-              Clear
+              {snoozeMutation.isPending && <Loader2 className="h-3 w-3 mr-1 animate-spin" />}
+              Snooze
             </Button>
-          </div>
-        )}
-      </CardHeader>
-
-      <CardContent className="p-0">
-        {items.length === 0 ? (
-          <p className="px-4 py-8 text-sm text-center text-muted-foreground">
-            No items match this filter.
-          </p>
-        ) : (
-          <div className="divide-y divide-border">
-            {visibleBands.map(band => {
-              const list = showAll ? band.list : band.list.slice(0, initialLimit);
-              return (
-                <div key={band.key} data-testid={`band-${band.key}`}>
-                  <div className="flex items-center gap-2 px-4 py-2 bg-muted/20 border-b border-border/50">
-                    <span className={cn("text-[10px] font-bold uppercase tracking-wider", band.tone)}>
-                      {band.label}
-                    </span>
-                    <span className="text-[10px] tabular-nums text-muted-foreground">{band.list.length}</span>
-                  </div>
-                  {list.map(item => (
-                    <WorkItemRow
-                      key={item.id}
-                      item={item}
-                      selected={selected.has(item.id)}
-                      onSelect={() => toggleSelect(item.id)}
-                      onComplete={() => completeMutation.mutate(item.id)}
-                      onSnooze={(hours) => snoozeMutation.mutate({ itemId: item.id, hours })}
-                      isPending={completeMutation.isPending || snoozeMutation.isPending}
-                    />
-                  ))}
-                  {!showAll && band.list.length > initialLimit && (
-                    <div className="px-4 py-2 text-center bg-muted/10">
-                      <Button variant="ghost" size="sm" className="h-6 text-xs" onClick={() => setShowAll(true)} data-testid="button-show-all-band">
-                        + {band.list.length - initialLimit} more in {band.label}
-                      </Button>
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        )}
-        {showAll && items.length > initialLimit && (
-          <div className="p-3 border-t border-border bg-muted/10 text-center">
-            <Button variant="ghost" size="sm" onClick={() => setShowAll(false)} className="h-7 text-xs" data-testid="button-show-less">
-              Show less
-            </Button>
-          </div>
-        )}
-      </CardContent>
-    </Card>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }
 
@@ -344,7 +459,7 @@ export function TodayInbox({ portal, initialLimit = 8, className }: TodayInboxPr
 function ScopeToggle({ scope, setScope }: { scope: "team" | "mine"; setScope: (s: "team" | "mine") => void }) {
   return (
     <div className="flex items-center rounded-md border border-border bg-muted/20 p-0.5" data-testid="toggle-scope">
-      {(["team", "mine"] as const).map(s => (
+      {(["mine", "team"] as const).map(s => (
         <button
           key={s}
           onClick={() => setScope(s)}
@@ -361,18 +476,70 @@ function ScopeToggle({ scope, setScope }: { scope: "team" | "mine"; setScope: (s
   );
 }
 
+function userLabel(u: DirectoryUser): string {
+  const name = [u.firstName, u.lastName].filter(Boolean).join(" ").trim();
+  return name || u.email || u.id;
+}
+
+function AssignPopover({
+  directory, disabled, onAssign, onOpen, triggerTestId,
+}: {
+  directory: DirectoryUser[];
+  disabled?: boolean;
+  onAssign: (userId: string) => void;
+  onOpen?: () => void;
+  triggerTestId: string;
+}) {
+  const [open, setOpen] = useState(false);
+  return (
+    <Popover open={open} onOpenChange={(o) => { setOpen(o); if (o) onOpen?.(); }}>
+      <PopoverTrigger asChild>
+        <Button size="sm" variant="outline" className="h-7 text-xs" disabled={disabled} data-testid={triggerTestId}>
+          <UserPlus className="h-3 w-3 mr-1" /> Assign
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent className="w-64 p-0" align="end">
+        <Command>
+          <CommandInput placeholder="Search teammates…" data-testid="input-assign-search" />
+          <CommandList>
+            <CommandEmpty>No teammates found.</CommandEmpty>
+            <CommandGroup>
+              {directory.slice(0, 100).map(u => (
+                <CommandItem
+                  key={u.id}
+                  value={`${userLabel(u)} ${u.email ?? ""}`}
+                  onSelect={() => { onAssign(u.id); setOpen(false); }}
+                  data-testid={`assign-option-${u.id}`}
+                >
+                  <div className="flex flex-col">
+                    <span className="text-sm">{userLabel(u)}</span>
+                    {u.email && <span className="text-xs text-muted-foreground">{u.email}</span>}
+                  </div>
+                </CommandItem>
+              ))}
+            </CommandGroup>
+          </CommandList>
+        </Command>
+      </PopoverContent>
+    </Popover>
+  );
+}
+
 function WorkItemRow({
-  item, selected, onSelect, onComplete, onSnooze, isPending,
+  item, directory, selected, onSelect, onComplete, onSnoozeWithReason, onAssign, isPending,
 }: {
   item: WorkItem;
+  directory: DirectoryUser[];
   selected: boolean;
   onSelect: () => void;
   onComplete: () => void;
-  onSnooze: (hours: number) => void;
+  onSnoozeWithReason: () => void;
+  onAssign: (userId: string) => void;
   isPending: boolean;
 }) {
   const meta = SOURCE_META[item.source] ?? SOURCE_META.deadline;
   const Icon = meta.icon;
+  const assignedUser = item.assignedTo ? directory.find(u => u.id === item.assignedTo) : undefined;
   return (
     <div
       className={cn(
@@ -397,6 +564,11 @@ function WorkItemRow({
           {item.badge && (
             <span className="text-[9px] font-bold uppercase tracking-wide px-1.5 py-px rounded bg-primary/10 text-primary border border-primary/20 shrink-0">
               {item.badge}
+            </span>
+          )}
+          {assignedUser && (
+            <span className="text-[9px] font-bold uppercase tracking-wide px-1.5 py-px rounded bg-blue-500/10 text-blue-700 dark:text-blue-300 border border-blue-500/20 shrink-0" data-testid={`assigned-${item.id}`}>
+              {userLabel(assignedUser)}
             </span>
           )}
         </div>
@@ -428,15 +600,32 @@ function WorkItemRow({
               <MoreHorizontal className="h-3.5 w-3.5" />
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-44">
+          <DropdownMenuContent align="end" className="w-48">
             <DropdownMenuItem onClick={onComplete} data-testid={`menu-complete-${item.id}`}>
               <CheckCircle2 className="h-3.5 w-3.5 mr-2" /> Mark complete
             </DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={() => onSnooze(4)}><BellOff className="h-3.5 w-3.5 mr-2" /> Snooze 4 hours</DropdownMenuItem>
-            <DropdownMenuItem onClick={() => onSnooze(24)}><BellOff className="h-3.5 w-3.5 mr-2" /> Snooze 1 day</DropdownMenuItem>
-            <DropdownMenuItem onClick={() => onSnooze(24 * 3)}><BellOff className="h-3.5 w-3.5 mr-2" /> Snooze 3 days</DropdownMenuItem>
-            <DropdownMenuItem onClick={() => onSnooze(24 * 7)}><BellOff className="h-3.5 w-3.5 mr-2" /> Snooze 1 week</DropdownMenuItem>
+            <DropdownMenuItem onClick={onSnoozeWithReason} data-testid={`menu-snooze-${item.id}`}>
+              <BellOff className="h-3.5 w-3.5 mr-2" /> Snooze with reason…
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <div className="px-2 py-1.5 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+              Assign to
+            </div>
+            <div className="max-h-44 overflow-auto">
+              {directory.slice(0, 20).map(u => (
+                <DropdownMenuItem
+                  key={u.id}
+                  onClick={() => onAssign(u.id)}
+                  data-testid={`menu-assign-${item.id}-${u.id}`}
+                >
+                  <UserPlus className="h-3.5 w-3.5 mr-2" /> {userLabel(u)}
+                </DropdownMenuItem>
+              ))}
+              {directory.length === 0 && (
+                <div className="px-2 py-1.5 text-xs text-muted-foreground">No teammates available.</div>
+              )}
+            </div>
           </DropdownMenuContent>
         </DropdownMenu>
       </div>

@@ -5,19 +5,53 @@ import {
   aggregateWorkItems,
   completeWorkItem,
   snoozeWorkItem,
-  parseCompositeId,
+  assignWorkItem,
+  listWorkItemsForExport,
   type WorkItemScope,
+  type ActionDispatchCtx,
 } from "../services/workItemAggregator";
 import { storage } from "../storage";
-import type { WorkItemPortal, WorkItemAction, WorkItemActionResult } from "@shared/work-items";
+import type {
+  WorkItemPortal,
+  WorkItemAction,
+  WorkItemActionResult,
+} from "@shared/work-items";
 import { logger } from "../logger";
 
 const VALID_PORTALS: WorkItemPortal[] = ["customer", "partner", "admin"];
 const VALID_ACTIONS: WorkItemAction[] = ["complete", "snooze", "assign"];
 
+interface AuthedUser {
+  id: string;
+  email?: string;
+  firstName?: string;
+  lastName?: string;
+  role?: string;
+  platformStaffRole?: string;
+}
+
+function getUser(req: Request): AuthedUser | undefined {
+  return (req as Request & { user?: AuthedUser }).user;
+}
+
 function isPlatformStaffReq(req: Request): boolean {
-  const u = (req as any).user;
+  const u = getUser(req);
   return u?.role === "halogate_admin" || !!u?.platformStaffRole;
+}
+
+function buildActionCtx(req: Request, orgProfileId: string, userId: string): ActionDispatchCtx {
+  const u = getUser(req);
+  const userName = u
+    ? [u.firstName, u.lastName].filter(Boolean).join(" ").trim() || u.email
+    : undefined;
+  return {
+    userId,
+    userName,
+    orgProfileId,
+    isPlatformStaff: isPlatformStaffReq(req),
+    ipAddress: req.ip,
+    userAgent: req.get("user-agent") ?? undefined,
+  };
 }
 
 function defaultSnoozeDate(payload: { snoozeUntil?: string }): Date {
@@ -25,8 +59,14 @@ function defaultSnoozeDate(payload: { snoozeUntil?: string }): Date {
     const d = new Date(payload.snoozeUntil);
     if (!isNaN(d.getTime())) return d;
   }
-  // Default snooze: 24 hours
-  return new Date(Date.now() + 24 * 60 * 60 * 1000);
+  return new Date(Date.now() + 24 * 60 * 60 * 1000); // 1 day default
+}
+
+function csvEscape(val: unknown): string {
+  if (val === null || val === undefined) return "";
+  const s = String(val);
+  if (/[",\n]/.test(s)) return `"${s.replace(/"/g, '""')}"`;
+  return s;
 }
 
 export function registerWorkItemsRoutes(app: Express): void {
@@ -38,26 +78,24 @@ export function registerWorkItemsRoutes(app: Express): void {
         ? portalParam
         : "customer") as WorkItemPortal;
 
-      const scopeParam = (req.query.scope as string) === "mine" ? "mine" : "team";
+      const scopeParam = (req.query.scope as string) === "team" ? "team" : "mine";
       const scope: WorkItemScope = scopeParam;
 
       const isPlatformStaff = isPlatformStaffReq(req);
-
       if (portal === "admin" && !isPlatformStaff) {
         return res.status(403).json({ error: "Platform staff access required" });
       }
 
       const orgProfileId = await getSecureOrgProfileId(req);
-      if (!orgProfileId) {
-        return res.status(401).json({ error: "No organization context" });
-      }
+      if (!orgProfileId) return res.status(401).json({ error: "No organization context" });
 
-      const userId = (req as any).user?.id as string | undefined;
+      const userId = getUser(req)?.id;
 
       let partnerId: string | undefined;
       if (portal === "partner" && userId) {
-        const partner = await (storage as any).getPartnerByUserId?.(userId).catch(() => undefined);
-        partnerId = (partner as any)?.id;
+        const s = storage as unknown as { getPartnerByUserId?: (id: string) => Promise<{ id?: string } | undefined> };
+        const partner = s.getPartnerByUserId ? await s.getPartnerByUserId(userId).catch(() => undefined) : undefined;
+        partnerId = partner?.id;
       }
 
       const result = await aggregateWorkItems({
@@ -70,6 +108,41 @@ export function registerWorkItemsRoutes(app: Express): void {
     }
   });
 
+  // ----- GET /api/work-items/export.csv -----
+  app.get("/api/work-items/export.csv", isAuthenticated, async (req: Request, res: Response) => {
+    try {
+      const portalParam = (req.query.portal as string) || "customer";
+      const portal = (VALID_PORTALS.includes(portalParam as WorkItemPortal)
+        ? portalParam
+        : "customer") as WorkItemPortal;
+      const scope: WorkItemScope = (req.query.scope as string) === "team" ? "team" : "mine";
+      const isPlatformStaff = isPlatformStaffReq(req);
+      if (portal === "admin" && !isPlatformStaff) {
+        return res.status(403).send("Forbidden");
+      }
+      const orgProfileId = await getSecureOrgProfileId(req);
+      if (!orgProfileId) return res.status(401).send("No organization context");
+      const userId = getUser(req)?.id;
+      const items = await listWorkItemsForExport({
+        orgProfileId, portal, userId, scope, isPlatformStaff,
+      });
+      const header = ["id", "source", "title", "priority", "urgencyBand", "dueAt", "assignedTo", "badge", "description"];
+      const lines = [header.join(",")];
+      for (const it of items) {
+        lines.push([
+          it.id, it.source, it.title, it.priority, it.urgencyBand,
+          it.dueAt ?? "", it.assignedTo ?? "", it.badge ?? "", it.description ?? "",
+        ].map(csvEscape).join(","));
+      }
+      res.setHeader("Content-Type", "text/csv");
+      res.setHeader("Content-Disposition", `attachment; filename="work-items-${portal}-${Date.now()}.csv"`);
+      res.send(lines.join("\n"));
+    } catch (e) {
+      logger.error(`[workItems] export failed: ${(e as Error).message}`);
+      res.status(500).send("Export failed");
+    }
+  });
+
   // ----- POST /api/work-items/:itemId/actions/:action -----
   app.post("/api/work-items/:itemId/actions/:action", isAuthenticated, async (req: Request, res: Response) => {
     try {
@@ -77,15 +150,13 @@ export function registerWorkItemsRoutes(app: Express): void {
       if (!VALID_ACTIONS.includes(action as WorkItemAction)) {
         return res.status(400).json({ error: "Invalid action" });
       }
-      const userId = (req as any).user?.id as string | undefined;
+      const userId = getUser(req)?.id;
       if (!userId) return res.status(401).json({ error: "No user context" });
-
       const orgProfileId = await getSecureOrgProfileId(req);
       if (!orgProfileId) return res.status(401).json({ error: "No organization context" });
 
-      const result = await dispatchAction(itemId, action as WorkItemAction, req.body || {}, {
-        userId, orgProfileId, isPlatformStaff: isPlatformStaffReq(req),
-      });
+      const ctx = buildActionCtx(req, orgProfileId, userId);
+      const result = await dispatchAction(itemId, action as WorkItemAction, req.body || {}, ctx);
       if (!result.ok) {
         return res.status(result.error === "forbidden" ? 403 : 400).json(result);
       }
@@ -99,8 +170,9 @@ export function registerWorkItemsRoutes(app: Express): void {
   // ----- POST /api/work-items/bulk -----
   app.post("/api/work-items/bulk", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const { itemIds, action, snoozeUntil, assignTo } = req.body as {
-        itemIds: string[]; action: WorkItemAction; snoozeUntil?: string; assignTo?: string;
+      const { itemIds, action, snoozeUntil, reason, assignTo } = req.body as {
+        itemIds: string[]; action: WorkItemAction;
+        snoozeUntil?: string; reason?: string; assignTo?: string;
       };
       if (!Array.isArray(itemIds) || itemIds.length === 0) {
         return res.status(400).json({ error: "itemIds required" });
@@ -108,17 +180,15 @@ export function registerWorkItemsRoutes(app: Express): void {
       if (!VALID_ACTIONS.includes(action)) {
         return res.status(400).json({ error: "Invalid action" });
       }
-      const userId = (req as any).user?.id as string | undefined;
+      const userId = getUser(req)?.id;
       if (!userId) return res.status(401).json({ error: "No user context" });
       const orgProfileId = await getSecureOrgProfileId(req);
       if (!orgProfileId) return res.status(401).json({ error: "No organization context" });
 
-      const isPlatformStaff = isPlatformStaffReq(req);
+      const ctx = buildActionCtx(req, orgProfileId, userId);
       const results: WorkItemActionResult[] = [];
       for (const id of itemIds) {
-        const r = await dispatchAction(id, action, { snoozeUntil, assignTo }, {
-          userId, orgProfileId, isPlatformStaff,
-        });
+        const r = await dispatchAction(id, action, { snoozeUntil, reason, assignTo }, ctx);
         results.push({ itemId: id, ok: r.ok, error: r.error });
       }
       const successCount = results.filter(r => r.ok).length;
@@ -134,26 +204,17 @@ export function registerWorkItemsRoutes(app: Express): void {
 async function dispatchAction(
   itemId: string,
   action: WorkItemAction,
-  payload: { snoozeUntil?: string; assignTo?: string },
-  ctx: { userId: string; orgProfileId: string; isPlatformStaff: boolean },
+  payload: { snoozeUntil?: string; reason?: string; assignTo?: string },
+  ctx: ActionDispatchCtx,
 ): Promise<{ ok: boolean; error?: string }> {
-  const parsed = parseCompositeId(itemId);
-  if (!parsed) return { ok: false, error: "invalid_item_id" };
-
   switch (action) {
     case "complete":
-      return completeWorkItem(parsed.source, parsed.sourceId, ctx);
+      return completeWorkItem(itemId, ctx);
     case "snooze":
-      return snoozeWorkItem(itemId, ctx.userId, defaultSnoozeDate(payload));
+      return snoozeWorkItem(itemId, defaultSnoozeDate(payload), payload.reason, ctx);
     case "assign":
-      // Assign currently supported only for DSARs (the only source with assignedTo)
-      if (parsed.source === "dsar" && payload.assignTo) {
-        const updated = await storage.updateDsarRequest(parsed.sourceId, ctx.orgProfileId, {
-          assignedTo: payload.assignTo,
-        } as any);
-        return updated ? { ok: true } : { ok: false, error: "not_found" };
-      }
-      return { ok: false, error: "assign_not_supported_for_source" };
+      if (!payload.assignTo) return { ok: false, error: "assignTo_required" };
+      return assignWorkItem(itemId, payload.assignTo, ctx);
     default:
       return { ok: false, error: "unsupported_action" };
   }

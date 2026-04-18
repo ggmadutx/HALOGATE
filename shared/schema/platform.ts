@@ -41,6 +41,7 @@ export const workItemSnoozes = pgTable("work_item_snoozes", {
   userId: varchar("user_id").notNull(),
   itemId: varchar("item_id").notNull(),
   snoozedUntil: timestamp("snoozed_until").notNull(),
+  reason: text("reason"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 }, (table) => ({
   userItemIdx: index("work_item_snoozes_user_item_idx").on(table.userId, table.itemId),
@@ -50,6 +51,44 @@ export const workItemSnoozes = pgTable("work_item_snoozes", {
 export const insertWorkItemSnoozeSchema = createInsertSchema(workItemSnoozes).omit({ id: true, createdAt: true });
 export type InsertWorkItemSnooze = z.infer<typeof insertWorkItemSnoozeSchema>;
 export type WorkItemSnooze = typeof workItemSnoozes.$inferSelect;
+
+/**
+ * Work Items projection table — the unified WorkItem primitive that downstream
+ * features (assignment, audit, analytics) build on. Populated by the aggregator
+ * sync function on each fetch (and may be backfilled by scheduled jobs).
+ *
+ * `id` is the composite work-item id (e.g. "incident-<uuid>"). It is stable
+ * across syncs because the source id never changes for an underlying record.
+ */
+export const workItems = pgTable("work_items", {
+  id: varchar("id").primaryKey(),
+  orgProfileId: varchar("org_profile_id").notNull(),
+  source: varchar("source").notNull(),
+  sourceId: varchar("source_id").notNull(),
+  portal: varchar("portal").notNull(),
+  title: text("title").notNull(),
+  description: text("description"),
+  priority: varchar("priority").notNull(),
+  urgencyBand: varchar("urgency_band").notNull(),
+  href: text("href").notNull(),
+  badge: varchar("badge"),
+  dueAt: timestamp("due_at"),
+  assignedTo: varchar("assigned_to"),
+  status: varchar("status").notNull().default("open"),
+  completedAt: timestamp("completed_at"),
+  completedBy: varchar("completed_by"),
+  syncedAt: timestamp("synced_at").notNull().defaultNow(),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+}, (table) => ({
+  orgPortalStatusIdx: index("work_items_org_portal_status_idx").on(table.orgProfileId, table.portal, table.status),
+  assignedIdx: index("work_items_assigned_idx").on(table.orgProfileId, table.assignedTo),
+  syncedIdx: index("work_items_synced_idx").on(table.orgProfileId, table.syncedAt),
+}));
+
+export const insertWorkItemSchema = createInsertSchema(workItems).omit({ syncedAt: true, createdAt: true, updatedAt: true });
+export type InsertWorkItem = z.infer<typeof insertWorkItemSchema>;
+export type WorkItemRow = typeof workItems.$inferSelect;
 
 export const dismissedRecommendations = pgTable("dismissed_recommendations", {
   id: serial("id").primaryKey(),

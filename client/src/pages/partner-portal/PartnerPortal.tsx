@@ -1859,6 +1859,20 @@ export default function PartnerPortal() {
           </div>
         </AiSynthesisPanel>
 
+        <Tabs defaultValue="today" className="w-full mb-6" data-testid="tabs-partner-today-metrics">
+          <TabsList className="grid w-full max-w-sm grid-cols-2">
+            <TabsTrigger value="today" data-testid="tab-today">
+              <Inbox className="h-4 w-4 mr-2" /> Today
+            </TabsTrigger>
+            <TabsTrigger value="metrics" data-testid="tab-metrics">
+              <BarChart3 className="h-4 w-4 mr-2" /> Metrics
+            </TabsTrigger>
+          </TabsList>
+          <TabsContent value="today" className="mt-4 space-y-6" data-testid="tabcontent-today">
+            <TodayInbox portal="partner" />
+          </TabsContent>
+          <TabsContent value="metrics" className="mt-4" data-testid="tabcontent-metrics">
+
         <Tabs defaultValue="dashboard" className="space-y-8 glass-atlas rounded-2xl p-1 shadow-2xl border-border">
           <TabsList className="bg-transparent border-b border-border rounded-none h-auto p-0 w-full justify-start gap-8 px-6 pt-2 pb-0" data-testid="tabs-partner-portal">
             <TabsTrigger 
@@ -1892,7 +1906,7 @@ export default function PartnerPortal() {
               </TabsTrigger>
             )}
           </TabsList>
- <TabsContent value="dashboard" className="space-y-6"> <TodayInbox portal="partner" /> <PartnerOnboardingPrompt /> <PartnerArchetypeBanner /> <PartnerQuickActions /> <PartnerJourneyProgressWidget /> {(() => {
+ <TabsContent value="dashboard" className="space-y-6"> <PartnerOnboardingPrompt /> <PartnerArchetypeBanner /> <PartnerQuickActions /> <PartnerJourneyProgressWidget /> {(() => {
  const performanceData = calculatePerformanceScore(partner, stats, commissions);
  return (
  <PartnerPerformanceArc
@@ -2019,6 +2033,8 @@ export default function PartnerPortal() {
  </CardContent> </Card> </TabsContent> <TabsContent value="adoption" className="space-y-6"> <WorkflowAdoptionReport /> </TabsContent> <TabsContent value="coach"> <PartnerCoachMode /> </TabsContent> {partner?.tier === "platinum" && (
  <TabsContent value="branding"> <PartnerBrandingSettings /> </TabsContent> )}
           </Tabs>
+          </TabsContent>
+        </Tabs>
         </div>
     );
 }
