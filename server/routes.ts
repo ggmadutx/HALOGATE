@@ -99,6 +99,7 @@ import complianceEnforcementRouter from "./routes/complianceEnforcementRoutes";
 import { registerAdminQuickActionsRoutes } from "./routes/adminQuickActionsRoutes";
 import { registerWorkItemsRoutes } from "./routes/workItemsRoutes";
 import { registerGriotActionRoutes } from "./routes/griotActionsRoutes";
+import { registerCommandPaletteRoutes } from "./routes/commandPaletteRoutes";
 import { registerPublicApiRoutes } from "./routes/publicApi";
 import { registerCaspEsmaRoutes } from "./routes/caspEsmaRoutes";
 import { registerMandatoryRulesRoutes } from "./routes/mandatoryRulesRoutes";
@@ -1676,6 +1677,7 @@ export async function registerRoutes(
   registerAdminQuickActionsRoutes(app);
   registerWorkItemsRoutes(app);
   registerGriotActionRoutes(app);
+  registerCommandPaletteRoutes(app);
   
   logger.info("[Routes] Registering Public API routes (async)");
   await registerPublicApiRoutes(app);

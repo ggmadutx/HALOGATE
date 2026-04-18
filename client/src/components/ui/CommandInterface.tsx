@@ -1,5 +1,6 @@
 import { useEffect, useState, useCallback, useRef, useMemo } from "react";
 import { useLocation } from "wouter";
+import { useQuery } from "@tanstack/react-query";
 import {
   CommandDialog,
   CommandEmpty,
@@ -10,126 +11,98 @@ import {
 } from "@/components/ui/command";
 import { Badge } from "@/components/ui/badge";
 import {
-  Clock, ArrowRight, Search, Keyboard, Globe, TrendingUp, Star,
-  Plus, Play, FileText, GraduationCap, Building2, Zap, UserPlus,
-  Mail, Shield, BarChart3, Upload, RefreshCw, ClipboardList,
-  Handshake, DollarSign, HeartPulse, Key, AlertTriangle,
+  Clock,
+  ArrowRight,
+  Search,
+  Keyboard,
+  Globe,
+  TrendingUp,
+  Star,
+  Plus,
+  Play,
+  FileText,
+  GraduationCap,
+  Building2,
+  Zap,
+  UserPlus,
+  Mail,
+  Shield,
+  BarChart3,
+  Upload,
+  RefreshCw,
+  ClipboardList,
+  Handshake,
+  DollarSign,
+  HeartPulse,
+  Key,
+  AlertTriangle,
+  Bell,
+  FileSearch,
+  ShieldAlert,
+  Users,
+  Database,
+  Loader2,
 } from "lucide-react";
 import {
-  searchPages, detectCurrentPortal, getPagesByPortal,
-  getPageByPath, type PageEntry, type PortalType,
+  searchPages,
+  detectCurrentPortal,
+  getPagesByPortal,
+  getPageByPath,
+  type PageEntry,
+  type PortalType,
 } from "@/lib/pageIndex";
+import {
+  COMMAND_ACTIONS,
+  searchCommandActions,
+  isActionVisible,
+  type CommandActionDef,
+  type CommandRecord,
+  type CommandRoleScope,
+} from "@shared/command-actions";
+import { useAuth, isPlatformStaff, isCustomerUser, isReseller } from "@/hooks/use-auth";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+// queryClient is the shared singleton; no useQueryClient hook needed here.
 
-interface QuickAction {
-  title: string;
-  url: string;
-  icon: typeof Plus;
-  keywords: string[];
-  portal: PortalType | "all";
+const ICONS: Record<string, typeof Plus> = {
+  Plus,
+  Play,
+  FileText,
+  GraduationCap,
+  Building2,
+  Zap,
+  UserPlus,
+  Mail,
+  Shield,
+  BarChart3,
+  Upload,
+  RefreshCw,
+  ClipboardList,
+  Handshake,
+  DollarSign,
+  HeartPulse,
+  Key,
+  AlertTriangle,
+  Bell,
+  Search,
+  Database,
+};
+
+function actionIcon(name: string): typeof Plus {
+  return ICONS[name] ?? Zap;
 }
 
-const quickActions: QuickAction[] = [
-  { title: "Create New Policy", url: "/policies", icon: Plus, keywords: ["create", "new", "policy", "add"], portal: "customer" },
-  { title: "New DSAR Request", url: "/dsar", icon: Plus, keywords: ["new", "dsar", "request", "create", "subject access"], portal: "customer" },
-  { title: "Run Compliance Scan", url: "/maturity-assessment", icon: Play, keywords: ["run", "scan", "compliance", "assessment", "maturity"], portal: "customer" },
-  { title: "Generate Report", url: "/reports", icon: FileText, keywords: ["generate", "report", "export", "pdf"], portal: "customer" },
-  { title: "Start Training", url: "/training", icon: GraduationCap, keywords: ["start", "training", "learn", "course"], portal: "customer" },
-  { title: "Add Vendor", url: "/vendor-management", icon: Building2, keywords: ["add", "vendor", "supplier", "third party"], portal: "customer" },
-  { title: "Submit Evidence", url: "/evidence-hub", icon: Upload, keywords: ["submit", "evidence", "upload", "proof"], portal: "customer" },
-  { title: "Report Incident", url: "/incident-hub", icon: AlertTriangle, keywords: ["report", "incident", "breach", "security"], portal: "customer" },
-  { title: "Run PIA", url: "/pia", icon: Shield, keywords: ["run", "pia", "impact", "assessment", "privacy"], portal: "customer" },
-  { title: "Onboard Client", url: "/griot-admin/onboarding", icon: UserPlus, keywords: ["onboard", "client", "new", "customer", "setup"], portal: "admin" },
-  { title: "View Morning Pulse", url: "/griot-admin/pulse", icon: HeartPulse, keywords: ["pulse", "morning", "health", "status"], portal: "admin" },
-  { title: "Manage KMS Keys", url: "/griot-admin/kms", icon: Key, keywords: ["kms", "keys", "encryption", "rotate"], portal: "admin" },
-  { title: "Client Communications", url: "/griot-admin/communications", icon: Mail, keywords: ["communications", "email", "messages", "broadcast"], portal: "admin" },
-  { title: "Review Escalations", url: "/griot-admin/escalations", icon: AlertTriangle, keywords: ["escalations", "support", "tickets", "urgent"], portal: "admin" },
-  { title: "View Commissions", url: "/griot-admin/commissions", icon: DollarSign, keywords: ["commissions", "payments", "revenue"], portal: "admin" },
-  { title: "Partner Analytics", url: "/griot-admin/partner-analytics", icon: BarChart3, keywords: ["partner", "analytics", "metrics", "performance"], portal: "admin" },
-  { title: "Register Deal", url: "/partners/deals", icon: Handshake, keywords: ["register", "deal", "opportunity", "pipeline"], portal: "partner" },
-  { title: "Onboard Partner Client", url: "/partners/onboarding", icon: UserPlus, keywords: ["onboard", "client", "new", "setup"], portal: "partner" },
-  { title: "View Client Health", url: "/partners/client-health", icon: HeartPulse, keywords: ["client", "health", "status", "monitoring"], portal: "partner" },
-  { title: "Request MDF", url: "/partners/mdf", icon: DollarSign, keywords: ["mdf", "marketing", "funds", "claim"], portal: "partner" },
-  { title: "Submit Escalation", url: "/partners/escalations", icon: AlertTriangle, keywords: ["escalation", "support", "help", "urgent"], portal: "partner" },
-  { title: "View Commissions", url: "/partners/commissions", icon: DollarSign, keywords: ["commissions", "earnings", "payout"], portal: "partner" },
-];
-
-interface ContextualAction {
-  title: string;
-  url: string;
-  icon: typeof Plus;
-}
-
-const contextualActionsMap: Record<string, ContextualAction[]> = {
-  "/policies": [
-    { title: "Create New Policy", url: "/policies", icon: Plus },
-    { title: "Import Template", url: "/policies", icon: Upload },
-    { title: "Run Policy Review", url: "/policies", icon: RefreshCw },
-  ],
-  "/dsar": [
-    { title: "New DSAR Request", url: "/dsar", icon: Plus },
-    { title: "View DSAR Queue", url: "/dsar", icon: ClipboardList },
-  ],
-  "/data-inventory": [
-    { title: "Add Data Asset", url: "/data-inventory", icon: Plus },
-    { title: "Run Data Discovery", url: "/data-discovery", icon: Play },
-  ],
-  "/evidence-hub": [
-    { title: "Upload Evidence", url: "/evidence-hub", icon: Upload },
-    { title: "Generate Evidence Report", url: "/reports", icon: FileText },
-  ],
-  "/evidence-library": [
-    { title: "Upload Evidence", url: "/evidence-library", icon: Upload },
-    { title: "Review Pending Evidence", url: "/evidence-library", icon: ClipboardList },
-  ],
-  "/incident-hub": [
-    { title: "Report New Incident", url: "/incident-hub", icon: Plus },
-    { title: "View Breach Log", url: "/breach-management", icon: AlertTriangle },
-  ],
-  "/vendor-management": [
-    { title: "Add New Vendor", url: "/vendor-management", icon: Plus },
-    { title: "Run Vendor Assessment", url: "/vendor-management", icon: Play },
-  ],
-  "/training": [
-    { title: "Start New Course", url: "/training", icon: GraduationCap },
-    { title: "View Progress", url: "/training", icon: BarChart3 },
-  ],
-  "/reports": [
-    { title: "Generate New Report", url: "/reports", icon: Plus },
-    { title: "Export Dashboard", url: "/reports", icon: FileText },
-  ],
-  "/consent-hub": [
-    { title: "Configure Consent Flow", url: "/consent-hub", icon: Plus },
-    { title: "Review Consent Records", url: "/consent-hub", icon: ClipboardList },
-  ],
-  "/griot-admin": [
-    { title: "Onboard New Client", url: "/griot-admin/onboarding", icon: UserPlus },
-    { title: "Check Morning Pulse", url: "/griot-admin/pulse", icon: HeartPulse },
-    { title: "Review System Health", url: "/griot-admin/tenant-health", icon: Shield },
-  ],
-  "/griot-admin/onboarding": [
-    { title: "Start Client Onboarding", url: "/griot-admin/onboarding", icon: UserPlus },
-    { title: "View Organizations", url: "/griot-admin/organizations", icon: Building2 },
-  ],
-  "/griot-admin/partners": [
-    { title: "View Partner Applications", url: "/griot-admin/partner-applications", icon: ClipboardList },
-    { title: "Partner Analytics", url: "/griot-admin/partner-analytics", icon: BarChart3 },
-  ],
-  "/partners/portal": [
-    { title: "Register New Deal", url: "/partners/deals", icon: Handshake },
-    { title: "Onboard Client", url: "/partners/onboarding", icon: UserPlus },
-    { title: "Check Client Health", url: "/partners/client-health", icon: HeartPulse },
-  ],
-  "/partners/clients": [
-    { title: "Onboard New Client", url: "/partners/onboarding", icon: UserPlus },
-    { title: "View Client Health", url: "/partners/client-health", icon: HeartPulse },
-  ],
-  "/partners/deals": [
-    { title: "Register New Deal", url: "/partners/deals", icon: Plus },
-    { title: "View Commission Status", url: "/partners/commissions", icon: DollarSign },
-  ],
+const RECORD_TYPE_ICONS: Record<CommandRecord["type"], typeof Plus> = {
+  policy: FileText,
+  dsar: FileSearch,
+  vendor: Building2,
+  incident: ShieldAlert,
+  control: Shield,
 };
 
 const RECENT_PAGES_KEY = "halogate_recent_pages";
+const RECENT_ACTIONS_KEY = "halogate_recent_actions";
+const RECENT_RECORDS_KEY = "halogate_recent_records";
 const FRECENCY_KEY = "halogate_frecency";
 const MAX_RECENT = 12;
 
@@ -140,37 +113,66 @@ interface RecentPage {
   portal: PortalType;
 }
 
+interface RecentAction {
+  id: string;
+  timestamp: number;
+  portal: PortalType;
+}
+
+interface RecentRecord {
+  id: string;
+  type: CommandRecord["type"];
+  title: string;
+  url: string;
+  timestamp: number;
+}
+
 interface FrecencyEntry {
   path: string;
   count: number;
   lastVisit: number;
 }
 
-function getRecentPages(): RecentPage[] {
+function readJson<T>(key: string, fallback: T): T {
   try {
-    return JSON.parse(localStorage.getItem(RECENT_PAGES_KEY) || "[]");
+    const raw = localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T) : fallback;
   } catch {
-    return [];
+    return fallback;
   }
+}
+
+function writeJson(key: string, value: unknown) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    /* noop */
+  }
+}
+
+function getRecentPages(): RecentPage[] {
+  return readJson<RecentPage[]>(RECENT_PAGES_KEY, []);
+}
+
+function getRecentActions(): RecentAction[] {
+  return readJson<RecentAction[]>(RECENT_ACTIONS_KEY, []);
+}
+
+function getRecentRecords(): RecentRecord[] {
+  return readJson<RecentRecord[]>(RECENT_RECORDS_KEY, []);
 }
 
 function getFrecencyData(): Record<string, FrecencyEntry> {
-  try {
-    return JSON.parse(localStorage.getItem(FRECENCY_KEY) || "{}");
-  } catch {
-    return {};
-  }
+  return readJson<Record<string, FrecencyEntry>>(FRECENCY_KEY, {});
 }
 
 function updateFrecency(path: string) {
-  try {
-    const data = getFrecencyData();
-    const existing = data[path] || { path, count: 0, lastVisit: 0 };
-    existing.count++;
-    existing.lastVisit = Date.now();
-    data[path] = existing;
-    localStorage.setItem(FRECENCY_KEY, JSON.stringify(data));
-  } catch {}
+  const data = getFrecencyData();
+  const existing = data[path] || { path, count: 0, lastVisit: 0 };
+  existing.count++;
+  existing.lastVisit = Date.now();
+  data[path] = existing;
+  writeJson(FRECENCY_KEY, data);
 }
 
 function getFrecencyScore(entry: FrecencyEntry): number {
@@ -180,30 +182,57 @@ function getFrecencyScore(entry: FrecencyEntry): number {
   return recencyBoost * 0.6 + frequencyScore * 0.4;
 }
 
-function getSuggestedPages(portal: PortalType, limit: number = 6): PageEntry[] {
-  const data = getFrecencyData();
-  const pages = getPagesByPortal(portal);
-
-  const scored = pages
-    .map((page) => {
-      const entry = data[page.path];
-      return { page, score: entry ? getFrecencyScore(entry) : 0 };
-    })
-    .filter((s) => s.score > 0)
-    .sort((a, b) => b.score - a.score)
-    .slice(0, limit);
-
-  if (scored.length >= 3) return scored.map((s) => s.page);
-  return pages.slice(0, limit);
+function saveRecentPage(path: string, title: string, portal: PortalType) {
+  const existing = getRecentPages().filter((p) => p.path !== path);
+  writeJson(
+    RECENT_PAGES_KEY,
+    [{ path, title, timestamp: Date.now(), portal }, ...existing].slice(0, MAX_RECENT),
+  );
+  updateFrecency(path);
 }
 
-function saveRecentPage(path: string, title: string, portal: PortalType) {
-  try {
-    const existing = getRecentPages().filter((p) => p.path !== path);
-    const updated = [{ path, title, timestamp: Date.now(), portal }, ...existing].slice(0, MAX_RECENT);
-    localStorage.setItem(RECENT_PAGES_KEY, JSON.stringify(updated));
-    updateFrecency(path);
-  } catch {}
+function saveRecentAction(id: string, portal: PortalType) {
+  const existing = getRecentActions().filter((a) => a.id !== id);
+  writeJson(
+    RECENT_ACTIONS_KEY,
+    [{ id, timestamp: Date.now(), portal }, ...existing].slice(0, MAX_RECENT),
+  );
+}
+
+function saveRecentRecord(record: CommandRecord) {
+  const existing = getRecentRecords().filter(
+    (r) => !(r.id === record.id && r.type === record.type),
+  );
+  writeJson(
+    RECENT_RECORDS_KEY,
+    [
+      {
+        id: record.id,
+        type: record.type,
+        title: record.title,
+        url: record.url,
+        timestamp: Date.now(),
+      },
+      ...existing,
+    ].slice(0, MAX_RECENT),
+  );
+}
+
+function deriveRoleScope(user: ReturnType<typeof useAuth>["user"]): CommandRoleScope | null {
+  if (isPlatformStaff(user)) return "platform-staff";
+  if (isReseller(user)) return "reseller";
+  if (isCustomerUser(user)) return "customer";
+  return null;
+}
+
+function postAudit(payload: Record<string, unknown>) {
+  // Fire-and-forget; failures must never block UX.
+  fetch("/api/audit/command-action", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    credentials: "include",
+    body: JSON.stringify(payload),
+  }).catch(() => undefined);
 }
 
 export const OPEN_COMMAND_EVENT = "open-command-palette";
@@ -215,11 +244,16 @@ export function openCommandPalette() {
 export function CommandInterface() {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const [debouncedQuery, setDebouncedQuery] = useState("");
   const [location, setLocation] = useLocation();
-  const [searchScope, setSearchScope] = useState<PortalType | "all">("auto");
+  const [searchScope, setSearchScope] = useState<PortalType | "all" | "auto">("auto");
+  const [executingId, setExecutingId] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const { user } = useAuth();
+  const { toast } = useToast();
 
   const currentPortal = detectCurrentPortal(location);
+  const role = useMemo(() => deriveRoleScope(user), [user]);
 
   const effectiveScope: PortalType | undefined = useMemo(() => {
     if (searchScope === "all") return undefined;
@@ -227,13 +261,13 @@ export function CommandInterface() {
     return searchScope;
   }, [searchScope, currentPortal]);
 
+  // Track recents on navigation.
   useEffect(() => {
     const page = getPageByPath(location);
-    if (page) {
-      saveRecentPage(page.path, page.title, page.portal);
-    }
+    if (page) saveRecentPage(page.path, page.title, page.portal);
   }, [location]);
 
+  // ⌘K open / close.
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
       if (e.key === "k" && (e.metaKey || e.ctrlKey)) {
@@ -242,7 +276,6 @@ export function CommandInterface() {
       }
     };
     const onOpenEvent = () => setOpen(true);
-
     document.addEventListener("keydown", down);
     window.addEventListener(OPEN_COMMAND_EVENT, onOpenEvent);
     return () => {
@@ -251,21 +284,91 @@ export function CommandInterface() {
     };
   }, []);
 
-  const handleOpenChange = useCallback((newOpen: boolean) => {
-    setOpen(newOpen);
-    if (!newOpen) {
+  // Debounce query for record search.
+  useEffect(() => {
+    const t = setTimeout(() => setDebouncedQuery(query.trim()), 220);
+    return () => clearTimeout(t);
+  }, [query]);
+
+  const handleOpenChange = useCallback((next: boolean) => {
+    setOpen(next);
+    if (!next) {
       setQuery("");
       setSearchScope("auto");
     }
   }, []);
 
+  const closePalette = useCallback(() => handleOpenChange(false), [handleOpenChange]);
+
   const navigateTo = useCallback(
     (path: string) => {
       setLocation(path);
-      handleOpenChange(false);
+      closePalette();
     },
-    [setLocation, handleOpenChange]
+    [setLocation, closePalette],
   );
+
+  // -------- Records (server search) --------
+  // Records are tenant-scoped customer data. Only fetch when:
+  // (a) the resolved scope is "customer", AND
+  // (b) the authenticated user has a customer role.
+  // The server enforces the same rule defensively.
+  const recordsEnabled =
+    open &&
+    debouncedQuery.length >= 2 &&
+    effectiveScope === "customer" &&
+    role === "customer";
+
+  const { data: recordsData, isLoading: recordsLoading } = useQuery<{ results: CommandRecord[] }>({
+    queryKey: ["/api/search/records", { q: debouncedQuery, portal: "customer" }],
+    queryFn: async () => {
+      const params = new URLSearchParams({
+        q: debouncedQuery,
+        limit: "12",
+        portal: "customer",
+      });
+      const res = await fetch(`/api/search/records?${params.toString()}`, {
+        credentials: "include",
+      });
+      if (!res.ok) throw new Error(`Record search failed (${res.status})`);
+      return res.json();
+    },
+    enabled: recordsEnabled,
+    staleTime: 15_000,
+  });
+
+  const records = recordsData?.results ?? [];
+
+  // -------- Actions (registry) --------
+  const visibleActions = useMemo(
+    () =>
+      COMMAND_ACTIONS.filter((a) =>
+        isActionVisible(a, effectiveScope ?? currentPortal, role),
+      ),
+    [effectiveScope, currentPortal, role],
+  );
+
+  const matchingActions = useMemo(
+    () => searchCommandActions(query, effectiveScope ?? currentPortal, role, 10),
+    [query, effectiveScope, currentPortal, role],
+  );
+
+  // -------- Recents --------
+  const recentActions = useMemo(() => {
+    if (!open) return [];
+    const all = getRecentActions();
+    const portalFilter = effectiveScope ?? currentPortal;
+    return all
+      .filter((r) => r.portal === portalFilter)
+      .slice(0, 5)
+      .map((r) => COMMAND_ACTIONS.find((a) => a.id === r.id))
+      .filter((a): a is CommandActionDef => !!a && isActionVisible(a, portalFilter, role));
+  }, [open, effectiveScope, currentPortal, role]);
+
+  const recentRecords = useMemo(() => {
+    if (!open) return [];
+    return getRecentRecords().slice(0, 5);
+  }, [open]);
 
   const recentPages = useMemo(() => {
     const all = getRecentPages();
@@ -273,13 +376,10 @@ export function CommandInterface() {
     return all;
   }, [open, effectiveScope]);
 
-  const suggestedPages = useMemo(() => {
-    return getSuggestedPages(currentPortal, 6);
-  }, [open, currentPortal]);
-
+  // -------- Navigation search --------
   const searchResults = useMemo(() => {
     if (!query.trim()) return [];
-    const results = searchPages(query, effectiveScope, 15);
+    const results = searchPages(query, effectiveScope, 12);
     const frecency = getFrecencyData();
     return results.sort((a, b) => {
       const aScore = frecency[a.path] ? getFrecencyScore(frecency[a.path]) : 0;
@@ -291,58 +391,126 @@ export function CommandInterface() {
     });
   }, [query, effectiveScope]);
 
-  const groupedResults = useMemo(() => {
-    const groups: Record<string, PageEntry[]> = {};
-    for (const page of searchResults) {
-      const key = page.section;
-      if (!groups[key]) groups[key] = [];
-      groups[key].push(page);
-    }
-    return groups;
-  }, [searchResults]);
+  // -------- Action execution --------
+  const runAction = useCallback(
+    async (action: CommandActionDef) => {
+      const portal = effectiveScope ?? currentPortal;
+      saveRecentAction(action.id, portal);
 
-  const portalQuickActions = useMemo(() => {
-    return quickActions.filter((a) => a.portal === currentPortal || a.portal === "all");
-  }, [currentPortal]);
+      const auditBase = {
+        actionId: action.id,
+        actionLabel: action.label,
+        kind: action.kind,
+        navigateTo: action.navigateTo,
+        invokePath: action.invoke?.path,
+        portal,
+      };
 
-  const matchingActions = useMemo(() => {
-    if (!query.trim()) return [];
-    const q = query.toLowerCase();
-    return portalQuickActions.filter((a) =>
-      a.title.toLowerCase().includes(q) ||
-      a.keywords.some((k) => k.includes(q))
-    ).slice(0, 5);
-  }, [query, portalQuickActions]);
+      // Pure navigate.
+      if (action.navigateTo && !action.invoke) {
+        postAudit({ ...auditBase, status: "succeeded" });
+        navigateTo(action.navigateTo);
+        return;
+      }
 
-  const contextualActions = useMemo(() => {
-    const exact = contextualActionsMap[location];
-    if (exact) return exact;
-    const matchingKey = Object.keys(contextualActionsMap).find((key) => location.startsWith(key) && key !== "/");
-    return matchingKey ? contextualActionsMap[matchingKey] : [];
-  }, [location]);
+      // Inline API invocation.
+      if (action.invoke) {
+        setExecutingId(action.id);
+        postAudit({ ...auditBase, status: "initiated" });
+        try {
+          await apiRequest(action.invoke.method, action.invoke.path, action.invoke.body);
+          // Targeted invalidation per registry — never invalidate everything.
+          if (action.invalidateKeys?.length) {
+            for (const key of action.invalidateKeys) {
+              queryClient.invalidateQueries({ queryKey: [key] });
+            }
+          }
+          postAudit({ ...auditBase, status: "succeeded" });
+          toast({
+            title: action.successMessage ?? `${action.label} done`,
+            duration: 2500,
+          });
+          if (action.navigateTo) navigateTo(action.navigateTo);
+          else closePalette();
+        } catch (err) {
+          const msg = err instanceof Error ? err.message : String(err);
+          postAudit({ ...auditBase, status: "failed", error: msg });
+          toast({
+            title: `${action.label} failed`,
+            description: msg,
+            variant: "destructive",
+          });
+        } finally {
+          setExecutingId(null);
+        }
+        return;
+      }
 
-  const portalLabel = currentPortal === "admin" ? "Admin Portal" : currentPortal === "partner" ? "Partner Portal" : "Mission Control";
-
-  const scopeLabel = searchScope === "all" ? "All Portals" : searchScope === "auto" ? portalLabel : (
-    searchScope === "admin" ? "Admin Portal" : searchScope === "partner" ? "Partner Portal" : "Mission Control"
+      // Event-only action.
+      if (action.emitEvent) {
+        window.dispatchEvent(new CustomEvent(action.emitEvent.name, { detail: action.emitEvent.detail }));
+        postAudit({ ...auditBase, status: "succeeded" });
+        closePalette();
+      }
+    },
+    [effectiveScope, currentPortal, navigateTo, toast, closePalette],
   );
 
-  const hasFrecencyData = Object.keys(getFrecencyData()).length > 0;
+  const openRecord = useCallback(
+    (record: CommandRecord) => {
+      saveRecentRecord(record);
+      postAudit({
+        actionId: `record.open.${record.type}`,
+        actionLabel: record.title,
+        kind: "navigate",
+        navigateTo: record.url,
+        recordType: record.type,
+        recordId: record.id,
+        portal: effectiveScope ?? currentPortal,
+        status: "succeeded",
+      });
+      navigateTo(record.url);
+    },
+    [effectiveScope, currentPortal, navigateTo],
+  );
+
+  const portalLabel =
+    currentPortal === "admin"
+      ? "Admin Portal"
+      : currentPortal === "partner"
+        ? "Partner Portal"
+        : "Mission Control";
+
+  const scopeLabel =
+    searchScope === "all"
+      ? "All Portals"
+      : searchScope === "auto"
+        ? portalLabel
+        : searchScope === "admin"
+          ? "Admin Portal"
+          : searchScope === "partner"
+            ? "Partner Portal"
+            : "Mission Control";
+
+  const hasQuery = query.trim().length > 0;
 
   return (
     <CommandDialog open={open} onOpenChange={handleOpenChange}>
-      <div className="flex items-center border-b px-3 gap-2" data-testid="command-interface-header">
+      <div
+        className="flex items-center border-b px-3 gap-2"
+        data-testid="command-interface-header"
+      >
         <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
         <input
           ref={inputRef}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder={`Search ${scopeLabel.toLowerCase()}... (${effectiveScope ? getPagesByPortal(effectiveScope).length : "120+"} pages)`}
+          placeholder={`Search actions, records, pages in ${scopeLabel.toLowerCase()}...`}
           className="flex h-12 w-full rounded-md bg-transparent py-3 text-sm outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
           data-testid="input-command-search"
         />
         <button
-          onClick={() => setSearchScope((s) => s === "auto" ? "all" : "auto")}
+          onClick={() => setSearchScope((s) => (s === "auto" ? "all" : "auto"))}
           className="shrink-0 flex items-center gap-1 text-xs px-2 py-1 rounded-md border hover:bg-muted transition-colors"
           data-testid="button-search-scope"
         >
@@ -351,31 +519,46 @@ export function CommandInterface() {
         </button>
       </div>
 
-      <CommandList className="max-h-[420px]" data-testid="command-interface-list">
-        {query.trim() ? (
+      <CommandList className="max-h-[460px]" data-testid="command-interface-list">
+        {hasQuery ? (
           <>
+            {/* ACTIONS */}
             {matchingActions.length > 0 && (
               <>
                 <CommandGroup heading="Actions">
                   {matchingActions.map((action) => {
-                    const Icon = action.icon;
+                    const Icon = actionIcon(action.iconName);
+                    const isRunning = executingId === action.id;
                     return (
                       <CommandItem
-                        key={`action-${action.title}`}
-                        value={`action ${action.title} ${action.keywords.join(" ")}`}
-                        onSelect={() => navigateTo(action.url)}
+                        key={`action-${action.id}`}
+                        value={`action ${action.label} ${action.keywords.join(" ")}`}
+                        onSelect={() => runAction(action)}
+                        disabled={isRunning}
                         className="gap-3"
-                        data-testid={`command-action-${action.title.toLowerCase().replace(/\s+/g, "-")}`}
+                        data-testid={`command-action-${action.id}`}
                       >
                         <div className="flex items-center justify-center w-8 h-8 rounded-md bg-primary/10 border border-primary/20 shrink-0">
-                          <Icon className="h-4 w-4 text-primary" />
+                          {isRunning ? (
+                            <Loader2 className="h-4 w-4 text-primary animate-spin" />
+                          ) : (
+                            <Icon className="h-4 w-4 text-primary" />
+                          )}
                         </div>
                         <div className="flex-1 min-w-0">
-                          <span className="font-medium truncate">{action.title}</span>
+                          <span className="font-medium truncate">{action.label}</span>
+                          {action.description && (
+                            <p className="text-xs text-muted-foreground truncate">
+                              {action.description}
+                            </p>
+                          )}
                         </div>
-                        <Badge variant="secondary" className="text-[10px] px-1.5 py-0 shrink-0">
+                        <Badge
+                          variant="secondary"
+                          className="text-[10px] px-1.5 py-0 shrink-0 capitalize"
+                        >
                           <Zap className="h-2.5 w-2.5 mr-0.5" />
-                          Action
+                          {action.kind}
                         </Badge>
                       </CommandItem>
                     );
@@ -384,83 +567,182 @@ export function CommandInterface() {
                 <CommandSeparator />
               </>
             )}
-            {Object.keys(groupedResults).length > 0 || matchingActions.length > 0 ? (
-              Object.entries(groupedResults).map(([section, pages]) => (
-                <CommandGroup key={section} heading={section}>
-                  {pages.map((page) => {
-                    const Icon = page.icon;
-                    const frecency = getFrecencyData()[page.path];
+
+            {/* RECORDS */}
+            {recordsEnabled && (
+              <>
+                <CommandGroup heading="Records">
+                  {recordsLoading && (
+                    <div className="flex items-center gap-2 px-2 py-3 text-xs text-muted-foreground">
+                      <Loader2 className="h-3 w-3 animate-spin" /> Searching records…
+                    </div>
+                  )}
+                  {!recordsLoading && records.length === 0 && (
+                    <div className="px-2 py-3 text-xs text-muted-foreground">
+                      No matching records in your tenant.
+                    </div>
+                  )}
+                  {records.map((record) => {
+                    const Icon = RECORD_TYPE_ICONS[record.type] ?? Database;
                     return (
                       <CommandItem
-                        key={page.path}
-                        value={`${page.title} ${page.shortTitle} ${page.keywords.join(" ")}`}
-                        onSelect={() => navigateTo(page.path)}
+                        key={`record-${record.type}-${record.id}`}
+                        value={`record ${record.type} ${record.title} ${record.subtitle ?? ""}`}
+                        onSelect={() => openRecord(record)}
                         className="gap-3"
-                        data-testid={`command-result-${page.path.replace(/\//g, "-")}`}
+                        data-testid={`command-record-${record.type}-${record.id}`}
                       >
                         <div className="flex items-center justify-center w-8 h-8 rounded-md bg-muted border shrink-0">
                           <Icon className="h-4 w-4 text-muted-foreground" />
                         </div>
                         <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-2">
-                            <span className="font-medium truncate">{page.title}</span>
-                            {frecency && frecency.count > 2 && (
-                              <Star className="h-3 w-3 text-amber-500 shrink-0" />
-                            )}
-                            {page.portal !== currentPortal && (
-                              <Badge variant="outline" className="text-[10px] px-1 py-0 shrink-0">
-                                {page.portal === "admin" ? "Admin" : page.portal === "partner" ? "Partner" : "App"}
-                              </Badge>
-                            )}
-                          </div>
-                          <p className="text-xs text-muted-foreground truncate">{page.description}</p>
+                          <span className="font-medium truncate">{record.title}</span>
+                          {record.subtitle && (
+                            <p className="text-xs text-muted-foreground truncate">
+                              {record.subtitle}
+                            </p>
+                          )}
                         </div>
-                        <ArrowRight className="h-3 w-3 text-muted-foreground shrink-0 opacity-0 group-hover:opacity-100" />
+                        {record.status && (
+                          <Badge variant="outline" className="text-[10px] px-1.5 py-0 shrink-0">
+                            {record.status}
+                          </Badge>
+                        )}
                       </CommandItem>
                     );
                   })}
                 </CommandGroup>
-              ))
-            ) : (
-              <CommandEmpty>
-                <div className="text-center py-6">
-                  <Search className="h-8 w-8 text-muted-foreground mx-auto mb-2 opacity-50" />
-                  <p className="text-sm font-medium">No pages found for "{query}"</p>
-                  <p className="text-xs text-muted-foreground mt-1">
-                    Try different keywords or{" "}
-                    <button
-                      className="text-primary underline"
-                      onClick={() => setSearchScope("all")}
+                <CommandSeparator />
+              </>
+            )}
+
+            {/* NAVIGATE */}
+            {searchResults.length > 0 ? (
+              <CommandGroup heading="Navigate">
+                {searchResults.map((page) => {
+                  const Icon = page.icon;
+                  const frecency = getFrecencyData()[page.path];
+                  return (
+                    <CommandItem
+                      key={page.path}
+                      value={`navigate ${page.title} ${page.shortTitle} ${page.keywords.join(" ")}`}
+                      onSelect={() => navigateTo(page.path)}
+                      className="gap-3"
+                      data-testid={`command-navigate-${page.path.replace(/\//g, "-")}`}
                     >
-                      search all portals
-                    </button>
-                  </p>
-                </div>
-              </CommandEmpty>
+                      <div className="flex items-center justify-center w-8 h-8 rounded-md bg-muted border shrink-0">
+                        <Icon className="h-4 w-4 text-muted-foreground" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2">
+                          <span className="font-medium truncate">{page.title}</span>
+                          {frecency && frecency.count > 2 && (
+                            <Star className="h-3 w-3 text-amber-500 shrink-0" />
+                          )}
+                          {page.portal !== currentPortal && (
+                            <Badge
+                              variant="outline"
+                              className="text-[10px] px-1 py-0 shrink-0"
+                            >
+                              {page.portal === "admin"
+                                ? "Admin"
+                                : page.portal === "partner"
+                                  ? "Partner"
+                                  : "App"}
+                            </Badge>
+                          )}
+                        </div>
+                        <p className="text-xs text-muted-foreground truncate">
+                          {page.description}
+                        </p>
+                      </div>
+                      <ArrowRight className="h-3 w-3 text-muted-foreground shrink-0" />
+                    </CommandItem>
+                  );
+                })}
+              </CommandGroup>
+            ) : (
+              matchingActions.length === 0 &&
+              records.length === 0 &&
+              !recordsLoading && (
+                <CommandEmpty>
+                  <div className="text-center py-6">
+                    <Search className="h-8 w-8 text-muted-foreground mx-auto mb-2 opacity-50" />
+                    <p className="text-sm font-medium">No results for "{query}"</p>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      Try different keywords or{" "}
+                      <button
+                        className="text-primary underline"
+                        onClick={() => setSearchScope("all")}
+                      >
+                        search all portals
+                      </button>
+                    </p>
+                  </div>
+                </CommandEmpty>
+              )
             )}
           </>
         ) : (
           <>
-            {contextualActions.length > 0 && (
+            {/* RECENT ACTIONS */}
+            {recentActions.length > 0 && (
               <>
-                <CommandGroup heading="What Can I Do Here?">
-                  {contextualActions.map((action) => {
-                    const Icon = action.icon;
+                <CommandGroup heading="Recent actions">
+                  {recentActions.map((action) => {
+                    const Icon = actionIcon(action.iconName);
                     return (
                       <CommandItem
-                        key={`ctx-${action.title}`}
-                        value={`contextual ${action.title}`}
-                        onSelect={() => navigateTo(action.url)}
+                        key={`recent-action-${action.id}`}
+                        value={`recent action ${action.label}`}
+                        onSelect={() => runAction(action)}
                         className="gap-3"
-                        data-testid={`command-contextual-${action.title.toLowerCase().replace(/\s+/g, "-")}`}
+                        data-testid={`command-recent-action-${action.id}`}
                       >
                         <div className="flex items-center justify-center w-8 h-8 rounded-md bg-primary/10 border border-primary/20 shrink-0">
                           <Icon className="h-4 w-4 text-primary" />
                         </div>
-                        <span className="font-medium truncate">{action.title}</span>
-                        <Badge variant="secondary" className="text-[10px] px-1.5 py-0 shrink-0 ml-auto">
+                        <span className="font-medium truncate">{action.label}</span>
+                        <Clock className="h-3 w-3 text-muted-foreground shrink-0 ml-auto" />
+                      </CommandItem>
+                    );
+                  })}
+                </CommandGroup>
+                <CommandSeparator />
+              </>
+            )}
+
+            {/* QUICK ACTIONS */}
+            {visibleActions.length > 0 && (
+              <>
+                <CommandGroup heading="Quick actions">
+                  {visibleActions.slice(0, 6).map((action) => {
+                    const Icon = actionIcon(action.iconName);
+                    return (
+                      <CommandItem
+                        key={`qa-${action.id}`}
+                        value={`quick ${action.label} ${action.keywords.join(" ")}`}
+                        onSelect={() => runAction(action)}
+                        className="gap-3"
+                        data-testid={`command-quick-action-${action.id}`}
+                      >
+                        <div className="flex items-center justify-center w-8 h-8 rounded-md bg-primary/10 border border-primary/20 shrink-0">
+                          <Icon className="h-4 w-4 text-primary" />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <span className="font-medium truncate">{action.label}</span>
+                          {action.description && (
+                            <p className="text-xs text-muted-foreground truncate">
+                              {action.description}
+                            </p>
+                          )}
+                        </div>
+                        <Badge
+                          variant="secondary"
+                          className="text-[10px] px-1.5 py-0 shrink-0 capitalize"
+                        >
                           <Zap className="h-2.5 w-2.5 mr-0.5" />
-                          Action
+                          {action.kind}
                         </Badge>
                       </CommandItem>
                     );
@@ -470,27 +752,34 @@ export function CommandInterface() {
               </>
             )}
 
-            {portalQuickActions.length > 0 && contextualActions.length === 0 && (
+            {/* RECENT RECORDS */}
+            {recentRecords.length > 0 && (
               <>
-                <CommandGroup heading="Quick Actions">
-                  {portalQuickActions.slice(0, 5).map((action) => {
-                    const Icon = action.icon;
+                <CommandGroup heading="Recent records">
+                  {recentRecords.map((record) => {
+                    const Icon = RECORD_TYPE_ICONS[record.type] ?? Database;
                     return (
                       <CommandItem
-                        key={`qa-${action.title}`}
-                        value={`quick ${action.title} ${action.keywords.join(" ")}`}
-                        onSelect={() => navigateTo(action.url)}
+                        key={`recent-record-${record.type}-${record.id}`}
+                        value={`recent record ${record.title}`}
+                        onSelect={() =>
+                          openRecord({
+                            id: record.id,
+                            type: record.type,
+                            title: record.title,
+                            url: record.url,
+                          })
+                        }
                         className="gap-3"
-                        data-testid={`command-quick-action-${action.title.toLowerCase().replace(/\s+/g, "-")}`}
+                        data-testid={`command-recent-record-${record.type}-${record.id}`}
                       >
-                        <div className="flex items-center justify-center w-8 h-8 rounded-md bg-primary/10 border border-primary/20 shrink-0">
-                          <Icon className="h-4 w-4 text-primary" />
+                        <div className="flex items-center justify-center w-8 h-8 rounded-md bg-muted border shrink-0">
+                          <Icon className="h-4 w-4 text-muted-foreground" />
                         </div>
-                        <span className="font-medium truncate">{action.title}</span>
-                        <Badge variant="secondary" className="text-[10px] px-1.5 py-0 shrink-0 ml-auto">
-                          <Zap className="h-2.5 w-2.5 mr-0.5" />
-                          Action
-                        </Badge>
+                        <span className="font-medium truncate">{record.title}</span>
+                        <span className="text-[10px] text-muted-foreground shrink-0 ml-auto">
+                          {formatTimeAgo(record.timestamp)}
+                        </span>
                       </CommandItem>
                     );
                   })}
@@ -499,19 +788,20 @@ export function CommandInterface() {
               </>
             )}
 
+            {/* RECENT PAGES */}
             {recentPages.length > 0 && (
               <>
-                <CommandGroup heading="Recent">
+                <CommandGroup heading="Recent pages">
                   {recentPages.slice(0, 5).map((recent) => {
                     const page = getPageByPath(recent.path);
                     const Icon = page?.icon || Clock;
                     return (
                       <CommandItem
                         key={recent.path}
-                        value={`recent ${recent.title} ${recent.path}`}
+                        value={`recent page ${recent.title} ${recent.path}`}
                         onSelect={() => navigateTo(recent.path)}
                         className="gap-3"
-                        data-testid={`command-recent-${recent.path.replace(/\//g, "-")}`}
+                        data-testid={`command-recent-page-${recent.path.replace(/\//g, "-")}`}
                       >
                         <div className="flex items-center justify-center w-8 h-8 rounded-md bg-muted/50 border shrink-0">
                           <Icon className="h-4 w-4 text-muted-foreground" />
@@ -520,7 +810,11 @@ export function CommandInterface() {
                           <span className="truncate">{recent.title}</span>
                           {recent.portal !== currentPortal && (
                             <Badge variant="outline" className="ml-2 text-[10px] px-1 py-0">
-                              {recent.portal === "admin" ? "Admin" : recent.portal === "partner" ? "Partner" : "App"}
+                              {recent.portal === "admin"
+                                ? "Admin"
+                                : recent.portal === "partner"
+                                  ? "Partner"
+                                  : "App"}
                             </Badge>
                           )}
                         </div>
@@ -535,77 +829,19 @@ export function CommandInterface() {
               </>
             )}
 
-            {hasFrecencyData && suggestedPages.length > 0 && (
-              <>
-                <CommandGroup heading="Suggested for You">
-                  {suggestedPages.slice(0, 4).map((page) => {
-                    const Icon = page.icon;
-                    return (
-                      <CommandItem
-                        key={`suggested-${page.path}`}
-                        value={`suggested ${page.title} ${page.shortTitle}`}
-                        onSelect={() => navigateTo(page.path)}
-                        className="gap-3"
-                        data-testid={`command-suggested-${page.path.replace(/\//g, "-")}`}
-                      >
-                        <div className="flex items-center justify-center w-8 h-8 rounded-md bg-primary/5 border border-primary/10 shrink-0">
-                          <Icon className="h-4 w-4 text-primary/70" />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <span className="font-medium truncate">{page.title}</span>
-                          <p className="text-xs text-muted-foreground truncate">{page.description}</p>
-                        </div>
-                        <TrendingUp className="h-3 w-3 text-muted-foreground shrink-0" />
-                      </CommandItem>
-                    );
-                  })}
-                </CommandGroup>
-                <CommandSeparator />
-              </>
-            )}
-
-            {!hasFrecencyData && (
-              <>
-                <CommandGroup heading="Quick Access">
-                  {getPagesByPortal(currentPortal).slice(0, 6).map((page) => {
-                    const Icon = page.icon;
-                    return (
-                      <CommandItem
-                        key={page.path}
-                        value={`${page.title} ${page.shortTitle} ${page.keywords.join(" ")}`}
-                        onSelect={() => navigateTo(page.path)}
-                        className="gap-3"
-                        data-testid={`command-quick-${page.path.replace(/\//g, "-")}`}
-                      >
-                        <div className="flex items-center justify-center w-8 h-8 rounded-md bg-muted border shrink-0">
-                          <Icon className="h-4 w-4 text-muted-foreground" />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <span className="font-medium truncate">{page.title}</span>
-                          <p className="text-xs text-muted-foreground truncate">{page.description}</p>
-                        </div>
-                      </CommandItem>
-                    );
-                  })}
-                </CommandGroup>
-                <CommandSeparator />
-              </>
-            )}
-
             <div className="px-3 py-2 flex items-center justify-between text-[10px] text-muted-foreground">
               <div className="flex items-center gap-3">
                 <span className="flex items-center gap-1">
                   <Keyboard className="h-3 w-3" />
-                  <kbd className="px-1 py-0.5 bg-muted rounded text-[10px] font-mono">↑↓</kbd> navigate
+                  <kbd className="px-1 py-0.5 bg-muted rounded text-[10px] font-mono">↑↓</kbd>{" "}
+                  navigate
                 </span>
                 <span className="flex items-center gap-1">
-                  <kbd className="px-1 py-0.5 bg-muted rounded text-[10px] font-mono">↵</kbd> open
+                  <kbd className="px-1 py-0.5 bg-muted rounded text-[10px] font-mono">↵</kbd> run
                 </span>
                 <span className="flex items-center gap-1">
-                  <kbd className="px-1 py-0.5 bg-muted rounded text-[10px] font-mono">esc</kbd> close
-                </span>
-                <span className="flex items-center gap-1">
-                  <kbd className="px-1 py-0.5 bg-muted rounded text-[10px] font-mono">?</kbd> shortcuts
+                  <kbd className="px-1 py-0.5 bg-muted rounded text-[10px] font-mono">esc</kbd>{" "}
+                  close
                 </span>
               </div>
               <span>{scopeLabel}</span>
