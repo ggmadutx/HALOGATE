@@ -45,6 +45,8 @@ const auditBodySchema = z.object({
   error: z.string().optional(),
 });
 
+type RecordPortal = "customer" | "staff" | "partner";
+
 function customerPortalUrl(type: CommandRecordType, id: string): string {
   switch (type) {
     case "policy":
@@ -57,6 +59,77 @@ function customerPortalUrl(type: CommandRecordType, id: string): string {
       return `/incident-hub?id=${encodeURIComponent(id)}`;
     case "control":
       return `/policies?control=${encodeURIComponent(id)}`;
+  }
+}
+
+// Staff land on the matching admin/oversight surface so they can act with the
+// platform-wide context they expect — e.g. the Findings hub for incidents,
+// the Controls Library for controls. The owning tenant is forwarded as
+// `tenantId` so the destination page can scope itself to the right customer.
+// Vendors don't have a dedicated admin oversight page yet, so we route to
+// the Organizations management view scoped to the owning tenant and pass
+// the vendor id along for future deep-linking.
+function staffPortalUrl(
+  type: CommandRecordType,
+  id: string,
+  tenantId?: string,
+): string {
+  const params = new URLSearchParams();
+  if (tenantId) params.set("tenantId", tenantId);
+  switch (type) {
+    case "policy": {
+      params.set("id", id);
+      return `/halogate-admin/policies?${params.toString()}`;
+    }
+    case "dsar": {
+      params.set("id", id);
+      return `/halogate-admin/data-transfers?${params.toString()}`;
+    }
+    case "vendor": {
+      params.set("vendorId", id);
+      return `/halogate-admin/organizations?${params.toString()}`;
+    }
+    case "incident": {
+      params.set("id", id);
+      return `/halogate-admin/findings?${params.toString()}`;
+    }
+    case "control": {
+      params.set("id", id);
+      return `/halogate-admin/controls-library?${params.toString()}`;
+    }
+  }
+}
+
+// Partners don't have per-record pages — their record context is always
+// "this belongs to one of my managed clients". Land them on the Clients
+// hub scoped to that managed client; the recordType/recordId hints let the
+// page (or a future deep-link handler) open the relevant detail surface.
+function partnerPortalUrl(
+  type: CommandRecordType,
+  id: string,
+  tenantId?: string,
+): string {
+  const params = new URLSearchParams();
+  if (tenantId) params.set("clientId", tenantId);
+  params.set("recordType", type);
+  params.set("recordId", id);
+  return `/partners/clients?${params.toString()}`;
+}
+
+function recordUrlForPortal(
+  portal: RecordPortal,
+  type: CommandRecordType,
+  id: string,
+  tenantId: string | undefined,
+): string {
+  switch (portal) {
+    case "staff":
+      return staffPortalUrl(type, id, tenantId);
+    case "partner":
+      return partnerPortalUrl(type, id, tenantId);
+    case "customer":
+    default:
+      return customerPortalUrl(type, id);
   }
 }
 
@@ -105,8 +178,14 @@ export function registerCommandPaletteRoutes(app: Express) {
       let isCrossTenant = false;
       const orgNameById = new Map<string, string>();
 
+      // Portal each result URL should target. Derived from the caller's role
+      // so staff land on admin/oversight surfaces and partners land on the
+      // managed-client surface — never on the customer portal.
+      let recordPortal: RecordPortal = "customer";
+
       if (role && CUSTOMER_ROLES.has(role)) {
         scopedOrgIds = [orgProfileId];
+        recordPortal = "customer";
       } else if (role && STAFF_ROLES.has(role)) {
         // Staff search the entire fleet via a single SQL query per record
         // type (no per-tenant fan-out). Org name lookup is best-effort and
@@ -119,6 +198,7 @@ export function registerCommandPaletteRoutes(app: Express) {
         } catch {
           // continue without subtitle attribution
         }
+        recordPortal = "staff";
       } else if (role === "reseller" && userIdForLookup) {
         const partner = await storage.getResellerPartnerByUserId(userIdForLookup);
         if (partner) {
@@ -130,6 +210,7 @@ export function registerCommandPaletteRoutes(app: Express) {
         } else {
           scopedOrgIds = [];
         }
+        recordPortal = "partner";
       } else {
         return res.json({ results: [] });
       }
@@ -181,7 +262,7 @@ export function registerCommandPaletteRoutes(app: Express) {
             type: "policy",
             title: r.title,
             subtitle: r.type ? `Policy · ${r.type}` : "Policy",
-            url: customerPortalUrl("policy", r.id),
+            url: recordUrlForPortal(recordPortal, "policy", r.id, r.orgProfileId ?? undefined),
             status: r.status ?? undefined,
             ...tenantFields(r.orgProfileId),
           });
@@ -194,7 +275,7 @@ export function registerCommandPaletteRoutes(app: Express) {
             type: "dsar",
             title: `${r.ticketNumber} · ${r.requesterName}`,
             subtitle: `DSAR · ${r.type}`,
-            url: customerPortalUrl("dsar", r.id),
+            url: recordUrlForPortal(recordPortal, "dsar", r.id, r.orgProfileId ?? undefined),
             status: r.status ?? undefined,
             ...tenantFields(r.orgProfileId),
           });
@@ -207,7 +288,7 @@ export function registerCommandPaletteRoutes(app: Express) {
             type: "vendor",
             title: r.name,
             subtitle: `Vendor · ${r.vendorType}`,
-            url: customerPortalUrl("vendor", r.id),
+            url: recordUrlForPortal(recordPortal, "vendor", r.id, r.orgProfileId ?? undefined),
             ...tenantFields(r.orgProfileId),
           });
         }
@@ -219,7 +300,7 @@ export function registerCommandPaletteRoutes(app: Express) {
             type: "incident",
             title: r.title,
             subtitle: `Incident · ${r.severity ?? "info"}`,
-            url: customerPortalUrl("incident", r.id),
+            url: recordUrlForPortal(recordPortal, "incident", r.id, r.orgProfileId ?? undefined),
             status: r.status ?? undefined,
             ...tenantFields(r.orgProfileId),
           });
@@ -232,7 +313,7 @@ export function registerCommandPaletteRoutes(app: Express) {
             type: "control",
             title: `${r.controlId} · ${r.title}`,
             subtitle: `Control · ${r.domain}`,
-            url: customerPortalUrl("control", r.id),
+            url: recordUrlForPortal(recordPortal, "control", r.id, r.orgProfileId ?? undefined),
             status: r.status ?? undefined,
             ...tenantFields(r.orgProfileId),
           });
