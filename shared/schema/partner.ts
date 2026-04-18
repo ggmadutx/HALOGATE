@@ -647,6 +647,7 @@ export type InsertResellerEscalation = z.infer<typeof insertResellerEscalationSc
 // Regulatory Alerts table
 export const regulatoryAlerts = pgTable("regulatory_alerts", {
   id: serial("id").primaryKey(),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id), // CRITICAL: Multi-tenant isolation
   regulation: regulationTypeEnum("regulation").notNull(),
   title: varchar("title", { length: 500 }).notNull(),
   summary: text("summary").notNull(),

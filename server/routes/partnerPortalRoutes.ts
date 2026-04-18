@@ -1,6 +1,7 @@
 import crypto from "crypto";
 import type { Express, Request, Response } from "express";
 import { isAuthenticated } from "../replit_integrations/auth";
+import { getSecureOrgProfileIdFromDb } from "../lib/secureOrgProfile";
 import { requireRole, validateBody, logAuditEvent } from "./helpers";
 import { storage } from "../storage";
 import { logger } from "../logger";
@@ -1799,9 +1800,13 @@ app.get("/api/partner/branding/clients", isAuthenticated, requireRole("reseller"
 // GET /api/regulatory-alerts - Get all regulatory alerts with optional filtering
 app.get("/api/regulatory-alerts", isAuthenticated, async (req: Request, res: Response) => {
   try {
+    const orgProfileId = await getSecureOrgProfileIdFromDb(req);
+    if (!orgProfileId) {
+      return res.status(403).json({ error: "No organization associated with user" });
+    }
     const { regulation } = req.query;
-    const alerts = await storage.getRegulatoryAlerts(regulation as string | undefined);
-    const unreadCount = await storage.getUnreadRegulatoryAlertsCount();
+    const alerts = await storage.getRegulatoryAlerts(orgProfileId, regulation as string | undefined);
+    const unreadCount = await storage.getUnreadRegulatoryAlertsCount(orgProfileId);
     res.json({ alerts, unreadCount });
   } catch (error) {
     logger.error("Error fetching regulatory alerts:", error);

@@ -91,22 +91,11 @@ export async function getUsersByOrgProfile(orgProfileId?: string): Promise<User[
 export async function getUserPreferences(userId: string, orgProfileId?: string): Promise<UserPreferences | null> {
   const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
   if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
-  const [prefs] = await db.select({
-    userId: userPreferences.userId,
-    theme: userPreferences.theme,
-    isFirstLogin: userPreferences.isFirstLogin,
-    notificationsEnabled: userPreferences.notificationsEnabled,
-    dashboardLayout: userPreferences.dashboardLayout,
-    language: userPreferences.language,
-    completedTours: userPreferences.completedTours,
-    recentCommands: userPreferences.recentCommands,
-    createdAt: userPreferences.createdAt,
-    updatedAt: userPreferences.updatedAt,
-  })
+  const [prefs] = await db.select()
     .from(userPreferences)
     .innerJoin(users, eq(userPreferences.userId, users.id))
     .where(and(eq(userPreferences.userId, userId), eq(users.orgProfileId, resolvedOrgId)));
-  return prefs || null;
+  return (prefs?.user_preferences as UserPreferences) || null;
 }
 
 export async function upsertUserPreferences(userId: string, orgProfileId?: string, prefs: Partial<InsertUserPreferences> = {}): Promise<UserPreferences> {
