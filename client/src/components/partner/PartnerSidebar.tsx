@@ -35,7 +35,6 @@ import {
   GraduationCap,
   DollarSign,
   Headphones,
-  Bot,
   ChevronUp,
   Briefcase,
   Gauge,
@@ -48,6 +47,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { GriotSideSheet } from "@/components/halogate-ui/GriotSideSheet";
+import { GriotIcon } from "@/components/icons/GriotIcon";
 
 const halogateLogoUrl = "/images/halogate-logo.jpg";
 
@@ -213,7 +213,7 @@ export function PartnerSidebar() {
               data-testid="button-griot-trigger"
               aria-label="Open AI Assistant"
             >
-              <Bot className="h-4 w-4 shrink-0" />
+              <GriotIcon className="h-4 w-4 shrink-0 text-primary" />
               <span className="group-data-[collapsible=icon]:hidden">Ask Griot</span>
               <div className="ml-auto h-2 w-2 rounded-full bg-primary animate-pulse group-data-[collapsible=icon]:hidden" />
             </button>

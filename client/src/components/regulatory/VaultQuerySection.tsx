@@ -6,7 +6,6 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { 
   Search, 
-  Sparkles, 
   BookOpen, 
   FileText, 
   ArrowRight,
@@ -16,6 +15,7 @@ import {
 } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 import { cn } from "@/lib/utils";
+import { GriotIcon } from "@/components/icons/GriotIcon";
 
 /**
  * VaultQuerySection
@@ -79,7 +79,7 @@ export function VaultQuerySection() {
                 <Loader2 className="h-5 w-5 animate-spin" />
               ) : (
                 <>
-                  <Sparkles className="h-5 w-5 mr-2" />
+                  <GriotIcon className="h-5 w-5 mr-2 text-white" />
                   Ask Griot
                 </>
               )}

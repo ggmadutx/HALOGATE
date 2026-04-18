@@ -408,7 +408,7 @@ function WorkInbox({
         type: "assessment",
         title: `${stats.pendingDpias} Pending Assessment${stats.pendingDpias > 1 ? "s" : ""}`,
         description: "Privacy impact assessments need review",
-        href: "/pia",
+        href: "/privacy-assessments",
         priority: "medium",
         icon: FileCheck,
       });
@@ -630,7 +630,7 @@ const METRIC_OPTIONS: MetricDefinition[] = [
     id: "pending-assessments",
     label: "Pending DPIAs",
     getValue: (s) => s?.pendingDpias ?? 0,
-    href: "/pia",
+    href: "/privacy-assessments",
     icon: FileCheck,
     getColor: (s) => (s?.pendingDpias ?? 0) > 0 ? "text-amber-500" : "text-emerald-500",
     getBgColor: (s) => (s?.pendingDpias ?? 0) > 0 ? "bg-amber-500/10" : "bg-emerald-500/10",
@@ -1130,7 +1130,7 @@ function SupportingShortcuts({ stats, upcomingDeadlines }: { stats?: DashboardSt
     },
     {
       label: "Assessments",
-      href: "/pia",
+      href: "/privacy-assessments",
       icon: FileCheck,
       description: "DPIAs & risk reviews",
       count: stats?.pendingDpias ?? 0,

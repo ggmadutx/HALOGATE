@@ -206,6 +206,8 @@ export const authenticatedRoutes: RouteConfig[] = [
   { path: "/audit-package-export", component: AuditPackageExport, category: "authenticated", requiresAuth: true },
   { path: "/evidence-library", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/evidence-hub" },
   { path: "/assessment-hub", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/audit/manager" },
+  { path: "/pia", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/privacy-assessments" },
+  { path: "/dpia", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/privacy-assessments" },
   { path: "/audit-readiness", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/audit/manager" },
   { path: "/enterprise-controls", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/audit/risk-controls" },
   { path: "/controls-library", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/audit/risk-controls" },
