@@ -223,7 +223,7 @@ export function GriotActionButton({
   }
 
   function handleEdit(editedResult: GriotResult) {
-    void logDecision("edit", editedResult);
+    void logDecision("edit", { editedResult });
   }
 
   return (

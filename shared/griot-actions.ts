@@ -141,7 +141,7 @@ export const GRIOT_ACTIONS: Record<GriotActionId, GriotActionDef> = {
     module: "vendor",
     label: "Draft vendor questionnaire",
     description: "Generate a tailored due-diligence questionnaire for this vendor.",
-    saveEndpoint: null,
+    saveEndpoint: "/api/vendors",
     latencyTargetSec: 6,
   },
   "vendor.risk_summary": {
