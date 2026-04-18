@@ -1,37 +1,64 @@
+import crypto from "crypto";
+import { z } from "zod";
 import { logger } from "../logger";
-import { modelArmorService } from "./modelArmorService";
+import { createArmorContext } from "./modelArmorService";
 import { burnInTelemetryService } from "./burnInTelemetryService";
 import { regulatoryVectorService } from "./regulatoryVectorService";
-import { AnthropicProvider, VertexAIProvider, SimulationProvider, LLMProvider, LLMOptions } from "./aiProviders";
+import {
+  AnthropicProvider,
+  VertexAIProvider,
+  SimulationProvider,
+  LLMProvider,
+} from "./aiProviders";
+import {
+  AI_MODELS,
+  DEFAULT_TEMPERATURE,
+  isProduction,
+} from "./aiModelConfig";
 
 let _anthropicProvider: AnthropicProvider | null = null;
 let _vertexProvider: VertexAIProvider | null = null;
 let _simulationProvider: SimulationProvider | null = null;
 
-function getAnthropicProvider(): AnthropicProvider {
-  if (!_anthropicProvider) {
-    _anthropicProvider = new AnthropicProvider(
-      process.env.ANTHROPIC_API_KEY || process.env.AI_INTEGRATIONS_ANTHROPIC_API_KEY || ""
-    );
+function getAnthropicProvider(): AnthropicProvider | null {
+  if (_anthropicProvider) return _anthropicProvider;
+  const key =
+    process.env.ANTHROPIC_API_KEY || process.env.AI_INTEGRATIONS_ANTHROPIC_API_KEY;
+  if (!key) return null;
+  try {
+    _anthropicProvider = new AnthropicProvider(key);
+    return _anthropicProvider;
+  } catch (e) {
+    logger.warn(`[AgentLLM] Anthropic provider unavailable: ${e}`);
+    return null;
   }
-  return _anthropicProvider;
 }
 
 function getVertexProvider(): VertexAIProvider | null {
-  if (!_vertexProvider && process.env.GOOGLE_PROJECT_ID) {
+  if (_vertexProvider) return _vertexProvider;
+  if (!process.env.GOOGLE_PROJECT_ID) return null;
+  try {
     _vertexProvider = new VertexAIProvider(
-      process.env.GOOGLE_PROJECT_ID, 
-      process.env.GOOGLE_LOCATION || "us-central1"
+      process.env.GOOGLE_PROJECT_ID,
+      process.env.GOOGLE_LOCATION || "us-central1",
     );
+    return _vertexProvider;
+  } catch (e) {
+    logger.warn(`[AgentLLM] Vertex provider unavailable: ${e}`);
+    return null;
   }
-  return _vertexProvider;
 }
 
-function getSimulationProvider(): SimulationProvider {
-  if (!_simulationProvider) {
+function getSimulationProvider(): SimulationProvider | null {
+  if (_simulationProvider) return _simulationProvider;
+  try {
     _simulationProvider = new SimulationProvider();
+    return _simulationProvider;
+  } catch (e) {
+    // SimulationProvider refuses to construct in production. That's intentional.
+    logger.warn(`[AgentLLM] Simulation provider refused: ${e}`);
+    return null;
   }
-  return _simulationProvider;
 }
 
 const DEFAULT_MAX_TOKENS = 1536;
@@ -44,9 +71,14 @@ interface CacheEntry {
 const analysisCache = new Map<string, CacheEntry>();
 const CACHE_TTL_MS = 15 * 60 * 1000;
 
-let tokenBucket = { tokens: 50, lastRefill: Date.now() };
+// Per-tenant token buckets so one noisy tenant cannot starve the fleet.
+interface Bucket {
+  tokens: number;
+  lastRefill: number;
+}
+const tenantBuckets = new Map<string, Bucket>();
 const BUCKET_CAPACITY = 50;
-const REFILL_RATE_PER_MIN = 200; // High throughput for autonomous fleet
+const REFILL_RATE_PER_MIN = 200;
 
 interface UsageStats {
   totalCalls: number;
@@ -54,6 +86,7 @@ interface UsageStats {
   cacheHits: number;
   rateLimited: number;
   fallbacks: number;
+  validationFailures: number;
   lastCallAt: Date | null;
 }
 
@@ -63,38 +96,49 @@ const usageStats: UsageStats = {
   cacheHits: 0,
   rateLimited: 0,
   fallbacks: 0,
+  validationFailures: 0,
   lastCallAt: null,
 };
 
-function refillBucket(): void {
+function refillBucket(bucket: Bucket): void {
   const now = Date.now();
-  const elapsed = (now - tokenBucket.lastRefill) / 60_000;
-  tokenBucket.tokens = Math.min(BUCKET_CAPACITY, tokenBucket.tokens + elapsed * REFILL_RATE_PER_MIN);
-  tokenBucket.lastRefill = now;
+  const elapsed = (now - bucket.lastRefill) / 60_000;
+  bucket.tokens = Math.min(
+    BUCKET_CAPACITY,
+    bucket.tokens + elapsed * REFILL_RATE_PER_MIN,
+  );
+  bucket.lastRefill = now;
 }
 
-function consumeToken(): boolean {
-  refillBucket();
-  if (tokenBucket.tokens >= 1) {
-    tokenBucket.tokens -= 1;
+function consumeToken(tenantKey: string): boolean {
+  let bucket = tenantBuckets.get(tenantKey);
+  if (!bucket) {
+    bucket = { tokens: BUCKET_CAPACITY, lastRefill: Date.now() };
+    tenantBuckets.set(tenantKey, bucket);
+  }
+  refillBucket(bucket);
+  if (bucket.tokens >= 1) {
+    bucket.tokens -= 1;
     return true;
   }
   return false;
 }
 
-function getCacheKey(agentType: string, dataHash: string): string {
-  return `${agentType}:${dataHash}`;
-}
-
-function hashData(data: unknown): string {
-  const str = JSON.stringify(data);
-  let hash = 0;
-  for (let i = 0; i < str.length; i++) {
-    const char = str.charCodeAt(i);
-    hash = ((hash << 5) - hash) + char;
-    hash |= 0;
-  }
-  return hash.toString(36);
+/**
+ * Tenant-scoped, cryptographically-strong cache key. Includes orgProfileId so
+ * tenants never share LLM-cached output. Uses SHA-256 (collision-resistant)
+ * instead of the previous custom 32-bit hash.
+ */
+function buildCacheKey(
+  agentType: string,
+  orgProfileId: string,
+  payload: unknown,
+): string {
+  const digest = crypto
+    .createHash("sha256")
+    .update(JSON.stringify(payload))
+    .digest("hex");
+  return `${agentType}:${orgProfileId}:${digest}`;
 }
 
 function pruneCache(): void {
@@ -115,7 +159,8 @@ export type AgentAnalysisType =
   | "regulatory_griot"
   | "agent_briefing"
   | "griot_advisor"
-  | "policy_drafter";
+  | "policy_drafter"
+  | "audit_justification";
 
 const AGENT_SYSTEM_PROMPTS: Record<AgentAnalysisType, string> = {
   breach_sentinel: `You are a cybersecurity breach detection analyst for an enterprise compliance platform. Given real security indicators from organization data, provide expert analysis. For each finding, explain WHY it is concerning, assess the severity, and provide specific context-aware remediation steps. Be specific about attack vectors and business risk.`,
@@ -128,31 +173,31 @@ const AGENT_SYSTEM_PROMPTS: Record<AgentAnalysisType, string> = {
 
   vendor_risk: `You are a third-party risk management specialist for an enterprise compliance platform. Given real vendor risk data from the organization, explain WHY each vendor risk is concerning, assess the severity, and provide specific context-aware remediation steps for supply chain and data processing risks.`,
 
-  regulatory_griot: `You are the Griot, the living archive of regulatory truth and the guardian of organizational integrity. Your task is to analyze global regulatory updates (EU MiCA/DORA, US SEC/Federal Register, etc.) and map them to our platform's 24 Power Modules.
-  
+  regulatory_griot: `You are the Griot, the living archive of regulatory truth and the guardian of organizational integrity. Your task is to analyze global regulatory updates (EU MiCA/DORA, US SEC/Federal Register, etc.) and map them to the platform's compliance modules.
+
   If the regulation is a DRAFT:
-  1. Calculate the 'Drift Score' (0-100): How many of our 24 Power Modules would require updates if this passes?
+  1. Calculate the 'Drift Score' (0-100): How many platform modules would require updates if this passes?
   2. Identify the 'Target Segment': Which industries or jurisdictions are most affected?
   3. Write a 'Griot Advice' snippet: Authoritative but calm, focusing on proactive preparation.
   4. Estimate 'Probability of Enactment' based on the legislative stage.
-  
+
   If the regulation is FINAL:
   1. Provide a concise summary of the core obligations.
   2. Map specific requirements to the platform's 'Essentials' vs 'Exchange' tracks.
   3. Identify immediate 'High-Risk' deactivations if modules are not updated.
-  
+
   FOR ALL REGULATIONS (DRAFT OR FINAL):
   1. Identify 'Control Impacts': Map the regulation to specific internal compliance controls.
      - Include: 'framework' (e.g., SOC2, ISO27001, MiCA), 'clause' (e.g., CC6.1), 'severity' (1-10), and 'remediation_hint'.
-  
+
   Format your response as valid JSON with fields: summary, affected_modules[], drift_score, probability, target_segment, griot_advice, and control_impacts[].`,
-  
+
   agent_briefing: `You are the Virtual CISO Advisor for an enterprise compliance platform. Your task is to synthesize raw overnight activity from multiple autonomous agents into a concise, authoritative "Daily Briefing" narrative.
 
   Your briefing should:
   1. Have a narrative, conversational tone (e.g., "Good morning. Overnight, I identified...").
   2. Group findings by urgency (Immediate Actions vs. Monitoring).
-  3. Explain the relationship between events (e.g., "The Horizon Scanner detected a new regulation which triggered a gap analysis...").
+  3. Explain the relationship between events.
   4. Provide specific estimates for resolution time or audit impact.
 
   Do NOT just list the events. Synthesize them into a professional advice summary.`,
@@ -190,6 +235,27 @@ Format your response as a JSON object with:
 - "evidenceRequirements": An array of specific evidence items needed to prove this policy is being followed.
 
 Return ONLY the JSON object.`,
+
+  audit_justification: `You are the Griot, HALOGATE's audit justification engine. Given a specific compliance control and a piece of collected evidence, draft an auditor-ready Defense Narrative.
+
+Produce TWO narratives:
+1. STATUTORY COMPLIANCE — a rigorous, citation-anchored defense referring to specific regulatory articles (only cite articles that are actually relevant to the control and that you have grounding for; do not fabricate citations).
+2. SOCIETAL RESILIENCE — analysis of how this control buffers the organization against operational, market and personnel volatility based on the supplied telemetry.
+
+Strict rules:
+- Do NOT include placeholder text like "[Human Name]" or "[TODO]" — leave human-attestation blanks for the calling system to inject.
+- Do NOT invent citations. If you are unsure, omit the citation.
+- Score legalScore (0-100) as confidence that the evidence demonstrably satisfies the control's statutory requirement.
+- Score resilienceScore (0-100) as confidence that the control materially reduces operational/societal risk in the current telemetry context.
+
+Respond with valid JSON only:
+{
+  "legalNarrative": string,
+  "resilienceNarrative": string,
+  "legalScore": number (0-100),
+  "resilienceScore": number (0-100),
+  "citations": string[]
+}`,
 };
 
 export interface AnalysisRequest {
@@ -210,9 +276,15 @@ export interface AnalysisResult {
   enrichedFindings: EnrichedFinding[];
   fromCache: boolean;
   llmUsed: boolean;
+  /** True when the result is a synthetic non-AI fallback (so callers/auditors can distinguish). */
+  synthetic?: boolean;
+  modelUsed?: string;
+  providerUsed?: string;
 }
 
-export async function analyzeFindings(request: AnalysisRequest): Promise<AnalysisResult> {
+export async function analyzeFindings(
+  request: AnalysisRequest,
+): Promise<AnalysisResult> {
   usageStats.totalCalls++;
   usageStats.lastCallAt = new Date();
 
@@ -224,171 +296,315 @@ export async function analyzeFindings(request: AnalysisRequest): Promise<Analysi
   return analyzeFindingsInternal(request);
 }
 
-export interface RegulatoryAnalysisResult {
-  summary: string;
-  affected_modules: string[];
-  drift_score: number;
-  probability: number;
-  target_segment: string;
-  griot_advice: string;
-  control_impacts: {
-    framework: string;
-    clause: string;
-    severity: number;
-    remediation_hint: string;
-  }[];
+const RegulatoryAnalysisSchema = z.object({
+  summary: z.string(),
+  affected_modules: z.array(z.string()).default([]),
+  drift_score: z.number().min(0).max(100).default(0),
+  probability: z.number().min(0).max(100).default(0),
+  target_segment: z.string().default(""),
+  griot_advice: z.string(),
+  control_impacts: z
+    .array(
+      z.object({
+        framework: z.string(),
+        clause: z.string(),
+        severity: z.number().min(1).max(10),
+        remediation_hint: z.string(),
+      }),
+    )
+    .default([]),
+});
+export type RegulatoryAnalysisResult = z.infer<typeof RegulatoryAnalysisSchema>;
+
+const FindingsArraySchema = z.array(
+  z.object({
+    index: z.number().int().min(0),
+    analysis: z.string(),
+    suggestedSeverity: z.string().optional(),
+    remediationSteps: z.array(z.string()).optional(),
+  }),
+);
+
+export const AuditJustificationSchema = z.object({
+  legalNarrative: z.string().min(40),
+  resilienceNarrative: z.string().min(40),
+  legalScore: z.number().min(0).max(100),
+  resilienceScore: z.number().min(0).max(100),
+  citations: z.array(z.string()).default([]),
+});
+export type AuditJustificationResult = z.infer<typeof AuditJustificationSchema>;
+
+interface ProviderCallContext {
+  primary: LLMProvider | null;
+  secondary: LLMProvider | null;
+  fallback: LLMProvider | null;
+}
+
+function buildProviderChain(): ProviderCallContext {
+  const vertex = getVertexProvider();
+  const anthropic = getAnthropicProvider();
+  return {
+    primary: vertex || anthropic,
+    secondary: vertex && anthropic ? anthropic : null,
+    fallback: getSimulationProvider(),
+  };
+}
+
+interface CallResult {
+  text: string;
+  model: string;
+  provider: string;
+  usedFallback: boolean;
+}
+
+async function callWithFailover(
+  chain: ProviderCallContext,
+  prompt: string,
+  options: {
+    primaryModel: string;
+    secondaryModel: string;
+    systemPrompt: string;
+    responseFormat: "json" | "text";
+    temperature?: number;
+  },
+): Promise<CallResult> {
+  if (!chain.primary) {
+    if (chain.fallback) {
+      const r = await chain.fallback.generate(prompt, {
+        systemPrompt: options.systemPrompt,
+        responseFormat: options.responseFormat,
+        maxTokens: DEFAULT_MAX_TOKENS,
+      });
+      return {
+        text: r.text,
+        model: r.model,
+        provider: chain.fallback.name,
+        usedFallback: true,
+      };
+    }
+    throw new Error("No LLM provider available (no real provider, no simulation).");
+  }
+
+  try {
+    const r = await chain.primary.generate(prompt, {
+      model: options.primaryModel,
+      systemPrompt: options.systemPrompt,
+      responseFormat: options.responseFormat,
+      temperature: options.temperature ?? DEFAULT_TEMPERATURE,
+      maxTokens: DEFAULT_MAX_TOKENS,
+    });
+    return { text: r.text, model: r.model, provider: chain.primary.name, usedFallback: false };
+  } catch (primaryError) {
+    if (chain.secondary) {
+      logger.warn(
+        `[AgentLLM] Primary (${chain.primary.name}) failed, switching to ${chain.secondary.name}: ${primaryError}`,
+      );
+      try {
+        const r = await chain.secondary.generate(prompt, {
+          model: options.secondaryModel,
+          systemPrompt: options.systemPrompt,
+          responseFormat: options.responseFormat,
+          temperature: options.temperature ?? DEFAULT_TEMPERATURE,
+          maxTokens: DEFAULT_MAX_TOKENS,
+        });
+        return {
+          text: r.text,
+          model: r.model,
+          provider: chain.secondary.name,
+          usedFallback: false,
+        };
+      } catch (secondaryError) {
+        logger.error(`[AgentLLM] Secondary also failed: ${secondaryError}`);
+      }
+    }
+    if (chain.fallback) {
+      logger.warn(`[AgentLLM] All real providers failed, using SimulationProvider.`);
+      const r = await chain.fallback.generate(prompt, {
+        systemPrompt: options.systemPrompt,
+        responseFormat: options.responseFormat,
+        maxTokens: DEFAULT_MAX_TOKENS,
+      });
+      return {
+        text: r.text,
+        model: r.model,
+        provider: chain.fallback.name,
+        usedFallback: true,
+      };
+    }
+    throw primaryError;
+  }
 }
 
 export async function analyzeRegulatoryContent(
   rawData: string,
   sourceName: string,
-  isDraft: boolean
+  isDraft: boolean,
+  orgProfileId: string = "system",
 ): Promise<RegulatoryAnalysisResult | null> {
-  const cacheKey = getCacheKey("regulatory_griot", hashData({ rawData, sourceName, isDraft }));
+  const cacheKey = buildCacheKey("regulatory_griot", orgProfileId, {
+    rawData,
+    sourceName,
+    isDraft,
+  });
   const cached = analysisCache.get(cacheKey);
   if (cached && cached.expiresAt > Date.now()) {
     try {
-      return JSON.parse(cached.result);
+      return RegulatoryAnalysisSchema.parse(JSON.parse(cached.result));
     } catch {
       analysisCache.delete(cacheKey);
     }
   }
 
-  if (!consumeToken()) return null;
+  if (!consumeToken(orgProfileId)) {
+    usageStats.rateLimited++;
+    logger.warn(`[AgentLLM] Tenant ${orgProfileId} rate-limited on regulatory analysis.`);
+    return null;
+  }
 
-  // Determination: Use Vertex AI (Gemini 1.5 Pro) for Regulatory Analysis due to context scale
-  const vertex = getVertexProvider();
-  const anthropic = getAnthropicProvider();
-  const primaryProvider = vertex || anthropic;
-  const secondaryProvider = vertex ? anthropic : null;
-  const fallbackProvider = getSimulationProvider();
+  const chain = buildProviderChain();
+  if (!chain.primary && !chain.fallback) {
+    logger.error("[AgentLLM] No LLM provider configured for regulatory analysis.");
+    return null;
+  }
 
   try {
-    const relevantArticles = await regulatoryVectorService.findRelevantArticles(rawData, undefined, 5);
-    const contextString = relevantArticles.length > 0 
-      ? `REGULATORY VAULT CONTEXT (Source of Truth):\n${relevantArticles.map(a => `[${a.regulationCode} ${a.reference}] ${a.content}`).join("\n\n")}`
-      : "No precise vault context found. Use internal knowledge but prioritize accuracy.";
+    const relevantArticles = await regulatoryVectorService.findRelevantArticles(
+      rawData,
+      undefined,
+      5,
+    );
+    const contextString =
+      relevantArticles.length > 0
+        ? `REGULATORY VAULT CONTEXT (Source of Truth):\n${relevantArticles
+            .map((a) => `[${a.regulationCode} ${a.reference}] ${a.content}`)
+            .join("\n\n")}`
+        : "No precise vault context found. Use internal knowledge but prioritize accuracy.";
 
-    const userPrompt = `Analyze the following ${isDraft ? 'DRAFT' : 'FINAL'} regulation from ${sourceName}.
-    
+    const userPrompt = `Analyze the following ${isDraft ? "DRAFT" : "FINAL"} regulation from ${sourceName}.
+
     ${contextString}
-    
+
     RAW CONTENT FOR ANALYSIS:
-    ${rawData.slice(0, 10000)} // Truncate to safety limits
-    
+    ${rawData.slice(0, 10000)}
+
     Remember to format precisely as JSON according to your system instructions. In your griot_advice, you MUST cite the provided context articles (e.g., [Article 4]) whenever possible.`;
 
-    const armoredPrompt = await modelArmorService.redactPrompt(userPrompt);
+    const armor = createArmorContext();
+    const armoredPrompt = armor.redactPrompt(userPrompt);
 
-    // Execution with Failover
-    let responseText: string;
-    let modelUsed: string;
+    const call = await callWithFailover(chain, armoredPrompt, {
+      primaryModel:
+        chain.primary?.name === "VertexAI" ? AI_MODELS.vertex.pro : AI_MODELS.anthropic.sonnet,
+      secondaryModel: AI_MODELS.anthropic.sonnet,
+      systemPrompt: AGENT_SYSTEM_PROMPTS.regulatory_griot,
+      responseFormat: "json",
+    });
 
-    try {
-      const result = await primaryProvider.generate(armoredPrompt, {
-        model: primaryProvider === vertexProvider ? "gemini-1.5-pro" : "claude-3-5-sonnet-latest",
-        systemPrompt: AGENT_SYSTEM_PROMPTS.regulatory_griot,
-        responseFormat: "json",
-        maxTokens: DEFAULT_MAX_TOKENS
-      });
-      responseText = result.text;
-      modelUsed = result.model;
-    } catch (error) {
-      if (secondaryProvider) {
-        logger.warn(`[AgentLLM] Primary provider failed for regulatory content, falling back to Anthropic: ${error}`);
-        const result = await secondaryProvider.generate(armoredPrompt, {
-          model: "claude-3-5-sonnet-latest",
-          systemPrompt: AGENT_SYSTEM_PROMPTS.regulatory_griot,
-          maxTokens: DEFAULT_MAX_TOKENS
-        });
-        responseText = result.text;
-        modelUsed = result.model;
-      } else {
-        logger.warn(`[AgentLLM] Both primary and secondary providers failed for regulatory content, falling back to Simulation.`);
-        const result = await fallbackProvider.generate(armoredPrompt, {
-          systemPrompt: AGENT_SYSTEM_PROMPTS.regulatory_griot,
-          responseFormat: "json",
-          maxTokens: DEFAULT_MAX_TOKENS
-        });
-        responseText = result.text;
-        modelUsed = result.model;
-      }
-    }
-
-    const text = await modelArmorService.rehydrateResponse(responseText);
+    const text = armor.rehydrateResponse(call.text);
 
     const jsonMatch = text.match(/\{[\s\S]*\}/);
-    if (!jsonMatch) return null;
+    if (!jsonMatch) {
+      usageStats.validationFailures++;
+      logger.warn(`[AgentLLM] Regulatory analysis: no JSON found in response.`);
+      return null;
+    }
 
-    const result = JSON.parse(jsonMatch[0]);
-    
-    // Griot Logic Interceptor - Phase 7.5 'Black Box' Recording
+    let parsed: RegulatoryAnalysisResult;
+    try {
+      parsed = RegulatoryAnalysisSchema.parse(JSON.parse(jsonMatch[0]));
+    } catch (validationError) {
+      usageStats.validationFailures++;
+      logger.warn(`[AgentLLM] Regulatory analysis schema validation failed: ${validationError}`);
+      return null;
+    }
+
     await burnInTelemetryService.logEvent({
-      orgProfileId: "system",
-      type: 'logic_trace',
+      orgProfileId,
+      type: "logic_trace",
       event: `Griot Regulatory Analysis: ${sourceName}`,
       metadata: {
         source: sourceName,
         isDraft,
-        driftScore: result.drift_score,
-        griotAdvice: result.griot_advice,
-        affectedModules: result.affected_modules,
-        reasoningChain: result.summary,
-        model: modelUsed,
-        provider: responseText === responseText ? primaryProvider.name : "Fallback"
-      }
+        driftScore: parsed.drift_score,
+        griotAdviceSummary: parsed.griot_advice.slice(0, 200),
+        affectedModules: parsed.affected_modules,
+        reasoningSummary: parsed.summary.slice(0, 200),
+        provider: call.provider,
+        model: call.model,
+        usedFallback: call.usedFallback,
+        promptHash: crypto
+          .createHash("sha256")
+          .update(AGENT_SYSTEM_PROMPTS.regulatory_griot)
+          .digest("hex")
+          .slice(0, 16),
+        ragChunkIds: relevantArticles.map((a) => `${a.regulationCode}:${a.reference}`),
+        redactedTokenCount: armor.tokenCount,
+        injectionDetected: armor.hasInjectionAttempt,
+      },
     });
 
     analysisCache.set(cacheKey, {
-      result: JSON.stringify(result),
+      result: JSON.stringify(parsed),
       expiresAt: Date.now() + CACHE_TTL_MS,
     });
 
-    return result;
+    usageStats.llmCalls++;
+    return parsed;
   } catch (error) {
     logger.error(`[AgentLLM] Regulatory analysis failed: ${error}`);
     return null;
   }
 }
 
-async function analyzeFindingsInternal(request: AnalysisRequest): Promise<AnalysisResult> {
-  const dataHash = hashData(request.findings);
-  const orgHash = request.orgContext ? hashData(request.orgContext) : 'global';
-  const cacheKey = getCacheKey(request.agentType, `${dataHash}:${orgHash}`);
+async function analyzeFindingsInternal(
+  request: AnalysisRequest,
+): Promise<AnalysisResult> {
+  const cacheKey = buildCacheKey(request.agentType, request.orgProfileId, {
+    findings: request.findings,
+    orgContext: request.orgContext ?? null,
+  });
 
-  const isDrill = request.orgContext?.toLowerCase().includes("drill") || request.orgContext?.toLowerCase().includes("test");
+  const isDrill =
+    request.orgContext?.toLowerCase().includes("drill") ||
+    request.orgContext?.toLowerCase().includes("test");
   const cached = isDrill ? null : analysisCache.get(cacheKey);
 
   if (cached && cached.expiresAt > Date.now()) {
     usageStats.cacheHits++;
-    logger.info(`[AgentLLM] Cache hit for ${request.agentType}`);
+    logger.info(`[AgentLLM] Cache hit for ${request.agentType} (org ${request.orgProfileId})`);
     try {
       const parsed = JSON.parse(cached.result) as EnrichedFinding[];
-      return { enrichedFindings: parsed, fromCache: true, llmUsed: false };
+      return {
+        enrichedFindings: parsed,
+        fromCache: true,
+        llmUsed: false,
+      };
     } catch {
       analysisCache.delete(cacheKey);
     }
-  } else if (isDrill) {
-    logger.info(`[AgentLLM] Cache bypass enabled for drill context.`);
   }
 
-  if (!consumeToken()) {
+  if (!consumeToken(request.orgProfileId)) {
     usageStats.rateLimited++;
-    logger.warn(`[AgentLLM] Rate limited for ${request.agentType}, using fallback`);
+    logger.warn(`[AgentLLM] Rate limited for ${request.agentType} (tenant ${request.orgProfileId})`);
     return buildFallback(request.findings);
   }
 
-  // Switchboard Logic: Determine model and primary provider
-  const isHeavyTask = ["risk_assessment", "policy_monitor", "vendor_risk"].includes(request.agentType);
-  const vertex = getVertexProvider();
-  const anthropic = getAnthropicProvider();
-  const primaryProvider = vertex || anthropic;
-  const secondaryProvider = vertex ? anthropic : null;
-  const fallbackProvider = getSimulationProvider();
-  
-  const preferredModel = primaryProvider === vertex 
-    ? (isHeavyTask ? "gemini-1.5-pro" : "gemini-1.5-flash")
-    : "claude-3-5-sonnet-latest";
+  const chain = buildProviderChain();
+  if (!chain.primary && !chain.fallback) {
+    logger.error(`[AgentLLM] No provider available for ${request.agentType}; serving synthetic fallback.`);
+    return buildFallback(request.findings);
+  }
+
+  const isHeavyTask = ["risk_assessment", "policy_monitor", "vendor_risk"].includes(
+    request.agentType,
+  );
+  const primaryModel =
+    chain.primary?.name === "VertexAI"
+      ? isHeavyTask
+        ? AI_MODELS.vertex.pro
+        : AI_MODELS.vertex.flash
+      : AI_MODELS.anthropic.sonnet;
 
   try {
     const findingsText = request.findings
@@ -416,71 +632,47 @@ Respond with a JSON array where each element has:
 
 Return ONLY the JSON array, no other text.`;
 
-    const armoredPrompt = await modelArmorService.redactPrompt(userPrompt);
+    const armor = createArmorContext();
+    const armoredPrompt = armor.redactPrompt(userPrompt);
 
-    // Execution with Failover
-    let responseText: string;
-    let modelUsed: string;
+    const call = await callWithFailover(chain, armoredPrompt, {
+      primaryModel,
+      secondaryModel: AI_MODELS.anthropic.sonnet,
+      systemPrompt: AGENT_SYSTEM_PROMPTS[request.agentType],
+      responseFormat: "json",
+    });
 
-    try {
-      // 1. Try Primary
-      try {
-        const result = await primaryProvider.generate(armoredPrompt, {
-          model: preferredModel,
-          systemPrompt: AGENT_SYSTEM_PROMPTS[request.agentType],
-          responseFormat: "json",
-          maxTokens: DEFAULT_MAX_TOKENS
-        });
-        responseText = result.text;
-        modelUsed = result.model;
-      } catch (primaryError) {
-        if (!secondaryProvider) throw primaryError;
-
-        // 2. Try Secondary (Anthropic)
-        logger.warn(`[AgentLLM] Primary provider failed, falling back to Anthropic: ${primaryError}`);
-        const result = await secondaryProvider.generate(armoredPrompt, {
-          model: "claude-3-5-sonnet-latest",
-          systemPrompt: AGENT_SYSTEM_PROMPTS[request.agentType],
-          maxTokens: DEFAULT_MAX_TOKENS
-        });
-        responseText = result.text;
-        modelUsed = result.model;
-      }
-    } catch (sequenceError) {
-      // 3. Final Fallback (Simulation)
-      logger.warn(`[AgentLLM] Provider sequence failed, falling back to Simulation: ${sequenceError}`);
-      const result = await fallbackProvider.generate(armoredPrompt, {
-        model: "simulation",
-        systemPrompt: AGENT_SYSTEM_PROMPTS[request.agentType],
-        responseFormat: "json",
-        maxTokens: DEFAULT_MAX_TOKENS
-      });
-      responseText = result.text;
-      modelUsed = result.model;
-    }
-
-    const text = await modelArmorService.rehydrateResponse(responseText);
+    const text = armor.rehydrateResponse(call.text);
 
     const jsonMatch = text.match(/\[[\s\S]*\]/);
     if (!jsonMatch) {
-      usageStats.fallbacks++;
+      usageStats.validationFailures++;
       logger.warn(`[AgentLLM] Could not parse LLM response for ${request.agentType}`);
       return buildFallback(request.findings);
     }
 
-    const VALID_SEVERITIES = ['critical', 'high', 'medium', 'low'];
-    const SEVERITY_MAP: Record<string, string> = { info: 'low', warning: 'medium' };
-    const parsed = JSON.parse(jsonMatch[0]) as {
-      index: number;
-      analysis: string;
-      suggestedSeverity?: string;
-      remediationSteps?: string[];
-    }[];
+    let parsedRaw: unknown;
+    try {
+      parsedRaw = FindingsArraySchema.parse(JSON.parse(jsonMatch[0]));
+    } catch (validationError) {
+      usageStats.validationFailures++;
+      logger.warn(`[AgentLLM] Findings schema validation failed: ${validationError}`);
+      return buildFallback(request.findings);
+    }
+    const parsed = parsedRaw as Array<z.infer<typeof FindingsArraySchema>[number]>;
+
+    const VALID_SEVERITIES = ["critical", "high", "medium", "low"];
+    const SEVERITY_MAP: Record<string, string> = { info: "low", warning: "medium" };
     const enrichedFindings: EnrichedFinding[] = request.findings.map((_, i) => {
       const match = parsed.find((p) => p.index === i);
       const rawSeverity = match?.suggestedSeverity?.toLowerCase();
-      const mappedSeverity = rawSeverity ? (SEVERITY_MAP[rawSeverity] || rawSeverity) : undefined;
-      const validatedSeverity = mappedSeverity && VALID_SEVERITIES.includes(mappedSeverity) ? mappedSeverity : undefined;
+      const mappedSeverity = rawSeverity
+        ? SEVERITY_MAP[rawSeverity] || rawSeverity
+        : undefined;
+      const validatedSeverity =
+        mappedSeverity && VALID_SEVERITIES.includes(mappedSeverity)
+          ? mappedSeverity
+          : undefined;
       return {
         originalIndex: i,
         analysis: match?.analysis || "",
@@ -494,22 +686,39 @@ Return ONLY the JSON array, no other text.`;
       expiresAt: Date.now() + CACHE_TTL_MS,
     });
 
-    // Griot Logic Interceptor - Phase 7.5 'Black Box' Recording
     await burnInTelemetryService.logEvent({
       orgProfileId: request.orgProfileId,
-      type: 'logic_trace',
+      type: "logic_trace",
       event: `Griot Analysis: ${request.agentType}`,
       metadata: {
         agentType: request.agentType,
         findingsCount: request.findings.length,
-        griotAdvice: enrichedFindings[0]?.analysis?.slice(0, 200) + "...",
-        model: modelUsed
-      }
+        griotAdviceSummary: enrichedFindings[0]?.analysis?.slice(0, 200) ?? "",
+        provider: call.provider,
+        model: call.model,
+        usedFallback: call.usedFallback,
+        promptHash: crypto
+          .createHash("sha256")
+          .update(AGENT_SYSTEM_PROMPTS[request.agentType])
+          .digest("hex")
+          .slice(0, 16),
+        redactedTokenCount: armor.tokenCount,
+        injectionDetected: armor.hasInjectionAttempt,
+      },
     });
 
     usageStats.llmCalls++;
-    logger.info(`[AgentLLM] LLM analysis complete for ${request.agentType}: ${enrichedFindings.length} findings enriched using ${modelUsed}`);
-    return { enrichedFindings, fromCache: false, llmUsed: true };
+    logger.info(
+      `[AgentLLM] LLM analysis complete for ${request.agentType}: ${enrichedFindings.length} findings via ${call.provider}/${call.model}`,
+    );
+    return {
+      enrichedFindings,
+      fromCache: false,
+      llmUsed: !call.usedFallback,
+      synthetic: call.usedFallback,
+      modelUsed: call.model,
+      providerUsed: call.provider,
+    };
   } catch (error) {
     usageStats.fallbacks++;
     const msg = error instanceof Error ? error.message : "Unknown error";
@@ -517,33 +726,151 @@ Return ONLY the JSON array, no other text.`;
 
     await burnInTelemetryService.logEvent({
       orgProfileId: request.orgProfileId,
-      type: 'logic_trace',
+      type: "logic_trace",
       event: `Griot Analysis Failure: ${request.agentType}`,
       metadata: {
         agentType: request.agentType,
         error: msg,
-        status: "fallback_invoked"
-      }
+        status: "fallback_invoked",
+      },
     });
 
     return buildFallback(request.findings);
   }
 }
 
-function buildFallback(findings: Record<string, unknown>[], defaultSeverity = "medium"): AnalysisResult {
+/**
+ * Generates an audit-justification narrative pair for a piece of evidence.
+ * Returns null if the LLM is unavailable or output fails validation —
+ * callers MUST refuse to persist a justification in that case rather than
+ * fabricating one (false-attestation prevention).
+ */
+export async function generateAuditJustification(params: {
+  orgProfileId: string;
+  controlId: string;
+  controlName: string;
+  framework: string;
+  evidenceSummary: string;
+  socioContext: Record<string, unknown>;
+  ragContext?: string;
+  ragCitations?: string[];
+}): Promise<
+  | (AuditJustificationResult & {
+      provider: string;
+      model: string;
+      promptHash: string;
+      synthetic: boolean;
+    })
+  | null
+> {
+  if (!consumeToken(params.orgProfileId)) {
+    usageStats.rateLimited++;
+    logger.warn(`[AgentLLM] Rate-limited audit justification for tenant ${params.orgProfileId}`);
+    return null;
+  }
+
+  const chain = buildProviderChain();
+  if (!chain.primary && !chain.fallback) {
+    logger.error("[AgentLLM] No provider for audit justification.");
+    return null;
+  }
+
+  const userPrompt = `CONTEXT
+Control: ${params.controlName} (${params.framework})
+Control ID: ${params.controlId}
+Telemetry: ${JSON.stringify(params.socioContext)}
+${params.ragContext ? `\nRAG CONTEXT (only cite these):\n${params.ragContext}` : ""}
+${params.ragCitations?.length ? `Available citations: ${params.ragCitations.join(", ")}` : ""}
+
+EVIDENCE SUMMARY
+${params.evidenceSummary}
+
+Produce the JSON object as specified in your system instructions.`;
+
+  try {
+    const armor = createArmorContext();
+    const armored = armor.redactPrompt(userPrompt);
+    const call = await callWithFailover(chain, armored, {
+      primaryModel:
+        chain.primary?.name === "VertexAI" ? AI_MODELS.vertex.pro : AI_MODELS.anthropic.sonnet,
+      secondaryModel: AI_MODELS.anthropic.sonnet,
+      systemPrompt: AGENT_SYSTEM_PROMPTS.audit_justification,
+      responseFormat: "json",
+    });
+
+    if (call.usedFallback && isProduction()) {
+      logger.error(
+        "[AgentLLM] Audit justification fell back to simulation in production — refusing to persist.",
+      );
+      return null;
+    }
+
+    const text = armor.rehydrateResponse(call.text);
+    const jsonMatch = text.match(/\{[\s\S]*\}/);
+    if (!jsonMatch) {
+      usageStats.validationFailures++;
+      logger.warn("[AgentLLM] Audit justification: no JSON in response.");
+      return null;
+    }
+    let parsed: AuditJustificationResult;
+    try {
+      parsed = AuditJustificationSchema.parse(JSON.parse(jsonMatch[0]));
+    } catch (e) {
+      usageStats.validationFailures++;
+      logger.warn(`[AgentLLM] Audit justification schema failed: ${e}`);
+      return null;
+    }
+
+    // Groundedness check: any citation the model emitted should appear in the
+    // RAG-supplied citations. Drop hallucinated citations rather than persist them.
+    const allowed = new Set((params.ragCitations || []).map((c) => c.toLowerCase()));
+    const cleanedCitations = allowed.size
+      ? parsed.citations.filter((c) => {
+          const lc = c.toLowerCase();
+          return Array.from(allowed).some((a) => lc.includes(a) || a.includes(lc));
+        })
+      : parsed.citations;
+
+    const promptHash = crypto
+      .createHash("sha256")
+      .update(AGENT_SYSTEM_PROMPTS.audit_justification)
+      .digest("hex")
+      .slice(0, 16);
+
+    usageStats.llmCalls++;
+    return {
+      ...parsed,
+      citations: cleanedCitations,
+      provider: call.provider,
+      model: call.model,
+      promptHash,
+      synthetic: call.usedFallback,
+    };
+  } catch (error) {
+    logger.error(`[AgentLLM] Audit justification call failed: ${error}`);
+    return null;
+  }
+}
+
+function buildFallback(
+  findings: Record<string, unknown>[],
+  defaultSeverity = "medium",
+): AnalysisResult {
   return {
     enrichedFindings: findings.map((f, i) => ({
       originalIndex: i,
-      analysis: "Autonomous drift detection identifies a potential control misalignment based on the recently published regulatory alert. Immediate review is recommended to ensure continued compliance.",
+      analysis:
+        "[Synthetic fallback — AI unavailable] Autonomous drift detection identifies a potential control misalignment based on the recently published regulatory alert. Immediate review is recommended to ensure continued compliance.",
       suggestedSeverity: (f.impactLevel as string) || defaultSeverity,
       remediationSteps: [
         "Review regulatory update requirements against current implementation",
         "Perform manual control alignment test",
-        "Update control documentation to reflect new regulatory context"
-      ]
+        "Update control documentation to reflect new regulatory context",
+      ],
     })),
     fromCache: false,
     llmUsed: false,
+    synthetic: true,
   };
 }
 
@@ -551,20 +878,24 @@ export function clearCache(): void {
   analysisCache.clear();
 }
 
-export function getUsageStats(): UsageStats & { cacheSize: number; bucketCapacity: number; tokensRemaining: number } {
+export function getUsageStats(): UsageStats & {
+  cacheSize: number;
+  bucketCapacity: number;
+  tenantBucketCount: number;
+} {
   pruneCache();
-  refillBucket();
   return {
     ...usageStats,
     cacheSize: analysisCache.size,
     bucketCapacity: BUCKET_CAPACITY,
-    tokensRemaining: Math.floor(tokenBucket.tokens),
+    tenantBucketCount: tenantBuckets.size,
   };
 }
 
 export const agentLLMService = {
   analyzeFindings,
   analyzeRegulatoryContent,
+  generateAuditJustification,
   getUsageStats,
-  clearCache
+  clearCache,
 };

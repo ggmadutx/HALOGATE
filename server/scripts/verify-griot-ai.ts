@@ -38,7 +38,7 @@ async function verify() {
   const hasVertex = !!googleProject;
   
   const primaryName = hasVertex ? "VertexAI (Gemini)" : "Anthropic (Claude)";
-  const model = hasVertex ? (isHeavyTask ? "gemini-1.5-pro" : "gemini-1.5-flash") : "claude-sonnet-4-5-20250514";
+  const model = hasVertex ? (isHeavyTask ? "gemini-1.5-pro-002" : "gemini-1.5-flash-002") : "claude-sonnet-4-5-20250929";
   
   console.log(`Task Type: ${isHeavyTask ? "Heavy (Risk/Policy)" : "Light (Advisor)"}`);
   console.log(`Determined Primary Provider: ${primaryName}`);

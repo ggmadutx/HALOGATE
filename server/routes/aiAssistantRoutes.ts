@@ -1,19 +1,25 @@
+import crypto from "crypto";
 import type { Express, Request, Response } from "express";
 import { isAuthenticated } from "../replit_integrations/auth";
 import { db } from "../db";
 import { aiConversations, aiMessages } from "@shared/schema";
-import { eq, and, desc, asc } from "drizzle-orm";
+import { eq, and, desc, asc, inArray } from "drizzle-orm";
 import { z } from "zod";
 import { asyncHandler } from "../asyncHandler";
 import { executeAICallWithResilience } from "../ai/aiServiceResilience";
 import { burnInTelemetryService } from "../services/burnInTelemetryService";
 import { complianceControls } from "@shared/schema";
-import { sql } from "drizzle-orm";
 import Anthropic from "@anthropic-ai/sdk";
 import { aiGovernanceHardBlock } from "../middleware/aiGovernanceGuard";
+import { createArmorContext } from "../services/modelArmorService";
+import {
+  AI_MODELS,
+  DEFAULT_TEMPERATURE,
+  MAX_USER_INPUT_CHARS,
+} from "../services/aiModelConfig";
 
 const sendMessageSchema = z.object({
-  message: z.string().min(1),
+  message: z.string().min(1).max(MAX_USER_INPUT_CHARS),
   conversationId: z.number().nullable(),
 });
 
@@ -183,8 +189,8 @@ export function registerAiAssistantRoutes(app: Express): void {
 
     const ids = conversationsToDelete.map(c => c.id);
     if (ids.length > 0) {
-      await db.delete(aiMessages).where(sql`${aiMessages.conversationId} IN (${ids.join(',')})`);
-      await db.delete(aiConversations).where(sql`${aiConversations.id} IN (${ids.join(',')})`);
+      await db.delete(aiMessages).where(inArray(aiMessages.conversationId, ids));
+      await db.delete(aiConversations).where(inArray(aiConversations.id, ids));
     }
 
     res.status(204).send();
@@ -270,32 +276,58 @@ Guidelines:
 - Use "digital asset" not "cryptocurrency" or "crypto" (except when citing official MiCA terminology)
 - Be warm and professional — you are a guide, not a command terminal`;
 
-    const aiResult = await executeAICallWithResilience<string>(
+    // Per-request armor: redact PII from user messages and gap context before
+    // sending to the LLM, then rehydrate response. The context is request-scoped
+    // so tokens never leak between tenants.
+    const armor = createArmorContext();
+    const armoredHistory = chatHistory.map((m) => ({
+      role: m.role,
+      content: armor.redactPrompt(m.content),
+    }));
+    const armoredSystemPrompt = armor.redactPrompt(systemPrompt);
+
+    const anthropicApiKey =
+      process.env.AI_INTEGRATIONS_ANTHROPIC_API_KEY ||
+      process.env.ANTHROPIC_API_KEY;
+
+    const aiResult = await executeAICallWithResilience<{ text: string; model: string }>(
       'griot-chat',
       async () => {
-        const anthropic = new Anthropic({
-          apiKey: process.env.AI_INTEGRATIONS_ANTHROPIC_API_KEY || process.env.ANTHROPIC_API_KEY,
-        });
+        if (!anthropicApiKey) {
+          throw new Error("Anthropic API key not configured");
+        }
+        const anthropic = new Anthropic({ apiKey: anthropicApiKey });
 
         const response = await anthropic.messages.create({
-          model: "claude-sonnet-4-5-20250514",
+          model: AI_MODELS.anthropic.sonnet,
           max_tokens: 1024,
-          system: systemPrompt,
-          messages: chatHistory.map(m => ({
-            role: m.role === "user" ? "user" as const : "assistant" as const,
+          temperature: DEFAULT_TEMPERATURE,
+          system: armoredSystemPrompt,
+          messages: armoredHistory.map((m) => ({
+            role: m.role === "user" ? ("user" as const) : ("assistant" as const),
             content: m.content,
           })),
         });
 
-        const textBlock = response.content.find(b => b.type === "text");
-        return textBlock?.text || "I wasn't able to generate a response. Please try rephrasing your question.";
+        const textBlock = response.content.find((b) => b.type === "text");
+        return {
+          text:
+            (textBlock as any)?.text ||
+            "I wasn't able to generate a response. Please try rephrasing your question.",
+          model: AI_MODELS.anthropic.sonnet,
+        };
       },
-      () => {
-        return `I'm temporarily unable to connect to my AI service, but here's what I can tell you based on your current compliance posture: ${gapContext} I recommend checking your gap analysis dashboard for the most urgent items. Try asking me again in a moment.`;
-      }
+      () => ({
+        text: `I'm temporarily unable to connect to my AI service, but here's what I can tell you based on your current compliance posture: ${gapContext} I recommend checking your gap analysis dashboard for the most urgent items. Try asking me again in a moment.`,
+        model: "fallback-canned",
+      }),
     );
 
-    const responseContent = aiResult.data || "I encountered an error processing your request. Please try again.";
+    const rawResponseText =
+      aiResult.data?.text ||
+      "I encountered an error processing your request. Please try again.";
+    const modelUsed = aiResult.data?.model || "unknown";
+    const responseContent = armor.rehydrateResponse(rawResponseText);
 
     const [aiMsg] = await db.insert(aiMessages).values({
       conversationId,
@@ -303,19 +335,46 @@ Guidelines:
       content: responseContent,
     }).returning();
 
-    // Griot Logic Interceptor - Phase 7.5 'Black Box' Recording
+    // Black-Box record. Persist HASHES of user message / response (not raw
+    // bodies) so we keep auditability without violating GDPR Art 5(1)(c)
+    // data-minimization. The plaintext lives in aiMessages with the tenant's
+    // own retention policy; the burn-in copy is for forensic correlation only.
+    const userMsgHash = crypto.createHash("sha256").update(validated.message).digest("hex");
+    const aiRespHash = crypto.createHash("sha256").update(responseContent).digest("hex");
+    const systemPromptHash = crypto.createHash("sha256").update(systemPrompt).digest("hex").slice(0, 16);
+    const gapContextHash = crypto.createHash("sha256").update(gapContext).digest("hex");
+
+    // Aggregate framework distribution rather than logging each gap's name. The
+    // raw control names + frameworks are tenant compliance posture (sensitive)
+    // and the burn-in store is a centralized forensic index — keep it minimized.
+    const frameworkCounts: Record<string, number> = {};
+    for (const g of existingGaps) {
+      const fw = g.framework || "unknown";
+      frameworkCounts[fw] = (frameworkCounts[fw] || 0) + 1;
+    }
+
     await burnInTelemetryService.logEvent({
       orgProfileId,
       type: 'logic_trace',
       event: `Griot Chat Reasoning: Conversation ${conversationId}`,
       metadata: {
         conversationId,
-        userMessage: validated.message,
-        gapContext,
-        aiResponse: responseContent,
-        impactedGaps: existingGaps.map(g => ({ name: g.name, framework: g.framework })),
-        logicModule: "ai-assistant-router"
-      }
+        userMessageHash: userMsgHash,
+        userMessageLength: validated.message.length,
+        aiResponseHash: aiRespHash,
+        aiResponseLength: responseContent.length,
+        gapContextHash,
+        gapContextLength: gapContext.length,
+        provider: "Anthropic",
+        model: modelUsed,
+        usedFallback: aiResult.fallback === true,
+        promptHash: systemPromptHash,
+        impactedGapCount: existingGaps.length,
+        impactedFrameworkCounts: frameworkCounts,
+        redactedTokenCount: armor.tokenCount,
+        injectionDetected: armor.hasInjectionAttempt,
+        logicModule: "ai-assistant-router",
+      },
     });
 
     res.json({

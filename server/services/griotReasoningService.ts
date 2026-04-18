@@ -81,22 +81,32 @@ class GriotReasoningService {
       });
       level1Codes.delete(originJurisdictionCode);
 
-      // Hop 2: Find secondary edges from level 1 nodes
+      // Hop 2: Find secondary edges from level 1 nodes (bidirectional, like Hop 1).
+      // Asymmetric traversal here would undercount real licensing dependencies
+      // (e.g., EU↔Mauritius↔US bridges where the upstream edge is registered
+      // in the opposite direction).
       const level2Codes = new Set<string>();
       if (level1Codes.size > 0) {
+        const level1Array = Array.from(level1Codes);
         const secondaryEdges = await db
           .select()
           .from(licensingEdges)
           .where(
             and(
               eq(licensingEdges.isActive, true),
-              inArray(licensingEdges.fromJurisdiction, Array.from(level1Codes))
-            )
+              or(
+                inArray(licensingEdges.fromJurisdiction, level1Array),
+                inArray(licensingEdges.toJurisdiction, level1Array),
+              ),
+            ),
           );
-        
-        secondaryEdges.forEach(edge => {
+
+        secondaryEdges.forEach((edge) => {
+          level2Codes.add(edge.fromJurisdiction);
           level2Codes.add(edge.toJurisdiction);
         });
+        // Don't double-count level1 nodes or the origin in the level2 set.
+        for (const c of level1Codes) level2Codes.delete(c);
       }
 
       // Remove origin and duplicates

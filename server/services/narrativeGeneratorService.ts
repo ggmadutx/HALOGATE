@@ -6,7 +6,9 @@ const anthropic = new Anthropic({
   apiKey: process.env.ANTHROPIC_API_KEY || process.env.AI_INTEGRATIONS_ANTHROPIC_API_KEY,
 });
 
-const MODEL = "claude-sonnet-4-5-20250514";
+import { AI_MODELS } from "./aiModelConfig";
+
+const MODEL = AI_MODELS.anthropic.sonnet;
 
 export interface NarrativeRequest {
   orgProfileId: string;
