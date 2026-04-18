@@ -80,9 +80,9 @@ async function warmDashboardStats(orgProfileId: string): Promise<boolean> {
       storage.getDsarRequests(orgProfileId),
       storage.getIncidents(orgProfileId),
       storage.getAllUsers(orgProfileId),
-      storage.getDataInventory(),
-      storage.getEncryptionKeys(),
-      storage.getRoadmapTasks(),
+      storage.getDataInventory(orgProfileId),
+      storage.getEncryptionKeys(orgProfileId),
+      storage.getRoadmapTasks(orgProfileId),
     ]);
 
     const stats = {
@@ -237,7 +237,7 @@ async function warmDataInventory(orgProfileId: string): Promise<boolean> {
       return true;
     }
 
-    const items = await storage.getDataInventory();
+    const items = await storage.getDataInventory(orgProfileId);
     await cache.set(cacheKey, items, { ttl: 600 }); // 10 min TTL
 
     if (config.verbose) {

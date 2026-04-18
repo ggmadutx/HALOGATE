@@ -102,6 +102,9 @@ Halogate uses a full-stack architecture designed for security, compliance automa
 ### Auto-Draft Privacy Notice
 - `POST /api/privacy-notices/auto-draft` — race-safe `INSERT...WHERE NOT EXISTS`, Griot synthesis with template fallback. Wired to `PrivacyNoticeManagement` empty-state and Mission Control onboarding wizard. Note: client-side CSRF integration still pending.
 
+### Cache Warming Fix
+- `server/lib/cache-warming.ts`: Bare calls to `storage.getDataInventory()`, `storage.getEncryptionKeys()`, and `storage.getRoadmapTasks()` were failing Rule 6 with "orgProfileId is required". Now pass `orgProfileId` from the warming loop. Boot is clean (35 caches warmed, 0 errors); previously 5 errors per startup.
+
 ### Broken-Route Redirects (13 total)
 - Wired in `client/src/routes/authenticatedRoutes.ts`: /compliance-copilot, /ai-recommendations, /security-questionnaire, /maturity-assessment, /playbooks, /certification-tracking, /audit-center, /notification-center, /mica-dora-incidents, /lifecycle/onboarding, /pre-flight-check, /invoices, /billing-settings, /policy-draft/:id.
 
