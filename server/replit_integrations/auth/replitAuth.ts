@@ -12,6 +12,24 @@ import { db } from "../../db";
 import { demoAccessLinks } from "@shared/schema";
 import { eq } from "drizzle-orm";
 import { logger } from "../../logger";
+import { tenantStorage, createTenantContext } from "../../lib/asyncTenantContext";
+
+// Sets AsyncLocalStorage tenant context from the authenticated session so
+// downstream storage calls (which require Rule 6 isolation) can resolve the
+// active org without the legacy callsites threading orgProfileId explicitly.
+function applyTenantContextFromUser(req: any): void {
+  const u = req?.user;
+  const orgId = u?.orgProfileId || u?.orgId;
+  if (!orgId) return;
+  try {
+    tenantStorage.enterWith(createTenantContext(orgId, {
+      userId: u?.id || u?.claims?.sub,
+      sessionId: req?.sessionID,
+    }));
+  } catch {
+    // enterWith is supported on Node 14+; fail open if not available
+  }
+}
 
 // Support both Replit and AWS App Runner environment variable names
 const getClientId = () => {
@@ -227,6 +245,7 @@ export const isAuthenticated: RequestHandler = async (req, res, next) => {
       };
     }
     (req as any).isAuthenticated = () => true;
+    applyTenantContextFromUser(req);
     return next();
   }
 
@@ -269,6 +288,7 @@ export const isAuthenticated: RequestHandler = async (req, res, next) => {
       },
       expires_at: Math.floor(Date.now() / 1000) + 86400,
     };
+    applyTenantContextFromUser(req);
     return next();
   }
 
@@ -297,6 +317,7 @@ export const isAuthenticated: RequestHandler = async (req, res, next) => {
     } catch (error) {
       logger.error("[Auth] Demo link revocation check failed:", error);
     }
+    applyTenantContextFromUser(req);
     return next();
   }
 
@@ -320,6 +341,7 @@ export const isAuthenticated: RequestHandler = async (req, res, next) => {
   }
 
   if (now <= user.expires_at) {
+    applyTenantContextFromUser(req);
     return next();
   }
 
@@ -333,6 +355,7 @@ export const isAuthenticated: RequestHandler = async (req, res, next) => {
     const config = await getOidcConfig();
     const tokenResponse = await client.refreshTokenGrant(config, refreshToken);
     updateUserSession(user, tokenResponse);
+    applyTenantContextFromUser(req);
     return next();
   } catch (error) {
     res.status(401).json({ message: "Unauthorized" });

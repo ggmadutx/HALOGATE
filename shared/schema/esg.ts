@@ -1,4 +1,5 @@
 import { pgTable, varchar, text, timestamp, integer, numeric, index } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 import { orgProfiles } from "./enterprise";

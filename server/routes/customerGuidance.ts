@@ -261,11 +261,11 @@ export function registerCustomerGuidanceRoutes(app: Express): void {
   app.get("/api/guidance/recommendations", isAuthenticated, async (req: Request, res: Response) => {
     try {
       const user = req.user as any;
-      const dbUser = await storage.getUser(user?.claims?.sub);
-      if (!dbUser?.orgProfileId) {
+      const orgProfileId = user?.orgProfileId;
+      if (!orgProfileId) {
         return res.json([]);
       }
-      const recommendations = await storage.getSmartRecommendations(dbUser.orgProfileId);
+      const recommendations = await storage.getSmartRecommendations(orgProfileId);
       res.json(recommendations);
     } catch (error) {
       logger.error("Error fetching recommendations:", error);

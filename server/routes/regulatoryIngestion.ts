@@ -4,6 +4,7 @@ import { regulatoryIngestionService } from "../services/regulatoryIngestionServi
 import { logger } from "../logger";
 import { asyncHandler } from "../asyncHandler";
 import { insertRawRegulatoryIngestionSchema } from "@shared/schema";
+import { getSecureOrgProfileIdFromDb } from "../lib/secureOrgProfile";
 
 import { burnInTelemetryService } from "../services/burnInTelemetryService";
 
@@ -169,7 +170,7 @@ export function registerRegulatoryIngestionRoutes(app: Express): void {
       const orgProfileId = await getSecureOrgProfileIdFromDb(req);
       if (!orgProfileId) return res.status(403).json({ error: "Organization context required" });
 
-      const { MeshEventSignalService } = await import("../services/MeshEventSignalService");
+      const { MeshEventSignalService } = await import("../services/meshEventSignalService");
       const meshEventSignalService = MeshEventSignalService.getInstance();
       const events = await meshEventSignalService.getActionableEvents(orgProfileId);
       

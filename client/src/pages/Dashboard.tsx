@@ -36,7 +36,10 @@ import {
   Activity,
   Sparkles,
   Settings,
-  Globe
+  Globe,
+  Inbox,
+  ClipboardList,
+  FileText,
 } from "lucide-react";
 import { Link } from "wouter";
 import type { RoadmapTask, OrgProfile } from "@shared/schema";
@@ -294,152 +297,246 @@ function ProgressMilestone({ progress, phases, getPhaseProgress }: {
   );
 }
 
-function ActionItemsCard({ 
-  stats, 
-  upcomingDeadlines, 
-  roadmapTasks 
-}: { 
-  stats?: DashboardStats; 
+type WorkItemType = "corridor_blocker" | "evidence_review" | "incident" | "dsar" | "assessment" | "deadline" | "training";
+type WorkItemPriority = "critical" | "high" | "medium" | "low";
+
+interface WorkItem {
+  id: string;
+  type: WorkItemType;
+  title: string;
+  description: string;
+  href: string;
+  priority: WorkItemPriority;
+  icon: React.ElementType;
+  badge?: string;
+  meta?: string;
+}
+
+const WORK_ITEM_TYPE_CONFIG: Record<WorkItemType, { bg: string; color: string }> = {
+  corridor_blocker: { bg: "bg-orange-500/10", color: "text-orange-500" },
+  evidence_review:  { bg: "bg-primary/10",    color: "text-primary" },
+  incident:         { bg: "bg-red-500/10",     color: "text-red-500" },
+  dsar:             { bg: "bg-blue-500/10",    color: "text-blue-500" },
+  assessment:       { bg: "bg-amber-500/10",   color: "text-amber-500" },
+  deadline:         { bg: "bg-muted",          color: "text-muted-foreground" },
+  training:         { bg: "bg-indigo-500/10",  color: "text-indigo-500" },
+};
+
+const PRIORITY_DOT: Record<WorkItemPriority, string> = {
+  critical: "bg-red-500",
+  high:     "bg-orange-500",
+  medium:   "bg-amber-500",
+  low:      "bg-blue-400",
+};
+
+const INBOX_INITIAL = 7;
+
+function WorkInbox({
+  stats,
+  upcomingDeadlines,
+  roadmapTasks,
+}: {
+  stats?: DashboardStats;
   upcomingDeadlines: UpcomingDeadline[];
   roadmapTasks?: RoadmapTask[];
 }) {
-  const items: { title: string; description: string; href: string; icon: React.ElementType; priority: "high" | "medium" | "low"; typeLabel?: string; isAiDraft?: boolean; isLocked?: boolean }[] = [];
+  const [showAll, setShowAll] = useState(false);
 
-  if (stats?.openIncidents && stats.openIncidents > 0) {
-    items.push({
-      title: `${stats.openIncidents} Open Incident${stats.openIncidents > 1 ? "s" : ""}`,
-      description: "Review and respond to security incidents",
-      href: "/incident-hub",
-      icon: AlertTriangle,
-      priority: "high"
+  const items = useMemo((): WorkItem[] => {
+    const out: WorkItem[] = [];
+
+    // ① Corridor blockers — highest visibility
+    BRIDGE_CORRIDORS_IMPORT.forEach(c => {
+      const health = getCorridorStatus(c);
+      if (health.status === "red" || health.status === "amber") {
+        out.push({
+          id: `blocker-${c.id}`,
+          type: "corridor_blocker",
+          title: c.label,
+          description: health.blocker ?? (health.status === "red" ? "Corridor blocked — requires immediate action" : "Needs attention before market access"),
+          href: `/cross-border-bridge?source=${c.sourceRegion}&target=${c.targetRegion}`,
+          priority: health.status === "red" ? "critical" : "high",
+          icon: Globe,
+          badge: health.label,
+        });
+      }
     });
-  }
 
-  if (stats?.activeDsars && stats.activeDsars > 0) {
-    items.push({
-      title: `${stats.activeDsars} Active DSAR${stats.activeDsars > 1 ? "s" : ""}`,
-      description: "Subject access requests awaiting action",
-      href: "/sovereign/rights",
-      icon: Users,
-      priority: "medium"
-    });
-  }
+    // ② Griot-collected evidence awaiting authorization
+    (roadmapTasks ?? [])
+      .filter(t => t.isAiGenerated && t.validationStatus === "draft_only" && !t.isCompleted)
+      .forEach(task => {
+        out.push({
+          id: `evidence-${task.id}`,
+          type: "evidence_review",
+          title: task.title,
+          description: "Griot collected — awaiting your review",
+          href: "/compliance-governance?tab=approvals",
+          priority: "high",
+          icon: Sparkles,
+          badge: "Review",
+        });
+      });
 
-  if (stats?.pendingDpias && stats.pendingDpias > 0) {
-    items.push({
-      title: `${stats.pendingDpias} Pending Assessment${stats.pendingDpias > 1 ? "s" : ""}`,
-      description: "Privacy impact assessments need review",
-      href: "/pia",
-      icon: FileCheck,
-      priority: "medium"
-    });
-  }
-
-  if (stats?.trainingCompletion !== undefined && stats.trainingCompletion < 100) {
-    items.push({
-      title: `Training ${stats.trainingCompletion}% Complete`,
-      description: "Complete required privacy training modules",
-      href: "/training",
-      icon: GraduationCap,
-      priority: "low"
-    });
-  }
-
-  upcomingDeadlines.slice(0, 3).forEach((deadline) => {
-    const typeLabel = formatDeadlineType(deadline.type);
-    items.push({
-      title: deadline.title || typeLabel,
-      description: `Due: ${new Date(deadline.dueDate).toLocaleDateString()}`,
-      href: "/compliance-calendar",
-      icon: Clock,
-      priority: deadline.priority,
-      typeLabel
-    });
-  });
-
-  // Add AI-generated drafts awaiting authorization
-  if (roadmapTasks) {
-    const aiDrafts = roadmapTasks.filter(t => t.isAiGenerated && t.validationStatus === 'draft_only' && !t.isCompleted);
-    aiDrafts.forEach((task) => {
-      items.push({
-        title: task.title,
-        description: "Awaiting AI Governance Authorization",
-        href: "/compliance-governance?tab=approvals",
-        icon: Sparkles,
+    // ③ Open incidents
+    if (stats?.openIncidents && stats.openIncidents > 0) {
+      out.push({
+        id: "incidents",
+        type: "incident",
+        title: `${stats.openIncidents} Open Incident${stats.openIncidents > 1 ? "s" : ""}`,
+        description: "Security incidents requiring response",
+        href: "/incident-hub",
         priority: "high",
-        isAiDraft: true,
-        isLocked: task.isLocked
+        icon: AlertTriangle,
+      });
+    }
+
+    // ④ Active DSARs
+    if (stats?.activeDsars && stats.activeDsars > 0) {
+      out.push({
+        id: "dsars",
+        type: "dsar",
+        title: `${stats.activeDsars} Active DSAR${stats.activeDsars > 1 ? "s" : ""}`,
+        description: "Subject access requests awaiting action",
+        href: "/sovereign/rights",
+        priority: "medium",
+        icon: Users,
+      });
+    }
+
+    // ⑤ Pending assessments
+    if (stats?.pendingDpias && stats.pendingDpias > 0) {
+      out.push({
+        id: "dpias",
+        type: "assessment",
+        title: `${stats.pendingDpias} Pending Assessment${stats.pendingDpias > 1 ? "s" : ""}`,
+        description: "Privacy impact assessments need review",
+        href: "/pia",
+        priority: "medium",
+        icon: FileCheck,
+      });
+    }
+
+    // ⑥ Upcoming deadlines
+    upcomingDeadlines.forEach(d => {
+      out.push({
+        id: `deadline-${d.id}`,
+        type: "deadline",
+        title: d.title || formatDeadlineType(d.type),
+        description: `Due ${new Date(d.dueDate).toLocaleDateString()}`,
+        href: "/compliance-calendar",
+        priority: d.priority === "high" ? "high" : d.priority === "medium" ? "medium" : "low",
+        icon: Clock,
+        meta: formatDeadlineType(d.type),
       });
     });
-  }
+
+    // ⑦ Training gap
+    if (stats?.trainingCompletion !== undefined && stats.trainingCompletion < 100) {
+      out.push({
+        id: "training",
+        type: "training",
+        title: `Training ${stats.trainingCompletion}% Complete`,
+        description: "Required training modules incomplete",
+        href: "/training",
+        priority: "low",
+        icon: GraduationCap,
+      });
+    }
+
+    const order: Record<WorkItemPriority, number> = { critical: 0, high: 1, medium: 2, low: 3 };
+    return out.sort((a, b) => order[a.priority] - order[b.priority]);
+  }, [stats, upcomingDeadlines, roadmapTasks]);
+
+  const urgentCount = items.filter(i => i.priority === "critical" || i.priority === "high").length;
+  const visible = showAll ? items : items.slice(0, INBOX_INITIAL);
 
   if (items.length === 0) {
     return (
-      <Card data-testid="card-action-items-empty" className="h-full">
-        <CardHeader className="pb-2">
-          <CardTitle className="text-sm font-semibold flex items-center gap-2">
-            <Activity className="w-3.5 h-3.5 text-primary" />
-            Today's Focus
+      <Card data-testid="card-work-inbox-empty">
+        <CardHeader className="pb-3 border-b">
+          <CardTitle className="text-base font-bold flex items-center gap-2">
+            <Inbox className="h-4 w-4 text-primary" />
+            Work Inbox
           </CardTitle>
         </CardHeader>
-        <CardContent className="flex flex-col items-center justify-center py-8 text-center">
-          <div className="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-500/10 mb-2.5">
-            <CheckCircle2 className="h-4.5 w-4.5 text-emerald-500" />
+        <CardContent className="flex flex-col items-center justify-center py-12 text-center">
+          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-500/10 mb-3">
+            <CheckCircle2 className="h-5 w-5 text-emerald-500" />
           </div>
           <p className="text-sm font-medium">All clear</p>
-          <p className="text-xs text-muted-foreground mt-0.5">No action items right now</p>
+          <p className="text-xs text-muted-foreground mt-1">No items need your attention right now</p>
         </CardContent>
       </Card>
     );
   }
 
-  const priorityOrder = { high: 0, medium: 1, low: 2 };
-  const sorted = [...items].sort((a, b) => priorityOrder[a.priority] - priorityOrder[b.priority]);
-
   return (
-    <Card data-testid="card-action-items" className="h-full">
-      <CardHeader className="pb-2">
+    <Card data-testid="card-work-inbox">
+      <CardHeader className="pb-3 border-b">
         <div className="flex items-center justify-between">
-          <CardTitle className="text-sm font-semibold flex items-center gap-2">
-            <Activity className="w-3.5 h-3.5 text-primary" />
-            Today's Focus
-          </CardTitle>
-          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-muted text-muted-foreground tabular-nums">{items.length}</span>
+          <div>
+            <CardTitle className="text-base font-bold flex items-center gap-2">
+              <Inbox className="h-4 w-4 text-primary" />
+              Work Inbox
+            </CardTitle>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              {items.length} item{items.length !== 1 ? "s" : ""} need your attention
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            {urgentCount > 0 && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-red-500/15 border border-red-200 dark:border-red-800 px-2 py-0.5 text-[10px] font-semibold text-red-600 dark:text-red-400">
+                {urgentCount} urgent
+              </span>
+            )}
+          </div>
         </div>
       </CardHeader>
-      <CardContent className="space-y-0.5">
-        {sorted.slice(0, 6).map((item, index) => {
-          const ItemIcon = item.icon;
-          const priorityDot = {
-            high: "bg-red-500",
-            medium: "bg-amber-500",
-            low: "bg-blue-400"
-          };
-          return (
-            <Link href={item.href} key={index}>
-              <div
-                className="flex items-center gap-2.5 px-3 py-2.5 rounded-md hover:bg-accent/60 transition-colors group cursor-pointer"
-                data-testid={`action-item-${index}`}
-              >
-                <span className={cn("h-1.5 w-1.5 rounded-full shrink-0 mt-0.5", priorityDot[item.priority])} />
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-1.5 min-w-0">
-                    <p className="text-sm font-medium truncate">{item.title}</p>
-                    {item.isAiDraft && (
-                      <span className="inline-flex items-center px-1 py-px rounded text-[9px] font-semibold bg-primary/10 text-primary border border-primary/20 shrink-0">
-                        AI
-                      </span>
-                    )}
+      <CardContent className="p-0">
+        <div className="divide-y divide-border">
+          {visible.map(item => {
+            const ItemIcon = item.icon;
+            const cfg = WORK_ITEM_TYPE_CONFIG[item.type];
+            return (
+              <Link href={item.href} key={item.id}>
+                <div
+                  className="flex items-start gap-3 px-4 py-3 hover:bg-accent/50 transition-colors group cursor-pointer"
+                  data-testid={`inbox-item-${item.id}`}
+                >
+                  <div className={cn("flex items-center justify-center h-8 w-8 rounded-lg shrink-0 mt-0.5", cfg.bg)}>
+                    <ItemIcon className={cn("h-4 w-4", cfg.color)} />
                   </div>
-                  <p className="text-[11px] text-muted-foreground truncate leading-tight">
-                    {item.typeLabel ? `${item.typeLabel} · ` : ""}{item.description}
-                  </p>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className={cn("h-1.5 w-1.5 rounded-full shrink-0", PRIORITY_DOT[item.priority])} />
+                      <p className="text-sm font-medium truncate">{item.title}</p>
+                      {item.badge && (
+                        <span className="text-[9px] font-bold uppercase tracking-wide px-1.5 py-px rounded bg-primary/10 text-primary border border-primary/20 shrink-0">
+                          {item.badge}
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-xs text-muted-foreground mt-0.5 truncate">
+                      {item.meta ? `${item.meta} · ` : ""}{item.description}
+                    </p>
+                  </div>
+                  <ArrowRight className="h-3.5 w-3.5 text-muted-foreground/30 shrink-0 mt-2 opacity-0 group-hover:opacity-100 transition-opacity" />
                 </div>
-                <ChevronRight className="w-3.5 h-3.5 text-muted-foreground/40 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity" />
-              </div>
-            </Link>
-          );
-        })}
+              </Link>
+            );
+          })}
+        </div>
+        {items.length > INBOX_INITIAL && (
+          <button
+            className="flex w-full items-center justify-center gap-1.5 py-2.5 text-xs text-muted-foreground hover:text-foreground transition-colors border-t"
+            onClick={() => setShowAll(v => !v)}
+            data-testid="button-inbox-show-more"
+          >
+            <ChevronDown className={cn("h-3.5 w-3.5 transition-transform", showAll && "rotate-180")} />
+            {showAll ? "Show less" : `Show ${items.length - INBOX_INITIAL} more`}
+          </button>
+        )}
       </CardContent>
     </Card>
   );
@@ -921,60 +1018,181 @@ function getCorridorStatus(corridor: (typeof BRIDGE_CORRIDORS_IMPORT)[0]) {
   return { status: "green" as const, label: "On Track", blocker: null };
 }
 
-function CorridorHeroStrip() {
-  const sorted = useMemo(() => {
+const CORRIDOR_STATUS_STYLES = {
+  red:   { dot: "bg-red-500",     text: "text-red-600 dark:text-red-400",     border: "border-red-200 dark:border-red-800",     bg: "bg-red-500/5" },
+  amber: { dot: "bg-amber-500",   text: "text-amber-600 dark:text-amber-400", border: "border-amber-200 dark:border-amber-800", bg: "bg-amber-500/5" },
+  green: { dot: "bg-emerald-500", text: "text-emerald-600 dark:text-emerald-400", border: "border-border", bg: "" },
+};
+
+function ActiveCorridorGrid() {
+  const corridors = useMemo(() => {
     const order = { red: 0, amber: 1, green: 2 };
     return [...BRIDGE_CORRIDORS_IMPORT]
       .map(c => ({ ...c, health: getCorridorStatus(c) }))
-      .sort((a, b) => order[a.health.status] - order[b.health.status])
-      .slice(0, 4);
+      .sort((a, b) => order[a.health.status] - order[b.health.status]);
   }, []);
 
+  const blockedCount  = corridors.filter(c => c.health.status === "red").length;
+  const needsWorkCount = corridors.filter(c => c.health.status === "amber").length;
+
   return (
-    <div className="border border-border rounded-lg overflow-hidden bg-card" data-testid="corridor-hero-strip">
-      <div className="px-4 py-2 border-b border-border bg-muted/20 flex items-center justify-between">
+    <div className="space-y-3" data-testid="active-corridor-grid">
+      <div className="flex items-center justify-between flex-wrap gap-2">
         <div className="flex items-center gap-2">
-          <Globe className="h-3.5 w-3.5 text-primary" />
-          <p className="text-[11px] font-medium text-muted-foreground">Active Corridors</p>
-          <span className="text-[10px] text-muted-foreground/50 hidden sm:inline">— your market access status</span>
+          <Globe className="h-4 w-4 text-primary" />
+          <h2 className="text-sm font-semibold">Active Corridors</h2>
+          <span className="text-xs text-muted-foreground">— {corridors.length} market{corridors.length !== 1 ? "s" : ""}</span>
         </div>
-        <Link href="/cross-border-bridge">
-          <Button variant="ghost" size="sm" className="h-6 text-[11px] gap-1 text-muted-foreground hover:text-foreground px-2">
-            Full mesh <ArrowRight className="h-3 w-3" />
-          </Button>
-        </Link>
+        <div className="flex items-center gap-2">
+          {blockedCount > 0 && (
+            <span className="text-[10px] font-semibold text-red-600 bg-red-500/10 px-2 py-0.5 rounded-full border border-red-200 dark:border-red-800">
+              {blockedCount} blocked
+            </span>
+          )}
+          {needsWorkCount > 0 && (
+            <span className="text-[10px] font-semibold text-amber-600 bg-amber-500/10 px-2 py-0.5 rounded-full border border-amber-200 dark:border-amber-800">
+              {needsWorkCount} needs work
+            </span>
+          )}
+          <Link href="/cross-border-bridge">
+            <Button variant="ghost" size="sm" className="h-7 text-xs gap-1 text-muted-foreground">
+              Full mesh <ArrowRight className="h-3 w-3" />
+            </Button>
+          </Link>
+        </div>
       </div>
-      <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-border">
-        {sorted.map(corridor => {
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+        {corridors.map(corridor => {
           const { status, label, blocker } = corridor.health;
-          const dotClass = status === "red" ? "bg-red-500" : status === "amber" ? "bg-amber-500" : "bg-emerald-500";
-          const textClass = status === "red" ? "text-red-600 dark:text-red-400" : status === "amber" ? "text-amber-600 dark:text-amber-400" : "text-emerald-600 dark:text-emerald-400";
+          const ss = CORRIDOR_STATUS_STYLES[status];
+          const gapCount = (corridor.criticalGaps ?? []).filter(g => g.severity === "critical" || g.severity === "high").length;
           return (
             <Link key={corridor.id} href={`/cross-border-bridge?source=${corridor.sourceRegion}&target=${corridor.targetRegion}`}>
-              <div className="px-4 py-3 hover:bg-accent/50 transition-colors cursor-pointer" data-testid={`corridor-hero-${corridor.id}`}>
-                <div className="flex items-center justify-between mb-1.5">
-                  <div className="flex items-center gap-1">
-                    <span className="text-base leading-none">{CORRIDOR_FLAGS[corridor.sourceRegion]}</span>
-                    <ArrowRight className="h-2.5 w-2.5 text-muted-foreground mx-0.5" />
-                    <span className="text-base leading-none">{CORRIDOR_FLAGS[corridor.targetRegion]}</span>
+              <Card
+                className={cn("hover:shadow-md transition-all cursor-pointer", ss.border, ss.bg)}
+                data-testid={`corridor-card-${corridor.id}`}
+              >
+                <CardContent className="p-4 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-lg leading-none">{CORRIDOR_FLAGS[corridor.sourceRegion]}</span>
+                      <ArrowRight className="h-3 w-3 text-muted-foreground" />
+                      <span className="text-lg leading-none">{CORRIDOR_FLAGS[corridor.targetRegion]}</span>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <span className={cn("h-1.5 w-1.5 rounded-full", ss.dot)} />
+                      <span className={cn("text-[10px] font-semibold", ss.text)}>{label}</span>
+                    </div>
                   </div>
-                  <div className="flex items-center gap-1">
-                    <span className={cn("h-1.5 w-1.5 rounded-full shrink-0", dotClass)} />
-                    <span className={cn("text-[10px] font-medium", textClass)}>{label}</span>
+                  <div>
+                    <p className="text-xs font-medium text-foreground truncate">{corridor.label}</p>
+                    {blocker && (
+                      <p className="text-[10px] text-muted-foreground mt-0.5 truncate">{blocker}</p>
+                    )}
                   </div>
-                </div>
-                <p className="text-xs font-medium text-foreground truncate mb-1.5">
-                  {corridor.label.split("→")[0].trim()}
-                </p>
-                <Progress value={corridor.overlapPercent} className="h-1" />
-                <p className={cn("text-[10px] mt-1 truncate leading-tight", blocker ? "text-muted-foreground/70" : "text-emerald-500/80")}>
-                  {blocker ?? `${corridor.overlapPercent}% aligned`}
-                </p>
-              </div>
+                  <div className="space-y-1">
+                    <div className="flex justify-between text-[10px]">
+                      <span className="text-muted-foreground">Readiness</span>
+                      <span className="font-medium tabular-nums">{corridor.overlapPercent}%</span>
+                    </div>
+                    <Progress value={corridor.overlapPercent} className="h-1.5" />
+                  </div>
+                  {gapCount > 0 ? (
+                    <div className="flex items-center gap-1 pt-1 border-t border-border/60">
+                      <AlertTriangle className={cn("h-3 w-3 shrink-0", ss.text)} />
+                      <span className={cn("text-[10px] font-medium", ss.text)}>
+                        {gapCount} gap{gapCount !== 1 ? "s" : ""} to resolve
+                      </span>
+                    </div>
+                  ) : (
+                    <div className="flex items-center gap-1 pt-1 border-t border-border/60">
+                      <CheckCircle2 className="h-3 w-3 shrink-0 text-emerald-500" />
+                      <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium">No blockers</span>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
             </Link>
           );
         })}
       </div>
+    </div>
+  );
+}
+
+function SupportingShortcuts({ stats, upcomingDeadlines }: { stats?: DashboardStats; upcomingDeadlines: UpcomingDeadline[] }) {
+  const urgentDeadlines = upcomingDeadlines.filter(d => d.priority === "high").length;
+  const shortcuts = [
+    {
+      label: "Evidence Vault",
+      href: "/evidence-library",
+      icon: Database,
+      description: "Upload & review",
+      count: null as number | null,
+      urgent: false,
+    },
+    {
+      label: "Assessments",
+      href: "/pia",
+      icon: FileCheck,
+      description: "DPIAs & risk reviews",
+      count: stats?.pendingDpias ?? 0,
+      urgent: (stats?.pendingDpias ?? 0) > 0,
+    },
+    {
+      label: "Audit Prep",
+      href: "/audit/gap-analysis",
+      icon: ClipboardList,
+      description: "Control gap analysis",
+      count: null,
+      urgent: false,
+    },
+    {
+      label: "Policies",
+      href: "/policies",
+      icon: FileText,
+      description: "Manage frameworks",
+      count: null,
+      urgent: false,
+    },
+    {
+      label: "Deadlines",
+      href: "/compliance-calendar",
+      icon: CalendarDays,
+      description: "Upcoming due dates",
+      count: upcomingDeadlines.length,
+      urgent: urgentDeadlines > 0,
+    },
+  ];
+
+  return (
+    <div className="grid grid-cols-2 sm:grid-cols-5 gap-2" data-testid="supporting-shortcuts">
+      {shortcuts.map(s => {
+        const Icon = s.icon;
+        return (
+          <Link key={s.label} href={s.href}>
+            <div className={cn(
+              "flex flex-col gap-2 p-3 rounded-lg border hover:bg-accent/50 hover:border-primary/20 transition-all group cursor-pointer",
+              s.urgent ? "border-amber-200 dark:border-amber-800" : "border-border"
+            )} data-testid={`shortcut-${s.label.toLowerCase().replace(/\s+/g, "-")}`}>
+              <div className="flex items-center justify-between">
+                <div className={cn("h-7 w-7 rounded-md flex items-center justify-center", s.urgent ? "bg-amber-500/10" : "bg-primary/10")}>
+                  <Icon className={cn("h-3.5 w-3.5", s.urgent ? "text-amber-500" : "text-primary")} />
+                </div>
+                {s.count !== null && s.count > 0 && (
+                  <span className={cn("text-[10px] font-bold tabular-nums px-1.5 py-0.5 rounded-full", s.urgent ? "bg-amber-500/15 text-amber-600 dark:text-amber-400" : "bg-muted text-muted-foreground")}>
+                    {s.count}
+                  </span>
+                )}
+              </div>
+              <div>
+                <p className="text-xs font-medium group-hover:text-primary transition-colors">{s.label}</p>
+                <p className="text-[10px] text-muted-foreground leading-tight">{s.description}</p>
+              </div>
+            </div>
+          </Link>
+        );
+      })}
     </div>
   );
 }
@@ -1205,40 +1423,38 @@ export default function Dashboard() {
 
   if (statsLoading) {
     return (
-      <div className="max-w-[1200px] mx-auto space-y-4" data-testid="page-dashboard-loading">
-        {/* Today header */}
-        <div className="flex items-center justify-between pb-1 border-b border-border">
-          <Skeleton className="h-6 w-48" />
-          <div className="flex items-center gap-3">
-            <Skeleton className="h-6 w-16 rounded-full" />
-            <Skeleton className="h-8 w-8 rounded-full" />
+      <div className="max-w-[1400px] mx-auto space-y-5" data-testid="page-dashboard-loading">
+        <div className="flex items-center justify-between pb-3 border-b border-border">
+          <div className="space-y-1.5">
+            <Skeleton className="h-7 w-72" />
+            <Skeleton className="h-4 w-48" />
+          </div>
+          <div className="flex items-center gap-2">
+            <Skeleton className="h-6 w-20 rounded-full" />
+            <Skeleton className="h-9 w-9 rounded-full" />
           </div>
         </div>
-        {/* Priority queue + health */}
-        <div className="grid gap-4 lg:grid-cols-5">
-          <div className="lg:col-span-2">
-            <Skeleton className="h-64 rounded-xl" />
+        <div className="grid gap-5 lg:grid-cols-3">
+          <div className="lg:col-span-2 space-y-5">
+            <Skeleton className="h-72 rounded-xl" />
+            <div className="grid grid-cols-2 xl:grid-cols-4 gap-3">
+              {[1,2,3,4].map(i => <Skeleton key={i} className="h-36 rounded-xl" />)}
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+              {[1,2,3,4,5].map(i => <Skeleton key={i} className="h-20 rounded-xl" />)}
+            </div>
           </div>
-          <div className="lg:col-span-3 space-y-3">
+          <div className="space-y-4">
+            <Skeleton className="h-48 rounded-xl" />
             <Skeleton className="h-24 rounded-xl" />
-            <Skeleton className="h-36 rounded-xl" />
           </div>
-        </div>
-        {/* Key metrics row */}
-        <div className="grid gap-3 grid-cols-2 sm:grid-cols-5">
-          {[1, 2, 3, 4, 5].map((i) => <Skeleton key={i} className="h-20 rounded-xl" />)}
-        </div>
-        {/* Feed + intelligence */}
-        <div className="grid gap-4 lg:grid-cols-5">
-          <Skeleton className="h-64 lg:col-span-3 rounded-xl" />
-          <Skeleton className="h-64 lg:col-span-2 rounded-xl" />
         </div>
       </div>
     );
   }
 
   return (
-    <div className="max-w-[1200px] mx-auto space-y-4" data-testid="page-dashboard">
+    <div className="max-w-[1400px] mx-auto space-y-5" data-testid="page-dashboard">
       <GuidedTour
         isActive={dashboardTour.isActive}
         currentStep={dashboardTour.currentStep}
@@ -1250,20 +1466,22 @@ export default function Dashboard() {
         onEnd={dashboardTour.endTour}
       />
 
-      {/* Today header — dense, no decorative chrome */}
+      {/* Work-first hero header */}
       <div
-        className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-border"
+        className="flex flex-col sm:flex-row sm:items-start justify-between gap-2 pb-3 border-b border-border"
         data-tour-step="dashboard-overview"
       >
         <div className="min-w-0">
           <h1
-            className="text-lg font-semibold tracking-tight truncate"
+            className="text-xl font-bold tracking-tight"
             data-testid="text-welcome-greeting"
           >
-            {greeting}
+            What needs your attention today?
           </h1>
-          <div className="flex items-center gap-2.5 flex-wrap mt-0.5">
-            <p className="text-sm text-muted-foreground" data-testid="text-current-date">{formattedDate}</p>
+          <div className="flex items-center gap-2.5 flex-wrap mt-1">
+            <p className="text-sm text-muted-foreground" data-testid="text-current-date">
+              {greeting} · {formattedDate}
+            </p>
             <StreakCounter days={streakDays} />
           </div>
         </div>
@@ -1293,29 +1511,33 @@ export default function Dashboard() {
         />
       )}
 
-      {/* Corridor Hero — market access status is the primary product question */}
-      <ErrorBoundary fallback={null}>
-        <CorridorHeroStrip />
-      </ErrorBoundary>
-
-      {/* Today's Focus — priority action queue front and centre */}
-      <div className="grid gap-4 lg:grid-cols-5" data-tour-step="dashboard-actions">
-        <div className="lg:col-span-2">
-          <ActionItemsCard
+      {/* Primary layout: Work Inbox (2/3) + Griot AI rail (1/3) */}
+      <div className="grid gap-5 lg:grid-cols-3" data-tour-step="dashboard-actions">
+        <div className="lg:col-span-2 space-y-5">
+          {/* Work Inbox — the main do-work surface */}
+          <WorkInbox
             stats={stats}
             upcomingDeadlines={upcomingDeadlines}
             roadmapTasks={roadmapTasks}
           />
+
+          {/* Active Corridors — the lens for prioritisation */}
+          <ErrorBoundary fallback={null}>
+            <ActiveCorridorGrid />
+          </ErrorBoundary>
+
+          {/* Supporting shortcuts — quick access to hub pages */}
+          <SupportingShortcuts stats={stats} upcomingDeadlines={upcomingDeadlines} />
         </div>
-        <div className="lg:col-span-3 space-y-3">
-          {/* Griot Intelligence brief — structured reasoning, not chat bubble */}
-          <AiGovernanceCard />
-          {/* MiCA deadline inline — only shown when relevant */}
+
+        {/* Right AI rail: Griot intelligence + MiCA deadline */}
+        <div className="space-y-4">
+          <SovereignIntelligenceCenter />
           <MicaDeadlineBanner />
         </div>
       </div>
 
-      {/* Compliance health at a glance — key metrics strip */}
+      {/* Compliance signal strip — key metrics at a glance */}
       <div data-tour-step="dashboard-widgets">
         <KeyMetrics
           stats={stats}
@@ -1326,25 +1548,17 @@ export default function Dashboard() {
         />
       </div>
 
-      {/* Signal intelligence + mission control */}
+      {/* Secondary row — supporting surfaces, de-emphasised */}
       <div className="grid gap-4 lg:grid-cols-5">
         <div className="lg:col-span-3 space-y-4">
-          <SovereignIntelligenceCenter />
+          <SovereignHealthPulse />
           <AutomatedFeedCard />
+          <AiGovernanceCard />
         </div>
         <div className="lg:col-span-2 space-y-4">
           <MissionControlCard />
           <SmartRecommendations />
-        </div>
-      </div>
-
-      {/* Health widgets + progress */}
-      <div className="grid gap-4 lg:grid-cols-5">
-        <div className="lg:col-span-3 space-y-4">
-          <SovereignHealthPulse />
           <AISovereigntyGuardrailWidget />
-        </div>
-        <div className="lg:col-span-2 space-y-4">
           <ProgressMilestone
             progress={overallProgress}
             phases={journeyPhases}
