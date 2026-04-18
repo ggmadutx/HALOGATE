@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -201,6 +201,40 @@ export default function PrivacyNoticeManagement() {
  description: "Website scan has been started"});
  }});
 
+ // Auto-draft a first-pass privacy notice via Griot when the org has none.
+ // Idempotent on the backend — safe to fire from multiple surfaces.
+ const [autoDraftAttempted, setAutoDraftAttempted] = useState(false);
+ const autoDraftMutation = useMutation({
+   mutationFn: async () => {
+     const resp = await apiRequest("POST", "/api/privacy-notices/auto-draft", {});
+     return resp.json() as Promise<{ alreadyExists: boolean; notice: PrivacyNotice }>;
+   },
+   onSuccess: (data) => {
+     queryClient.invalidateQueries({ queryKey: ["/api/privacy-notices"] });
+     if (data?.alreadyExists !== true) {
+       toast({
+         title: "First Notice Drafted",
+         description: "Griot generated a starter privacy notice for you to review.",
+       });
+     }
+   },
+ });
+
+ useEffect(() => {
+   if (
+     !noticesLoading &&
+     !noticesError &&
+     Array.isArray(notices) &&
+     notices.length === 0 &&
+     !autoDraftAttempted &&
+     !autoDraftMutation.isPending
+   ) {
+     setAutoDraftAttempted(true);
+     autoDraftMutation.mutate();
+   }
+   // eslint-disable-next-line react-hooks/exhaustive-deps
+ }, [notices, noticesLoading, noticesError, autoDraftAttempted]);
+
  const addPropertyMutation = useMutation({
  mutationFn: async (url: string) => {
  return apiRequest("POST", "/api/privacy-notices/properties", { url });
@@ -288,7 +322,12 @@ export default function PrivacyNoticeManagement() {
  <TableRow key={notice.id} data-testid={`row-notice-${notice.id}`}> <TableCell> <div className="flex items-center gap-2"> <FileText className="h-4 w-4 text-muted-foreground" /> <span className="font-medium">{notice.name}</span> </div> </TableCell> <TableCell> <Badge variant="outline" className="capitalize"> {notice.type.replace("_", " ")}
  </Badge> </TableCell> <TableCell> <Badge variant="secondary">{notice.language.toUpperCase()}</Badge> </TableCell> <TableCell>{getStatusBadge(notice.status)}</TableCell> <TableCell>v{notice.version}</TableCell> <TableCell>{format(new Date(notice.lastUpdated), "MMM d, yyyy")}</TableCell> <TableCell>{notice.viewCount.toLocaleString()}</TableCell> <TableCell className="text-right"> <div className="flex items-center justify-end gap-1"> <Button variant="ghost" size="icon" data-testid={`button-view-notice-${notice.id}`} aria-label="View details" onClick={() => setSelectedNotice(notice)}> <Eye className="h-4 w-4" /> </Button> <Button variant="ghost" size="icon" data-testid={`button-edit-notice-${notice.id}`} aria-label="Settings" onClick={() => setSelectedNotice(notice)}> <Settings className="h-4 w-4" /> </Button> <Button variant="ghost" size="icon" data-testid={`button-copy-link-${notice.id}`} aria-label="Copy" onClick={() => { navigator.clipboard.writeText(`${window.location.origin}/privacy-notice/${notice.id}`); toast({ title: "Link Copied", description: `Privacy notice link for "${notice.name}"` }); }}> <Copy className="h-4 w-4" /> </Button> </div> </TableCell> </TableRow> ))}
  {(!filteredNotices || filteredNotices.length === 0) && (
- <TableRow> <TableCell colSpan={8} className="text-center py-8 text-muted-foreground"> No privacy notices found. Create your first notice to get started.
+ <TableRow> <TableCell colSpan={8} className="text-center py-8 text-muted-foreground" data-testid="text-empty-notices">
+ {autoDraftMutation.isPending ? (
+ <span className="inline-flex items-center gap-2"><RefreshCw className="h-4 w-4 animate-spin" /> Generating your first privacy notice with Griot…</span>
+ ) : (
+ "No privacy notices found. Griot will draft your first one automatically."
+ )}
  </TableCell> </TableRow> )}
  </TableBody> </Table> </Card> </TabsContent> <TabsContent value="scanner" className="space-y-4"> <Card> <CardHeader> <div className="flex items-center justify-between"> <div> <CardTitle className="flex items-center gap-2"> <Scan className="h-5 w-5" /> Website & App Scanner
  </CardTitle> <CardDescription>Automatically detect outdated privacy notices</CardDescription> </div> <Dialog open={isAddPropertyOpen} onOpenChange={setIsAddPropertyOpen}> <DialogTrigger asChild><Button data-testid="button-add-property"> <Plus className="h-4 w-4 mr-2" /> Add Property

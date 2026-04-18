@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/collapsible";
 import { Grid3X3, Layers, Blocks, Shield, Brain, Gavel, ChevronDown, ListChecks } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { apiRequest } from "@/lib/queryClient";
 import { featureRegistry, type FeatureDomain } from "@/lib/featureRegistry";
 
 import { WelcomeBanner } from "@/components/dashboard/WelcomeBanner";
@@ -280,6 +281,14 @@ export function MissionControlGrid() {
         togglePin(featureId);
       }
     });
+
+    // If the user opted into the Program Core domain, fire-and-forget an
+    // auto-draft of their first Privacy Notice via Griot. Endpoint is idempotent.
+    if (wizardPreferences.expandedDomains?.includes("program_core")) {
+      apiRequest("POST", "/api/privacy-notices/auto-draft", {}).catch(() => {
+        // silent — the Privacy Notice page also auto-drafts on empty state
+      });
+    }
 
     setIsSetupWizardOpen(false);
     dismissWelcomeBanner();

@@ -532,6 +532,104 @@ router.get("/", asyncHandler(async (req: Request, res: Response) => {
   }
 }));
 
+/**
+ * Auto-draft endpoint: generates a first-pass Privacy Notice for the org via Griot
+ * (PolicySynthesisService) if none exists yet. Idempotent — returns the existing
+ * notice if one is already present for the org. Used by:
+ *   - Privacy Notice Management empty-state (auto-fires on first visit)
+ *   - Mission Control onboarding wizard "Program Core" completion
+ */
+router.post("/auto-draft", asyncHandler(async (req: Request, res: Response) => {
+  try {
+    await bootstrapTables();
+    const user = (req as any).user;
+    const orgProfileId: string | undefined =
+      user?.orgProfileId || user?.claims?.metadata?.orgProfileId;
+    if (!orgProfileId) {
+      return res.status(401).json({ error: "Unauthorized: no org context" });
+    }
+
+    // Idempotency: if any notice already exists for this org, return it.
+    const existing = await qrows(sql`
+      SELECT * FROM privacy_notices
+      WHERE org_id = ${orgProfileId}
+      ORDER BY last_updated DESC
+      LIMIT 1
+    `);
+    if (existing.length > 0) {
+      return res.json({ alreadyExists: true, notice: mapNotice(existing[0]) });
+    }
+
+    // Best-effort: pull the org's selected frameworks for richer synthesis.
+    let frameworks: string[] = ["gdpr", "ccpa"];
+    try {
+      const profileRow = await qrows<any>(sql`
+        SELECT primary_frameworks FROM org_profiles WHERE id = ${orgProfileId} LIMIT 1
+      `);
+      const pf = profileRow[0]?.primary_frameworks;
+      const parsed = Array.isArray(pf) ? pf : (typeof pf === "string" ? JSON.parse(pf) : []);
+      if (Array.isArray(parsed) && parsed.length > 0) frameworks = parsed;
+    } catch {
+      // fall back to defaults
+    }
+
+    // Generate the draft content via Griot. If synthesis fails, fall back to a
+    // baseline template so the user never sees an error empty state.
+    let content = "";
+    try {
+      const { policySynthesisService } = await import("../services/policySynthesisService");
+      const draft: any = await policySynthesisService.synthesizePolicy(
+        orgProfileId,
+        "Privacy Notice",
+        frameworks,
+        "Auto-generated first-pass privacy notice from onboarding."
+      );
+      content = draft?.content || "";
+    } catch (e) {
+      console.warn("[privacy-notices/auto-draft] synthesis failed, using fallback:", e);
+    }
+
+    if (!content) {
+      content = `# Privacy Notice (Draft)\n\nThis notice was auto-generated as a starting point covering: ${frameworks.join(", ").toUpperCase()}.\n\n## 1. Information We Collect\n_TODO: describe data categories._\n\n## 2. How We Use Information\n_TODO: describe purposes._\n\n## 3. Sharing & Disclosure\n_TODO: describe recipients._\n\n## 4. Your Rights\n_TODO: describe rights under ${frameworks.join(", ").toUpperCase()}._\n\n## 5. Contact\n_TODO: add DPO / privacy contact._`;
+    }
+
+    const id = `pn-${Date.now()}`;
+    const nextReview = new Date(Date.now() + 90 * 24 * 60 * 60 * 1000).toISOString();
+    // Race-safe insert: only insert if no auto-generated notice exists for this
+    // org yet. Two concurrent callers (wizard + page) cannot both insert.
+    await db.execute(sql`
+      INSERT INTO privacy_notices
+        (id, name, type, status, version, language, content, next_review_date,
+         published_locations, view_count, regulations, org_id)
+      SELECT ${id}, ${"Auto-Generated Privacy Notice"}, ${"privacy_policy"}, 'draft',
+             '1.0', 'en', ${content}, ${nextReview},
+             '[]'::jsonb, 0, ${JSON.stringify(frameworks)}::jsonb, ${orgProfileId}
+      WHERE NOT EXISTS (
+        SELECT 1 FROM privacy_notices
+        WHERE org_id = ${orgProfileId}
+          AND name = ${"Auto-Generated Privacy Notice"}
+      )
+    `);
+    // Re-read the canonical row (either the one we just inserted or one a
+    // concurrent caller beat us to).
+    const [row] = await qrows(sql`
+      SELECT * FROM privacy_notices
+      WHERE org_id = ${orgProfileId}
+        AND name = ${"Auto-Generated Privacy Notice"}
+      ORDER BY last_updated DESC
+      LIMIT 1
+    `);
+    const wasNewInsert = row?.id === id;
+    res.status(wasNewInsert ? 201 : 200).json({
+      alreadyExists: !wasNewInsert,
+      notice: mapNotice(row),
+    });
+  } catch (error) {
+    console.error("[privacy-notices/auto-draft] failed:", error);
+    res.status(500).json({ error: "Failed to auto-draft notice" });
+  }
+}));
+
 router.post("/", asyncHandler(async (req: Request, res: Response) => {
   try {
     await bootstrapTables();
