@@ -5,6 +5,17 @@ import { logger } from "../logger";
 import { isAuthenticated } from "../replit_integrations/auth";
 import { asyncHandler } from "../asyncHandler";
 
+function getOrgId(req: Request): string | null {
+  const u = (req as any).user;
+  return u?.orgProfileId || u?.orgId || u?.claims?.metadata?.orgProfileId || u?.claims?.metadata?.orgId || null;
+}
+
+function isAdmin(req: Request): boolean {
+  const u = (req as any).user;
+  const role = u?.role || u?.claims?.metadata?.role;
+  return role === "admin" || role === "halogate_admin" || role === "superadmin";
+}
+
 let auditTablesBootstrapped = false;
 
 async function bootstrapAuditTables(): Promise<void> {
@@ -207,10 +218,9 @@ export function registerInternalAuditManagementRoutes(app: Express): void {
   app.get("/api/internal-audits/programs", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       await bootstrapAuditTables();
-      const orgProfileId = req.query.orgProfileId as string | undefined;
-      const rows = orgProfileId
-        ? await qrows(sql`SELECT * FROM internal_audit_programs WHERE org_profile_id = ${orgProfileId} ORDER BY created_at DESC`)
-        : await qrows(sql`SELECT * FROM internal_audit_programs ORDER BY created_at DESC`);
+      const orgId = getOrgId(req);
+      if (!orgId) return res.status(401).json({ error: "Unauthorized: no org context" });
+      const rows = await qrows(sql`SELECT * FROM internal_audit_programs WHERE org_profile_id = ${orgId} ORDER BY created_at DESC`);
       res.json(rows.map(r => ({ id: r.id, name: r.name, description: r.description, scope: r.scope, year: r.year, status: r.status, frequency: r.frequency, orgProfileId: r.org_profile_id, createdAt: toIso(r.created_at), updatedAt: toIso(r.updated_at) })));
     } catch (error) {
       logger.error("Error fetching audit programs:", error);
@@ -221,9 +231,11 @@ export function registerInternalAuditManagementRoutes(app: Express): void {
   app.post("/api/internal-audits/programs", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       await bootstrapAuditTables();
-      const { name, description, scope, year, status, frequency, orgProfileId } = req.body;
-      if (!name || !orgProfileId) {
-        return res.status(400).json({ error: "name and orgProfileId are required" });
+      const orgProfileId = getOrgId(req);
+      if (!orgProfileId) return res.status(401).json({ error: "Unauthorized: no org context" });
+      const { name, description, scope, year, status, frequency } = req.body;
+      if (!name) {
+        return res.status(400).json({ error: "name is required" });
       }
       const id = `prog-${Date.now()}`;
       await db.execute(sql`INSERT INTO internal_audit_programs (id, name, description, scope, year, status, frequency, org_profile_id) VALUES (${id}, ${name}, ${description ?? ""}, ${scope ?? ""}, ${year ?? new Date().getFullYear()}, ${status ?? "planned"}, ${frequency ?? "annual"}, ${orgProfileId})`);
@@ -238,9 +250,11 @@ export function registerInternalAuditManagementRoutes(app: Express): void {
   app.get("/api/internal-audits/programs/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       await bootstrapAuditTables();
-      const [prog] = await qrows(sql`SELECT * FROM internal_audit_programs WHERE id = ${req.params.id}`);
+      const orgId = getOrgId(req);
+      if (!orgId) return res.status(401).json({ error: "Unauthorized: no org context" });
+      const [prog] = await qrows(sql`SELECT * FROM internal_audit_programs WHERE id = ${req.params.id} AND org_profile_id = ${orgId}`);
       if (!prog) return res.status(404).json({ error: "Audit program not found" });
-      const plans = await qrows(sql`SELECT p.*, (SELECT COUNT(*) FROM internal_audit_findings WHERE plan_id = p.id) as findings_count FROM internal_audit_plans p WHERE p.program_id = ${req.params.id} ORDER BY p.created_at DESC`);
+      const plans = await qrows(sql`SELECT p.*, (SELECT COUNT(*) FROM internal_audit_findings WHERE plan_id = p.id) as findings_count FROM internal_audit_plans p WHERE p.program_id = ${req.params.id} AND p.org_profile_id = ${orgId} ORDER BY p.created_at DESC`);
       res.json({ id: prog.id, name: prog.name, description: prog.description, scope: prog.scope, year: prog.year, status: prog.status, frequency: prog.frequency, orgProfileId: prog.org_profile_id, createdAt: toIso(prog.created_at), updatedAt: toIso(prog.updated_at), plans: plans.map(mapPlan) });
     } catch (error) {
       logger.error("Error fetching audit program:", error);
@@ -251,8 +265,10 @@ export function registerInternalAuditManagementRoutes(app: Express): void {
   app.get("/api/internal-audits/plans", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       await bootstrapAuditTables();
+      const orgId = getOrgId(req);
+      if (!orgId) return res.status(401).json({ error: "Unauthorized: no org context" });
       const { programId, status } = req.query;
-      const conds: SQL[] = [];
+      const conds: SQL[] = [sql`p.org_profile_id = ${orgId}`];
       if (programId) conds.push(sql`p.program_id = ${programId}`);
       if (status) conds.push(sql`p.status = ${status}`);
       const rows = await qrows(sql`SELECT p.*, (SELECT COUNT(*) FROM internal_audit_findings WHERE plan_id = p.id) as findings_count FROM internal_audit_plans p ${where(conds)} ORDER BY p.created_at DESC`);
@@ -266,11 +282,13 @@ export function registerInternalAuditManagementRoutes(app: Express): void {
   app.post("/api/internal-audits/plans", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       await bootstrapAuditTables();
-      const { programId, name, objective, scope, auditors, auditType, scheduledStart, scheduledEnd, orgProfileId } = req.body;
-      if (!programId || !name || !orgProfileId) {
-        return res.status(400).json({ error: "programId, name, and orgProfileId are required" });
+      const orgProfileId = getOrgId(req);
+      if (!orgProfileId) return res.status(401).json({ error: "Unauthorized: no org context" });
+      const { programId, name, objective, scope, auditors, auditType, scheduledStart, scheduledEnd } = req.body;
+      if (!programId || !name) {
+        return res.status(400).json({ error: "programId and name are required" });
       }
-      const [prog] = await qrows(sql`SELECT id FROM internal_audit_programs WHERE id = ${programId}`);
+      const [prog] = await qrows(sql`SELECT id FROM internal_audit_programs WHERE id = ${programId} AND org_profile_id = ${orgProfileId}`);
       if (!prog) return res.status(404).json({ error: "Audit program not found" });
       const id = `plan-${Date.now()}`;
       await db.execute(sql`INSERT INTO internal_audit_plans (id, program_id, name, objective, scope, auditors, audit_type, scheduled_start, scheduled_end, status, org_profile_id) VALUES (${id}, ${programId}, ${name}, ${objective ?? ""}, ${scope ?? ""}, ${JSON.stringify(auditors ?? [])}::jsonb, ${auditType ?? "internal"}, ${scheduledStart ?? null}, ${scheduledEnd ?? null}, 'planned', ${orgProfileId})`);
@@ -285,10 +303,12 @@ export function registerInternalAuditManagementRoutes(app: Express): void {
   app.get("/api/internal-audits/plans/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       await bootstrapAuditTables();
-      const [planRow] = await qrows(sql`SELECT p.*, (SELECT COUNT(*) FROM internal_audit_findings WHERE plan_id = p.id) as findings_count FROM internal_audit_plans p WHERE p.id = ${req.params.id}`);
+      const orgId = getOrgId(req);
+      if (!orgId) return res.status(401).json({ error: "Unauthorized: no org context" });
+      const [planRow] = await qrows(sql`SELECT p.*, (SELECT COUNT(*) FROM internal_audit_findings WHERE plan_id = p.id) as findings_count FROM internal_audit_plans p WHERE p.id = ${req.params.id} AND p.org_profile_id = ${orgId}`);
       if (!planRow) return res.status(404).json({ error: "Audit plan not found" });
-      const checklist = await qrows(sql`SELECT * FROM internal_audit_checklists WHERE plan_id = ${req.params.id}`);
-      const findings = await qrows(sql`SELECT * FROM internal_audit_findings WHERE plan_id = ${req.params.id} ORDER BY created_at DESC`);
+      const checklist = await qrows(sql`SELECT * FROM internal_audit_checklists WHERE plan_id = ${req.params.id} AND org_profile_id = ${orgId}`);
+      const findings = await qrows(sql`SELECT * FROM internal_audit_findings WHERE plan_id = ${req.params.id} AND org_profile_id = ${orgId} ORDER BY created_at DESC`);
       res.json({ ...mapPlan(planRow), checklist: checklist.map(mapChecklist), findings: findings.map(mapFinding) });
     } catch (error) {
       logger.error("Error fetching audit plan:", error);
@@ -299,7 +319,9 @@ export function registerInternalAuditManagementRoutes(app: Express): void {
   app.patch("/api/internal-audits/plans/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       await bootstrapAuditTables();
-      const [existing] = await qrows(sql`SELECT id FROM internal_audit_plans WHERE id = ${req.params.id}`);
+      const orgId = getOrgId(req);
+      if (!orgId) return res.status(401).json({ error: "Unauthorized: no org context" });
+      const [existing] = await qrows(sql`SELECT id FROM internal_audit_plans WHERE id = ${req.params.id} AND org_profile_id = ${orgId}`);
       if (!existing) return res.status(404).json({ error: "Audit plan not found" });
       const { status, actualStart, actualEnd } = req.body;
       if (status !== undefined) await db.execute(sql`UPDATE internal_audit_plans SET status = ${status} WHERE id = ${req.params.id}`);
@@ -316,9 +338,11 @@ export function registerInternalAuditManagementRoutes(app: Express): void {
   app.get("/api/internal-audits/plans/:id/checklist", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       await bootstrapAuditTables();
-      const [plan] = await qrows(sql`SELECT id FROM internal_audit_plans WHERE id = ${req.params.id}`);
+      const orgId = getOrgId(req);
+      if (!orgId) return res.status(401).json({ error: "Unauthorized: no org context" });
+      const [plan] = await qrows(sql`SELECT id FROM internal_audit_plans WHERE id = ${req.params.id} AND org_profile_id = ${orgId}`);
       if (!plan) return res.status(404).json({ error: "Audit plan not found" });
-      const rows = await qrows(sql`SELECT * FROM internal_audit_checklists WHERE plan_id = ${req.params.id}`);
+      const rows = await qrows(sql`SELECT * FROM internal_audit_checklists WHERE plan_id = ${req.params.id} AND org_profile_id = ${orgId}`);
       res.json(rows.map(mapChecklist));
     } catch (error) {
       logger.error("Error fetching audit checklist:", error);
@@ -329,7 +353,9 @@ export function registerInternalAuditManagementRoutes(app: Express): void {
   app.patch("/api/internal-audits/checklist/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       await bootstrapAuditTables();
-      const [existing] = await qrows(sql`SELECT id FROM internal_audit_checklists WHERE id = ${req.params.id}`);
+      const orgId = getOrgId(req);
+      if (!orgId) return res.status(401).json({ error: "Unauthorized: no org context" });
+      const [existing] = await qrows(sql`SELECT id FROM internal_audit_checklists WHERE id = ${req.params.id} AND org_profile_id = ${orgId}`);
       if (!existing) return res.status(404).json({ error: "Checklist item not found" });
       const { status, evidence, notes, auditorNotes } = req.body;
       if (status !== undefined) await db.execute(sql`UPDATE internal_audit_checklists SET status = ${status} WHERE id = ${req.params.id}`);
@@ -347,8 +373,10 @@ export function registerInternalAuditManagementRoutes(app: Express): void {
   app.get("/api/internal-audits/findings", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       await bootstrapAuditTables();
+      const orgId = getOrgId(req);
+      if (!orgId) return res.status(401).json({ error: "Unauthorized: no org context" });
       const { planId, status, severity } = req.query;
-      const conds: SQL[] = [];
+      const conds: SQL[] = [sql`org_profile_id = ${orgId}`];
       if (planId) conds.push(sql`plan_id = ${planId}`);
       if (status) conds.push(sql`status = ${status}`);
       if (severity) conds.push(sql`severity = ${severity}`);
@@ -363,11 +391,13 @@ export function registerInternalAuditManagementRoutes(app: Express): void {
   app.post("/api/internal-audits/findings", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       await bootstrapAuditTables();
-      const { planId, type, title, description, clauseRef, controlRef, severity, rootCause, evidence, assignee, dueDate, orgProfileId } = req.body;
-      if (!planId || !title || !type || !orgProfileId) {
-        return res.status(400).json({ error: "planId, title, type, and orgProfileId are required" });
+      const orgProfileId = getOrgId(req);
+      if (!orgProfileId) return res.status(401).json({ error: "Unauthorized: no org context" });
+      const { planId, type, title, description, clauseRef, controlRef, severity, rootCause, evidence, assignee, dueDate } = req.body;
+      if (!planId || !title || !type) {
+        return res.status(400).json({ error: "planId, title, and type are required" });
       }
-      const [plan] = await qrows(sql`SELECT id FROM internal_audit_plans WHERE id = ${planId}`);
+      const [plan] = await qrows(sql`SELECT id FROM internal_audit_plans WHERE id = ${planId} AND org_profile_id = ${orgProfileId}`);
       if (!plan) return res.status(404).json({ error: "Audit plan not found" });
       const id = `find-${Date.now()}`;
       await db.execute(sql`INSERT INTO internal_audit_findings (id, plan_id, type, title, description, clause_ref, control_ref, severity, root_cause, evidence, status, assignee, due_date, org_profile_id) VALUES (${id}, ${planId}, ${type}, ${title}, ${description ?? ""}, ${clauseRef ?? ""}, ${controlRef ?? ""}, ${severity ?? "medium"}, ${rootCause ?? ""}, ${evidence ?? ""}, 'open', ${assignee ?? ""}, ${dueDate ?? ""}, ${orgProfileId})`);
@@ -382,7 +412,9 @@ export function registerInternalAuditManagementRoutes(app: Express): void {
   app.patch("/api/internal-audits/findings/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       await bootstrapAuditTables();
-      const [existing] = await qrows(sql`SELECT id FROM internal_audit_findings WHERE id = ${req.params.id}`);
+      const orgId = getOrgId(req);
+      if (!orgId) return res.status(401).json({ error: "Unauthorized: no org context" });
+      const [existing] = await qrows(sql`SELECT id FROM internal_audit_findings WHERE id = ${req.params.id} AND org_profile_id = ${orgId}`);
       if (!existing) return res.status(404).json({ error: "Audit finding not found" });
       const { status, severity, rootCause, evidence, assignee, dueDate } = req.body;
       if (status !== undefined) await db.execute(sql`UPDATE internal_audit_findings SET status = ${status} WHERE id = ${req.params.id}`);
@@ -402,8 +434,10 @@ export function registerInternalAuditManagementRoutes(app: Express): void {
   app.get("/api/internal-audits/corrective-actions", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       await bootstrapAuditTables();
+      const orgId = getOrgId(req);
+      if (!orgId) return res.status(401).json({ error: "Unauthorized: no org context" });
       const { findingId, status } = req.query;
-      const conds: SQL[] = [];
+      const conds: SQL[] = [sql`org_profile_id = ${orgId}`];
       if (findingId) conds.push(sql`finding_id = ${findingId}`);
       if (status) conds.push(sql`status = ${status}`);
       const rows = await qrows(sql`SELECT * FROM internal_audit_corrective_actions ${where(conds)} ORDER BY created_at DESC`);
@@ -417,11 +451,13 @@ export function registerInternalAuditManagementRoutes(app: Express): void {
   app.post("/api/internal-audits/corrective-actions", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       await bootstrapAuditTables();
-      const { findingId, description, actionType, owner, dueDate, verificationMethod, orgProfileId } = req.body;
-      if (!findingId || !description || !orgProfileId) {
-        return res.status(400).json({ error: "findingId, description, and orgProfileId are required" });
+      const orgProfileId = getOrgId(req);
+      if (!orgProfileId) return res.status(401).json({ error: "Unauthorized: no org context" });
+      const { findingId, description, actionType, owner, dueDate, verificationMethod } = req.body;
+      if (!findingId || !description) {
+        return res.status(400).json({ error: "findingId and description are required" });
       }
-      const [finding] = await qrows(sql`SELECT id FROM internal_audit_findings WHERE id = ${findingId}`);
+      const [finding] = await qrows(sql`SELECT id FROM internal_audit_findings WHERE id = ${findingId} AND org_profile_id = ${orgProfileId}`);
       if (!finding) return res.status(404).json({ error: "Audit finding not found" });
       const id = `ca-${Date.now()}`;
       await db.execute(sql`INSERT INTO internal_audit_corrective_actions (id, finding_id, description, action_type, owner, due_date, status, verification_method, verification_notes, org_profile_id) VALUES (${id}, ${findingId}, ${description}, ${actionType ?? "corrective"}, ${owner ?? ""}, ${dueDate ?? ""}, 'open', ${verificationMethod ?? ""}, '', ${orgProfileId})`);
@@ -436,7 +472,9 @@ export function registerInternalAuditManagementRoutes(app: Express): void {
   app.patch("/api/internal-audits/corrective-actions/:id", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       await bootstrapAuditTables();
-      const [existing] = await qrows(sql`SELECT id FROM internal_audit_corrective_actions WHERE id = ${req.params.id}`);
+      const orgId = getOrgId(req);
+      if (!orgId) return res.status(401).json({ error: "Unauthorized: no org context" });
+      const [existing] = await qrows(sql`SELECT id FROM internal_audit_corrective_actions WHERE id = ${req.params.id} AND org_profile_id = ${orgId}`);
       if (!existing) return res.status(404).json({ error: "Corrective action not found" });
       const { status, completionDate, verificationNotes, owner, dueDate } = req.body;
       if (status !== undefined) await db.execute(sql`UPDATE internal_audit_corrective_actions SET status = ${status} WHERE id = ${req.params.id}`);
@@ -455,13 +493,15 @@ export function registerInternalAuditManagementRoutes(app: Express): void {
   app.get("/api/internal-audits/dashboard", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       await bootstrapAuditTables();
+      const orgId = getOrgId(req);
+      if (!orgId) return res.status(401).json({ error: "Unauthorized: no org context" });
       const today = new Date().toISOString();
 
-      const [progCount] = await qrows(sql`SELECT COUNT(*) as total FROM internal_audit_programs`);
-      const planCounts = await qrows(sql`SELECT status, COUNT(*) as count FROM internal_audit_plans GROUP BY status`);
-      const findingCounts = await qrows(sql`SELECT type, severity, status, COUNT(*) as count FROM internal_audit_findings GROUP BY type, severity, status`);
-      const [overdueCA] = await qrows(sql`SELECT COUNT(*) as count FROM internal_audit_corrective_actions WHERE status IN ('open', 'in-progress') AND due_date != '' AND due_date < ${today}`);
-      const [totalCA] = await qrows(sql`SELECT COUNT(*) as count FROM internal_audit_corrective_actions`);
+      const [progCount] = await qrows(sql`SELECT COUNT(*) as total FROM internal_audit_programs WHERE org_profile_id = ${orgId}`);
+      const planCounts = await qrows(sql`SELECT status, COUNT(*) as count FROM internal_audit_plans WHERE org_profile_id = ${orgId} GROUP BY status`);
+      const findingCounts = await qrows(sql`SELECT type, severity, status, COUNT(*) as count FROM internal_audit_findings WHERE org_profile_id = ${orgId} GROUP BY type, severity, status`);
+      const [overdueCA] = await qrows(sql`SELECT COUNT(*) as count FROM internal_audit_corrective_actions WHERE org_profile_id = ${orgId} AND status IN ('open', 'in-progress') AND due_date != '' AND due_date < ${today}`);
+      const [totalCA] = await qrows(sql`SELECT COUNT(*) as count FROM internal_audit_corrective_actions WHERE org_profile_id = ${orgId}`);
 
       const planCountMap = planCounts.reduce((acc: any, r: any) => { acc[r.status] = Number(r.count); return acc; }, {});
       const totalPlans = Object.values(planCountMap).reduce((a: any, b: any) => a + b, 0) as number;

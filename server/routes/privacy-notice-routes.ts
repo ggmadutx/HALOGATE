@@ -6,6 +6,11 @@ import { asyncHandler } from "../asyncHandler";
 
 const router = Router();
 
+function getOrgId(req: Request): string | null {
+  const u = (req as any).user;
+  return u?.orgProfileId || u?.orgId || u?.claims?.metadata?.orgProfileId || u?.claims?.metadata?.orgId || null;
+}
+
 // ==================== VALIDATION SCHEMAS ====================
 
 const createNoticeSchema = z.object({
@@ -352,8 +357,10 @@ router.get("/gpc-stats", asyncHandler(async (req: Request, res: Response) => {
 router.get("/gpc-signals", asyncHandler(async (req: Request, res: Response) => {
   try {
     await bootstrapTables();
+    const orgId = getOrgId(req);
+    if (!orgId) return res.status(401).json({ error: "Unauthorized: no org context" });
     const limit = Math.min(parseInt(req.query.limit as string || "50", 10), 200);
-    const rows = await qrows(sql`SELECT * FROM privacy_gpc_signals ORDER BY recorded_at DESC LIMIT ${limit}`);
+    const rows = await qrows(sql`SELECT * FROM privacy_gpc_signals WHERE org_id = ${orgId} ORDER BY recorded_at DESC LIMIT ${limit}`);
     res.json(rows.map((r: any) => ({ id: r.id, detected: r.detected, honored: r.honored, signalSource: r.signal_source, userAgent: r.user_agent ?? undefined, ipHash: r.ip_hash ?? undefined, timestamp: toIso(r.recorded_at), orgId: r.org_id ?? undefined })));
   } catch (error) {
     res.status(500).json({ error: "Failed to fetch GPC signals" });
@@ -363,10 +370,11 @@ router.get("/gpc-signals", asyncHandler(async (req: Request, res: Response) => {
 router.post("/gpc-signal", asyncHandler(async (req: Request, res: Response) => {
   try {
     await bootstrapTables();
+    const orgId = getOrgId(req);
     const validated = recordGPCSchema.parse(req.body);
     const honored = validated.honored ?? validated.detected;
     const id = `gpc-${Date.now()}`;
-    await db.execute(sql`INSERT INTO privacy_gpc_signals (id, detected, honored, signal_source, user_agent) VALUES (${id}, ${validated.detected}, ${honored}, ${validated.source ?? "browser"}, ${validated.userAgent ?? null})`);
+    await db.execute(sql`INSERT INTO privacy_gpc_signals (id, detected, honored, signal_source, user_agent, org_id) VALUES (${id}, ${validated.detected}, ${honored}, ${validated.source ?? "browser"}, ${validated.userAgent ?? null}, ${orgId})`);
     // Update running stats
     await db.execute(sql`UPDATE privacy_gpc_stats SET total = total + 1, detected = detected + ${validated.detected ? 1 : 0}, honored = honored + ${honored ? 1 : 0} WHERE id = 'global'`);
     const [stats] = await qrows(sql`SELECT * FROM privacy_gpc_stats WHERE id = 'global'`);
@@ -382,8 +390,10 @@ router.post("/gpc-signal", asyncHandler(async (req: Request, res: Response) => {
 router.get("/known-users", asyncHandler(async (req: Request, res: Response) => {
   try {
     await bootstrapTables();
+    const orgId = getOrgId(req);
+    if (!orgId) return res.status(401).json({ error: "Unauthorized: no org context" });
     const { region, limit } = req.query;
-    const conds: SQL[] = [];
+    const conds: SQL[] = [sql`org_id = ${orgId}`];
     if (region) conds.push(sql`region = ${region}`);
     const limitVal = limit ? Math.min(parseInt(limit as string, 10), 500) : 100;
     const rows = await qrows(sql`SELECT * FROM privacy_known_users ${where(conds)} ORDER BY last_updated DESC LIMIT ${limitVal}`);
@@ -396,7 +406,9 @@ router.get("/known-users", asyncHandler(async (req: Request, res: Response) => {
 router.get("/known-users/:id", asyncHandler(async (req: Request, res: Response) => {
   try {
     await bootstrapTables();
-    const [row] = await qrows(sql`SELECT * FROM privacy_known_users WHERE id = ${req.params.id} OR identifier = ${req.params.id} LIMIT 1`);
+    const orgId = getOrgId(req);
+    if (!orgId) return res.status(401).json({ error: "Unauthorized: no org context" });
+    const [row] = await qrows(sql`SELECT * FROM privacy_known_users WHERE (id = ${req.params.id} OR identifier = ${req.params.id}) AND org_id = ${orgId} LIMIT 1`);
     if (!row) return res.status(404).json({ error: "User not found" });
     res.json(mapKnownUser(row));
   } catch (error) {
@@ -407,8 +419,10 @@ router.get("/known-users/:id", asyncHandler(async (req: Request, res: Response) 
 router.post("/known-users", asyncHandler(async (req: Request, res: Response) => {
   try {
     await bootstrapTables();
+    const orgId = getOrgId(req);
+    if (!orgId) return res.status(401).json({ error: "Unauthorized: no org context" });
     const validated = recordKnownUserSchema.parse(req.body);
-    const [existing] = await qrows(sql`SELECT * FROM privacy_known_users WHERE identifier = ${validated.identifier} LIMIT 1`);
+    const [existing] = await qrows(sql`SELECT * FROM privacy_known_users WHERE identifier = ${validated.identifier} AND org_id = ${orgId} LIMIT 1`);
     if (existing) {
       const merged = { ...( typeof existing.consent_preferences === "object" ? existing.consent_preferences : JSON.parse(existing.consent_preferences)), ...validated.consentPreferences };
       await db.execute(sql`UPDATE privacy_known_users SET consent_preferences = ${JSON.stringify(merged)}::jsonb, last_updated = NOW(), devices = devices + 1 WHERE id = ${existing.id}`);
@@ -416,7 +430,7 @@ router.post("/known-users", asyncHandler(async (req: Request, res: Response) => 
       return res.json(mapKnownUser(updated));
     }
     const id = `ku-${Date.now()}`;
-    await db.execute(sql`INSERT INTO privacy_known_users (id, identifier, consent_preferences, devices, region) VALUES (${id}, ${validated.identifier}, ${JSON.stringify(validated.consentPreferences)}::jsonb, 1, ${validated.region ?? "unknown"})`);
+    await db.execute(sql`INSERT INTO privacy_known_users (id, identifier, consent_preferences, devices, region, org_id) VALUES (${id}, ${validated.identifier}, ${JSON.stringify(validated.consentPreferences)}::jsonb, 1, ${validated.region ?? "unknown"}, ${orgId})`);
     const [row] = await qrows(sql`SELECT * FROM privacy_known_users WHERE id = ${id}`);
     res.status(201).json(mapKnownUser(row));
   } catch (error) {
@@ -428,7 +442,9 @@ router.post("/known-users", asyncHandler(async (req: Request, res: Response) => 
 router.patch("/known-users/:id", asyncHandler(async (req: Request, res: Response) => {
   try {
     await bootstrapTables();
-    const [existing] = await qrows(sql`SELECT * FROM privacy_known_users WHERE id = ${req.params.id} OR identifier = ${req.params.id} LIMIT 1`);
+    const orgId = getOrgId(req);
+    if (!orgId) return res.status(401).json({ error: "Unauthorized: no org context" });
+    const [existing] = await qrows(sql`SELECT * FROM privacy_known_users WHERE (id = ${req.params.id} OR identifier = ${req.params.id}) AND org_id = ${orgId} LIMIT 1`);
     if (!existing) return res.status(404).json({ error: "User not found" });
     const { consentPreferences } = req.body;
     if (consentPreferences && typeof consentPreferences === "object") {
@@ -447,7 +463,9 @@ router.patch("/known-users/:id", asyncHandler(async (req: Request, res: Response
 router.get("/properties", asyncHandler(async (req: Request, res: Response) => {
   try {
     await bootstrapTables();
-    const rows = await qrows(sql`SELECT * FROM privacy_properties ORDER BY last_scanned DESC`);
+    const orgId = getOrgId(req);
+    if (!orgId) return res.status(401).json({ error: "Unauthorized: no org context" });
+    const rows = await qrows(sql`SELECT * FROM privacy_properties WHERE org_id = ${orgId} ORDER BY last_scanned DESC`);
     res.json(rows.map(mapProperty));
   } catch (error) {
     res.status(500).json({ error: "Failed to fetch properties" });
@@ -457,7 +475,9 @@ router.get("/properties", asyncHandler(async (req: Request, res: Response) => {
 router.get("/properties/:id", asyncHandler(async (req: Request, res: Response) => {
   try {
     await bootstrapTables();
-    const [row] = await qrows(sql`SELECT * FROM privacy_properties WHERE id = ${req.params.id}`);
+    const orgId = getOrgId(req);
+    if (!orgId) return res.status(401).json({ error: "Unauthorized: no org context" });
+    const [row] = await qrows(sql`SELECT * FROM privacy_properties WHERE id = ${req.params.id} AND org_id = ${orgId}`);
     if (!row) return res.status(404).json({ error: "Property not found" });
     res.json(mapProperty(row));
   } catch (error) {
@@ -519,8 +539,10 @@ router.delete("/properties/:id", asyncHandler(async (req: Request, res: Response
 router.get("/", asyncHandler(async (req: Request, res: Response) => {
   try {
     await bootstrapTables();
+    const orgId = getOrgId(req);
+    if (!orgId) return res.status(401).json({ error: "Unauthorized: no org context" });
     const { status, language, type, search } = req.query;
-    const conds: SQL[] = [];
+    const conds: SQL[] = [sql`org_id = ${orgId}`];
     if (status) conds.push(sql`status = ${status}`);
     if (language) conds.push(sql`language = ${language}`);
     if (type) conds.push(sql`type = ${type}`);
@@ -648,7 +670,9 @@ router.post("/", asyncHandler(async (req: Request, res: Response) => {
 router.get("/:id", asyncHandler(async (req: Request, res: Response) => {
   try {
     await bootstrapTables();
-    const [row] = await qrows(sql`SELECT * FROM privacy_notices WHERE id = ${req.params.id}`);
+    const orgId = getOrgId(req);
+    if (!orgId) return res.status(401).json({ error: "Unauthorized: no org context" });
+    const [row] = await qrows(sql`SELECT * FROM privacy_notices WHERE id = ${req.params.id} AND org_id = ${orgId}`);
     if (!row) return res.status(404).json({ error: "Notice not found" });
     res.json(mapNotice(row));
   } catch (error) {

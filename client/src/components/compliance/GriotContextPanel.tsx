@@ -2,7 +2,6 @@ import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { 
-  Sparkles, 
   MapPin, 
   ArrowRight, 
   ShieldCheck, 
@@ -11,6 +10,7 @@ import {
   Zap,
   Loader2
 } from "lucide-react";
+import { GriotIcon } from "@/components/icons/GriotIcon";
 import { apiRequest } from "@/lib/queryClient";
 import { cn } from "@/lib/utils";
 
@@ -42,7 +42,7 @@ export function GriotContextPanel({ source, target, className }: GriotContextPan
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between mb-1">
           <Badge className="bg-indigo-100 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300 border-none hover:bg-indigo-100">
-            <Sparkles className="h-3 w-3 mr-1" />
+            <GriotIcon className="h-3 w-3 mr-1" />
             Griot Insight
           </Badge>
           <div className="flex items-center gap-1 text-[10px] font-bold text-indigo-500 uppercase tracking-tighter">

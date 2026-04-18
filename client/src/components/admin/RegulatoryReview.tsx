@@ -21,8 +21,8 @@ import {
   Target,
   ArrowUpRight,
   Fingerprint,
-  Activity
 } from "lucide-react";
+import { GriotIcon } from "@/components/icons/GriotIcon";
 import { motion, AnimatePresence } from "framer-motion";
 import { SovereignSeal } from "./SovereignSeal";
 import { useToast } from "@/hooks/use-toast";
@@ -168,11 +168,11 @@ export function RegulatoryReview({ regulation, onApproved }: RegulatoryReviewPro
             {/* Griot Advice */}
             <div className="p-5 rounded-2xl bg-primary/5 border border-primary/10 relative overflow-hidden group/advice">
               <div className="absolute top-0 right-0 p-4 opacity-10 group-hover/advice:scale-110 transition-transform duration-500">
-                <Zap className="h-12 w-12 text-primary" />
+                <GriotIcon className="h-12 w-12 text-primary" />
               </div>
               <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-transparent opacity-50" />
               <h4 className="text-sm font-bold flex items-center gap-2 mb-3 text-primary relative z-10">
-                <Activity className="h-4 w-4 animate-pulse" />
+                <GriotIcon className="h-4 w-4" />
                 Griot Predictive Insight
               </h4>
               <p className="text-sm text-foreground/90 leading-relaxed italic relative z-10">

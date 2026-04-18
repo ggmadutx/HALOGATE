@@ -89,3 +89,19 @@ Halogate uses a full-stack architecture designed for security, compliance automa
 -   **Blockchain**: Bitcoin-only anchoring architecture for daily batched OP_RETURN transactions.
 -   **Payments**: Stripe (target provider — schema ready, integration pending)
 -   **Monitoring**: Sentry (error tracking), PagerDuty (alerting)
+## Recent Changes (2026-04-18)
+
+### Tenant Isolation Hardening (Mandatory Rule 1)
+- **`server/routes/internalAuditManagementRoutes.ts`**: All GET/PATCH/POST endpoints now derive `orgProfileId` from session (`getOrgId(req)` helper) and enforce `WHERE org_profile_id = ?` on every query (programs, plans, findings, corrective actions, checklists, dashboard). POST routes no longer trust `orgProfileId` from request body.
+- **`server/routes/privacy-notice-routes.ts`**: Added `getOrgId(req)` helper. Org-scoped GET filters added to: `/`, `/:id`, `/known-users`, `/known-users/:id`, `/properties`, `/properties/:id`, `/gpc-signals`. POST `/known-users` upsert key is now `(identifier, org_id)` — fixes cross-tenant consent overwrite. POST `/gpc-signal` and `/known-users` now stamp `org_id` on insert.
+- **`server/routes/mandatoryRulesRoutes.ts`**: GET `/api/mandatory-rules/history` and `/latest` now require admin role (`admin`, `halogate_admin`, or `superadmin`).
+
+### Brand Consistency
+- Replaced generic Sparkles/Activity icons with `<GriotIcon />` brand mark in: GriotContextPanel, GriotCommandStrip (incl. inline GriotMark SVG and Talk-to-Griot button), NeuralBriefingWidget, admin/RegulatoryReview.
+
+### Auto-Draft Privacy Notice
+- `POST /api/privacy-notices/auto-draft` — race-safe `INSERT...WHERE NOT EXISTS`, Griot synthesis with template fallback. Wired to `PrivacyNoticeManagement` empty-state and Mission Control onboarding wizard. Note: client-side CSRF integration still pending.
+
+### Broken-Route Redirects (13 total)
+- Wired in `client/src/routes/authenticatedRoutes.ts`: /compliance-copilot, /ai-recommendations, /security-questionnaire, /maturity-assessment, /playbooks, /certification-tracking, /audit-center, /notification-center, /mica-dora-incidents, /lifecycle/onboarding, /pre-flight-check, /invoices, /billing-settings, /policy-draft/:id.
+

@@ -1,12 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
 import { 
-  Sparkles, 
   MessageSquare, 
   ArrowRight, 
   ChevronRight, 
   Terminal,
   AlertCircle
 } from "lucide-react";
+import { GriotIcon } from "@/components/icons/GriotIcon";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -74,7 +74,7 @@ export function NeuralBriefingWidget() {
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
             <div className="p-2 rounded-lg bg-indigo-500/10 border border-indigo-500/20">
-              <Sparkles className="h-4 w-4 text-indigo-400" />
+              <GriotIcon className="h-4 w-4 text-indigo-400" />
             </div>
             <CardTitle className="text-lg font-bold tracking-tight text-white drop-shadow-sm">
               Neural Briefing
