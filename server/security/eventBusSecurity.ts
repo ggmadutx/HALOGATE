@@ -3,7 +3,29 @@ import type { Request, Response, NextFunction, RequestHandler } from "express";
 import { logger } from "../logger";
 import { hashIp } from "../utils/logSanitizer";
 
-const HMAC_SECRET = process.env.EVENT_BUS_SECRET || crypto.randomBytes(32).toString('hex');
+function resolveHmacSecret(): string {
+  const fromEnv = process.env.EVENT_BUS_SECRET;
+  if (fromEnv && fromEnv.length >= 32) {
+    return fromEnv;
+  }
+  if (process.env.NODE_ENV === 'production') {
+    // SECURITY: never silently fall back to a volatile in-memory secret in production.
+    // Volatile secret causes signed events to fail verification across processes/restarts
+    // and silently breaks tenant-isolated event integrity guarantees.
+    throw new Error(
+      '[SECURITY] EVENT_BUS_SECRET is required in production (>=32 chars). ' +
+      'Refusing to start with a volatile HMAC secret.'
+    );
+  }
+  const fallback = crypto.randomBytes(32).toString('hex');
+  logger.error(
+    '[SECURITY] EVENT_BUS_SECRET not set — generated VOLATILE secret for development. ' +
+    'Webhook verification will break across restarts. Set EVENT_BUS_SECRET to a stable >=32-char value.'
+  );
+  return fallback;
+}
+
+const HMAC_SECRET = resolveHmacSecret();
 const SIGNATURE_VALIDITY_WINDOW_MS = 5 * 60 * 1000;
 const MAX_NONCE_AGE_MS = 10 * 60 * 1000;
 

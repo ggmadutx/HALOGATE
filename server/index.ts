@@ -116,6 +116,20 @@ criticalVars.forEach(v => {
 // Validate production configuration
 validateProductionConfig();
 
+// SECURITY: force-load modules with boot-time fail-fast guards so their
+// production refusals execute even if no other code path imports them.
+// - eventBusSecurity: requires EVENT_BUS_SECRET >=32 chars in production
+// - cryptoArchitecture: refuses kmsProvider=local in production unless
+//   ALLOW_LOCAL_KMS=true (also calls initializeCryptoSystem at module load)
+import("./security/eventBusSecurity").catch((err) => {
+  logger.error(`[STARTUP] eventBusSecurity refused to initialize: ${(err as Error).message}`);
+  if (process.env.NODE_ENV === "production") process.exit(1);
+});
+import("./crypto/cryptoArchitecture").catch((err) => {
+  logger.error(`[STARTUP] cryptoArchitecture refused to initialize: ${(err as Error).message}`);
+  if (process.env.NODE_ENV === "production") process.exit(1);
+});
+
 // Enforce Sovereign Tier environment guards (MR-011)
 (async () => {
   try {

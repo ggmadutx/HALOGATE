@@ -275,7 +275,14 @@ export function registerCustomerGuidanceRoutes(app: Express): void {
 
   app.patch("/api/guidance/recommendations/:id", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const recommendation = await storage.updateSmartRecommendation(req.params.id, req.body);
+      const user = req.user as any;
+      const orgProfileId = user?.orgProfileId;
+      if (!orgProfileId) {
+        return res.status(403).json({ error: "Organization context required" });
+      }
+      // Strip client-controlled tenant fields; never trust body for tenant scope
+      const { orgProfileId: _ignore1, id: _ignore2, ...safeBody } = req.body || {};
+      const recommendation = await storage.updateSmartRecommendation(req.params.id, orgProfileId, safeBody);
       if (!recommendation) {
         return res.status(404).json({ error: "Recommendation not found" });
       }

@@ -1721,7 +1721,7 @@ export interface IStorage {
   // Smart Recommendations
   getSmartRecommendations(orgProfileId: string): Promise<SmartRecommendation[]>;
   createSmartRecommendation(data: InsertSmartRecommendation): Promise<SmartRecommendation>;
-  updateSmartRecommendation(id: string, data: Partial<SmartRecommendation>): Promise<SmartRecommendation | undefined>;
+  updateSmartRecommendation(id: string, orgProfileId: string, data: Partial<SmartRecommendation>): Promise<SmartRecommendation | undefined>;
 
   // Compliance Health Snapshots
   getComplianceHealthSnapshots(orgProfileId: string, limit?: number): Promise<ComplianceHealthSnapshot[]>;

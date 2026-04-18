@@ -15,7 +15,6 @@ const connectorApiKeySchema = z.object({
 });
 
 const securityAssessmentSubmitSchema = z.object({
-  orgProfileId: z.string().min(1, "orgProfileId is required"),
   responses: z.array(z.object({
     questionId: z.string().optional(),
     question: z.string().optional(),
@@ -23,12 +22,11 @@ const securityAssessmentSubmitSchema = z.object({
     score: z.number().optional(),
   })),
   isOnboarding: z.boolean().optional(),
-});
+}).passthrough();
 
 const securityAssessmentDefaultsSchema = z.object({
-  orgProfileId: z.string().min(1, "orgProfileId is required"),
   isOnboarding: z.boolean().optional(),
-});
+}).passthrough();
 
 export function registerRegulatoryEndpoints(app: Express) {
 
@@ -361,11 +359,22 @@ export function registerRegulatoryEndpoints(app: Express) {
   });
 
   // Check if assessment is needed for an org
+  // SECURITY: orgProfileId param is ignored — always derived from authenticated session.
+  // Path param retained only for URL stability; cross-tenant access blocked at the service boundary.
   app.get("/api/security-assessment/check/:orgProfileId", isAuthenticated, async (req: Request, res: Response) => {
     try {
+      const orgProfileId = getSecureOrgProfileId(req);
+      if (!orgProfileId) return res.status(403).json({ error: "Organization context required" });
+      if (req.params.orgProfileId && req.params.orgProfileId !== orgProfileId) {
+        logger.warn("[SECURITY] Cross-tenant security-assessment/check attempt blocked", {
+          requested: req.params.orgProfileId,
+          authenticated: orgProfileId,
+        });
+        return res.status(403).json({ error: "Access denied" });
+      }
       const { securityAssessmentService } = await import("../security/securityAssessment");
-      const result = await securityAssessmentService.needsAssessment(req.params.orgProfileId);
-      const latest = await securityAssessmentService.getLatestAssessment(req.params.orgProfileId);
+      const result = await securityAssessmentService.needsAssessment(orgProfileId);
+      const latest = await securityAssessmentService.getLatestAssessment(orgProfileId);
       res.json({
         ...result,
         latestAssessment: latest ? {
@@ -385,8 +394,17 @@ export function registerRegulatoryEndpoints(app: Express) {
   // Get latest assessment for an org
   app.get("/api/security-assessment/latest/:orgProfileId", isAuthenticated, async (req: Request, res: Response) => {
     try {
+      const orgProfileId = getSecureOrgProfileId(req);
+      if (!orgProfileId) return res.status(403).json({ error: "Organization context required" });
+      if (req.params.orgProfileId && req.params.orgProfileId !== orgProfileId) {
+        logger.warn("[SECURITY] Cross-tenant security-assessment/latest attempt blocked", {
+          requested: req.params.orgProfileId,
+          authenticated: orgProfileId,
+        });
+        return res.status(403).json({ error: "Access denied" });
+      }
       const { securityAssessmentService } = await import("../security/securityAssessment");
-      const assessment = await securityAssessmentService.getLatestAssessment(req.params.orgProfileId);
+      const assessment = await securityAssessmentService.getLatestAssessment(orgProfileId);
       if (!assessment) {
         return res.status(404).json({ error: "No assessment found for this organization" });
       }
@@ -400,8 +418,17 @@ export function registerRegulatoryEndpoints(app: Express) {
   // Get all assessments for an org
   app.get("/api/security-assessment/history/:orgProfileId", isAuthenticated, async (req: Request, res: Response) => {
     try {
+      const orgProfileId = getSecureOrgProfileId(req);
+      if (!orgProfileId) return res.status(403).json({ error: "Organization context required" });
+      if (req.params.orgProfileId && req.params.orgProfileId !== orgProfileId) {
+        logger.warn("[SECURITY] Cross-tenant security-assessment/history attempt blocked", {
+          requested: req.params.orgProfileId,
+          authenticated: orgProfileId,
+        });
+        return res.status(403).json({ error: "Access denied" });
+      }
       const { securityAssessmentService } = await import("../security/securityAssessment");
-      const assessments = await securityAssessmentService.getOrgAssessments(req.params.orgProfileId);
+      const assessments = await securityAssessmentService.getOrgAssessments(orgProfileId);
       res.json(assessments);
     } catch (error) {
       logger.error("Error fetching security assessment history:", error);
@@ -412,9 +439,19 @@ export function registerRegulatoryEndpoints(app: Express) {
   // Get a specific assessment by ID
   app.get("/api/security-assessment/:id", isAuthenticated, async (req: Request, res: Response) => {
     try {
+      const orgProfileId = getSecureOrgProfileId(req);
+      if (!orgProfileId) return res.status(403).json({ error: "Organization context required" });
       const { securityAssessmentService } = await import("../security/securityAssessment");
       const assessment = await securityAssessmentService.getAssessment(req.params.id);
       if (!assessment) {
+        return res.status(404).json({ error: "Assessment not found" });
+      }
+      // SECURITY: ownership check — never expose other tenants' assessments via id guess (IDOR)
+      if ((assessment as any).orgProfileId && (assessment as any).orgProfileId !== orgProfileId) {
+        logger.warn("[SECURITY] Cross-tenant security-assessment/:id attempt blocked", {
+          assessmentId: req.params.id,
+          authenticated: orgProfileId,
+        });
         return res.status(404).json({ error: "Assessment not found" });
       }
       res.json(assessment);
@@ -427,8 +464,10 @@ export function registerRegulatoryEndpoints(app: Express) {
   // Submit a security assessment
   app.post("/api/security-assessment/submit", isAuthenticated, validateBody(securityAssessmentSubmitSchema), asyncHandler(async (req: Request, res: Response) => {
     try {
+      const orgProfileId = getSecureOrgProfileId(req);
+      if (!orgProfileId) return res.status(403).json({ error: "Organization context required" });
       const { securityAssessmentService } = await import("../security/securityAssessment");
-      const { orgProfileId, responses, isOnboarding } = req.body;
+      const { responses, isOnboarding } = req.body;
 
       const result = await securityAssessmentService.submitAssessment(
         orgProfileId,
@@ -449,11 +488,13 @@ export function registerRegulatoryEndpoints(app: Express) {
   // Submit with default responses (for "Complete Later")
   app.post("/api/security-assessment/submit-defaults", isAuthenticated, validateBody(securityAssessmentDefaultsSchema), asyncHandler(async (req: Request, res: Response) => {
     try {
+      const orgProfileId = getSecureOrgProfileId(req);
+      if (!orgProfileId) return res.status(403).json({ error: "Organization context required" });
       const { securityAssessmentService } = await import("../security/securityAssessment");
-      const { orgProfileId, isOnboarding } = req.body;
+      const { isOnboarding } = req.body;
 
       const defaultResponses = securityAssessmentService.generateDefaultResponses();
-      
+
       const result = await securityAssessmentService.submitAssessment(
         orgProfileId,
         defaultResponses,

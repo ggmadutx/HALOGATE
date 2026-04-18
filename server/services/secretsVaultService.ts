@@ -22,7 +22,19 @@ class SecretsVaultService {
   constructor() {
     const key = process.env.ENCRYPTION_KEY;
     if (!key) {
-      logger.error("[SECURITY] ENCRYPTION_KEY is not set. Secrets engine will use a volatile key.");
+      if (process.env.NODE_ENV === "production") {
+        // SECURITY: refuse to start in production with a volatile key.
+        // A volatile key causes silent permanent data loss for every secret
+        // sealed by this engine on the next restart.
+        throw new Error(
+          "[SECURITY] ENCRYPTION_KEY is required in production. " +
+          "Refusing to initialize sealed secrets engine with a volatile key."
+        );
+      }
+      logger.error(
+        "[SECURITY] ENCRYPTION_KEY is not set — using VOLATILE development key. " +
+        "Anything sealed by this engine will be UNRECOVERABLE after restart."
+      );
       this.masterKey = Buffer.alloc(32, "VOLATILE_DEVELOPMENT_KEY_HALOGATE");
     } else {
       // Use SHA-256 to ensure a proper 32-byte key from any input string

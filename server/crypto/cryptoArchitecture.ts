@@ -57,6 +57,17 @@ export function initializeCryptoSystem(config: Partial<CryptoConfig> = {}): void
   logger.info(`[Crypto] Initializing crypto system with provider: ${finalConfig.kmsProvider}`);
   
   if (finalConfig.kmsProvider === "local") {
+    if (process.env.NODE_ENV === "production" && process.env.ALLOW_LOCAL_KMS !== "true") {
+      // SECURITY: in production, the local in-memory keystore is unsafe — keys are
+      // generated fresh per process, so any tenant data encrypted with a derived
+      // tenant key becomes unrecoverable on restart and every replica holds a
+      // different "master" key. Refuse to start unless explicitly opted in.
+      throw new Error(
+        "[Crypto] kmsProvider=local is not permitted in production. " +
+        "Configure AWS KMS, Azure Key Vault, GCP KMS or HashiCorp Vault, " +
+        "or set ALLOW_LOCAL_KMS=true to override (NOT recommended)."
+      );
+    }
     logger.warn("[Crypto] Using local key storage - NOT RECOMMENDED FOR PRODUCTION");
     logger.warn("[Crypto] Configure AWS KMS, Azure Key Vault, or HashiCorp Vault for production");
     initializeLocalMasterKey();

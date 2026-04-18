@@ -427,10 +427,14 @@ export async function createSmartRecommendation(data: InsertSmartRecommendation)
   return recommendation;
 }
 
-export async function updateSmartRecommendation(id: string, data: Partial<SmartRecommendation>): Promise<SmartRecommendation | undefined> {
+export async function updateSmartRecommendation(id: string, orgProfileId: string, data: Partial<SmartRecommendation>): Promise<SmartRecommendation | undefined> {
+  if (!orgProfileId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const sanitized: Partial<SmartRecommendation> = { ...data };
+  delete (sanitized as any).orgProfileId;
+  delete (sanitized as any).id;
   const [updated] = await db.update(smartRecommendations)
-    .set(data)
-    .where(eq(smartRecommendations.id, id))
+    .set(sanitized)
+    .where(and(eq(smartRecommendations.id, id), eq(smartRecommendations.orgProfileId, orgProfileId)))
     .returning();
   return updated;
 }
