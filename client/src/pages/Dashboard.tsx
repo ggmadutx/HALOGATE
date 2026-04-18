@@ -53,6 +53,8 @@ import { GuidedTour, RestartTourButton } from "@/components/guidance/GuidedTour"
 import { SmartRecommendations } from "@/components/guidance/SmartRecommendations";
 import { useTour, tourConfigs } from "@/hooks/use-tour";
 import { TodayInbox } from "@/components/today/TodayInbox";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Inbox as InboxIconLR, BarChart3 as BarChart3IconLR } from "lucide-react";
 import {
  Collapsible,
  CollapsibleContent,
@@ -1509,12 +1511,32 @@ export default function Dashboard() {
         />
       )}
 
-      {/* Primary layout: Work Inbox (2/3) + Griot AI rail (1/3) */}
-      <div className="grid gap-5 lg:grid-cols-3" data-tour-step="dashboard-actions">
-        <div className="lg:col-span-2 space-y-5">
-          {/* Today — unified work inbox aggregated across all sources */}
-          <TodayInbox portal="customer" />
+      <Tabs defaultValue="today" className="w-full" data-testid="tabs-customer-dashboard">
+        <TabsList className="mb-4" data-testid="tablist-customer-dashboard">
+          <TabsTrigger value="today" data-testid="tab-today">
+            <InboxIconLR className="h-4 w-4 mr-1.5" /> Today
+          </TabsTrigger>
+          <TabsTrigger value="metrics" data-testid="tab-metrics">
+            <BarChart3IconLR className="h-4 w-4 mr-1.5" /> Metrics
+          </TabsTrigger>
+        </TabsList>
 
+        <TabsContent value="today" className="mt-0 space-y-5" data-testid="tabcontent-today">
+          {/* Primary layout: Work Inbox (2/3) + Griot AI rail (1/3) */}
+          <div className="grid gap-5 lg:grid-cols-3" data-tour-step="dashboard-actions">
+            <div className="lg:col-span-2 space-y-5">
+              {/* Today — unified work inbox aggregated across all sources */}
+              <TodayInbox portal="customer" />
+            </div>
+            {/* Right AI rail: Griot intelligence + MiCA deadline */}
+            <div className="space-y-4">
+              <SovereignIntelligenceCenter />
+              <MicaDeadlineBanner />
+            </div>
+          </div>
+        </TabsContent>
+
+        <TabsContent value="metrics" className="mt-0 space-y-5" data-testid="tabcontent-metrics">
           {/* Active Corridors — the lens for prioritisation */}
           <ErrorBoundary fallback={null}>
             <ActiveCorridorGrid />
@@ -1522,36 +1544,30 @@ export default function Dashboard() {
 
           {/* Supporting shortcuts — quick access to hub pages */}
           <SupportingShortcuts stats={stats} upcomingDeadlines={upcomingDeadlines} />
-        </div>
 
-        {/* Right AI rail: Griot intelligence + MiCA deadline */}
-        <div className="space-y-4">
-          <SovereignIntelligenceCenter />
-          <MicaDeadlineBanner />
-        </div>
-      </div>
+          {/* Compliance signal strip — key metrics at a glance */}
+          <div data-tour-step="dashboard-widgets">
+            <KeyMetrics
+              stats={stats}
+              predictiveAlertCount={predictiveAlertCount}
+              jurisdictionsActive={jurisdictionsActive}
+              frameworksMapped={frameworksMapped}
+              micaReadiness={micaReadiness}
+            />
+          </div>
 
-      {/* Compliance signal strip — key metrics at a glance */}
-      <div data-tour-step="dashboard-widgets">
-        <KeyMetrics
-          stats={stats}
-          predictiveAlertCount={predictiveAlertCount}
-          jurisdictionsActive={jurisdictionsActive}
-          frameworksMapped={frameworksMapped}
-          micaReadiness={micaReadiness}
-        />
-      </div>
-
-      {/* Secondary row — focused customer surfaces only */}
-      <div className="grid gap-4 lg:grid-cols-3">
-        <SmartRecommendations />
-        <ProgressMilestone
-          progress={overallProgress}
-          phases={journeyPhases}
-          getPhaseProgress={getPhaseProgress}
-        />
-        <PremiumFeaturesCard subscriptionTier={orgProfile?.subscriptionTier || undefined} />
-      </div>
+          {/* Secondary row — focused customer surfaces only */}
+          <div className="grid gap-4 lg:grid-cols-3">
+            <SmartRecommendations />
+            <ProgressMilestone
+              progress={overallProgress}
+              phases={journeyPhases}
+              getPhaseProgress={getPhaseProgress}
+            />
+            <PremiumFeaturesCard subscriptionTier={orgProfile?.subscriptionTier || undefined} />
+          </div>
+        </TabsContent>
+      </Tabs>
 
       <GriotOnboardingModal
         open={isGriotOnboardingOpen}

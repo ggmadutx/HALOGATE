@@ -31,6 +31,26 @@ import { orgProfiles } from './enterprise';
 
 
 
+/**
+ * Work Item Snoozes
+ * Per-user snoozing of items in the unified Today inbox.
+ * itemId is the composite work-item id (e.g. "incident-<uuid>", "dsar-<uuid>").
+ */
+export const workItemSnoozes = pgTable("work_item_snoozes", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull(),
+  itemId: varchar("item_id").notNull(),
+  snoozedUntil: timestamp("snoozed_until").notNull(),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+}, (table) => ({
+  userItemIdx: index("work_item_snoozes_user_item_idx").on(table.userId, table.itemId),
+  userUntilIdx: index("work_item_snoozes_user_until_idx").on(table.userId, table.snoozedUntil),
+}));
+
+export const insertWorkItemSnoozeSchema = createInsertSchema(workItemSnoozes).omit({ id: true, createdAt: true });
+export type InsertWorkItemSnooze = z.infer<typeof insertWorkItemSnoozeSchema>;
+export type WorkItemSnooze = typeof workItemSnoozes.$inferSelect;
+
 export const dismissedRecommendations = pgTable("dismissed_recommendations", {
   id: serial("id").primaryKey(),
   userId: varchar("user_id", { length: 255 }).notNull(),

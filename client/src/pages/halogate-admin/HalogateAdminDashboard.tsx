@@ -29,6 +29,8 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { TodayInbox } from "@/components/today/TodayInbox";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Inbox as InboxIcon, BarChart3 } from "lucide-react";
 import {
   PremiumCard,
   PremiumCardContent,
@@ -204,11 +206,23 @@ export default function HalogateAdminDashboard() {
     : syntheticBlockers;
 
   return (
-    <div className="space-y-8 pb-12" data-testid="halogate-admin-dashboard">
-      {/* Today — unified work inbox across platform queues */}
-      <TodayInbox portal="admin" />
+    <div className="space-y-6 pb-12" data-testid="halogate-admin-dashboard">
+      <Tabs defaultValue="today" className="w-full" data-testid="tabs-admin-dashboard">
+        <TabsList className="mb-4" data-testid="tablist-admin-dashboard">
+          <TabsTrigger value="today" data-testid="tab-today">
+            <InboxIcon className="h-4 w-4 mr-1.5" /> Today
+          </TabsTrigger>
+          <TabsTrigger value="metrics" data-testid="tab-metrics">
+            <BarChart3 className="h-4 w-4 mr-1.5" /> Metrics
+          </TabsTrigger>
+        </TabsList>
 
-      {/* Command Status Bar — Palantir-style dense operational header */}
+        <TabsContent value="today" className="space-y-6 mt-0" data-testid="tabcontent-today">
+          <TodayInbox portal="admin" />
+        </TabsContent>
+
+        <TabsContent value="metrics" className="space-y-8 mt-0" data-testid="tabcontent-metrics">
+          {/* Command Status Bar — Palantir-style dense operational header */}
       <div className="border border-border rounded-lg overflow-hidden bg-card" data-testid="command-status-bar">
         <div className="px-4 py-2 border-b border-border bg-muted/20 flex items-center justify-between">
           <div className="flex items-center gap-2">
@@ -702,6 +716,8 @@ export default function HalogateAdminDashboard() {
           </PremiumCardContent>
         </PremiumCard>
       </div>
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }
