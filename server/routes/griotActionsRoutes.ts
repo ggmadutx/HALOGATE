@@ -16,8 +16,73 @@ import {
   GRIOT_ACTIONS,
   griotResultBaseSchema,
   type GriotActionDef,
+  type GriotActionId,
   type GriotResult,
 } from "@shared/griot-actions";
+import type { InsertAiContentFeedback } from "@shared/schema";
+
+/**
+ * Map a Griot action onto the closest existing aiServiceTypeEnum bucket. The
+ * full action id is preserved in `contentId` so analytics can drill in.
+ */
+function griotActionToAiService(actionId: GriotActionId): InsertAiContentFeedback["aiService"] {
+  switch (actionId) {
+    case "policy.draft":
+    case "policy.improve":
+      return "policy_generation";
+    case "evidence.score":
+    case "evidence.summarize":
+      return "evidence_generation";
+    case "control.gap_explainer":
+      return "gap_analysis";
+    case "regulation.summarize":
+    case "regulation.impact":
+      return "compliance_narrative";
+    case "vendor.questionnaire":
+    case "vendor.risk_summary":
+      return "control_assessment";
+    case "incident.triage_summary":
+    case "destruction.cert_summary":
+    case "dsar.draft_response":
+      return "compliance_narrative";
+    case "dpia.prefill":
+    case "data_inventory.classify":
+      return "control_guidance";
+    case "training.recommend":
+      return "policy_suggestion";
+    default:
+      return "policy_generation";
+  }
+}
+
+function griotActionToContentType(actionId: GriotActionId): InsertAiContentFeedback["contentType"] {
+  switch (actionId) {
+    case "policy.draft":
+    case "policy.improve":
+      return "policy";
+    case "evidence.score":
+    case "evidence.summarize":
+      return "evidence";
+    case "control.gap_explainer":
+      return "gap_report";
+    case "regulation.summarize":
+    case "regulation.impact":
+    case "incident.triage_summary":
+    case "destruction.cert_summary":
+    case "dsar.draft_response":
+      return "narrative";
+    case "vendor.questionnaire":
+    case "vendor.risk_summary":
+      return "assessment";
+    case "dpia.prefill":
+    case "data_inventory.classify":
+      return "guidance";
+    case "training.recommend":
+      return "recommendation";
+    default:
+      return "policy";
+  }
+}
 
 const ACTION_SYSTEM_PROMPT = `You are Griot, a senior compliance architect for Halogate.
 You produce structured, factual, regulator-aware drafts that an operator
@@ -135,7 +200,8 @@ export function registerGriotActionRoutes(app: Express): void {
         return res.status(403).json({ error: "no_tenant_context" });
       }
 
-      const userId = (req.user as any)?.claims?.sub ?? (req.user as any)?.id ?? null;
+      const reqUser = req.user as { claims?: { sub?: string }; id?: string } | undefined;
+      const userId = reqUser?.claims?.sub ?? reqUser?.id ?? null;
       const contextHash = hashContext(action.id, body, String(orgProfileId));
       const cacheKey = `griot:action:${action.id}:${orgProfileId}:${contextHash}`;
 
@@ -157,6 +223,8 @@ export function registerGriotActionRoutes(app: Express): void {
       let result: GriotResult | null = null;
       let usedFallback = false;
 
+      const orgIdForAudit = String(orgProfileId);
+
       try {
         const chain = buildProviderChain();
         const call = await callWithFailover(chain, buildPrompt(action, body, String(orgProfileId)), {
@@ -172,7 +240,7 @@ export function registerGriotActionRoutes(app: Express): void {
         result = tryParseResult(call.text);
       } catch (err: any) {
         await AuditLogService.log({
-          orgProfileId: orgProfileId as any,
+          orgProfileId: orgIdForAudit,
           userId: userId ?? undefined,
           action: "griot_action.failed",
           resourceType: "griot_action",
@@ -191,7 +259,7 @@ export function registerGriotActionRoutes(app: Express): void {
 
       if (!result) {
         await AuditLogService.log({
-          orgProfileId: orgProfileId as any,
+          orgProfileId: orgIdForAudit,
           userId: userId ?? undefined,
           action: "griot_action.unparseable",
           resourceType: "griot_action",
@@ -206,7 +274,7 @@ export function registerGriotActionRoutes(app: Express): void {
       await cache.set(cacheKey, { result, provider: providerName, model: modelName }, 60).catch(() => {});
 
       await AuditLogService.log({
-        orgProfileId: orgProfileId as any,
+        orgProfileId: orgIdForAudit,
         userId: userId ?? undefined,
         action: "griot_action.generated",
         resourceType: "griot_action",
@@ -262,12 +330,14 @@ export function registerGriotActionRoutes(app: Express): void {
 
       const orgProfileId = await getSecureOrgProfileId(req);
       if (!orgProfileId) return res.status(403).json({ error: "no_tenant_context" });
-      const userId = (req.user as any)?.claims?.sub ?? (req.user as any)?.id ?? null;
+      const reqUser = req.user as { claims?: { sub?: string }; id?: string } | undefined;
+      const userId = reqUser?.claims?.sub ?? reqUser?.id ?? null;
+      const orgIdForAudit = String(orgProfileId);
 
       const decision = parsed.data;
 
       await AuditLogService.log({
-        orgProfileId: orgProfileId as any,
+        orgProfileId: orgIdForAudit,
         userId: userId ?? undefined,
         action: `griot_action.${decision.decision}`,
         resourceType: "griot_action",
@@ -282,18 +352,23 @@ export function registerGriotActionRoutes(app: Express): void {
       }).catch(() => {});
 
       // Best-effort write into aiContentFeedback so the existing analytics work.
+      // Map Griot actions onto the closest existing aiServiceType bucket; the
+      // action id is preserved in contentId for traceability.
       try {
         if (userId) {
-          await aiFeedbackService.submitFeedback({
+          const feedback: InsertAiContentFeedback = {
             userId,
-            orgProfileId: String(orgProfileId),
-            aiService: "policy_generation" as any,
-            contentType: "policy" as any,
+            orgProfileId: orgIdForAudit,
+            aiService: griotActionToAiService(action.id),
+            contentType: griotActionToContentType(action.id),
             contentId: action.id,
-            overallRating: decision.rating ?? (decision.decision === "accept" ? 5 : decision.decision === "reject" ? 1 : 3),
+            overallRating:
+              decision.rating ??
+              (decision.decision === "accept" ? 5 : decision.decision === "reject" ? 1 : 3),
             comment: decision.comment ?? `griot_action ${decision.decision} (${action.id})`,
             issuesFound: decision.decision === "reject" ? ["rejected_by_user"] : [],
-          } as any);
+          };
+          await aiFeedbackService.submitFeedback(feedback);
         }
       } catch {
         // feedback is best-effort; do not fail the decision call

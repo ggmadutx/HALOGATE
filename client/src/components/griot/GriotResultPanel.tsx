@@ -14,6 +14,7 @@ interface GriotResultPanelProps {
   inline?: boolean;
   actionId: string;
   loading: boolean;
+  saving?: boolean;
   error: string | null;
   result: GriotResult | null;
   provider: string | null;
@@ -23,6 +24,7 @@ interface GriotResultPanelProps {
   onAccept: (result: GriotResult) => void;
   onReject: () => void;
   onRegenerate: () => void;
+  onEdit?: (result: GriotResult) => void;
 }
 
 export function GriotResultPanel(props: GriotResultPanelProps) {
@@ -200,8 +202,14 @@ export function GriotResultPanel(props: GriotResultPanelProps) {
             <Button
               variant="ghost"
               size="sm"
-              onClick={() => setEditing((v) => !v)}
+              onClick={() => {
+                if (editing && draft) {
+                  props.onEdit?.(draft);
+                }
+                setEditing((v) => !v);
+              }}
               className="gap-1.5"
+              disabled={props.saving}
               data-testid="button-griot-edit"
             >
               <Pencil className="h-3.5 w-3.5" />
