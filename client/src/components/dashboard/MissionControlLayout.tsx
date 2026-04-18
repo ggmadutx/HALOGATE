@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { Link } from "wouter";
 import { SidebarProvider, SidebarTrigger, useSidebar } from "@/components/ui/sidebar";
 import { CustomerSidebar } from "@/components/navigation/CustomerSidebar";
@@ -21,7 +21,9 @@ import { GriotFAB } from "@/components/dashboard/GriotFAB";
 function SidebarFocusCollapser() {
   const { focusMode } = useFocusMode();
   const { setOpen } = useSidebar();
-  useEffect(() => { setOpen(!focusMode); }, [focusMode, setOpen]);
+  const setOpenRef = useRef(setOpen);
+  setOpenRef.current = setOpen;
+  useEffect(() => { setOpenRef.current(!focusMode); }, [focusMode]);
   return null;
 }
 
