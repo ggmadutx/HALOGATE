@@ -5,7 +5,7 @@ import {
   type CrossPortalActivityFeedEntry,
   type InsertCrossPortalActivityFeedEntry,
 } from "@shared/schema";
-import { platformEvents, PLATFORM_EVENTS, type PlatformEventData } from "../events/events";
+import { onPlatformEvent, type PlatformEventData } from "../events/events";
 import type { Response } from "express";
 import { logger } from "../logger";
 
@@ -120,10 +120,47 @@ const EVENT_PORTAL_MAP: Record<string, string> = {
   "audit_readiness.gap_identified": "tenant",
 };
 
+/**
+ * UNIFIED ACTIVITY FEED — OPTIMIZATIONS
+ *
+ *  1. BATCHED INSERTS. The previous implementation issued one INSERT per
+ *     platform event. Under load (bulk RCSA imports, discovery scans)
+ *     this saturated the DB pool. We now buffer events into an array
+ *     and flush in a single multi-row INSERT every BATCH_INTERVAL_MS or
+ *     whenever BATCH_MAX_SIZE is reached.
+ *
+ *  2. ORG-INDEXED SSE FAN-OUT. The previous broadcast scanned every SSE
+ *     client (O(N) per event) and called `JSON.stringify` once but
+ *     `response.write` per client. We now index clients by orgProfileId
+ *     so the per-event fan-out is O(clients-for-this-org), not O(all).
+ *     Wildcard subscribers (admin global view) are kept in a separate
+ *     bucket.
+ *
+ *  3. PRE-SERIALIZE. Payload is serialized once at broadcast time, not
+ *     once per client (already true), but we now also use a single
+ *     pre-built `data: ...\n\n` buffer to skip per-client string
+ *     concatenation.
+ *
+ *  4. WILDCARD LISTENER REPLACED with a managed handler — the bus now
+ *     gives us isolation, concurrency caps, and slow-handler telemetry
+ *     for free.
+ */
+const BATCH_INTERVAL_MS = 250;
+const BATCH_MAX_SIZE = 50;
+
 class UnifiedActivityFeedService {
-  private sseClients: Map<string, SSEClient> = new Map();
+  private byOrg = new Map<string, Map<string, SSEClient>>();
+  private global = new Map<string, SSEClient>(); // clients without orgProfileId scope (e.g. admin)
+  private allClients = new Map<string, SSEClient>(); // id -> client (for fast remove)
+
+  private writeBuffer: InsertCrossPortalActivityFeedEntry[] = [];
+  private flushTimer: NodeJS.Timeout | null = null;
+  private flushing = false;
 
   async publishToFeed(entry: InsertCrossPortalActivityFeedEntry): Promise<CrossPortalActivityFeedEntry | null> {
+    // Direct API for callers that need an immediate row id back. The
+    // batched path is used by the event listener (no caller is waiting
+    // on it).
     try {
       const [result] = await db.insert(crossPortalActivityFeed).values(entry).returning();
       this.broadcastToFeed(result);
@@ -131,6 +168,51 @@ class UnifiedActivityFeedService {
     } catch (error) {
       logger.error("[UnifiedActivityFeed] Failed to publish to feed:", error);
       return null;
+    }
+  }
+
+  private enqueue(entry: InsertCrossPortalActivityFeedEntry): void {
+    this.writeBuffer.push(entry);
+    if (this.writeBuffer.length >= BATCH_MAX_SIZE) {
+      // Flush immediately on overflow — don't wait for the timer.
+      void this.flush();
+      return;
+    }
+    if (!this.flushTimer) {
+      this.flushTimer = setTimeout(() => void this.flush(), BATCH_INTERVAL_MS);
+      if (typeof this.flushTimer.unref === "function") this.flushTimer.unref();
+    }
+  }
+
+  private async flush(): Promise<void> {
+    if (this.flushTimer) {
+      clearTimeout(this.flushTimer);
+      this.flushTimer = null;
+    }
+    if (this.flushing || this.writeBuffer.length === 0) return;
+    this.flushing = true;
+    const batch = this.writeBuffer;
+    this.writeBuffer = [];
+    try {
+      // Single multi-row INSERT — Postgres handles this in one round-trip
+      // and we get all the inserted rows back with their generated ids.
+      const inserted = await db.insert(crossPortalActivityFeed).values(batch).returning();
+      // Broadcast in the same loop — already O(clients-for-org).
+      for (const row of inserted) {
+        this.broadcastToFeed(row);
+      }
+    } catch (error) {
+      logger.error(
+        `[UnifiedActivityFeed] Batched insert failed for ${batch.length} entries:`,
+        error,
+      );
+    } finally {
+      this.flushing = false;
+      // If new entries arrived while we were inserting, keep draining.
+      if (this.writeBuffer.length > 0) {
+        this.flushTimer = setTimeout(() => void this.flush(), BATCH_INTERVAL_MS);
+        if (typeof this.flushTimer.unref === "function") this.flushTimer.unref();
+      }
     }
   }
 
@@ -190,17 +272,39 @@ class UnifiedActivityFeedService {
   }
 
   addSSEClient(id: string, response: Response, audience?: string, orgProfileId?: string): void {
-    this.sseClients.set(id, { id, response, audience, orgProfileId });
-    logger.info(`[UnifiedActivityFeed] SSE client connected: ${id}, total: ${this.sseClients.size}`);
+    const client: SSEClient = { id, response, audience, orgProfileId };
+    this.allClients.set(id, client);
+    if (orgProfileId) {
+      let bucket = this.byOrg.get(orgProfileId);
+      if (!bucket) {
+        bucket = new Map();
+        this.byOrg.set(orgProfileId, bucket);
+      }
+      bucket.set(id, client);
+    } else {
+      this.global.set(id, client);
+    }
+    logger.info(`[UnifiedActivityFeed] SSE client connected: ${id}, total: ${this.allClients.size}`);
   }
 
   removeSSEClient(id: string): void {
-    this.sseClients.delete(id);
-    logger.info(`[UnifiedActivityFeed] SSE client disconnected: ${id}, total: ${this.sseClients.size}`);
+    const client = this.allClients.get(id);
+    if (!client) return;
+    this.allClients.delete(id);
+    if (client.orgProfileId) {
+      const bucket = this.byOrg.get(client.orgProfileId);
+      if (bucket) {
+        bucket.delete(id);
+        if (bucket.size === 0) this.byOrg.delete(client.orgProfileId);
+      }
+    } else {
+      this.global.delete(id);
+    }
+    logger.info(`[UnifiedActivityFeed] SSE client disconnected: ${id}, total: ${this.allClients.size}`);
   }
 
   broadcastToFeed(entry: CrossPortalActivityFeedEntry): void {
-    const eventData = JSON.stringify({
+    const payload = `data: ${JSON.stringify({
       id: entry.id,
       portalSource: entry.portalSource,
       eventType: entry.eventType,
@@ -210,48 +314,58 @@ class UnifiedActivityFeedService {
       actorName: entry.actorName,
       targetEntityName: entry.targetEntityName,
       createdAt: entry.createdAt,
-    });
+    })}\n\n`;
 
-    this.sseClients.forEach((client) => {
+    const dead: string[] = [];
+    const writeTo = (client: SSEClient) => {
       try {
-        if (client.orgProfileId && client.orgProfileId !== entry.orgProfileId) {
-          return;
-        }
-        client.response.write(`data: ${eventData}\n\n`);
+        client.response.write(payload);
       } catch (error) {
         logger.error(`[UnifiedActivityFeed] Failed to send SSE to client ${client.id}:`, error);
-        this.removeSSEClient(client.id);
+        dead.push(client.id);
       }
-    });
+    };
+
+    // Org-scoped clients first — O(clients-for-this-org), not O(all).
+    if (entry.orgProfileId) {
+      const bucket = this.byOrg.get(entry.orgProfileId);
+      if (bucket) bucket.forEach(writeTo);
+    }
+    // Global (cross-org) viewers — admins watching all activity.
+    this.global.forEach(writeTo);
+
+    for (const id of dead) this.removeSSEClient(id);
   }
 
   initActivityFeedListener(): void {
-    platformEvents.on("*", async (event: PlatformEventData) => {
-      try {
-        const severity = EVENT_SEVERITY_MAP[event.type] || "info";
-        const portalSource = EVENT_PORTAL_MAP[event.type] || "admin";
-        const descriptionFn = EVENT_DESCRIPTION_MAP[event.type];
-        const description = descriptionFn
-          ? descriptionFn(event.data)
-          : `Platform event: ${event.type}`;
+    onPlatformEvent("*", (event: PlatformEventData) => {
+      const severity = EVENT_SEVERITY_MAP[event.type] || "info";
+      const portalSource = EVENT_PORTAL_MAP[event.type] || "admin";
+      const descriptionFn = EVENT_DESCRIPTION_MAP[event.type];
+      const description = descriptionFn
+        ? descriptionFn(event.data)
+        : `Platform event: ${event.type}`;
 
-        const entry: InsertCrossPortalActivityFeedEntry = {
-          orgProfileId: event.orgId || undefined,
-          portalSource: portalSource as any,
-          eventType: event.type,
-          severity: severity as any,
-          action: event.type,
-          description,
-          metadata: event.data as any,
-        };
-
-        await this.publishToFeed(entry);
-      } catch (error) {
-        logger.error("[UnifiedActivityFeed] Failed to process platform event:", error);
-      }
+      this.enqueue({
+        orgProfileId: event.orgId || undefined,
+        portalSource: portalSource as any,
+        eventType: event.type,
+        severity: severity as any,
+        action: event.type,
+        description,
+        metadata: event.data as any,
+      });
     });
 
-    logger.info("[UnifiedActivityFeed] Activity feed listener initialized");
+    logger.info("[UnifiedActivityFeed] Activity feed listener initialized (batched mode)");
+  }
+
+  /**
+   * Best-effort drain on shutdown so we don't lose buffered events.
+   * Used by the graceful-shutdown path.
+   */
+  async shutdown(): Promise<void> {
+    await this.flush();
   }
 }
 
