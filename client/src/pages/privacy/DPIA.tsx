@@ -2,6 +2,7 @@ import { useState, useMemo } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient, apiRequest, fetchWithCsrf} from "@/lib/queryClient";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { GriotActionButton } from "@/components/griot/GriotActionButton";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -474,7 +475,7 @@ export default function DPIA() {
  };
 
  return (
- <div className="space-y-6"> <div className="flex items-center justify-between gap-4 flex-wrap"> <div> <h1 className="text-2xl font-bold" data-testid="text-page-title">Data Protection Impact Assessment</h1> <p className="text-muted-foreground">GDPR Article 35 - High-risk processing assessments</p> </div> <div className="flex items-center gap-2 flex-wrap"> <Button
+ <div className="space-y-6"> <div className="flex items-center justify-between gap-4 flex-wrap"> <div> <h1 className="text-2xl font-bold" data-testid="text-page-title">Data Protection Impact Assessment</h1> <p className="text-muted-foreground">GDPR Article 35 - High-risk processing assessments</p> </div> <div className="flex items-center gap-2 flex-wrap"> <GriotActionButton actionId="dpia.prefill" label="Pre-fill DPIA" context={{ module: "dpia" }} /> <Button
  variant="outline"
  onClick={handleDownloadDPIATemplate}
  disabled={isDownloadingTemplate}

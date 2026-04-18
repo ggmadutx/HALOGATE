@@ -3,6 +3,7 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { GlossaryTerm } from "@/components/ui/GlossaryTerm";
 import { useTabUrl } from "@/hooks/use-tab-url";
 import { PageBreadcrumb } from "@/components/navigation/PageBreadcrumb";
+import { GriotActionButton } from "@/components/griot/GriotActionButton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { VendorRiskTab } from "./VendorRisk";
 import { ThirdPartyRiskTab } from "./ThirdPartyRisk";
@@ -483,6 +484,10 @@ export default function VendorManagement() {
         <div>
           <h1 className="text-2xl font-semibold" data-testid="text-page-title">Vendor & Third-Party Management</h1>
           <p className="text-muted-foreground mt-1">Operator risk management for <GlossaryTerm termKey="popia">POPIA</GlossaryTerm> § 19 and <GlossaryTerm termKey="dora">DORA</GlossaryTerm> Art. 28–44</p>
+        </div>
+        <div className="flex items-center gap-2 flex-wrap">
+          <GriotActionButton actionId="vendor.questionnaire" label="Draft questionnaire" context={{ module: "vendor" }} />
+          <GriotActionButton actionId="vendor.risk_summary" label="Summarise risk" context={{ module: "vendor" }} />
         </div>
       </div>
 

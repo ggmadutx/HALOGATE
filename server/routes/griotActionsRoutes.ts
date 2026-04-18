@@ -20,6 +20,84 @@ import {
   type GriotResult,
 } from "@shared/griot-actions";
 import type { InsertAiContentFeedback } from "@shared/schema";
+import { storage } from "../storage";
+
+/** Limit hydrated record bodies so prompts stay under provider limits. */
+const HYDRATED_RECORD_BUDGET = 6_000;
+
+function safeStringify(value: unknown, budget = HYDRATED_RECORD_BUDGET): string {
+  try {
+    const s = JSON.stringify(value, null, 2);
+    return s.length > budget ? s.slice(0, budget) + "\n…[truncated]" : s;
+  } catch {
+    return "[unserialisable]";
+  }
+}
+
+/**
+ * Tenant-scoped context hydration. Pulls the org profile (frameworks,
+ * jurisdictions) and, when a known recordType+recordId is supplied,
+ * fetches the underlying record via the same storage interface the rest
+ * of the app uses. Failures are non-fatal — we always fall back to the
+ * raw client payload.
+ */
+async function hydrateContext(
+  orgProfileId: string,
+  recordType: string | undefined,
+  recordId: string | number | undefined,
+): Promise<{ org: unknown | null; record: unknown | null }> {
+  let org: unknown = null;
+  try {
+    org = await storage.getOrgProfile(orgProfileId);
+  } catch {
+    org = null;
+  }
+
+  let record: unknown = null;
+  if (recordType && recordId != null) {
+    const id = String(recordId);
+    try {
+      switch (recordType) {
+        case "policy":
+          record = await storage.getPolicy(id);
+          break;
+        case "incident":
+          record = await storage.getIncident(id);
+          break;
+        case "vendor":
+          record = await storage.getVendor(id, orgProfileId);
+          break;
+        case "dsar":
+          record = await storage.getDsarRequest(id, orgProfileId);
+          break;
+        case "destruction":
+          record = await storage.getDestructionCertificate(id);
+          break;
+        case "regulatory_alert": {
+          const numericId = Number(id);
+          if (Number.isFinite(numericId)) {
+            record = await storage.getRegulatoryAlert(numericId);
+          }
+          break;
+        }
+        default:
+          record = null;
+      }
+    } catch {
+      record = null;
+    }
+
+    // Defensive tenant scoping: drop any record whose orgProfileId does not
+    // match the caller's tenant. Regulatory alerts are global and exempt.
+    if (record && recordType !== "regulatory_alert") {
+      const recOrg = (record as { orgProfileId?: unknown }).orgProfileId;
+      if (recOrg != null && String(recOrg) !== String(orgProfileId)) {
+        record = null;
+      }
+    }
+  }
+  return { org, record };
+}
 
 /**
  * Map a Griot action onto the closest existing aiServiceTypeEnum bucket. The
@@ -105,10 +183,10 @@ this shape exactly:
 Do not output anything outside the JSON object.`;
 
 const requestSchema = z.object({
-  module: z.string().optional(),
-  recordId: z.union([z.string(), z.number()]).optional(),
-  recordType: z.string().optional(),
-  payload: z.record(z.any()).default({}),
+  module: z.string().max(64).optional(),
+  recordId: z.union([z.string().max(128), z.number()]).optional(),
+  recordType: z.string().max(64).optional(),
+  payload: z.record(z.unknown()).default({}),
 });
 
 function actionPromptHeader(action: GriotActionDef): string {
@@ -122,16 +200,27 @@ function buildPrompt(
   action: GriotActionDef,
   body: z.infer<typeof requestSchema>,
   orgProfileId: string,
+  hydrated: { org: unknown | null; record: unknown | null },
 ): string {
-  const safePayload = JSON.stringify(body.payload ?? {}, null, 2).slice(0, 12_000);
+  const orgBlock = hydrated.org ? safeStringify(hydrated.org, 2_000) : "[org profile not available]";
+  const recordBlock = hydrated.record
+    ? safeStringify(hydrated.record)
+    : "[no server-side record loaded]";
+  const payloadBlock = safeStringify(body.payload ?? {}, 4_000);
+
   return `${actionPromptHeader(action)}
 
 Org profile id: ${orgProfileId}
+Tenant org profile (frameworks, jurisdictions, brand):
+${orgBlock}
+
 Record type: ${body.recordType ?? "n/a"}
 Record id: ${body.recordId ?? "n/a"}
+Tenant-scoped record (loaded server-side, do not infer beyond it):
+${recordBlock}
 
-Context payload (JSON):
-${safePayload}
+Additional context provided by the calling surface:
+${payloadBlock}
 
 Produce the JSON object described in the system instructions, grounded
 strictly in the context above. If essential information is missing, say
@@ -224,10 +313,11 @@ export function registerGriotActionRoutes(app: Express): void {
       let usedFallback = false;
 
       const orgIdForAudit = String(orgProfileId);
+      const hydrated = await hydrateContext(orgIdForAudit, body.recordType, body.recordId);
 
       try {
         const chain = buildProviderChain();
-        const call = await callWithFailover(chain, buildPrompt(action, body, String(orgProfileId)), {
+        const call = await callWithFailover(chain, buildPrompt(action, body, orgIdForAudit, hydrated), {
           primaryModel: "gemini-1.5-pro",
           secondaryModel: "claude-3-5-sonnet-latest",
           systemPrompt: ACTION_SYSTEM_PROMPT,
@@ -238,7 +328,8 @@ export function registerGriotActionRoutes(app: Express): void {
         modelName = call.model;
         usedFallback = call.usedFallback;
         result = tryParseResult(call.text);
-      } catch (err: any) {
+      } catch (err: unknown) {
+        const message = err instanceof Error ? err.message : String(err);
         await AuditLogService.log({
           orgProfileId: orgIdForAudit,
           userId: userId ?? undefined,
@@ -251,10 +342,10 @@ export function registerGriotActionRoutes(app: Express): void {
             module: action.module,
             recordType: body.recordType,
             recordId: body.recordId,
-            error: String(err?.message ?? err),
+            error: message,
           },
         }).catch(() => {});
-        return res.status(502).json({ error: "ai_provider_failed", message: String(err?.message ?? err) });
+        return res.status(502).json({ error: "ai_provider_failed", message });
       }
 
       if (!result) {
@@ -315,7 +406,10 @@ export function registerGriotActionRoutes(app: Express): void {
     contextHash: z.string().min(8),
     rating: z.number().int().min(1).max(5).optional(),
     comment: z.string().max(2000).optional(),
-    editedResult: z.record(z.any()).optional(),
+    editedResult: griotResultBaseSchema.partial().optional(),
+    /** Optional persistence outcome from the client when wired through saveEndpoint. */
+    saveStatus: z.enum(["saved", "save_failed"]).optional(),
+    saveError: z.string().max(2000).optional(),
   });
 
   app.post(
@@ -335,19 +429,27 @@ export function registerGriotActionRoutes(app: Express): void {
       const orgIdForAudit = String(orgProfileId);
 
       const decision = parsed.data;
+      const auditAction =
+        decision.decision === "accept" && decision.saveStatus === "save_failed"
+          ? "griot_action.accept_save_failed"
+          : `griot_action.${decision.decision}`;
+      const severity =
+        decision.decision === "accept" && decision.saveStatus === "save_failed" ? "warning" : "info";
 
       await AuditLogService.log({
         orgProfileId: orgIdForAudit,
         userId: userId ?? undefined,
-        action: `griot_action.${decision.decision}`,
+        action: auditAction,
         resourceType: "griot_action",
         resourceId: action.id,
-        severity: "info",
+        severity,
         details: {
           actionId: action.id,
           contextHash: decision.contextHash,
           rating: decision.rating,
           comment: decision.comment,
+          saveStatus: decision.saveStatus,
+          saveError: decision.saveError,
         },
       }).catch(() => {});
 

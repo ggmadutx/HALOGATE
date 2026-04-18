@@ -65,6 +65,7 @@ import { DSARTemplates } from "@/components/dsar/DSARTemplates";
 import { DSARSLATracker } from "@/components/dsar/DSARSLATracker";
 import type { DsarRequest, DsarResponseTemplate } from "@shared/schema";
 import { PageBreadcrumb } from "@/components/navigation/PageBreadcrumb";
+import { GriotActionButton } from "@/components/griot/GriotActionButton";
 import { CrossFeatureLinks, FEATURE_LINKS } from "@/components/compliance/CrossFeatureLinks";
 
 const JURISDICTION_CONFIG: Record<string, { label: string; days: number; extendedDays: number }> = {
@@ -478,7 +479,7 @@ export default function DSARManagement() {
  onPrev={dsarTour.prevStep}
  onSkip={dsarTour.skipTour}
  onEnd={dsarTour.endTour}
- /> <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4"> <div> <h1 className="text-2xl font-semibold"><GlossaryTerm termKey="dsar">DSAR</GlossaryTerm> Management</h1> <p className="text-muted-foreground mt-1">Automate intake, verification, and fulfillment of Data Subject Access Requests across <GlossaryTerm termKey="gdpr">GDPR</GlossaryTerm>, <GlossaryTerm termKey="ndpa">NDPA</GlossaryTerm>, and <GlossaryTerm termKey="ccpa">CCPA</GlossaryTerm></p> </div> <div className="flex items-center gap-2 flex-wrap w-full sm:w-auto"> <RestartTourButton
+ /> <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4"> <GriotActionButton actionId="dsar.draft_response" label="Draft DSAR response" context={{ module: "dsar" }} className="self-start" /> <div> <h1 className="text-2xl font-semibold"><GlossaryTerm termKey="dsar">DSAR</GlossaryTerm> Management</h1> <p className="text-muted-foreground mt-1">Automate intake, verification, and fulfillment of Data Subject Access Requests across <GlossaryTerm termKey="gdpr">GDPR</GlossaryTerm>, <GlossaryTerm termKey="ndpa">NDPA</GlossaryTerm>, and <GlossaryTerm termKey="ccpa">CCPA</GlossaryTerm></p> </div> <div className="flex items-center gap-2 flex-wrap w-full sm:w-auto"> <RestartTourButton
  isCompleted={dsarTour.isCompleted}
  onRestart={dsarTour.restartTour}
  /> <Button 

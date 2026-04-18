@@ -1,6 +1,7 @@
 import { useState, useMemo } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { PageBreadcrumb } from "@/components/navigation/PageBreadcrumb";
+import { GriotActionButton } from "@/components/griot/GriotActionButton";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -813,7 +814,7 @@ export default function TrainingCenter() {
 
  return (
  <div className="space-y-6" data-testid="training-center-page"> <PageBreadcrumb className="mb-4" /> <div className="flex flex-wrap items-center justify-between gap-4"> <div> <h1 className="text-2xl font-semibold flex items-center gap-2" data-testid="text-page-title"> <GraduationCap className="h-8 w-8 text-primary" /> Training Center
- </h1> <p className="text-muted-foreground mt-1">compliance training and certification platform</p> </div> <div className="flex items-center gap-2"> {user?.role === "admin" && courses.length === 0 && (
+ </h1> <p className="text-muted-foreground mt-1">compliance training and certification platform</p> </div> <div className="flex items-center gap-2 flex-wrap"> <GriotActionButton actionId="training.recommend" label="Recommend training" context={{ module: "training" }} /> {user?.role === "admin" && courses.length === 0 && (
  <Button
  onClick={() => seedModulesMutation.mutate()}
  disabled={seedModulesMutation.isPending}

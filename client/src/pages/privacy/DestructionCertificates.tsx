@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient, apiRequest, fetchWithCsrf} from "@/lib/queryClient";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { GriotActionButton } from "@/components/griot/GriotActionButton";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -213,7 +214,7 @@ export default function DestructionCertificates() {
  }
 
  return (
- <div className="space-y-6"> <div className="flex items-center justify-between gap-4 flex-wrap"> <div> <h1 className="text-2xl font-bold" data-testid="text-page-title">Certificate of Data Destruction</h1> <p className="text-muted-foreground">NIST SP 800-88 & GDPR Article 17 compliant</p> </div> <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}> <DialogTrigger asChild><Button data-testid="button-create-certificate"> <Plus className="h-4 w-4 mr-2" /> New Certificate
+ <div className="space-y-6"> <div className="flex items-center justify-between gap-4 flex-wrap"> <div> <h1 className="text-2xl font-bold" data-testid="text-page-title">Certificate of Data Destruction</h1> <p className="text-muted-foreground">NIST SP 800-88 & GDPR Article 17 compliant</p> </div> <div className="flex items-center gap-2 flex-wrap"> <GriotActionButton actionId="destruction.cert_summary" label="Summarise certificate" context={{ module: "destruction" }} /> <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}> <DialogTrigger asChild><Button data-testid="button-create-certificate"> <Plus className="h-4 w-4 mr-2" /> New Certificate
  </Button></DialogTrigger> <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto"> <DialogHeader> <DialogTitle>Generate Destruction Certificate</DialogTitle> <DialogDescription> Create a formal certificate documenting data destruction in compliance with regulatory requirements.
  </DialogDescription> </DialogHeader> <form onSubmit={handleSubmit} className="space-y-6"> <div className="space-y-4"> <h3 className="font-semibold text-lg border-b pb-2">Request Information</h3> <div className="grid grid-cols-2 gap-4"> <div className="space-y-2"> <Label htmlFor="transactionId">DSAR Reference Number *</Label> <Input
  id="transactionId"

@@ -3,6 +3,7 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { Link, useLocation } from "wouter";
 import { apiRequest } from "@/lib/queryClient";
 import { CrossFeatureLinks, FEATURE_LINKS } from "@/components/compliance/CrossFeatureLinks";
+import { GriotActionButton } from "@/components/griot/GriotActionButton";
 import { CorridorFilter } from "@/components/bridge/CorridorFilter";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -479,7 +480,7 @@ export default function ControlsLibrary() {
  <><RefreshCw className="h-4 w-4 mr-2 animate-spin" />Loading Gaps...</> ) : (
  <><Shield className="h-4 w-4 mr-2" />{gapData ? 'Refresh Gaps' : 'Show Gap Status'}</> )}
  </Button> <Button variant="outline" onClick={handleExport} data-testid="button-export"> <Download className="h-4 w-4 mr-2" /> Export
- </Button> </div> </div> <StatsOverview stats={stats} controls={controls} /> <CorridorFilter /> {gapData && (
+ </Button> <GriotActionButton actionId="control.gap_explainer" label="Explain a gap" context={{ module: "control" }} /> </div> </div> <StatsOverview stats={stats} controls={controls} /> <CorridorFilter /> {gapData && (
  <Card className="border-primary/20 bg-primary/5"> <CardContent className="p-4"> <div className="flex items-center justify-between gap-3 flex-wrap"> <div className="flex items-center gap-3"> <Shield className="h-5 w-5 text-primary" /> <div> <p className="text-sm font-medium">Gap Analysis Active</p> <p className="text-xs text-muted-foreground"> {gapData.gaps.length} gaps found across {gapData.frameworkSummaries?.length || 0} frameworks • 
  Overall coverage: {gapData.coveragePercent || 0}%
  </p> </div> </div> <Link href={isAdminContext ? "/halogate-admin/controls-library" : "/compliance-copilot?tab=gap-analysis"}> <Button variant="outline" size="sm" data-testid="button-view-full-analysis"> View Full Analysis

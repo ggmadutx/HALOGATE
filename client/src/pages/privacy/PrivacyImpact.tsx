@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { GriotActionButton } from "@/components/griot/GriotActionButton";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -292,7 +293,7 @@ export default function PrivacyImpact() {
  }
 
  return (
- <div className="space-y-6"> <div className="flex items-center justify-between gap-4 flex-wrap"> <div> <h1 className="text-2xl font-bold" data-testid="text-page-title">Privacy Impact Assessments</h1> <p className="text-muted-foreground">ISO 29100 & GDPR Article 35 compliant assessments</p> </div> <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}> <DialogTrigger asChild><Button data-testid="button-create-pia"> <Plus className="h-4 w-4 mr-2" /> New Assessment
+ <div className="space-y-6"> <div className="flex items-center justify-between gap-4 flex-wrap"> <div> <h1 className="text-2xl font-bold" data-testid="text-page-title">Privacy Impact Assessments</h1> <p className="text-muted-foreground">ISO 29100 & GDPR Article 35 compliant assessments</p> </div> <div className="flex items-center gap-2 flex-wrap"> <GriotActionButton actionId="pia.prefill" label="Pre-fill PIA" context={{ module: "pia" }} /> <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}> <DialogTrigger asChild><Button data-testid="button-create-pia"> <Plus className="h-4 w-4 mr-2" /> New Assessment
  </Button></DialogTrigger> <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto"> <DialogHeader> <DialogTitle>Create Privacy Impact Assessment</DialogTitle> <DialogDescription>Fill in all sections for a complete PIA (ISO 29100 & GDPR Article 35)</DialogDescription> </DialogHeader> <div className="space-y-6 py-4"> <div className="space-y-4"> <h3 className="font-semibold border-b pb-2">Section 1: Project Overview</h3> <div className="grid grid-cols-2 gap-4"> <div className="space-y-2"> <Label>Project/Feature Name *</Label> <Input
  value={formData.projectName}
  onChange={(e) => setFormData(prev => ({ ...prev, projectName: e.target.value }))}

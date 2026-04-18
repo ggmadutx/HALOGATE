@@ -15,7 +15,8 @@ export type GriotActionId =
   | "training.recommend"
   | "data_inventory.classify"
   | "destruction.cert_summary"
-  | "dsar.draft_response";
+  | "dsar.draft_response"
+  | "pia.prefill";
 
 export type GriotActionModule =
   | "policy"
@@ -196,6 +197,14 @@ export const GRIOT_ACTIONS: Record<GriotActionId, GriotActionDef> = {
     module: "dsar",
     label: "Draft DSAR response",
     description: "Draft a regulator-aware response to this DSAR.",
+    saveEndpoint: null,
+    latencyTargetSec: 7,
+  },
+  "pia.prefill": {
+    id: "pia.prefill",
+    module: "pia",
+    label: "Pre-fill PIA",
+    description: "Pre-fill a Privacy Impact Assessment from your processing activities.",
     saveEndpoint: null,
     latencyTargetSec: 7,
   },

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { z } from "zod";
 import { Sparkles, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
@@ -6,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { GriotResultPanel } from "./GriotResultPanel";
 import {
   GRIOT_ACTIONS,
+  griotResultBaseSchema,
   type GriotActionId,
   type GriotResult,
 } from "@shared/griot-actions";
@@ -96,29 +98,44 @@ export function GriotActionButton({
         const body = await res.json().catch(() => ({}));
         throw new Error(body?.error ?? `${res.status}`);
       }
-      const json = await res.json();
+      const json: unknown = await res.json();
+      const envelope = z.object({
+        result: griotResultBaseSchema.passthrough(),
+        contextHash: z.string().nullable().optional(),
+        provider: z.string().nullable().optional(),
+        model: z.string().nullable().optional(),
+        fromCache: z.boolean().optional(),
+      }).safeParse(json);
+      if (!envelope.success) {
+        throw new Error("Griot returned an unexpected response.");
+      }
       setState({
         loading: false,
         saving: false,
         error: null,
-        result: json.result as GriotResult,
-        contextHash: json.contextHash ?? null,
-        provider: json.provider ?? null,
-        model: json.model ?? null,
-        fromCache: !!json.fromCache,
+        result: envelope.data.result as GriotResult,
+        contextHash: envelope.data.contextHash ?? null,
+        provider: envelope.data.provider ?? null,
+        model: envelope.data.model ?? null,
+        fromCache: !!envelope.data.fromCache,
       });
-    } catch (e: any) {
+    } catch (e: unknown) {
+      const message = e instanceof Error ? e.message : "Griot is unavailable right now.";
       setState({
         ...INITIAL,
         loading: false,
-        error: e?.message ?? "Griot is unavailable right now.",
+        error: message,
       });
     }
   }
 
   async function logDecision(
     decision: "accept" | "reject" | "edit" | "regenerate",
-    editedResult?: GriotResult,
+    extra: {
+      editedResult?: GriotResult;
+      saveStatus?: "saved" | "save_failed";
+      saveError?: string;
+    } = {},
   ) {
     if (!state.contextHash) return;
     try {
@@ -129,7 +146,7 @@ export function GriotActionButton({
         body: JSON.stringify({
           decision,
           contextHash: state.contextHash,
-          editedResult,
+          ...extra,
         }),
       });
     } catch {
@@ -138,9 +155,10 @@ export function GriotActionButton({
   }
 
   async function handleAccept(result: GriotResult) {
-    setState((s) => ({ ...s, saving: true }));
-    // Best-effort feedback log first
-    void logDecision("accept", result);
+    setState((s) => ({ ...s, saving: true, error: null }));
+    let saved = true;
+    let saveError: string | undefined;
+    const hasSavePath = !!onAccept || !!def?.saveEndpoint;
 
     try {
       if (onAccept) {
@@ -155,23 +173,41 @@ export function GriotActionButton({
           body: JSON.stringify(payload),
         });
         if (!res.ok) {
-          const body = await res.json().catch(() => ({}));
+          const body = (await res.json().catch(() => ({}))) as {
+            error?: string;
+            message?: string;
+          };
           throw new Error(body?.error ?? body?.message ?? `Save failed (${res.status})`);
         }
       }
-      toast({
-        title: "Saved",
-        description: `${def?.label ?? actionId} accepted${def?.saveEndpoint || onAccept ? " and saved." : "."}`,
-      });
-      setOpen(false);
-      setState(INITIAL);
-    } catch (e: any) {
+    } catch (e: unknown) {
+      saved = false;
+      saveError = e instanceof Error ? e.message : String(e);
+    }
+
+    // Log accept decision AFTER the save outcome is known so feedback signal
+    // is not corrupted by silently-failed saves.
+    void logDecision("accept", {
+      editedResult: result,
+      saveStatus: hasSavePath ? (saved ? "saved" : "save_failed") : undefined,
+      saveError: saved ? undefined : saveError,
+    });
+
+    if (!saved) {
       setState((s) => ({
         ...s,
         saving: false,
-        error: e?.message ?? "Could not save the accepted draft.",
+        error: saveError ?? "Could not save the accepted draft.",
       }));
+      return;
     }
+
+    toast({
+      title: "Saved",
+      description: `${def?.label ?? actionId} accepted${hasSavePath ? " and saved." : "."}`,
+    });
+    setOpen(false);
+    setState(INITIAL);
   }
 
   function handleReject() {
