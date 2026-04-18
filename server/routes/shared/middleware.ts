@@ -29,6 +29,16 @@ import { logger } from "../../logger";
 
 export { isAuthenticated } from "../../replit_integrations/auth";
 
+// Platform staff roles that always satisfy a requireRole check. Super admins
+// and support staff need to be able to view any customer-portal endpoint
+// (otherwise they get 403s on most "read" routes that only enumerate
+// customer-side roles like admin/compliance_officer/auditor).
+const PLATFORM_STAFF_ROLES = new Set([
+  "halogate_admin",
+  "halogate_staff",
+  "halogate_support",
+]);
+
 export function requireRole(...roles: string[]): RequestHandler {
   return (req: Request, res: Response, next: NextFunction) => {
     const isAuthFn = typeof req.isAuthenticated === "function" ? req.isAuthenticated.bind(req) : null;
@@ -37,14 +47,15 @@ export function requireRole(...roles: string[]): RequestHandler {
       return res.status(401).json({ message: "Authentication required" });
     }
     const user = req.user as AuthenticatedUser | undefined;
-    if (!user?.role || !roles.includes(user.role)) {
-      logger.warn(`[Middleware] Access denied - required one of [${roles.join(',')}], found [${user?.role}]`, { 
-        userId: user?.id,
-        path: req.path 
-      });
-      return res.status(403).json({ message: "Insufficient permissions" });
+    const role = user?.role;
+    if (role && (PLATFORM_STAFF_ROLES.has(role) || roles.includes(role))) {
+      return next();
     }
-    next();
+    logger.warn(`[Middleware] Access denied - required one of [${roles.join(',')}], found [${role}]`, {
+      userId: user?.id,
+      path: req.path
+    });
+    return res.status(403).json({ message: "Insufficient permissions" });
   };
 }
 

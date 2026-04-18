@@ -86,3 +86,7 @@ HALOGATE_ORG_ID = "db48dd9f-cc7d-4e65-85cd-88d7935589c5"
 
 [userenv.development]
 DEV_AUTH_BYPASS = "true"
+
+[postMerge]
+path = "scripts/post-merge.sh"
+timeoutMs = 20000
