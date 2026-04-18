@@ -11,3 +11,4 @@ export * from './auditStorage';
 export * from './reportStorage';
 export * from './policyStorage';
 export * from './dsarStorage';
+export * from './commandPaletteSearch';

@@ -4,6 +4,13 @@ import { isAuthenticated } from "../replit_integrations/auth";
 import { asyncHandler } from "../asyncHandler";
 import { getSecureOrgProfileId } from "../lib/secureOrgProfile";
 import { storage } from "../storage";
+import {
+  searchPoliciesForPalette,
+  searchDsarRequestsForPalette,
+  searchVendorsForPalette,
+  searchIncidentsForPalette,
+  searchPrivacyControlsForPalette,
+} from "../storage/commandPaletteSearch";
 import { auditLogger } from "../logging/auditLogger";
 import {
   type CommandPortal,
@@ -37,10 +44,6 @@ const auditBodySchema = z.object({
   status: z.enum(["initiated", "succeeded", "failed"]).default("initiated"),
   error: z.string().optional(),
 });
-
-function matches(haystack: string | null | undefined, needle: string): boolean {
-  return !!haystack && haystack.toLowerCase().includes(needle);
-}
 
 function customerPortalUrl(type: CommandRecordType, id: string): string {
   switch (type) {
@@ -90,184 +93,151 @@ export function registerCommandPaletteRoutes(app: Express) {
       const CUSTOMER_ROLES = new Set(["admin", "compliance_officer", "auditor", "viewer"]);
       const STAFF_ROLES = new Set(["halogate_admin", "halogate_support"]);
 
-      // Resolve the set of orgProfileIds the caller is allowed to search in,
-      // along with display names so cross-tenant results remain attributable.
-      // - Customers can only search their own tenant.
-      // - Platform staff can search across every tenant.
-      // - Resellers can search every tenant linked to their partner record.
-      let orgIdsToSearch: string[] = [];
+      // Resolve the orgProfileId scope for this search.
+      //   - Customers: locked to their own tenant (orgIds = [theirOrg]).
+      //   - Platform staff: unrestricted across all tenants (orgIds = undefined
+      //     so the SQL skips the tenant predicate entirely). Org names are
+      //     fetched once and joined in JS for subtitle attribution only.
+      //   - Resellers: limited to the tenants linked to their partner record.
+      // `orgIds === undefined` means "no tenant filter" inside the search SQL;
+      // `orgIds === []` means "no tenants visible" and short-circuits.
+      let scopedOrgIds: string[] | undefined;
+      let isCrossTenant = false;
       const orgNameById = new Map<string, string>();
 
       if (role && CUSTOMER_ROLES.has(role)) {
-        orgIdsToSearch = [orgProfileId];
+        scopedOrgIds = [orgProfileId];
       } else if (role && STAFF_ROLES.has(role)) {
-        const allOrgs = await storage.getOrgProfiles();
-        // Cap to keep palette responses snappy on very large fleets.
-        const capped = allOrgs.slice(0, 200);
-        orgIdsToSearch = capped.map((o) => o.id);
-        for (const o of capped) orgNameById.set(o.id, o.name);
+        // Staff search the entire fleet via a single SQL query per record
+        // type (no per-tenant fan-out). Org name lookup is best-effort and
+        // failures must not break the palette.
+        scopedOrgIds = undefined;
+        isCrossTenant = true;
+        try {
+          const allOrgs = await storage.getOrgProfiles();
+          for (const o of allOrgs) orgNameById.set(o.id, o.name);
+        } catch {
+          // continue without subtitle attribution
+        }
       } else if (role === "reseller" && userIdForLookup) {
         const partner = await storage.getResellerPartnerByUserId(userIdForLookup);
         if (partner) {
           const allOrgs = await storage.getOrgProfiles();
           const managed = allOrgs.filter((o) => o.resellerPartnerId === partner.id);
-          orgIdsToSearch = managed.map((o) => o.id);
+          scopedOrgIds = managed.map((o) => o.id);
+          isCrossTenant = managed.length > 1;
           for (const o of managed) orgNameById.set(o.id, o.name);
+        } else {
+          scopedOrgIds = [];
         }
       } else {
         return res.json({ results: [] });
       }
 
-      if (orgIdsToSearch.length === 0) {
+      if (scopedOrgIds !== undefined && scopedOrgIds.length === 0) {
         return res.json({ results: [] });
       }
 
       const { q, portal, limit = 12 } = parsed.data;
-      const needle = q.toLowerCase();
 
       // Records search is uniform across portals — staff and partner portals
       // surface records from every tenant they may access. The `portal` hint
       // is preserved for audit/UX context only.
       void portal;
       const wantTypes: CommandRecordType[] = [...RECORD_TYPES];
-
-      const results: CommandRecord[] = [];
       const perTypeCap = Math.max(2, Math.ceil(limit / Math.max(1, wantTypes.length)));
-      const isCrossTenant = orgIdsToSearch.length > 1;
 
       // Tenant attribution is returned as structured fields (tenantId /
       // tenantName) so the client can render a dedicated chip and/or group
       // results by customer instead of cramming the tenant name into the
       // subtitle string. We only stamp tenant fields when the caller can
       // actually see more than one tenant — single-tenant customers don't
-      // need the noise.
-      const tenantFields = (orgId: string) =>
-        isCrossTenant
+      // need the noise. Records without an orgProfileId (legacy/global rows)
+      // are returned without tenant attribution.
+      const tenantFields = (orgId: string | null) =>
+        isCrossTenant && orgId
           ? { tenantId: orgId, tenantName: orgNameById.get(orgId) }
           : {};
 
-      // Run lookups in parallel across (type × org); per-type/per-org failures
-      // are absorbed by Promise.allSettled below so one bad tenant cannot
-      // break the palette for staff/partners.
-      const tasks: Promise<void>[] = [];
-      for (const orgId of orgIdsToSearch) {
-        for (const type of wantTypes) {
-          tasks.push(searchOrgForType(type, orgId));
+      const searchOpts = { needle: q, limit: perTypeCap, orgIds: scopedOrgIds };
+
+      // One SQL query per record type, in parallel. Failures of one record
+      // type cannot break the palette for the others.
+      const [policyRes, dsarRes, vendorRes, incidentRes, controlRes] =
+        await Promise.allSettled([
+          searchPoliciesForPalette(searchOpts),
+          searchDsarRequestsForPalette(searchOpts),
+          searchVendorsForPalette(searchOpts),
+          searchIncidentsForPalette(searchOpts),
+          searchPrivacyControlsForPalette(searchOpts),
+        ]);
+
+      const results: CommandRecord[] = [];
+
+      if (policyRes.status === "fulfilled") {
+        for (const r of policyRes.value) {
+          results.push({
+            id: r.id,
+            type: "policy",
+            title: r.title,
+            subtitle: r.type ? `Policy · ${r.type}` : "Policy",
+            url: customerPortalUrl("policy", r.id),
+            status: r.status ?? undefined,
+            ...tenantFields(r.orgProfileId),
+          });
         }
       }
-
-      async function searchOrgForType(type: CommandRecordType, orgId: string) {
-        switch (type) {
-            case "policy": {
-              const rows = await storage.getPolicies(orgId);
-              for (const r of rows) {
-                if (
-                  matches(r.title, needle) ||
-                  matches(r.type, needle) ||
-                  matches(r.description, needle)
-                ) {
-                  results.push({
-                    id: r.id,
-                    type,
-                    title: r.title,
-                    subtitle: r.type ? `Policy · ${r.type}` : "Policy",
-                    url: customerPortalUrl(type, r.id),
-                    status: r.status ?? undefined,
-                    ...tenantFields(orgId),
-                  });
-                  if (results.filter((x) => x.type === type).length >= perTypeCap) return;
-                }
-              }
-              break;
-            }
-            case "dsar": {
-              const rows = await storage.getDsarRequests(orgId);
-              for (const r of rows) {
-                if (
-                  matches(r.ticketNumber, needle) ||
-                  matches(r.requesterName, needle) ||
-                  matches(r.requesterEmail, needle) ||
-                  matches(r.description, needle)
-                ) {
-                  results.push({
-                    id: r.id,
-                    type,
-                    title: `${r.ticketNumber} · ${r.requesterName}`,
-                    subtitle: `DSAR · ${r.type}`,
-                    url: customerPortalUrl(type, r.id),
-                    status: r.status ?? undefined,
-                    ...tenantFields(orgId),
-                  });
-                  if (results.filter((x) => x.type === type).length >= perTypeCap) return;
-                }
-              }
-              break;
-            }
-            case "vendor": {
-              const rows = await storage.getVendors(orgId);
-              for (const r of rows) {
-                if (
-                  matches(r.name, needle) ||
-                  matches(r.description, needle) ||
-                  matches(r.vendorType, needle)
-                ) {
-                  results.push({
-                    id: r.id,
-                    type,
-                    title: r.name,
-                    subtitle: `Vendor · ${r.vendorType}`,
-                    url: customerPortalUrl(type, r.id),
-                    ...tenantFields(orgId),
-                  });
-                  if (results.filter((x) => x.type === type).length >= perTypeCap) return;
-                }
-              }
-              break;
-            }
-            case "incident": {
-              const rows = await storage.getIncidents(orgId);
-              for (const r of rows) {
-                if (matches(r.title, needle) || matches(r.description, needle)) {
-                  results.push({
-                    id: r.id,
-                    type,
-                    title: r.title,
-                    subtitle: `Incident · ${r.severity ?? "info"}`,
-                    url: customerPortalUrl(type, r.id),
-                    status: r.status ?? undefined,
-                    ...tenantFields(orgId),
-                  });
-                  if (results.filter((x) => x.type === type).length >= perTypeCap) return;
-                }
-              }
-              break;
-            }
-            case "control": {
-              const rows = await storage.getPrivacyControls(orgId);
-              for (const r of rows) {
-                if (
-                  matches(r.title, needle) ||
-                  matches(r.controlId, needle) ||
-                  matches(r.description, needle)
-                ) {
-                  results.push({
-                    id: r.id,
-                    type,
-                    title: `${r.controlId} · ${r.title}`,
-                    subtitle: `Control · ${r.domain}`,
-                    url: customerPortalUrl(type, r.id),
-                    status: r.status ?? undefined,
-                    ...tenantFields(orgId),
-                  });
-                  if (results.filter((x) => x.type === type).length >= perTypeCap) return;
-                }
-              }
-              break;
-            }
+      if (dsarRes.status === "fulfilled") {
+        for (const r of dsarRes.value) {
+          results.push({
+            id: r.id,
+            type: "dsar",
+            title: `${r.ticketNumber} · ${r.requesterName}`,
+            subtitle: `DSAR · ${r.type}`,
+            url: customerPortalUrl("dsar", r.id),
+            status: r.status ?? undefined,
+            ...tenantFields(r.orgProfileId),
+          });
         }
       }
-
-      await Promise.allSettled(tasks);
+      if (vendorRes.status === "fulfilled") {
+        for (const r of vendorRes.value) {
+          results.push({
+            id: r.id,
+            type: "vendor",
+            title: r.name,
+            subtitle: `Vendor · ${r.vendorType}`,
+            url: customerPortalUrl("vendor", r.id),
+            ...tenantFields(r.orgProfileId),
+          });
+        }
+      }
+      if (incidentRes.status === "fulfilled") {
+        for (const r of incidentRes.value) {
+          results.push({
+            id: r.id,
+            type: "incident",
+            title: r.title,
+            subtitle: `Incident · ${r.severity ?? "info"}`,
+            url: customerPortalUrl("incident", r.id),
+            status: r.status ?? undefined,
+            ...tenantFields(r.orgProfileId),
+          });
+        }
+      }
+      if (controlRes.status === "fulfilled") {
+        for (const r of controlRes.value) {
+          results.push({
+            id: r.id,
+            type: "control",
+            title: `${r.controlId} · ${r.title}`,
+            subtitle: `Control · ${r.domain}`,
+            url: customerPortalUrl("control", r.id),
+            status: r.status ?? undefined,
+            ...tenantFields(r.orgProfileId),
+          });
+        }
+      }
 
       // Stable ordering: when cross-tenant, tenant name first (so the client
       // can render contiguous per-tenant groups without an O(n²) regroup),
