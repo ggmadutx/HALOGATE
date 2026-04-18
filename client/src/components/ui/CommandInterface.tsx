@@ -353,17 +353,26 @@ export function CommandInterface() {
   const records = recordsData?.results ?? [];
 
   // -------- Actions (registry) --------
+  // When scope is "all" (effectiveScope === undefined) we deliberately pass
+  // `undefined` so action matching spans every portal the role can access,
+  // not just the current portal.
   const visibleActions = useMemo(
     () =>
       COMMAND_ACTIONS.filter((a) =>
-        isActionVisible(a, effectiveScope ?? currentPortal, role),
+        isActionVisible(a, effectiveScope ?? (searchScope === "all" ? undefined : currentPortal), role),
       ),
-    [effectiveScope, currentPortal, role],
+    [effectiveScope, currentPortal, role, searchScope],
   );
 
   const matchingActions = useMemo(
-    () => searchCommandActions(query, effectiveScope ?? currentPortal, role, 10),
-    [query, effectiveScope, currentPortal, role],
+    () =>
+      searchCommandActions(
+        query,
+        effectiveScope ?? (searchScope === "all" ? undefined : currentPortal),
+        role,
+        10,
+      ),
+    [query, effectiveScope, currentPortal, role, searchScope],
   );
 
   // -------- Recents (per-user) --------

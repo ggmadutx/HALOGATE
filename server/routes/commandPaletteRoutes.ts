@@ -106,10 +106,10 @@ export function registerCommandPaletteRoutes(app: Express) {
       const results: CommandRecord[] = [];
       const perTypeCap = Math.max(2, Math.ceil(limit / Math.max(1, wantTypes.length)));
 
-      // Run lookups in parallel; tolerate per-type failures so palette stays usable.
+      // Run lookups in parallel; per-type failures are absorbed by
+      // Promise.allSettled below, so the palette stays usable.
       const tasks = wantTypes.map(async (type) => {
-        try {
-          switch (type) {
+        switch (type) {
             case "policy": {
               const rows = await storage.getPolicies(orgProfileId);
               for (const r of rows) {
@@ -211,11 +211,6 @@ export function registerCommandPaletteRoutes(app: Express) {
               }
               break;
             }
-          }
-        } catch (err) {
-          // Don't let one type failure break the whole search.
-          // (Already isolated via Promise.allSettled below.)
-          throw err;
         }
       });
 
