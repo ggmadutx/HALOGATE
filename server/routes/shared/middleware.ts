@@ -48,7 +48,15 @@ export function requireRole(...roles: string[]): RequestHandler {
     }
     const user = req.user as AuthenticatedUser | undefined;
     const role = user?.role;
-    if (role && (PLATFORM_STAFF_ROLES.has(role) || roles.includes(role))) {
+    if (role && roles.includes(role)) {
+      return next();
+    }
+    // Platform staff (super admin / support) can READ any customer-portal
+    // endpoint without each route having to whitelist them. Writes still
+    // require an explicit role match so we don't silently grant mutation
+    // privileges (e.g. key rotation, policy publish/retire).
+    const isReadMethod = req.method === "GET" || req.method === "HEAD" || req.method === "OPTIONS";
+    if (role && isReadMethod && PLATFORM_STAFF_ROLES.has(role)) {
       return next();
     }
     logger.warn(`[Middleware] Access denied - required one of [${roles.join(',')}], found [${role}]`, {
