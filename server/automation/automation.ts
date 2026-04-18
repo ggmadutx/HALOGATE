@@ -275,7 +275,8 @@ export async function checkDeadlinesAndNotify(): Promise<void> {
     const threeDaysFromNow = new Date();
     threeDaysFromNow.setDate(threeDaysFromNow.getDate() + 3);
 
-    const tasks = await storage.getLifecycleTasks();
+    const _orgs1 = await storage.getOrgProfiles();
+    const tasks = (await Promise.all(_orgs1.map((o: any) => storage.getLifecycleTasks(o.id).catch(() => [])))).flat();
     const upcomingTasks = tasks.filter(task => {
       if (!task.dueDate || task.status === 'completed') return false;
       const dueDate = new Date(task.dueDate);
@@ -298,7 +299,8 @@ export async function checkDeadlinesAndNotify(): Promise<void> {
       }
     }
 
-    const vendors = await storage.getVendors();
+    const _orgs2 = await storage.getOrgProfiles();
+    const vendors = (await Promise.all(_orgs2.map((o: any) => storage.getVendors(o.id).catch(() => [])))).flat();
     const vendorsNeedingReview = vendors.filter(vendor => {
       if (!vendor.nextReviewDate) return false;
       const reviewDate = new Date(vendor.nextReviewDate);
@@ -335,7 +337,8 @@ export async function monitorBreachNotificationDeadlines(): Promise<void> {
     const now = new Date();
 
     // Get all active breach incidents requiring notification
-    const breaches = await storage.getBreachIncidents();
+    const _orgsB = await storage.getOrgProfiles();
+    const breaches = (await Promise.all(_orgsB.map((o: any) => storage.getBreachIncidents(o.id).catch(() => [])))).flat();
     const activeBreaches = breaches.filter(breach =>
       ['open', 'investigating', 'contained'].includes(breach.status || '') &&
       breach.authorityNotificationRequired &&
@@ -469,7 +472,10 @@ export async function monitorBreachNotificationDeadlines(): Promise<void> {
 export async function monitorExpiredDPAs(): Promise<void> {
   try {
     const now = new Date();
-    const dpas = await storage.getDpas();
+    const orgs = await storage.getOrgProfiles();
+    const dpas = (await Promise.all(
+      orgs.map((o: any) => storage.getDpas(o.id).catch(() => []))
+    )).flat();
 
     for (const dpa of dpas) {
       // Skip if no expiry date or already terminated/expired
@@ -547,7 +553,8 @@ export async function monitorExpiredDPAs(): Promise<void> {
 export async function monitorExpiredConsents(): Promise<void> {
   try {
     const now = new Date();
-    const consents = await storage.getConsentRecords();
+    const _orgsC = await storage.getOrgProfiles();
+    const consents = (await Promise.all(_orgsC.map((o: any) => storage.getConsentRecords(o.id).catch(() => [])))).flat();
 
     for (const consent of consents) {
       // Skip if no expiry date or already withdrawn
@@ -615,7 +622,8 @@ export async function checkAllScheduledItems(): Promise<void> {
       logger.error("[Automation] Error monitoring expired consents (non-critical):", (error as Error).message);
     }
 
-    const policies = await storage.getPolicies();
+    const _orgsP = await storage.getOrgProfiles();
+    const policies = (await Promise.all(_orgsP.map((o: any) => storage.getPolicies(o.id).catch(() => [])))).flat();
     const policiesDueForReview = policies.filter(policy => {
       if (!policy.nextReviewDate || policy.status === 'archived') return false;
       const reviewDate = new Date(policy.nextReviewDate);
@@ -630,7 +638,8 @@ export async function checkAllScheduledItems(): Promise<void> {
       );
     }
 
-    const trainingAssignments = await storage.getTrainingAssignments();
+    const _orgsT = await storage.getOrgProfiles();
+    const trainingAssignments = (await Promise.all(_orgsT.map((o: any) => storage.getTrainingAssignments(o.id).catch(() => [])))).flat();
     const overdueAssignments = trainingAssignments.filter(assignment => {
       if (!assignment.dueDate || !assignment.isActive) return false;
       const dueDate = new Date(assignment.dueDate);
@@ -650,7 +659,8 @@ export async function checkAllScheduledItems(): Promise<void> {
       );
     }
 
-    const evidenceRequirements = await storage.getEvidenceRequirements();
+    const _orgsE = await storage.getOrgProfiles();
+    const evidenceRequirements = (await Promise.all(_orgsE.map((o: any) => storage.getEvidenceRequirements(o.id).catch(() => [])))).flat();
     const evidenceDue = evidenceRequirements.filter(requirement => {
       if (!requirement.nextDueDate || requirement.status === 'compliant') return false;
       const dueDate = new Date(requirement.nextDueDate);
@@ -728,7 +738,7 @@ export async function createTasksFromRegulatoryAlert(
       ? new Date(regulatoryUpdate.effectiveDate) 
       : new Date(Date.now() + 90 * 24 * 60 * 60 * 1000);
 
-    const policies = await storage.getPolicies();
+    const policies = await storage.getPolicies(orgProfileId);
     const affectedPolicies = policies.filter(policy => {
       const policyText = `${policy.title} ${policy.content || ''}`.toLowerCase();
       const regulationText = regulatoryUpdate.regulation?.toLowerCase() || '';
@@ -756,7 +766,7 @@ export async function createTasksFromRegulatoryAlert(
       tasksCreated++;
     }
 
-    const controls = await storage.getPrivacyControls();
+    const controls = await storage.getPrivacyControls(orgProfileId);
     const affectedControls = controls.filter(control => {
       const controlText = `${control.title} ${control.description || ''} ${control.domain || ''}`.toLowerCase();
       const regulationText = regulatoryUpdate.regulation?.toLowerCase() || '';

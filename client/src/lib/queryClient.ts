@@ -95,25 +95,39 @@ export async function apiRequest(
   url: string,
   data?: unknown | undefined,
 ): Promise<Response> {
-  const headers: Record<string, string> = {};
-  
-  if (data) {
-    headers["Content-Type"] = "application/json";
-  }
-  
-  if (["POST", "PUT", "PATCH", "DELETE"].includes(method.toUpperCase())) {
-    const token = await getCsrfToken();
-    if (token) {
-      headers["x-csrf-token"] = token;
+  const isMutation = ["POST", "PUT", "PATCH", "DELETE"].includes(method.toUpperCase());
+
+  const buildRequest = async (): Promise<Response> => {
+    const headers: Record<string, string> = {};
+    if (data) {
+      headers["Content-Type"] = "application/json";
+    }
+    if (isMutation) {
+      const token = await getCsrfToken();
+      if (token) {
+        headers["x-csrf-token"] = token;
+      }
+    }
+    return fetch(url, {
+      method,
+      headers,
+      body: data ? JSON.stringify(data) : undefined,
+      credentials: "include",
+    });
+  };
+
+  let res = await buildRequest();
+
+  // Retry once on CSRF rejection — the cached token may be stale or was
+  // missing on the first call (race with session bootstrap).
+  if (isMutation && res.status === 403) {
+    let body = "";
+    try { body = await res.clone().text(); } catch { /* ignore */ }
+    if (/CSRF/i.test(body)) {
+      clearCsrfToken();
+      res = await buildRequest();
     }
   }
-  
-  const res = await fetch(url, {
-    method,
-    headers,
-    body: data ? JSON.stringify(data) : undefined,
-    credentials: "include",
-  });
 
   await throwIfResNotOk(res);
   return res;

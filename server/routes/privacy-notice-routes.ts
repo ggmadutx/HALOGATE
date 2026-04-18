@@ -172,12 +172,16 @@ async function bootstrapTables(): Promise<void> {
 
   await db.execute(`
     CREATE TABLE IF NOT EXISTS privacy_gpc_stats (
-      id VARCHAR(20) PRIMARY KEY DEFAULT 'global',
+      id VARCHAR(64) PRIMARY KEY DEFAULT 'global',
       total INTEGER NOT NULL DEFAULT 0,
       detected INTEGER NOT NULL DEFAULT 0,
-      honored INTEGER NOT NULL DEFAULT 0
+      honored INTEGER NOT NULL DEFAULT 0,
+      org_id VARCHAR(255)
     )
   `);
+  await db.execute(`ALTER TABLE privacy_gpc_stats ADD COLUMN IF NOT EXISTS org_id VARCHAR(255)`);
+  await db.execute(`ALTER TABLE privacy_gpc_stats ALTER COLUMN id TYPE VARCHAR(64)`);
+  await db.execute(`CREATE UNIQUE INDEX IF NOT EXISTS privacy_gpc_stats_org_id_uniq ON privacy_gpc_stats (org_id) WHERE org_id IS NOT NULL`);
 
   const existing = await qrows(sql`SELECT id FROM privacy_notices LIMIT 1`);
   if (existing.length === 0) {
@@ -313,7 +317,9 @@ async function seedPrivacyData(): Promise<void> {
 router.get("/languages/stats", asyncHandler(async (req: Request, res: Response) => {
   try {
     await bootstrapTables();
-    const rows = await qrows(sql`SELECT language, COUNT(*) as count FROM privacy_notices GROUP BY language`);
+    const orgId = getOrgId(req);
+    if (!orgId) return res.status(401).json({ error: "Unauthorized: no org context" });
+    const rows = await qrows(sql`SELECT language, COUNT(*) as count FROM privacy_notices WHERE org_id = ${orgId} GROUP BY language`);
     const languageUsage = rows.reduce((acc: Record<string, number>, r: any) => { acc[r.language] = Number(r.count); return acc; }, {});
     res.json({
       totalSupported: SUPPORTED_LANGUAGES.length,
@@ -344,7 +350,9 @@ router.post("/languages/detect", (req: Request, res: Response) => {
 router.get("/gpc-stats", asyncHandler(async (req: Request, res: Response) => {
   try {
     await bootstrapTables();
-    const [stats] = await qrows(sql`SELECT * FROM privacy_gpc_stats WHERE id = 'global'`);
+    const orgId = getOrgId(req);
+    if (!orgId) return res.status(401).json({ error: "Unauthorized: no org context" });
+    const [stats] = await qrows(sql`SELECT * FROM privacy_gpc_stats WHERE org_id = ${orgId} LIMIT 1`);
     if (!stats) return res.json({ total: 0, detected: 0, honored: 0, honorRate: 100 });
     const detected = Number(stats.detected);
     const honored = Number(stats.honored);
@@ -371,13 +379,22 @@ router.post("/gpc-signal", asyncHandler(async (req: Request, res: Response) => {
   try {
     await bootstrapTables();
     const orgId = getOrgId(req);
+    if (!orgId) return res.status(401).json({ error: "Unauthorized: no org context" });
     const validated = recordGPCSchema.parse(req.body);
     const honored = validated.honored ?? validated.detected;
     const id = `gpc-${Date.now()}`;
     await db.execute(sql`INSERT INTO privacy_gpc_signals (id, detected, honored, signal_source, user_agent, org_id) VALUES (${id}, ${validated.detected}, ${honored}, ${validated.source ?? "browser"}, ${validated.userAgent ?? null}, ${orgId})`);
-    // Update running stats
-    await db.execute(sql`UPDATE privacy_gpc_stats SET total = total + 1, detected = detected + ${validated.detected ? 1 : 0}, honored = honored + ${honored ? 1 : 0} WHERE id = 'global'`);
-    const [stats] = await qrows(sql`SELECT * FROM privacy_gpc_stats WHERE id = 'global'`);
+    // Update running stats — per-org row, upsert on org_id
+    const statsRowId = `gpc-${orgId}`;
+    await db.execute(sql`
+      INSERT INTO privacy_gpc_stats (id, total, detected, honored, org_id)
+      VALUES (${statsRowId}, 1, ${validated.detected ? 1 : 0}, ${honored ? 1 : 0}, ${orgId})
+      ON CONFLICT (id) DO UPDATE SET
+        total = privacy_gpc_stats.total + 1,
+        detected = privacy_gpc_stats.detected + ${validated.detected ? 1 : 0},
+        honored = privacy_gpc_stats.honored + ${honored ? 1 : 0}
+    `);
+    const [stats] = await qrows(sql`SELECT * FROM privacy_gpc_stats WHERE id = ${statsRowId}`);
     res.status(201).json({ recorded: true, signal: { id, detected: validated.detected, honored, signalSource: validated.source ?? "browser", userAgent: validated.userAgent, timestamp: new Date().toISOString() }, stats: { total: Number(stats.total), detected: Number(stats.detected), honored: Number(stats.honored) } });
   } catch (error) {
     if (error instanceof z.ZodError) return res.status(400).json({ error: "Validation failed", details: error.errors });
@@ -655,10 +672,12 @@ router.post("/auto-draft", asyncHandler(async (req: Request, res: Response) => {
 router.post("/", asyncHandler(async (req: Request, res: Response) => {
   try {
     await bootstrapTables();
+    const orgId = getOrgId(req);
+    if (!orgId) return res.status(401).json({ error: "Unauthorized: no org context" });
     const validated = createNoticeSchema.parse(req.body);
     const id = `pn-${Date.now()}`;
     const nextReview = new Date(Date.now() + 90 * 24 * 60 * 60 * 1000).toISOString();
-    await db.execute(sql`INSERT INTO privacy_notices (id, name, type, status, version, language, content, next_review_date, published_locations, view_count, regulations) VALUES (${id}, ${validated.name}, ${validated.type}, 'draft', '1.0', ${validated.language}, ${validated.content ?? null}, ${nextReview}, '[]'::jsonb, 0, ${JSON.stringify(validated.regulations ?? [])}::jsonb)`);
+    await db.execute(sql`INSERT INTO privacy_notices (id, name, type, status, version, language, content, next_review_date, published_locations, view_count, regulations, org_id) VALUES (${id}, ${validated.name}, ${validated.type}, 'draft', '1.0', ${validated.language}, ${validated.content ?? null}, ${nextReview}, '[]'::jsonb, 0, ${JSON.stringify(validated.regulations ?? [])}::jsonb, ${orgId})`);
     const [row] = await qrows(sql`SELECT * FROM privacy_notices WHERE id = ${id}`);
     res.status(201).json(mapNotice(row));
   } catch (error) {

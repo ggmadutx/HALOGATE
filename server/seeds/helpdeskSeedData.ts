@@ -407,8 +407,15 @@ export async function seedSupportTicketsOnStartup(storage: any): Promise<void> {
   logger.info(`[Support Seeding] Checking if support tickets need seeding...`);
   
   try {
-    // Check if tickets already exist
-    const existingTickets = await storage.getSupportTickets({});
+    // Check if tickets already exist (per-org Rule 6 compliance)
+    const allOrgs = await storage.getOrgProfiles();
+    if (!allOrgs || allOrgs.length === 0) {
+      logger.info(`[Support Seeding] No organizations found, skipping ticket seeding`);
+      return;
+    }
+    const existingTickets = (await Promise.all(
+      allOrgs.map((o: any) => storage.getSupportTickets({ orgProfileId: o.id }).catch(() => []))
+    )).flat();
     if (existingTickets && existingTickets.length > 0) {
       logger.info(`[Support Seeding] ${existingTickets.length} tickets already exist, skipping seed`);
       return;
