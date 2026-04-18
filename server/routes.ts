@@ -97,6 +97,7 @@ import burnInRouter from "./routes/burnInRoutes";
 import reasoningNexusRouter from "./routes/reasoningNexusRoutes";
 import complianceEnforcementRouter from "./routes/complianceEnforcementRoutes";
 import { registerAdminQuickActionsRoutes } from "./routes/adminQuickActionsRoutes";
+import { registerWorkItemsRoutes } from "./routes/workItemsRoutes";
 import { registerPublicApiRoutes } from "./routes/publicApi";
 import { registerCaspEsmaRoutes } from "./routes/caspEsmaRoutes";
 import { registerMandatoryRulesRoutes } from "./routes/mandatoryRulesRoutes";
@@ -1672,6 +1673,7 @@ export async function registerRoutes(
   app.use("/api/compliance-enforcement", complianceEnforcementRouter);
   app.use("/api/compliance-justifications", isAuthenticated, complianceJustificationRoutes);
   registerAdminQuickActionsRoutes(app);
+  registerWorkItemsRoutes(app);
   
   logger.info("[Routes] Registering Public API routes (async)");
   await registerPublicApiRoutes(app);

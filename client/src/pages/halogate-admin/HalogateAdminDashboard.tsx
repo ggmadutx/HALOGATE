@@ -28,6 +28,7 @@ import {
   ServerCrash,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { TodayInbox } from "@/components/today/TodayInbox";
 import {
   PremiumCard,
   PremiumCardContent,
@@ -204,6 +205,9 @@ export default function HalogateAdminDashboard() {
 
   return (
     <div className="space-y-8 pb-12" data-testid="halogate-admin-dashboard">
+      {/* Today — unified work inbox across platform queues */}
+      <TodayInbox portal="admin" />
+
       {/* Command Status Bar — Palantir-style dense operational header */}
       <div className="border border-border rounded-lg overflow-hidden bg-card" data-testid="command-status-bar">
         <div className="px-4 py-2 border-b border-border bg-muted/20 flex items-center justify-between">

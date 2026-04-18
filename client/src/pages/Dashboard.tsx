@@ -52,6 +52,7 @@ import { useFeatureAccess, getTierLabel, type PremiumFeature } from "@/hooks/use
 import { GuidedTour, RestartTourButton } from "@/components/guidance/GuidedTour";
 import { SmartRecommendations } from "@/components/guidance/SmartRecommendations";
 import { useTour, tourConfigs } from "@/hooks/use-tour";
+import { TodayInbox } from "@/components/today/TodayInbox";
 import {
  Collapsible,
  CollapsibleContent,
@@ -1511,12 +1512,8 @@ export default function Dashboard() {
       {/* Primary layout: Work Inbox (2/3) + Griot AI rail (1/3) */}
       <div className="grid gap-5 lg:grid-cols-3" data-tour-step="dashboard-actions">
         <div className="lg:col-span-2 space-y-5">
-          {/* Work Inbox — the main do-work surface */}
-          <WorkInbox
-            stats={stats}
-            upcomingDeadlines={upcomingDeadlines}
-            roadmapTasks={roadmapTasks}
-          />
+          {/* Today — unified work inbox aggregated across all sources */}
+          <TodayInbox portal="customer" />
 
           {/* Active Corridors — the lens for prioritisation */}
           <ErrorBoundary fallback={null}>

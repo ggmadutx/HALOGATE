@@ -80,6 +80,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useAuth, isPlatformStaff } from "@/hooks/use-auth";
 import type { ResellerPartner, ResellerClientSubmission, PartnerCommission, MdfRequest, QbrSession, PartnerSpecialization, PartnerMdfBudget, PartnerDeal } from "@shared/schema";
 import { commissionStatusColors, formatCurrencyCents as formatCurrency } from "@/lib/adminUtils";
+import { TodayInbox } from "@/components/today/TodayInbox";
 const halogateLogoUrl = "/images/halogate-logo.jpg";
 
 const tierColors: Record<string, string> = {
@@ -1891,7 +1892,7 @@ export default function PartnerPortal() {
               </TabsTrigger>
             )}
           </TabsList>
- <TabsContent value="dashboard" className="space-y-6"> <PartnerOnboardingPrompt /> <PartnerArchetypeBanner /> <PartnerQuickActions /> <PartnerJourneyProgressWidget /> {(() => {
+ <TabsContent value="dashboard" className="space-y-6"> <TodayInbox portal="partner" /> <PartnerOnboardingPrompt /> <PartnerArchetypeBanner /> <PartnerQuickActions /> <PartnerJourneyProgressWidget /> {(() => {
  const performanceData = calculatePerformanceScore(partner, stats, commissions);
  return (
  <PartnerPerformanceArc
