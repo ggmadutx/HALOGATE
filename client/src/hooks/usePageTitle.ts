@@ -7,7 +7,7 @@ type Portal = "customer" | "admin" | "partner" | "public";
 
 function detectPortal(path: string): Portal {
   if (path.startsWith("/halogate-admin")) return "admin";
-  if (path.startsWith("/partner")) return "partner";
+  if (path.startsWith("/partners")) return "partner";
   const publicPrefixes = [
     "/login", "/register", "/trust-center", "/verify", "/pricing",
     "/about", "/blog", "/insights", "/contact", "/request-demo",
@@ -30,7 +30,7 @@ function findPageTitle(path: string): string | null {
   const basePath = path.split("?")[0];
 
   const feature = featureRegistry.find(f => f.url === basePath);
-  if (feature) return feature.label;
+  if (feature) return feature.title;
 
   const page = ALL_PAGES.find(p => p.path === basePath);
   if (page) return page.title;

@@ -162,7 +162,7 @@ export const featureRegistry: Feature[] = [
     id: "iso_artifacts", 
     title: "ISO Artifacts Center", 
     shortTitle: "ISO", 
-    description: "Statement of Applicability (SoA), Management Review, and Clause Mapping", 
+    description: "Statement of Applicability (SOA), Management Review, and Clause Mapping", 
     url: "/audit/iso-artifacts", 
     icon: ClipboardList, 
     domain: "audit_workspace", 

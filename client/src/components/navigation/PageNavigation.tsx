@@ -278,12 +278,57 @@ function buildBreadcrumbPath(pathname: string, routes: BreadcrumbConfig[]): Brea
   return path;
 }
 
+const ACRONYMS = new Set([
+  "ai","api","apis","sdk","sdks","ml","nlp","kpi","kpis",
+  "iso","nist","soc","hipaa","gdpr","ccpa","cpra","ndpa","popia",
+  "pci","dss","dsar","dsars","dpia","dpias","pia","pias","lia",
+  "mica","dora","fatf","fsca","finra","fincen","ofac","occ","cftc","sec",
+  "bsa","aml","kyc","kyb","cdd","edd","sar","ctr",
+  "nft","nfts","defi","dao","kms","byok","hsm","tee",
+  "tls","ssl","mfa","saml","oauth","sso","iam","rbac",
+  "bcdr","bcp","dr","rto","rpo",
+  "mev","zk","evm","casp","casps",
+  "carf","ixbrl","xbrl",
+  "capa","rcsa","soa","grc",
+  "eu","us","uk","eea","efta","emea","apac","latam","mena",
+  "lgpd","dpdpa","dpb","dpc","dpo",
+  "nca","ncas","cert","csirt",
+  "it","ot","iot","cms","crm","hr","tprm",
+  "ciso","cto","ceo","cfo","coo",
+  "b2b","b2c","saas","paas","iaas",
+  "json","xml","csv","pdf","yaml",
+  "graphql","rest","grpc","openapi",
+  "gdp","irs","tin","ein",
+]);
+
+const SPECIAL_CASE: Record<string, string> = {
+  mica: "MiCA",
+  fincen: "FinCEN",
+  finra: "FINRA",
+  defi: "DeFi",
+  oauth: "OAuth",
+  ixbrl: "iXBRL",
+  graphql: "GraphQL",
+  grpc: "gRPC",
+  openapi: "OpenAPI",
+  saas: "SaaS",
+  paas: "PaaS",
+  iaas: "IaaS",
+};
+
+function formatWord(word: string): string {
+  const lc = word.toLowerCase();
+  if (SPECIAL_CASE[lc]) return SPECIAL_CASE[lc];
+  if (ACRONYMS.has(lc)) return lc.toUpperCase();
+  return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
+}
+
 function formatPathLabel(path: string): string {
   const segments = path.split("/").filter(Boolean);
   const lastSegment = segments[segments.length - 1] || "Page";
   return lastSegment
     .split("-")
-    .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+    .map(formatWord)
     .join(" ");
 }
 

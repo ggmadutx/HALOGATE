@@ -12,12 +12,14 @@ import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { openCommandPalette } from "@/components/ui/CommandInterface";
 import { Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { usePageTitle } from "@/hooks/usePageTitle";
 
 interface PartnerLayoutProps {
   children: React.ReactNode;
 }
 
 export function PartnerLayout({ children }: PartnerLayoutProps) {
+  usePageTitle();
   return (
     <SidebarProvider defaultOpen={true}>
       <div className="flex h-screen w-full overflow-hidden bg-background relative">

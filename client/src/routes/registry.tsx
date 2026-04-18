@@ -45,6 +45,7 @@ function PageLoader() {
 }
 
 function AuthenticatedLayout({ children }: { children: React.ReactNode }) {
+  usePageTitle();
   return (
     <MissionControlLayout>
       <ErrorBoundary>
