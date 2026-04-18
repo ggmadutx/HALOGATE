@@ -634,7 +634,7 @@ export function CommandInterface() {
               <CommandGroup heading="Navigate">
                 {searchResults.map((page) => {
                   const Icon = page.icon;
-                  const frecency = getFrecencyData()[page.path];
+                  const frecency = getFrecencyData(userId)[page.path];
                   return (
                     <CommandItem
                       key={page.path}
