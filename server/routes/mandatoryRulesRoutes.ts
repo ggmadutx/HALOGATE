@@ -5,22 +5,10 @@ import { sql } from "drizzle-orm";
 import { z } from "zod";
 import { MandatoryRulesChecker } from "../services/mandatoryRulesChecker";
 import { backfillMonthlyGovernanceReports } from "../cron/monthlyGovernanceJobs";
-import { isAuthenticated } from "./shared/middleware";
+import { isAuthenticated, requireRole } from "./shared/middleware";
 import { asyncHandler } from "../asyncHandler";
 
-function isAdmin(req: Request): boolean {
-  const u = (req as any).user;
-  const role = u?.role || u?.claims?.metadata?.role;
-  return role === "admin" || role === "halogate_admin" || role === "superadmin";
-}
-
-function requireAdmin(req: Request, res: Response): boolean {
-  if (!isAdmin(req)) {
-    res.status(403).json({ error: "Forbidden: admin access required" });
-    return false;
-  }
-  return true;
-}
+const requireAdminMiddleware = requireRole("admin", "halogate_admin", "superadmin");
 
 async function runStartupCheck(): Promise<void> {
   try {
@@ -97,9 +85,8 @@ export function registerMandatoryRulesRoutes(app: Express): void {
   // GET /api/mandatory-rules/history - Get last 20 runs
   // ============================================================================
 
-  app.get("/api/mandatory-rules/history", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.get("/api/mandatory-rules/history", isAuthenticated, requireAdminMiddleware, asyncHandler(async (req: Request, res: Response) => {
     try {
-      if (!requireAdmin(req, res)) return;
       logger.info("[Mandatory Rules] Fetching check history");
 
       const results = await db.execute(
@@ -129,9 +116,8 @@ export function registerMandatoryRulesRoutes(app: Express): void {
   // GET /api/mandatory-rules/latest - Get the most recent run result
   // ============================================================================
 
-  app.get("/api/mandatory-rules/latest", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
+  app.get("/api/mandatory-rules/latest", isAuthenticated, requireAdminMiddleware, asyncHandler(async (req: Request, res: Response) => {
     try {
-      if (!requireAdmin(req, res)) return;
       logger.info("[Mandatory Rules] Fetching latest check result");
 
       const results = await db.execute(

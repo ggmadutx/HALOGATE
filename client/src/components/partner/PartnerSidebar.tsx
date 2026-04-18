@@ -79,18 +79,16 @@ const partnerNavItems: NavItem[] = [
   { id: "demo-access", title: "Demo Access", href: "/partners/demo-access", icon: Gauge, category: "Revenue" },
   { id: "managed-services", title: "Managed Services", href: "/partners/managed-services", icon: Briefcase, category: "Revenue" },
 
-  { id: "commissions", title: "Commissions", href: "/partners/commissions", icon: DollarSign, category: "Profitability" },
-  { id: "profitability", title: "Margins", href: "/partners/profitability", icon: BarChart3, category: "Profitability" },
-  { id: "mdf", title: "MDF Budget", href: "/partners/mdf", icon: Gift, category: "Profitability" },
+  { id: "commissions", title: "Commissions", href: "/partners/revenue", icon: DollarSign, category: "Profitability" },
+  { id: "profitability", title: "Margins", href: "/partners/revenue", icon: BarChart3, category: "Profitability" },
+  { id: "mdf", title: "MDF Budget", href: "/partners/revenue", icon: Gift, category: "Profitability" },
 
   { id: "command-center", title: "Command Center", href: "/partners/command-center", icon: Gauge, category: "Operations" },
-  { id: "qbr", title: "QBR", href: "/partners/qbr", icon: Calendar, category: "Operations" },
-  { id: "escalations", title: "Escalations", href: "/partners/escalations", icon: FileText, category: "Operations" },
+  { id: "qbr", title: "QBR", href: "/partners/revenue", icon: Calendar, category: "Operations" },
+  { id: "escalations", title: "Escalations", href: "/partners/support", icon: FileText, category: "Operations" },
 
   { id: "training", title: "Training", href: "/partners/training", icon: GraduationCap, category: "Team" },
-  { id: "battlecard", title: "Battlecard", href: "/partners/deals", icon: Swords, category: "Team" },
-  { id: "tier", title: "Tier Status", href: "/partners/tier", icon: Award, category: "Team" },
-  { id: "onboarding", title: "Readiness", href: "/partners/client-health", icon: ShieldCheck, category: "Team" },
+  { id: "tier", title: "Tier Status", href: "/partners/revenue", icon: Award, category: "Team" },
 
   { id: "resources", title: "Knowledge Base", href: "/partners/resources", icon: BookOpen, category: "RESOURCES" },
   { id: "support", title: "Support", href: "/partners/support", icon: Headphones, category: "RESOURCES" },

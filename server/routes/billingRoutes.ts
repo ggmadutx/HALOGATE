@@ -192,6 +192,19 @@ export function registerBillingRoutes(app: Express, isAuthenticated: any) {
       const { id } = req.params;
       const { reason } = req.body;
       const invoice = await billingService.voidInvoice(id, reason);
+
+      const actor = (req.user as any);
+      await crossPortalEventService.publishEvent("billing.invoice_voided", {
+        invoiceId: id,
+        orgProfileId: invoice?.orgProfileId,
+        amount: invoice?.amount,
+        reason,
+      }, {
+        sourcePortal: "admin",
+        sourceUserId: actor?.claims?.sub,
+        sourceOrgId: invoice?.orgProfileId,
+      }).catch(err => logger.warn("[CrossPortalEvent] billing.invoice_voided publish failed:", err));
+
       res.json(invoice);
     } catch (error: any) {
       logger.error("[Billing Admin] Error voiding invoice:", error);
@@ -376,6 +389,20 @@ export function registerBillingRoutes(app: Express, isAuthenticated: any) {
       }
 
       const result = await billingService.processRefund(paymentId, parseFloat(amount), reason, refundMethod);
+
+      const actor = (req.user as any);
+      await crossPortalEventService.publishEvent("billing.payment_refunded", {
+        paymentId,
+        orgProfileId: (result as any)?.orgProfileId,
+        amount: parseFloat(amount),
+        reason,
+        refundMethod,
+      }, {
+        sourcePortal: "admin",
+        sourceUserId: actor?.claims?.sub,
+        sourceOrgId: (result as any)?.orgProfileId,
+      }).catch(err => logger.warn("[CrossPortalEvent] billing.payment_refunded publish failed:", err));
+
       res.json(result);
     } catch (error: any) {
       logger.error("[Billing Admin] Error processing refund:", error);

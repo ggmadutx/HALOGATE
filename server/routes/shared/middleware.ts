@@ -31,10 +31,12 @@ export { isAuthenticated } from "../../replit_integrations/auth";
 
 export function requireRole(...roles: string[]): RequestHandler {
   return (req: Request, res: Response, next: NextFunction) => {
-    if (!req.isAuthenticated()) {
+    const isAuthFn = typeof req.isAuthenticated === "function" ? req.isAuthenticated.bind(req) : null;
+    const authed = isAuthFn ? isAuthFn() : Boolean((req as any).user);
+    if (!authed) {
       return res.status(401).json({ message: "Authentication required" });
     }
-    const user = req.user;
+    const user = req.user as AuthenticatedUser | undefined;
     if (!user?.role || !roles.includes(user.role)) {
       logger.warn(`[Middleware] Access denied - required one of [${roles.join(',')}], found [${user?.role}]`, { 
         userId: user?.id,

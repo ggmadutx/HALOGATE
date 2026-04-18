@@ -53,7 +53,12 @@ type EventTopic =
   | "agent.remediation.activated"
   | "agent.remediation.completed"
   | "agent.briefing.generated"
-  | "agent.sentinel.drift_detected";
+  | "agent.sentinel.drift_detected"
+  | "deal.created" | "deal.stage_changed"
+  | "mdf.decided"
+  | "commission.status_changed"
+  | "billing.invoice_voided" | "billing.payment_refunded"
+  | "incident.updated" | "incident.closed";
 
 interface SSEClient {
   id: string;

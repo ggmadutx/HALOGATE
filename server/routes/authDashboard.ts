@@ -31,8 +31,11 @@ import { Router, Request, Response } from 'express';
 import { z } from 'zod';
 import { getAuthAnalyticsService, AuthEventType, TimeRange } from '../auth/authAnalytics';
 import { isAuthenticated } from '../auth/cognitoMiddleware';
+import { requireRole } from './shared/middleware';
 import { logger } from '../logger';
 import { asyncHandler } from '../asyncHandler';
+
+const requireAdminRole = requireRole('admin', 'compliance_officer', 'dpo', 'halogate_admin');
 
 const router = Router();
 const authAnalytics = getAuthAnalyticsService();
@@ -53,30 +56,6 @@ const auditReportSchema = z.object({
 const acknowledgeAlertSchema = z.object({
   alertId: z.string(),
 });
-
-/**
- * Middleware to check admin role
- */
-function requireAdminRole(req: Request, res: Response, next: Function) {
-  const user = req.user;
-
-  if (!user) {
-    return res.status(401).json({
-      error: 'Authentication required',
-    });
-  }
-
-  const allowedRoles = ['admin', 'compliance_officer', 'dpo', 'halogate_admin'];
-
-  if (!user.role || !allowedRoles.includes(user.role)) {
-    return res.status(403).json({
-      error: 'Insufficient permissions',
-      message: 'Only administrators can access authentication analytics',
-    });
-  }
-
-  next();
-}
 
 /**
  * GET /api/admin/auth/stats

@@ -10,6 +10,7 @@ import { db } from "../db";
 import { eq, and, or, ne, count, gte, sql } from "drizzle-orm";
 import { paginateArray, createPaginatedResponse } from "../security/inputValidation";
 import { asyncHandler } from "../asyncHandler";
+import { crossPortalEventService } from "../services/crossPortalEventService";
 import { insertMdfRequestSchema, insertPartnerCommissionSchema, insertPartnerSpecializationSchema, insertQbrSessionSchema, insertRegulatoryAlertSchema, insertResellerPartnerSchema, workflowModeUsage, customerHealthScores, partnerCoachSessions, resellerManagedClients } from "@shared/schema";
 
 export function registerPartnerPortalRoutes(app: Express) {
@@ -360,7 +361,20 @@ app.post("/api/my-partner/deals", isAuthenticated, requireRole("reseller", "halo
       registeredAt,
       protectionExpiry,
     });
-    
+
+    await crossPortalEventService.publishEvent("deal.created", {
+      dealId: deal.id,
+      partnerId: partner.id,
+      partnerCode: partner.partnerCode,
+      companyName: deal.companyName,
+      estimatedValue: deal.estimatedValue,
+      status: deal.status,
+    }, {
+      sourcePortal: "partner",
+      sourceUserId: dbUser.id,
+      sourceOrgId: partner.id,
+    }).catch(err => logger.warn("[CrossPortalEvent] deal.created publish failed:", err));
+
     res.status(201).json(deal);
   } catch (error) {
     logger.error("Error creating partner deal:", error);
@@ -535,7 +549,26 @@ app.patch("/api/admin/reseller-submissions/:id", isAuthenticated, requireRole("a
     }
     
     await logAuditEvent(req, "UPDATE", "reseller_client_submission", submission.id, submission.clientCompanyName, { updatedFields: Object.keys(req.body) });
-    
+
+    const status = (req.body?.status as string) || submission.status;
+    const topic = status === "approved" ? "submission.approved"
+                : status === "rejected" ? "submission.rejected"
+                : status === "provisioned" ? "submission.provisioned"
+                : null;
+    if (topic) {
+      const actor = (req.user as any);
+      await crossPortalEventService.publishEvent(topic, {
+        submissionId: submission.id,
+        partnerId: submission.partnerId,
+        clientCompanyName: submission.clientCompanyName,
+        status,
+      }, {
+        sourcePortal: "admin",
+        sourceUserId: actor?.claims?.sub,
+        sourceOrgId: submission.partnerId,
+      }).catch(err => logger.warn(`[CrossPortalEvent] ${topic} publish failed:`, err));
+    }
+
     res.json(submission);
   } catch (error) {
     logger.error("Error updating reseller submission:", error);
@@ -1073,6 +1106,19 @@ app.patch("/api/partner-commissions/:id/status", isAuthenticated, requireRole("h
     }
     
     await logAuditEvent(req, "UPDATE", "partner_commission", commission.id, commission.clientName, { status });
+
+    await crossPortalEventService.publishEvent("commission.status_changed", {
+      commissionId: commission.id,
+      partnerId: commission.partnerId,
+      clientName: commission.clientName,
+      amount: commission.commissionAmount,
+      status,
+    }, {
+      sourcePortal: "admin",
+      sourceUserId: approvedBy,
+      sourceOrgId: commission.partnerId,
+    }).catch(err => logger.warn("[CrossPortalEvent] commission.status_changed publish failed:", err));
+
     res.json(commission);
   } catch (error) {
     logger.error("Error updating commission status:", error);
@@ -1338,6 +1384,23 @@ app.patch("/api/partner/mdf-requests/:id", isAuthenticated, requireRole("reselle
     return res.status(404).json({ error: "MDF request not found" });
   }
   await logAuditEvent(req, "UPDATE", "mdf_request", request.id, request.eventName);
+
+  if (req.body?.status && ["approved", "rejected", "denied"].includes(req.body.status)) {
+    const actor = (req.user as any);
+    await crossPortalEventService.publishEvent("mdf.decided", {
+      mdfRequestId: request.id,
+      partnerId: request.partnerId,
+      eventName: request.eventName,
+      status: req.body.status,
+      requestedAmount: request.requestedAmount,
+      approvedAmount: request.approvedAmount,
+    }, {
+      sourcePortal: "admin",
+      sourceUserId: actor?.claims?.sub,
+      sourceOrgId: request.partnerId,
+    }).catch(err => logger.warn("[CrossPortalEvent] mdf.decided publish failed:", err));
+  }
+
   res.json(request);
 }));
 

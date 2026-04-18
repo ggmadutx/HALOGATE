@@ -9,6 +9,7 @@ import { z } from "zod";
 import { phase2AutomationService } from "../services/phase2AutomationService";
 import { asyncHandler } from "../asyncHandler";
 import { onIncidentClosed } from "../services/operationalEvidenceCaptureService";
+import { crossPortalEventService } from "../services/crossPortalEventService";
 
 const ALLOWED_ROLES = ["admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager"] as const;
 
@@ -458,6 +459,20 @@ export function registerIncidentResponseRoutes(app: Express): void {
           .catch(err => logger.warn("[AutomationWarn] Breach notification task creation failed:", err));
       }
 
+      await crossPortalEventService.publishEvent("incident.updated", {
+        incidentId: updated.id,
+        title: updated.title,
+        severity: updated.severity,
+        status: updated.status,
+        previousStatus: existing.status,
+        isDataBreach: updated.isDataBreach,
+        changedFields: Object.keys(parsed.data),
+      }, {
+        sourcePortal: "admin",
+        sourceUserId: getUserId(req) || undefined,
+        sourceOrgId: orgProfileId,
+      }).catch(err => logger.warn("[CrossPortalEvent] incident.updated publish failed:", err));
+
       return sendSuccess(res, updated, "Incident updated successfully");
     } catch (error: any) {
       logger.error("[IncidentResponse] Failed to update incident:", error);
@@ -759,6 +774,19 @@ export function registerIncidentResponseRoutes(app: Express): void {
         isDataBreach: updated.isDataBreach ?? false,
         closedBy: closedBy || getUserName(req) || getUserId(req) || undefined,
       }).catch(err => logger.warn("[EvidenceCapture] Incident evidence capture failed:", err));
+
+      await crossPortalEventService.publishEvent("incident.closed", {
+        incidentId: updated.id,
+        title: updated.title,
+        severity: updated.severity,
+        isDataBreach: updated.isDataBreach,
+        closedBy: closedBy || getUserName(req) || getUserId(req),
+        closingNotes,
+      }, {
+        sourcePortal: "admin",
+        sourceUserId: getUserId(req) || undefined,
+        sourceOrgId: orgProfileId,
+      }).catch(err => logger.warn("[CrossPortalEvent] incident.closed publish failed:", err));
 
       logger.info(`[IncidentResponse] Incident ${id} closed`);
       return sendSuccess(res, updated, "Incident closed successfully");
