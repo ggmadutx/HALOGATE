@@ -82,36 +82,79 @@ export function registerCommandPaletteRoutes(app: Express) {
       //   - customer:       admin | compliance_officer | auditor | viewer
       //   - platform staff: halogate_admin | halogate_support
       //   - reseller:       reseller
-      // Customer record search is only surfaced to customer-role users; staff
-      // and resellers operate on a different data model and must not pull
-      // tenant records via the palette.
       const reqUser = req.user as
         | { id?: string; role?: string; claims?: { sub?: string; role?: string } }
         | undefined;
       const role = reqUser?.role ?? reqUser?.claims?.role;
+      const userIdForLookup = reqUser?.id ?? reqUser?.claims?.sub;
       const CUSTOMER_ROLES = new Set(["admin", "compliance_officer", "auditor", "viewer"]);
+      const STAFF_ROLES = new Set(["halogate_admin", "halogate_support"]);
 
-      if (!role || !CUSTOMER_ROLES.has(role)) {
+      // Resolve the set of orgProfileIds the caller is allowed to search in,
+      // along with display names so cross-tenant results remain attributable.
+      // - Customers can only search their own tenant.
+      // - Platform staff can search across every tenant.
+      // - Resellers can search every tenant linked to their partner record.
+      let orgIdsToSearch: string[] = [];
+      const orgNameById = new Map<string, string>();
+
+      if (role && CUSTOMER_ROLES.has(role)) {
+        orgIdsToSearch = [orgProfileId];
+      } else if (role && STAFF_ROLES.has(role)) {
+        const allOrgs = await storage.getOrgProfiles();
+        // Cap to keep palette responses snappy on very large fleets.
+        const capped = allOrgs.slice(0, 200);
+        orgIdsToSearch = capped.map((o) => o.id);
+        for (const o of capped) orgNameById.set(o.id, o.name);
+      } else if (role === "reseller" && userIdForLookup) {
+        const partner = await storage.getResellerPartnerByUserId(userIdForLookup);
+        if (partner) {
+          const allOrgs = await storage.getOrgProfiles();
+          const managed = allOrgs.filter((o) => o.resellerPartnerId === partner.id);
+          orgIdsToSearch = managed.map((o) => o.id);
+          for (const o of managed) orgNameById.set(o.id, o.name);
+        }
+      } else {
+        return res.json({ results: [] });
+      }
+
+      if (orgIdsToSearch.length === 0) {
         return res.json({ results: [] });
       }
 
       const { q, portal, limit = 12 } = parsed.data;
       const needle = q.toLowerCase();
 
-      // Even if the client asks for an admin/partner portal, we never surface
-      // customer records under that label.
-      const wantTypes: CommandRecordType[] =
-        portal === "admin" || portal === "partner" ? [] : [...RECORD_TYPES];
+      // Records search is uniform across portals — staff and partner portals
+      // surface records from every tenant they may access. The `portal` hint
+      // is preserved for audit/UX context only.
+      void portal;
+      const wantTypes: CommandRecordType[] = [...RECORD_TYPES];
 
       const results: CommandRecord[] = [];
       const perTypeCap = Math.max(2, Math.ceil(limit / Math.max(1, wantTypes.length)));
+      const isCrossTenant = orgIdsToSearch.length > 1;
 
-      // Run lookups in parallel; per-type failures are absorbed by
-      // Promise.allSettled below, so the palette stays usable.
-      const tasks = wantTypes.map(async (type) => {
+      const annotateSubtitle = (orgId: string, base: string): string => {
+        if (!isCrossTenant) return base;
+        const name = orgNameById.get(orgId);
+        return name ? `${base} · ${name}` : base;
+      };
+
+      // Run lookups in parallel across (type × org); per-type/per-org failures
+      // are absorbed by Promise.allSettled below so one bad tenant cannot
+      // break the palette for staff/partners.
+      const tasks: Promise<void>[] = [];
+      for (const orgId of orgIdsToSearch) {
+        for (const type of wantTypes) {
+          tasks.push(searchOrgForType(type, orgId));
+        }
+      }
+
+      async function searchOrgForType(type: CommandRecordType, orgId: string) {
         switch (type) {
             case "policy": {
-              const rows = await storage.getPolicies(orgProfileId);
+              const rows = await storage.getPolicies(orgId);
               for (const r of rows) {
                 if (
                   matches(r.title, needle) ||
@@ -122,7 +165,7 @@ export function registerCommandPaletteRoutes(app: Express) {
                     id: r.id,
                     type,
                     title: r.title,
-                    subtitle: r.type ? `Policy · ${r.type}` : "Policy",
+                    subtitle: annotateSubtitle(orgId, r.type ? `Policy · ${r.type}` : "Policy"),
                     url: customerPortalUrl(type, r.id),
                     status: r.status ?? undefined,
                   });
@@ -132,7 +175,7 @@ export function registerCommandPaletteRoutes(app: Express) {
               break;
             }
             case "dsar": {
-              const rows = await storage.getDsarRequests(orgProfileId);
+              const rows = await storage.getDsarRequests(orgId);
               for (const r of rows) {
                 if (
                   matches(r.ticketNumber, needle) ||
@@ -144,7 +187,7 @@ export function registerCommandPaletteRoutes(app: Express) {
                     id: r.id,
                     type,
                     title: `${r.ticketNumber} · ${r.requesterName}`,
-                    subtitle: `DSAR · ${r.type}`,
+                    subtitle: annotateSubtitle(orgId, `DSAR · ${r.type}`),
                     url: customerPortalUrl(type, r.id),
                     status: r.status ?? undefined,
                   });
@@ -154,7 +197,7 @@ export function registerCommandPaletteRoutes(app: Express) {
               break;
             }
             case "vendor": {
-              const rows = await storage.getVendors(orgProfileId);
+              const rows = await storage.getVendors(orgId);
               for (const r of rows) {
                 if (
                   matches(r.name, needle) ||
@@ -165,7 +208,7 @@ export function registerCommandPaletteRoutes(app: Express) {
                     id: r.id,
                     type,
                     title: r.name,
-                    subtitle: `Vendor · ${r.vendorType}`,
+                    subtitle: annotateSubtitle(orgId, `Vendor · ${r.vendorType}`),
                     url: customerPortalUrl(type, r.id),
                   });
                   if (results.filter((x) => x.type === type).length >= perTypeCap) return;
@@ -174,14 +217,14 @@ export function registerCommandPaletteRoutes(app: Express) {
               break;
             }
             case "incident": {
-              const rows = await storage.getIncidents(orgProfileId);
+              const rows = await storage.getIncidents(orgId);
               for (const r of rows) {
                 if (matches(r.title, needle) || matches(r.description, needle)) {
                   results.push({
                     id: r.id,
                     type,
                     title: r.title,
-                    subtitle: `Incident · ${r.severity ?? "info"}`,
+                    subtitle: annotateSubtitle(orgId, `Incident · ${r.severity ?? "info"}`),
                     url: customerPortalUrl(type, r.id),
                     status: r.status ?? undefined,
                   });
@@ -191,7 +234,7 @@ export function registerCommandPaletteRoutes(app: Express) {
               break;
             }
             case "control": {
-              const rows = await storage.getPrivacyControls(orgProfileId);
+              const rows = await storage.getPrivacyControls(orgId);
               for (const r of rows) {
                 if (
                   matches(r.title, needle) ||
@@ -202,7 +245,7 @@ export function registerCommandPaletteRoutes(app: Express) {
                     id: r.id,
                     type,
                     title: `${r.controlId} · ${r.title}`,
-                    subtitle: `Control · ${r.domain}`,
+                    subtitle: annotateSubtitle(orgId, `Control · ${r.domain}`),
                     url: customerPortalUrl(type, r.id),
                     status: r.status ?? undefined,
                   });
@@ -212,7 +255,7 @@ export function registerCommandPaletteRoutes(app: Express) {
               break;
             }
         }
-      });
+      }
 
       await Promise.allSettled(tasks);
 

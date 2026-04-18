@@ -328,8 +328,9 @@ export function CommandInterface() {
 
   // -------- Records (server search) --------
   // Server is the source of truth for what records the caller may see —
-  // it enforces role + tenant scoping. The client just asks; if the user
-  // is not customer-scoped the server returns an empty set.
+  // it enforces role + tenant scoping. Customers see only their own tenant,
+  // platform staff see records across every tenant, and resellers see
+  // records belonging to the customers they manage.
   const recordsEnabled = open && debouncedQuery.length >= 2;
 
   const { data: recordsData, isLoading: recordsLoading } = useQuery<{ results: CommandRecord[] }>({
@@ -601,7 +602,7 @@ export function CommandInterface() {
                   )}
                   {!recordsLoading && records.length === 0 && (
                     <div className="px-2 py-3 text-xs text-muted-foreground">
-                      No matching records in your tenant.
+                      No matching records found.
                     </div>
                   )}
                   {records.map((record) => {
