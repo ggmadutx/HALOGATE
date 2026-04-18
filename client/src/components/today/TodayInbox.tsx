@@ -36,6 +36,8 @@ const SOURCE_META: Record<WorkItemSource, { icon: React.ComponentType<{ classNam
   vendor_review:          { icon: Building2,     bg: "bg-amber-500/10",   color: "text-amber-600 dark:text-amber-400",   label: "Vendor" },
   breach_notification:    { icon: Shield,        bg: "bg-rose-500/10",    color: "text-rose-600 dark:text-rose-400",     label: "Breach" },
   remediation_task:       { icon: ClipboardList, bg: "bg-orange-500/10",  color: "text-orange-600 dark:text-orange-400", label: "Remediation" },
+  training_overdue:       { icon: ClipboardList, bg: "bg-yellow-500/10",  color: "text-yellow-700 dark:text-yellow-400", label: "Training" },
+  access_request:         { icon: Shield,        bg: "bg-fuchsia-500/10", color: "text-fuchsia-600 dark:text-fuchsia-400", label: "Access" },
   mdf_request:            { icon: Handshake,     bg: "bg-emerald-500/10", color: "text-emerald-600 dark:text-emerald-400", label: "MDF" },
   partner_application:    { icon: Handshake,     bg: "bg-teal-500/10",    color: "text-teal-600 dark:text-teal-400",     label: "Partner App" },
   demo_request:           { icon: Users,         bg: "bg-sky-500/10",     color: "text-sky-600 dark:text-sky-400",       label: "Demo" },
@@ -186,9 +188,12 @@ export function TodayInbox({ portal, initialLimit = 8, className, defaultScope }
     });
   };
 
-  const handleExport = () => {
-    const url = `/api/work-items/export.csv?portal=${portal}&scope=${scope}`;
-    window.location.href = url;
+  const handleExport = (selectedIds?: string[]) => {
+    const params = new URLSearchParams({ portal, scope });
+    if (selectedIds && selectedIds.length > 0) {
+      params.set("ids", selectedIds.join(","));
+    }
+    window.location.href = `/api/work-items/export.csv?${params.toString()}`;
   };
 
   // ----- loading / error / empty -----
@@ -329,6 +334,13 @@ export function TodayInbox({ portal, initialLimit = 8, className, defaultScope }
                 onAssign={(assignTo) => assignMutation.mutate({ ids: Array.from(selected), assignTo, bulk: true })}
                 triggerTestId="button-bulk-assign"
               />
+              <Button
+                size="sm" variant="ghost" className="h-7 text-xs"
+                onClick={() => handleExport(Array.from(selected))}
+                data-testid="button-bulk-export"
+              >
+                <Download className="h-3 w-3 mr-1" /> Export selected
+              </Button>
               <Button
                 size="sm" variant="ghost" className="h-7 text-xs"
                 onClick={() => setSelected(new Set())}
@@ -540,6 +552,12 @@ function WorkItemRow({
   const meta = SOURCE_META[item.source] ?? SOURCE_META.deadline;
   const Icon = meta.icon;
   const assignedUser = item.assignedTo ? directory.find(u => u.id === item.assignedTo) : undefined;
+  const ownerUser = item.ownerUserId ? directory.find(u => u.id === item.ownerUserId) : undefined;
+  // Owner display: prefer owner from source record, fall back to short id so
+  // every row satisfies the "show owner" requirement even when the directory
+  // hasn't loaded yet.
+  const ownerLabel = item.ownerName
+    || (ownerUser ? userLabel(ownerUser) : item.ownerUserId ? `${item.ownerUserId.slice(0, 6)}…` : null);
   return (
     <div
       className={cn(
@@ -569,6 +587,11 @@ function WorkItemRow({
           {assignedUser && (
             <span className="text-[9px] font-bold uppercase tracking-wide px-1.5 py-px rounded bg-blue-500/10 text-blue-700 dark:text-blue-300 border border-blue-500/20 shrink-0" data-testid={`assigned-${item.id}`}>
               {userLabel(assignedUser)}
+            </span>
+          )}
+          {ownerLabel && !assignedUser && (
+            <span className="text-[9px] font-medium uppercase tracking-wide px-1.5 py-px rounded bg-muted text-muted-foreground border border-border shrink-0" data-testid={`owner-${item.id}`}>
+              Owner: {ownerLabel}
             </span>
           )}
         </div>

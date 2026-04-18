@@ -123,15 +123,22 @@ export function registerWorkItemsRoutes(app: Express): void {
       const orgProfileId = await getSecureOrgProfileId(req);
       if (!orgProfileId) return res.status(401).send("No organization context");
       const userId = getUser(req)?.id;
-      const items = await listWorkItemsForExport({
+      const idsParam = (req.query.ids as string | undefined)?.trim();
+      const idFilter = idsParam ? new Set(idsParam.split(",").filter(Boolean)) : null;
+      const allItems = await listWorkItemsForExport({
         orgProfileId, portal, userId, scope, isPlatformStaff,
       });
-      const header = ["id", "source", "title", "priority", "urgencyBand", "dueAt", "assignedTo", "badge", "description"];
+      // Selection-aware export: when the bulk action bar passes ids, narrow
+      // the CSV to just those rows (still tenant-scoped because we filter
+      // a list that was already org-scoped above).
+      const items = idFilter ? allItems.filter(i => idFilter.has(i.id)) : allItems;
+      const header = ["id", "source", "title", "priority", "urgencyBand", "dueAt", "owner", "assignedTo", "badge", "description"];
       const lines = [header.join(",")];
       for (const it of items) {
         lines.push([
           it.id, it.source, it.title, it.priority, it.urgencyBand,
-          it.dueAt ?? "", it.assignedTo ?? "", it.badge ?? "", it.description ?? "",
+          it.dueAt ?? "", it.ownerUserId ?? "", it.assignedTo ?? "",
+          it.badge ?? "", it.description ?? "",
         ].map(csvEscape).join(","));
       }
       res.setHeader("Content-Type", "text/csv");
