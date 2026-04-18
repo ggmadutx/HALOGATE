@@ -101,15 +101,23 @@ class CrossPortalEventService {
     const triage = await triageSupervisorAgent.triageSignal(topic, payload);
     if (triage.isNoise) {
       logger.info(`[CrossPortalEventService] Suppressing signal marked as NOISE: ${topic}`);
+      return null;
     }
 
     // [SecOps: Sovereignty Pulse] Enforce data residency (NDPA/GDPR)
-    // We skip residency check for the signal that REPORTS residency violations to avoid infinite recursion
-    if (options.sourceOrgId && topic !== "compliance.cross_border_signal") {
+    // Skip residency check for:
+    //  - the signal that REPORTS residency violations (avoids infinite recursion)
+    //  - platform/system topics (system.*) which carry no tenant data
+    //  - the virtual "global" platform org (not a real tenant)
+    const isPlatformInternal =
+      topic === "compliance.cross_border_signal" ||
+      topic.startsWith("system.") ||
+      options.sourceOrgId === "global";
+    if (options.sourceOrgId && !isPlatformInternal) {
       // In production, we'd fetch the org profile to determine jurisdiction
-      const jurisdiction = sovereigntyPulseAgent.mapOrgToJurisdiction({ headquartersCountry: "NG" }); 
+      const jurisdiction = sovereigntyPulseAgent.mapOrgToJurisdiction({ headquartersCountry: "NG" });
       const result = await sovereigntyPulseAgent.verifySovereignty(options.sourceOrgId, jurisdiction, process.env.COMPUTE_NODE_ID || "US-EAST-01", !!payload.isDrill);
-      
+
       if (!result.compliant && !payload.isDrill) {
         throw new Error(`Data residency violation: Cannot process [${jurisdiction}] data on current node. ${result.healedNode ? `Recommended node: ${result.healedNode}` : ""}`);
       } else if (!result.compliant && payload.isDrill) {

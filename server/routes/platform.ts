@@ -903,8 +903,14 @@ export function registerPlatformRoutes(app: Express): void {
         }
       );
       
+      if (!event) {
+        // Signal was suppressed (noise filter or re-entrancy guard) — no event persisted.
+        res.status(202).json({ suppressed: true, topic });
+        return;
+      }
+
       await logAuditEvent(req, 'publish_platform_event', 'platform_event', event.id, topic, { topic, payload });
-      
+
       res.status(201).json(event);
     } catch (error) {
       logger.error("Error publishing event:", error);
