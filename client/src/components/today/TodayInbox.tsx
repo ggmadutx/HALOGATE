@@ -99,7 +99,9 @@ export function TodayInbox({ portal, initialLimit = 8, className, defaultScope }
   });
 
   // Directory of assignable users (loaded lazily when first needed).
-  const [directoryWanted, setDirectoryWanted] = useState(false);
+  // Preload the directory once on mount so per-row Assign menus are populated
+  // immediately (per-row dropdowns don't re-trigger the bulk popover's onOpen).
+  const [directoryWanted, setDirectoryWanted] = useState(true);
   const { data: directory } = useQuery<DirectoryUser[]>({
     queryKey: ["/api/users"],
     queryFn: async () => {
