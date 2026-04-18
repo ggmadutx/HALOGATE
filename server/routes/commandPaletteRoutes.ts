@@ -135,11 +135,16 @@ export function registerCommandPaletteRoutes(app: Express) {
       const perTypeCap = Math.max(2, Math.ceil(limit / Math.max(1, wantTypes.length)));
       const isCrossTenant = orgIdsToSearch.length > 1;
 
-      const annotateSubtitle = (orgId: string, base: string): string => {
-        if (!isCrossTenant) return base;
-        const name = orgNameById.get(orgId);
-        return name ? `${base} · ${name}` : base;
-      };
+      // Tenant attribution is returned as structured fields (tenantId /
+      // tenantName) so the client can render a dedicated chip and/or group
+      // results by customer instead of cramming the tenant name into the
+      // subtitle string. We only stamp tenant fields when the caller can
+      // actually see more than one tenant — single-tenant customers don't
+      // need the noise.
+      const tenantFields = (orgId: string) =>
+        isCrossTenant
+          ? { tenantId: orgId, tenantName: orgNameById.get(orgId) }
+          : {};
 
       // Run lookups in parallel across (type × org); per-type/per-org failures
       // are absorbed by Promise.allSettled below so one bad tenant cannot
@@ -165,9 +170,10 @@ export function registerCommandPaletteRoutes(app: Express) {
                     id: r.id,
                     type,
                     title: r.title,
-                    subtitle: annotateSubtitle(orgId, r.type ? `Policy · ${r.type}` : "Policy"),
+                    subtitle: r.type ? `Policy · ${r.type}` : "Policy",
                     url: customerPortalUrl(type, r.id),
                     status: r.status ?? undefined,
+                    ...tenantFields(orgId),
                   });
                   if (results.filter((x) => x.type === type).length >= perTypeCap) return;
                 }
@@ -187,9 +193,10 @@ export function registerCommandPaletteRoutes(app: Express) {
                     id: r.id,
                     type,
                     title: `${r.ticketNumber} · ${r.requesterName}`,
-                    subtitle: annotateSubtitle(orgId, `DSAR · ${r.type}`),
+                    subtitle: `DSAR · ${r.type}`,
                     url: customerPortalUrl(type, r.id),
                     status: r.status ?? undefined,
+                    ...tenantFields(orgId),
                   });
                   if (results.filter((x) => x.type === type).length >= perTypeCap) return;
                 }
@@ -208,8 +215,9 @@ export function registerCommandPaletteRoutes(app: Express) {
                     id: r.id,
                     type,
                     title: r.name,
-                    subtitle: annotateSubtitle(orgId, `Vendor · ${r.vendorType}`),
+                    subtitle: `Vendor · ${r.vendorType}`,
                     url: customerPortalUrl(type, r.id),
+                    ...tenantFields(orgId),
                   });
                   if (results.filter((x) => x.type === type).length >= perTypeCap) return;
                 }
@@ -224,9 +232,10 @@ export function registerCommandPaletteRoutes(app: Express) {
                     id: r.id,
                     type,
                     title: r.title,
-                    subtitle: annotateSubtitle(orgId, `Incident · ${r.severity ?? "info"}`),
+                    subtitle: `Incident · ${r.severity ?? "info"}`,
                     url: customerPortalUrl(type, r.id),
                     status: r.status ?? undefined,
+                    ...tenantFields(orgId),
                   });
                   if (results.filter((x) => x.type === type).length >= perTypeCap) return;
                 }
@@ -245,9 +254,10 @@ export function registerCommandPaletteRoutes(app: Express) {
                     id: r.id,
                     type,
                     title: `${r.controlId} · ${r.title}`,
-                    subtitle: annotateSubtitle(orgId, `Control · ${r.domain}`),
+                    subtitle: `Control · ${r.domain}`,
                     url: customerPortalUrl(type, r.id),
                     status: r.status ?? undefined,
+                    ...tenantFields(orgId),
                   });
                   if (results.filter((x) => x.type === type).length >= perTypeCap) return;
                 }
@@ -259,9 +269,16 @@ export function registerCommandPaletteRoutes(app: Express) {
 
       await Promise.allSettled(tasks);
 
-      // Stable ordering: type then title; cap to limit.
+      // Stable ordering: when cross-tenant, tenant name first (so the client
+      // can render contiguous per-tenant groups without an O(n²) regroup),
+      // otherwise type then title.
       const ordered = results
         .sort((a, b) => {
+          if (isCrossTenant) {
+            const an = a.tenantName ?? "";
+            const bn = b.tenantName ?? "";
+            if (an !== bn) return an.localeCompare(bn);
+          }
           if (a.type !== b.type) return RECORD_TYPES.indexOf(a.type) - RECORD_TYPES.indexOf(b.type);
           return a.title.localeCompare(b.title);
         })

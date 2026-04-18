@@ -100,6 +100,37 @@ const RECORD_TYPE_ICONS: Record<CommandRecord["type"], typeof Plus> = {
   control: Shield,
 };
 
+// Deterministic tenant chip palette. Hashing the tenantId (or name fallback)
+// keeps the same colour for a tenant across renders / palette opens so staff
+// build muscle memory ("ACME is the green one"). Light/dark variants both
+// stay readable on muted backgrounds.
+const TENANT_CHIP_PALETTE: { bg: string; text: string; ring: string }[] = [
+  { bg: "bg-sky-100 dark:bg-sky-900/40", text: "text-sky-800 dark:text-sky-200", ring: "ring-sky-300/60 dark:ring-sky-700/60" },
+  { bg: "bg-emerald-100 dark:bg-emerald-900/40", text: "text-emerald-800 dark:text-emerald-200", ring: "ring-emerald-300/60 dark:ring-emerald-700/60" },
+  { bg: "bg-amber-100 dark:bg-amber-900/40", text: "text-amber-800 dark:text-amber-200", ring: "ring-amber-300/60 dark:ring-amber-700/60" },
+  { bg: "bg-violet-100 dark:bg-violet-900/40", text: "text-violet-800 dark:text-violet-200", ring: "ring-violet-300/60 dark:ring-violet-700/60" },
+  { bg: "bg-rose-100 dark:bg-rose-900/40", text: "text-rose-800 dark:text-rose-200", ring: "ring-rose-300/60 dark:ring-rose-700/60" },
+  { bg: "bg-cyan-100 dark:bg-cyan-900/40", text: "text-cyan-800 dark:text-cyan-200", ring: "ring-cyan-300/60 dark:ring-cyan-700/60" },
+  { bg: "bg-orange-100 dark:bg-orange-900/40", text: "text-orange-800 dark:text-orange-200", ring: "ring-orange-300/60 dark:ring-orange-700/60" },
+  { bg: "bg-lime-100 dark:bg-lime-900/40", text: "text-lime-800 dark:text-lime-200", ring: "ring-lime-300/60 dark:ring-lime-700/60" },
+];
+
+function tenantChipClasses(seed: string): { bg: string; text: string; ring: string } {
+  let h = 0;
+  for (let i = 0; i < seed.length; i++) {
+    h = (h * 31 + seed.charCodeAt(i)) | 0;
+  }
+  const idx = Math.abs(h) % TENANT_CHIP_PALETTE.length;
+  return TENANT_CHIP_PALETTE[idx];
+}
+
+function tenantInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "?";
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+}
+
 // Recents are scoped per-user so shared browsers don't cross-contaminate.
 const RECENT_PAGES_KEY = "halogate_recent_pages";
 const RECENT_ACTIONS_KEY = "halogate_recent_actions";
@@ -353,6 +384,24 @@ export function CommandInterface() {
 
   const records = recordsData?.results ?? [];
 
+  // When the server returned tenant attribution for >1 distinct tenant we
+  // render one CommandGroup per tenant so a partner / staff member can scan
+  // by customer instead of by record type. Records keep their server-side
+  // ordering inside each group (the API already sorts by tenantName when
+  // cross-tenant), so this is a cheap O(n) walk.
+  const recordsByTenant = useMemo(() => {
+    const groups = new Map<string, { tenantId?: string; tenantName?: string; items: CommandRecord[] }>();
+    for (const r of records) {
+      const key = r.tenantId ?? r.tenantName ?? "__self__";
+      const bucket = groups.get(key);
+      if (bucket) bucket.items.push(r);
+      else groups.set(key, { tenantId: r.tenantId, tenantName: r.tenantName, items: [r] });
+    }
+    return Array.from(groups.values());
+  }, [records]);
+
+  const isCrossTenantResults = recordsByTenant.some((g) => !!g.tenantName) && recordsByTenant.length > 1;
+
   // -------- Actions (registry) --------
   // When scope is "all" (effectiveScope === undefined) we deliberately pass
   // `undefined` so action matching spans every portal the role can access,
@@ -594,47 +643,98 @@ export function CommandInterface() {
             {/* RECORDS */}
             {recordsEnabled && (
               <>
-                <CommandGroup heading="Records">
-                  {recordsLoading && (
+                {recordsLoading && (
+                  <CommandGroup heading="Records">
                     <div className="flex items-center gap-2 px-2 py-3 text-xs text-muted-foreground">
                       <Loader2 className="h-3 w-3 animate-spin" /> Searching records…
                     </div>
-                  )}
-                  {!recordsLoading && records.length === 0 && (
+                  </CommandGroup>
+                )}
+                {!recordsLoading && records.length === 0 && (
+                  <CommandGroup heading="Records">
                     <div className="px-2 py-3 text-xs text-muted-foreground">
                       No matching records found.
                     </div>
-                  )}
-                  {records.map((record) => {
-                    const Icon = RECORD_TYPE_ICONS[record.type] ?? Database;
-                    return (
-                      <CommandItem
-                        key={`record-${record.type}-${record.id}`}
-                        value={`record ${record.type} ${record.title} ${record.subtitle ?? ""}`}
-                        onSelect={() => openRecord(record)}
-                        className="gap-3"
-                        data-testid={`command-record-${record.type}-${record.id}`}
-                      >
-                        <div className="flex items-center justify-center w-8 h-8 rounded-md bg-muted border shrink-0">
-                          <Icon className="h-4 w-4 text-muted-foreground" />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <span className="font-medium truncate">{record.title}</span>
-                          {record.subtitle && (
-                            <p className="text-xs text-muted-foreground truncate">
-                              {record.subtitle}
-                            </p>
-                          )}
-                        </div>
-                        {record.status && (
-                          <Badge variant="outline" className="text-[10px] px-1.5 py-0 shrink-0">
-                            {record.status}
-                          </Badge>
-                        )}
-                      </CommandItem>
-                    );
-                  })}
-                </CommandGroup>
+                  </CommandGroup>
+                )}
+                {!recordsLoading && recordsByTenant.map((group, groupIdx) => {
+                  // When the caller can see multiple tenants, give each tenant
+                  // its own group heading so cross-tenant scanning is fast.
+                  // Otherwise (single tenant or own tenant) keep the generic
+                  // "Records" heading for backwards-compatible UX.
+                  const heading = isCrossTenantResults && group.tenantName
+                    ? group.tenantName
+                    : groupIdx === 0
+                      ? "Records"
+                      : undefined;
+                  const chip = group.tenantName
+                    ? tenantChipClasses(group.tenantId ?? group.tenantName)
+                    : null;
+                  return (
+                    <CommandGroup
+                      key={`records-group-${group.tenantId ?? group.tenantName ?? "self"}`}
+                      heading={
+                        heading ? (
+                          <span className="flex items-center gap-2">
+                            {chip && isCrossTenantResults && (
+                              <span
+                                className={`inline-flex items-center justify-center h-4 w-4 rounded text-[9px] font-semibold ${chip.bg} ${chip.text}`}
+                                aria-hidden
+                                data-testid={`tenant-chip-heading-${group.tenantId ?? group.tenantName}`}
+                              >
+                                {tenantInitials(group.tenantName ?? "?")}
+                              </span>
+                            )}
+                            <span>{heading}</span>
+                          </span>
+                        ) : undefined
+                      }
+                    >
+                      {group.items.map((record) => {
+                        const Icon = RECORD_TYPE_ICONS[record.type] ?? Database;
+                        const itemChip = record.tenantName
+                          ? tenantChipClasses(record.tenantId ?? record.tenantName)
+                          : null;
+                        return (
+                          <CommandItem
+                            key={`record-${record.type}-${record.id}`}
+                            value={`record ${record.type} ${record.title} ${record.subtitle ?? ""} ${record.tenantName ?? ""}`}
+                            onSelect={() => openRecord(record)}
+                            className="gap-3"
+                            data-testid={`command-record-${record.type}-${record.id}`}
+                          >
+                            <div className="flex items-center justify-center w-8 h-8 rounded-md bg-muted border shrink-0">
+                              <Icon className="h-4 w-4 text-muted-foreground" />
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <span className="font-medium truncate">{record.title}</span>
+                              {record.subtitle && (
+                                <p className="text-xs text-muted-foreground truncate">
+                                  {record.subtitle}
+                                </p>
+                              )}
+                            </div>
+                            {itemChip && record.tenantName && (
+                              <span
+                                className={`inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded-md shrink-0 max-w-[140px] ring-1 ${itemChip.bg} ${itemChip.text} ${itemChip.ring}`}
+                                title={record.tenantName}
+                                data-testid={`tenant-chip-${record.tenantId ?? record.tenantName}-${record.id}`}
+                              >
+                                <span className="font-semibold">{tenantInitials(record.tenantName)}</span>
+                                <span className="truncate">{record.tenantName}</span>
+                              </span>
+                            )}
+                            {record.status && (
+                              <Badge variant="outline" className="text-[10px] px-1.5 py-0 shrink-0">
+                                {record.status}
+                              </Badge>
+                            )}
+                          </CommandItem>
+                        );
+                      })}
+                    </CommandGroup>
+                  );
+                })}
                 <CommandSeparator />
               </>
             )}

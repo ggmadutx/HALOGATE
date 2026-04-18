@@ -310,6 +310,15 @@ export interface CommandRecord {
   subtitle?: string;
   url: string;
   status?: string;
+  /**
+   * Owning tenant for cross-tenant searches. Populated by the server when the
+   * caller can see records from more than one tenant (platform staff,
+   * resellers). Kept separate from `subtitle` so the client can render a
+   * dedicated tenant chip / group results by customer instead of jamming
+   * everything into one line.
+   */
+  tenantId?: string;
+  tenantName?: string;
 }
 
 export function isActionVisible(
