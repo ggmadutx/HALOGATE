@@ -112,6 +112,7 @@ const sidebarNavGroups: NavGroup[] = [
       { id: "control-gap-analysis", title: "Bridge Readiness Gaps", href: "/control-gap-analysis", icon: BarChart3 },
       { id: "us-compliance-hub", title: "Verify US Sovereignty", href: "/us-compliance", icon: Flag },
       { id: "healthcare-governance", title: "Healthcare (HIPAA)", href: "/healthcare-governance", icon: Heart },
+      { id: "validation-hub", title: "Validation Hub", href: "/compliance/validation-hub", icon: ShieldCheck },
       { id: "rcsa", title: "RCSA", href: "/rcsa", icon: ClipboardCheck },
       { id: "benchmarks", title: "Benchmarks", href: "/benchmarks", icon: TrendingUp },
     ],

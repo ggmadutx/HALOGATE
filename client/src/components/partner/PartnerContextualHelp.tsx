@@ -61,27 +61,11 @@ const PARTNER_PAGE_HELP: Record<string, PageHelp> = {
     relatedPages: [
       { label: "Submit Client", href: "/partners/submit-client" },
       { label: "Client Health", href: "/partners/client-health" },
-      { label: "Onboarding", href: "/partners/onboarding" },
     ],
   },
-  "/partners/onboarding": {
-    title: "Onboarding Checklist",
-    whyHere: "Step-by-step guide for onboarding new clients onto Griot. Ensures no critical steps are missed during client setup.",
-    whatToDo: [
-      "Follow the checklist for each new client",
-      "Complete all required configuration steps",
-      "Verify client access and initial data setup",
-    ],
-    proTips: [
-      "Complete onboarding within 14 days to qualify for accelerator bonuses",
-      "Use governance builder alongside onboarding for the best client experience",
-    ],
-    relatedPages: [
-      { label: "Governance Builder", href: "/partners/governance-builder" },
-      { label: "My Clients", href: "/partners/clients" },
-      { label: "Client Health", href: "/partners/client-health" },
-    ],
-  },
+  // Note: /partners/onboarding, /partners/auditor-access, and
+  // /partners/battlecard now redirect to consolidated hubs, so their help
+  // entries live under the destination routes (client-health, deals).
   "/partners/governance-builder": {
     title: "Governance Builder",
     whyHere: "Build compliance governance frameworks for your clients. Configure controls, policies, and evidence requirements based on their regulatory obligations.",
@@ -133,7 +117,6 @@ const PARTNER_PAGE_HELP: Record<string, PageHelp> = {
     ],
     relatedPages: [
       { label: "Submit Client", href: "/partners/submit-client" },
-      { label: "Sales Battlecard", href: "/partners/battlecard" },
       { label: "Demo Sandbox", href: "/partners/demo-sandbox" },
     ],
   },
@@ -151,8 +134,8 @@ const PARTNER_PAGE_HELP: Record<string, PageHelp> = {
     ],
     relatedPages: [
       { label: "Demo Access", href: "/partners/demo-access" },
-      { label: "Sales Battlecard", href: "/partners/battlecard" },
       { label: "Register a Deal", href: "/partners/deals" },
+      { label: "Marketing Resources", href: "/partners/resources" },
     ],
   },
   "/partners/training": {
@@ -240,9 +223,9 @@ const PARTNER_PAGE_HELP: Record<string, PageHelp> = {
       "Use anchoring reports in your QBR presentations to demonstrate value",
     ],
     relatedPages: [
-      { label: "Auditor Access", href: "/partners/auditor-access" },
       { label: "Client Health", href: "/partners/client-health" },
       { label: "Governance Builder", href: "/partners/governance-builder" },
+      { label: "HIPAA Readiness", href: "/partners/hipaa-readiness" },
     ],
   },
   "/partners/legal": {
@@ -262,24 +245,6 @@ const PARTNER_PAGE_HELP: Record<string, PageHelp> = {
       { label: "Tier Progress", href: "/partners/tier" },
     ],
   },
-  "/partners/battlecard": {
-    title: "Sales Battlecard",
-    whyHere: "Competitive positioning, objection handling, and value propositions for selling Griot. Your essential sales preparation tool.",
-    whatToDo: [
-      "Review competitive positioning before prospect meetings",
-      "Practice objection handling responses",
-      "Customize value propositions for your target verticals",
-    ],
-    proTips: [
-      "Focus on the Web3/blockchain compliance differentiation - no competitor matches it",
-      "The Africa market coverage story is uniquely powerful",
-    ],
-    relatedPages: [
-      { label: "Demo Sandbox", href: "/partners/demo-sandbox" },
-      { label: "Marketing Resources", href: "/partners/resources" },
-      { label: "Register a Deal", href: "/partners/deals" },
-    ],
-  },
   "/partners/hipaa-readiness": {
     title: "HIPAA Readiness",
     whyHere: "Assess and track your clients' HIPAA compliance readiness. Essential for healthcare-focused clients.",
@@ -296,24 +261,6 @@ const PARTNER_PAGE_HELP: Record<string, PageHelp> = {
       { label: "Governance Builder", href: "/partners/governance-builder" },
       { label: "Client Health", href: "/partners/client-health" },
       { label: "Evidence Anchoring", href: "/partners/evidence-anchoring" },
-    ],
-  },
-  "/partners/auditor-access": {
-    title: "Auditor Access",
-    whyHere: "Manage auditor permissions and workspaces for your clients. Control what auditors can see and access during compliance audits.",
-    whatToDo: [
-      "Set up auditor access for upcoming audit engagements",
-      "Review and manage existing auditor permissions",
-      "Monitor audit activity logs",
-    ],
-    proTips: [
-      "Set up auditor access at least a week before the audit begins",
-      "Use read-only access by default and escalate only when needed",
-    ],
-    relatedPages: [
-      { label: "Evidence Anchoring", href: "/partners/evidence-anchoring" },
-      { label: "Client Health", href: "/partners/client-health" },
-      { label: "Governance Builder", href: "/partners/governance-builder" },
     ],
   },
 };

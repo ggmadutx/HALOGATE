@@ -49,8 +49,6 @@ export const PARTNER_ARCHETYPES: Record<PartnerArchetypeId, PartnerArchetype> = 
     primaryFeatures: [
       "/partners/governance-builder",
       "/partners/client-health",
-      "/partners/onboarding",
-      "/partners/auditor-access",
       "/partners/hipaa-readiness",
       "/partners/certification",
     ],
@@ -65,19 +63,19 @@ export const PARTNER_ARCHETYPES: Record<PartnerArchetypeId, PartnerArchetype> = 
         id: "onboard_clients",
         name: "Client Onboarding",
         description: "Set up new clients with proper governance foundations",
-        features: ["/partners/onboarding", "/partners/submit-client", "/partners/governance-builder"],
+        features: ["/partners/client-health", "/partners/submit-client", "/partners/governance-builder"],
       },
       {
         id: "deliver_compliance",
         name: "Compliance Delivery",
         description: "Run gap assessments and build compliance programs",
-        features: ["/partners/client-health", "/partners/hipaa-readiness", "/partners/auditor-access"],
+        features: ["/partners/client-health", "/partners/hipaa-readiness"],
       },
       {
         id: "evidence_audit",
         name: "Evidence & Audit",
         description: "Collect evidence and prepare clients for audits",
-        features: ["/partners/evidence-anchoring", "/partners/auditor-access"],
+        features: ["/partners/evidence-anchoring", "/partners/client-health"],
       },
       {
         id: "grow_practice",
@@ -87,10 +85,10 @@ export const PARTNER_ARCHETYPES: Record<PartnerArchetypeId, PartnerArchetype> = 
       },
     ],
     quickActions: [
-      { label: "Client Health Check", href: "/partners/client-health", description: "Review compliance status across your portfolio" },
+      { label: "Client Health Check", href: "/partners/client-health", description: "Review compliance status, onboarding, and auditor access in one hub" },
       { label: "Governance Builder", href: "/partners/governance-builder", description: "Build governance frameworks for clients" },
-      { label: "Onboarding Checklist", href: "/partners/onboarding", description: "Step-by-step client setup" },
-      { label: "Auditor Access", href: "/partners/auditor-access", description: "Manage auditor permissions" },
+      { label: "HIPAA Readiness", href: "/partners/hipaa-readiness", description: "Healthcare client readiness assessment" },
+      { label: "Evidence Anchoring", href: "/partners/evidence-anchoring", description: "Blockchain-verified compliance evidence" },
     ],
   },
 
@@ -111,8 +109,6 @@ export const PARTNER_ARCHETYPES: Record<PartnerArchetypeId, PartnerArchetype> = 
       "/partners/client-health",
     ],
     secondaryFeatures: [
-      "/partners/onboarding",
-      "/partners/battlecard",
       "/partners/demo-access",
       "/partners/commissions",
     ],
@@ -127,13 +123,13 @@ export const PARTNER_ARCHETYPES: Record<PartnerArchetypeId, PartnerArchetype> = 
         id: "build_pipeline",
         name: "Build Pipeline",
         description: "Use demos and battlecards to win deals",
-        features: ["/partners/demo-sandbox", "/partners/battlecard", "/partners/deals"],
+        features: ["/partners/demo-sandbox", "/partners/deals"],
       },
       {
         id: "deploy_clients",
         name: "Deploy & Manage",
         description: "Onboard clients and deliver managed compliance",
-        features: ["/partners/onboarding", "/partners/clients", "/partners/managed-services"],
+        features: ["/partners/client-health", "/partners/clients", "/partners/managed-services"],
       },
       {
         id: "maximize_revenue",
@@ -164,11 +160,9 @@ export const PARTNER_ARCHETYPES: Record<PartnerArchetypeId, PartnerArchetype> = 
       "/partners/evidence-anchoring",
       "/partners/hipaa-readiness",
       "/partners/client-health",
-      "/partners/auditor-access",
     ],
     secondaryFeatures: [
       "/partners/docs",
-      "/partners/onboarding",
       "/partners/training",
       "/partners/certification",
     ],
@@ -183,13 +177,13 @@ export const PARTNER_ARCHETYPES: Record<PartnerArchetypeId, PartnerArchetype> = 
         id: "client_governance",
         name: "Client Governance",
         description: "Build privacy and compliance programs for clients",
-        features: ["/partners/governance-builder", "/partners/onboarding", "/partners/client-health"],
+        features: ["/partners/governance-builder", "/partners/client-health"],
       },
       {
         id: "evidence_documentation",
         name: "Evidence & Documentation",
         description: "Maintain audit trails and regulatory evidence",
-        features: ["/partners/evidence-anchoring", "/partners/auditor-access", "/partners/hipaa-readiness"],
+        features: ["/partners/evidence-anchoring", "/partners/client-health", "/partners/hipaa-readiness"],
       },
       {
         id: "scale_advisory",
@@ -215,9 +209,8 @@ export const PARTNER_ARCHETYPES: Record<PartnerArchetypeId, PartnerArchetype> = 
     color: "text-amber-600 dark:text-amber-400",
     sidebarGroups: ["Overview", "Client Management", "Enablement", "Support"],
     primaryFeatures: [
-      "/partners/auditor-access",
-      "/partners/evidence-anchoring",
       "/partners/client-health",
+      "/partners/evidence-anchoring",
       "/partners/hipaa-readiness",
       "/partners/governance-builder",
       "/partners/certification",
@@ -225,7 +218,6 @@ export const PARTNER_ARCHETYPES: Record<PartnerArchetypeId, PartnerArchetype> = 
     secondaryFeatures: [
       "/partners/docs",
       "/partners/training",
-      "/partners/onboarding",
       "/partners/legal",
     ],
     journeyPhases: [
@@ -245,7 +237,7 @@ export const PARTNER_ARCHETYPES: Record<PartnerArchetypeId, PartnerArchetype> = 
         id: "audit_execution",
         name: "Audit Execution",
         description: "Access evidence and conduct audits efficiently",
-        features: ["/partners/auditor-access", "/partners/evidence-anchoring"],
+        features: ["/partners/client-health", "/partners/evidence-anchoring"],
       },
       {
         id: "reporting",
@@ -255,9 +247,9 @@ export const PARTNER_ARCHETYPES: Record<PartnerArchetypeId, PartnerArchetype> = 
       },
     ],
     quickActions: [
-      { label: "Auditor Workspace", href: "/partners/auditor-access", description: "Access client audit environments" },
+      { label: "Client Readiness & Auditor Workspace", href: "/partners/client-health", description: "Pre-audit readiness and audit environment access" },
       { label: "Evidence Verification", href: "/partners/evidence-anchoring", description: "Verify blockchain-anchored evidence" },
-      { label: "Client Readiness", href: "/partners/client-health", description: "Pre-audit readiness scores" },
+      { label: "HIPAA Readiness", href: "/partners/hipaa-readiness", description: "Healthcare audit assessments" },
       { label: "Certifications", href: "/partners/certification", description: "Your audit certifications" },
     ],
   },
@@ -275,7 +267,6 @@ export const PARTNER_ARCHETYPES: Record<PartnerArchetypeId, PartnerArchetype> = 
       "/partners/submit-client",
       "/partners/demo-sandbox",
       "/partners/demo-access",
-      "/partners/battlecard",
       "/partners/profitability",
     ],
     secondaryFeatures: [
@@ -295,7 +286,7 @@ export const PARTNER_ARCHETYPES: Record<PartnerArchetypeId, PartnerArchetype> = 
         id: "build_pipeline",
         name: "Build Pipeline",
         description: "Use sales tools to fill your pipeline",
-        features: ["/partners/battlecard", "/partners/demo-access", "/partners/demo-sandbox"],
+        features: ["/partners/deals", "/partners/demo-access", "/partners/demo-sandbox"],
       },
       {
         id: "close_deals",
@@ -311,9 +302,9 @@ export const PARTNER_ARCHETYPES: Record<PartnerArchetypeId, PartnerArchetype> = 
       },
     ],
     quickActions: [
-      { label: "Register a Deal", href: "/partners/deals", description: "Protect your pipeline" },
+      { label: "Register a Deal", href: "/partners/deals", description: "Protect your pipeline and access sales battlecards" },
       { label: "Demo Sandbox", href: "/partners/demo-sandbox", description: "Quick client demos" },
-      { label: "Sales Battlecard", href: "/partners/battlecard", description: "Competitive positioning" },
+      { label: "Marketing Resources", href: "/partners/resources", description: "Sales collateral and competitive positioning" },
       { label: "Submit Client", href: "/partners/submit-client", description: "Start client onboarding" },
     ],
   },

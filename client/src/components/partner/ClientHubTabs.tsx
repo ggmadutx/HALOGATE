@@ -1,9 +1,10 @@
 import { Link, useLocation } from "wouter";
 
+// Onboarding and Auditor Access were consolidated into the Client Health hub
+// and now redirect to /partners/client-health, so we don't surface them as
+// separate tabs (they would just bounce back to the active tab).
 const CLIENT_HUB_TABS = [
   { id: "health", label: "Health Monitor", href: "/partners/client-health" },
-  { id: "onboarding", label: "Onboarding", href: "/partners/onboarding" },
-  { id: "auditor", label: "Auditor Access", href: "/partners/auditor-access" },
   { id: "hipaa", label: "HIPAA Readiness", href: "/partners/hipaa-readiness" },
   { id: "anchoring", label: "Evidence Anchoring", href: "/partners/evidence-anchoring" },
 ] as const;
