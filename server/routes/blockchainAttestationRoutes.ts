@@ -1,6 +1,6 @@
 import type { Express, Request, Response } from "express";
 import { db } from "../db";
-import { eq, desc, count, sql } from "drizzle-orm";
+import { eq, desc, count, sql, and, inArray } from "drizzle-orm";
 import { logger } from "../logger";
 import { apiSuccess, apiError } from "../utils/apiResponse";
 import { merkleTrees, merkleProofs, anchoringCertificates } from "@shared/schema";
@@ -139,7 +139,7 @@ export function registerBlockchainAttestationRoutes(app: Express): void {
       let proofCount = 0;
       if (treeIds.length > 0) {
         const [result] = await db.select({ value: count() }).from(merkleProofs)
-          .where(sql`${merkleProofs.treeId} = ANY(ARRAY[${sql.raw(treeIds.join(','))}]::int[])`);
+          .where(inArray(merkleProofs.treeId, treeIds));
         proofCount = result?.value || 0;
       }
 
@@ -157,7 +157,7 @@ export function registerBlockchainAttestationRoutes(app: Express): void {
         pipeline: {
           status: treeCount.value > 0 ? "operational" : "not_initialized",
           merkleTreesCount: treeCount.value,
-          merkleProofsCount: proofCount.value,
+          merkleProofsCount: proofCount,
           anchoringCertificatesCount: certCount.value,
         },
         latestAttestation: latestTree[0] ? {
@@ -206,7 +206,10 @@ export function registerBlockchainAttestationRoutes(app: Express): void {
       }
 
       const proofs = await db.select().from(merkleProofs)
-        .where(sql`${merkleProofs.documentHash} = ${evidenceHash} AND ${merkleProofs.treeId} = ANY(ARRAY[${sql.raw(orgTreeIds.join(','))}]::int[])`);
+        .where(and(
+          eq(merkleProofs.documentHash, evidenceHash),
+          inArray(merkleProofs.treeId, orgTreeIds),
+        ));
 
       if (proofs.length === 0) {
         return apiSuccess(res, {
