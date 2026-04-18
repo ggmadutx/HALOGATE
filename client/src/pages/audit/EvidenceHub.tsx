@@ -17,6 +17,7 @@ import {
   FileCheck
 } from "lucide-react";
 import { ErrorBoundary } from "@/components/ui/ErrorBoundary";
+import { GriotActionButton } from "@/components/griot/GriotActionButton";
 import { TabLoadingFallback } from "@/components/ui/TabLoadingFallback";
 import { EvidenceLibraryContent } from "./EvidenceLibrary";
 import { EvidenceAutomationContent } from "./EvidenceAutomation";
@@ -157,13 +158,27 @@ export default function EvidenceHub() {
 
   return (
     <div className="space-y-6">
-      <div data-testid="header-evidence-hub">
-        <h1 className="text-2xl font-semibold" data-testid="title-evidence-hub">
-          Evidence & Audit
-        </h1>
-        <p className="text-muted-foreground mt-1" data-testid="description-evidence-hub">
-          Centralized evidence management, <GlossaryTerm termKey="anchor">blockchain anchoring</GlossaryTerm>, and audit workspace
-        </p>
+      <div data-testid="header-evidence-hub" className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-semibold" data-testid="title-evidence-hub">
+            Evidence & Audit
+          </h1>
+          <p className="text-muted-foreground mt-1" data-testid="description-evidence-hub">
+            Centralized evidence management, <GlossaryTerm termKey="anchor">blockchain anchoring</GlossaryTerm>, and audit workspace
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <GriotActionButton
+            actionId="evidence.score"
+            label="Score evidence adequacy"
+            context={{ module: "evidence" }}
+          />
+          <GriotActionButton
+            actionId="evidence.summarize"
+            label="Summarise evidence"
+            context={{ module: "evidence" }}
+          />
+        </div>
       </div>
 
       {/* Corridor relevance filter — show evidence relevant to the selected corridor */}

@@ -348,7 +348,7 @@ interface ProviderCallContext {
   fallback: LLMProvider | null;
 }
 
-function buildProviderChain(): ProviderCallContext {
+export function buildProviderChain(): ProviderCallContext {
   const vertex = getVertexProvider();
   const anthropic = getAnthropicProvider();
   return {
@@ -365,7 +365,7 @@ interface CallResult {
   usedFallback: boolean;
 }
 
-async function callWithFailover(
+export async function callWithFailover(
   chain: ProviderCallContext,
   prompt: string,
   options: {

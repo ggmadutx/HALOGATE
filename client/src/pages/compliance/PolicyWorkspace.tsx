@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Link, useLocation, useSearch } from "wouter";
 import { PageBreadcrumb } from "@/components/navigation/PageBreadcrumb";
+import { GriotActionButton } from "@/components/griot/GriotActionButton";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -517,7 +518,7 @@ export default function PolicyWorkspace() {
  data-testid="button-create-policy"
  onClick={() => { handleTopLevelTabChange("templates"); toast({ title: "Select Template", description: "Choose a policy template to begin creating your" }); }}
  > <Plus className="h-4 w-4 mr-2" /> Create Policy
- </Button> </div> </div> <Tabs value={topLevelTab} onValueChange={handleTopLevelTabChange} className="w-full"> <TabsList data-testid="top-level-tabs"> <TabsTrigger value="workspace" data-testid="tab-top-workspace"> <FileText className="h-4 w-4 mr-2" /> Workspace
+ </Button> <GriotActionButton actionId="policy.draft" label="Draft new policy" context={{ module: "policy" }} /> <GriotActionButton actionId="policy.improve" label="Improve a policy" context={{ module: "policy" }} /> </div> </div> <Tabs value={topLevelTab} onValueChange={handleTopLevelTabChange} className="w-full"> <TabsList data-testid="top-level-tabs"> <TabsTrigger value="workspace" data-testid="tab-top-workspace"> <FileText className="h-4 w-4 mr-2" /> Workspace
  </TabsTrigger> <TabsTrigger value="template-library" data-testid="tab-top-template-library"> <Layers className="h-4 w-4 mr-2" /> Template Library
  </TabsTrigger> </TabsList> <TabsContent value="template-library" className="mt-4"> <PolicyTemplatesTab /> </TabsContent> <TabsContent value="workspace" className="mt-4 space-y-6"> {/* Compact inline stats - less vertical space */}
  <div className="flex flex-wrap gap-4 items-center p-4 rounded-lg bg-muted/30 border" data-testid="policy-stats-bar"> <div className="flex items-center gap-2" data-testid="metric-total-policies"> <FileText className="h-4 w-4 text-primary" /> <span className="text-sm font-medium">{totalPolicies} Policies</span> </div> <div className="w-px h-4 bg-border" /> <div className="flex items-center gap-2" data-testid="metric-active-policies"> <CheckCircle className="h-4 w-4 text-green-500" /> <span className="text-sm">{activePolicies} Active</span> </div> <div className="flex items-center gap-2" data-testid="metric-draft-policies"> <FileEdit className="h-4 w-4 text-gray-500" /> <span className="text-sm">{draftPolicies} Draft</span> </div> {pendingReviews > 0 && (

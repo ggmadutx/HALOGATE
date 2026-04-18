@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
+import { GriotActionButton } from "@/components/griot/GriotActionButton";
 import {
   Globe,
   AlertTriangle,
@@ -553,7 +554,7 @@ export default function RegulatoryIntelligence() {
  <Loader2 className="h-4 w-4 mr-2 animate-spin" /> ) : (
  <RefreshCw className="h-4 w-4 mr-2" /> )}
  {manualFetchMutation.isPending ? "Fetching..." : "Refresh Data"}
- </Button> </div> </div> 
+ </Button> <GriotActionButton actionId="regulation.summarize" label="Summarise regulation" context={{ module: "regulatory" }} /> <GriotActionButton actionId="regulation.impact" label="Map impact" context={{ module: "regulatory" }} /> </div> </div> 
 
  <VaultQuerySection />
 
