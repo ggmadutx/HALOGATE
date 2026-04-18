@@ -28,16 +28,41 @@ export class UsComplianceService {
     // Call the Verifiable Advice flow
     const ragResult = await regulatoryRAGService.getVerifiableAdvice(query, "US-FIT21-2024");
 
-    // Simple parser for classification and confidence from RAG advice
-    const isSecurity = ragResult.advice.toLowerCase().includes("security");
-    const confidence = ragResult.advice.includes("%") ? parseInt(ragResult.advice.match(/\d+%/)?.[0] || "85") : 85;
+    // Refuse to fabricate a classification when the LLM was unavailable.
+    // A nullable advice string previously crashed (`.toLowerCase()` on null);
+    // returning a confident "Commodity" verdict in that case would be worse —
+    // it could be cited later as a self-assessment artifact.
+    if (!ragResult.advice) {
+      logger.warn(
+        `[UsComplianceService] Self-assessment unavailable for ${assetName}: ${ragResult.refusalReason}`,
+      );
+      return {
+        classification: "Indeterminate" as const,
+        confidence: 0,
+        reasoning: null,
+        citations: ragResult.citations,
+        unavailable: true,
+        refusalReason: ragResult.refusalReason ?? "no_response",
+        disclaimer:
+          "Self-assessment could not be generated automatically (regulatory analysis service unavailable). " +
+          "Please retry or escalate to legal review before treating this asset as classified.",
+      };
+    }
+
+    const advice = ragResult.advice;
+    const isSecurity = advice.toLowerCase().includes("security");
+    const pctMatch = advice.match(/\d+%/);
+    const confidence = pctMatch ? parseInt(pctMatch[0]) : 85;
 
     return {
       classification: isSecurity ? "Security" : "Commodity",
       confidence: Math.min(100, confidence),
-      reasoning: ragResult.advice,
+      reasoning: advice,
       citations: ragResult.citations,
-      disclaimer: "This report is a self-assessment report to support your legal team's analysis. It does not constitute legal advice or a regulatory determination."
+      grounded: ragResult.grounded,
+      disclaimer:
+        "This report is a self-assessment report to support your legal team's analysis. " +
+        "It does not constitute legal advice or a regulatory determination.",
     };
   }
 

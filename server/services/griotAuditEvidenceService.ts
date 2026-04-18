@@ -63,7 +63,11 @@ export class GriotAuditEvidenceService {
         )
         .catch((e) => {
           logger.warn(`[GriotAuditEvidenceService] RAG lookup failed: ${e}`);
-          return { advice: "", citations: [] as string[] };
+          return {
+            advice: null as string | null,
+            citations: [] as Array<{ reference: string; regulation: string; contentPreview: string }>,
+            grounded: false,
+          };
         });
 
       const socioContext = socioEconomicTelemetryAgent.getContext();
@@ -82,8 +86,8 @@ export class GriotAuditEvidenceService {
           attritionRisk: socioContext.attritionRisk,
           energyGridStability: socioContext.energyGridStability,
         },
-        ragContext: ragAdvice.advice,
-        ragCitations: ragAdvice.citations,
+        ragContext: ragAdvice.advice ?? undefined,
+        ragCitations: ragAdvice.citations.map((c) => `${c.regulation} ${c.reference}`),
       });
 
       // Two refusal paths:

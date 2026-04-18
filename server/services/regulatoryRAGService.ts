@@ -1,54 +1,84 @@
 import { regulatoryVectorService } from "./regulatoryVectorService";
 import { agentLLMService } from "./agentLLMService";
+import { RegulatoryAnalysisSchema } from "./agentLLMService";
 import { logger } from "../logger";
+
+export interface VerifiableAdvice {
+  /** The synthesized advice text. Null when the LLM was unavailable, the
+   *  analysis returned no `griot_advice` field, or the call refused. */
+  advice: string | null;
+  citations: Array<{ reference: string; regulation: string; contentPreview: string }>;
+  /** True iff `advice` is grounded in retrieved context articles. False means
+   *  the LLM answered from general knowledge (no RAG hits) — caller may want
+   *  to gate auto-actions on this. */
+  grounded: boolean;
+  /** Reason the advice is null. Useful for telemetry / UI affordances. */
+  refusalReason?: "no_response" | "missing_field" | "exception" | "validation_failed";
+}
 
 /**
  * Regulatory RAG Service
- * 
- * Orchestrates the "Verifiable Advice" flow.
- * Combines semantic retrieval from Phase 37 with the LLM reasoning layer.
+ *
+ * Orchestrates the "Verifiable Advice" flow. The previous version silently
+ * coerced LLM failures into hardcoded strings ("No advice generated. Proceed
+ * with standard remediation protocols.") — those would surface to operators
+ * as if they were real legal guidance. We now return null + a refusal reason
+ * so callers can refuse to act, fall back to a queue, or surface the outage
+ * explicitly.
  */
 class RegulatoryRAGService {
-  /**
-   * Generates grounded compliance advice with verifiable citations
-   */
   public async getVerifiableAdvice(
     query: string,
-    regulationCode?: string
-  ): Promise<{ advice: string; citations: any[] }> {
+    regulationCode?: string,
+  ): Promise<VerifiableAdvice> {
     try {
       logger.info(`[RegulatoryRAG] Orchestrating RAG for query: "${query}"`);
 
-      // 1. Retrieval: Fetch top relevant context from the Vault
-      const contextArticles = await regulatoryVectorService.findRelevantArticles(query, regulationCode);
-      
+      const contextArticles = await regulatoryVectorService.findRelevantArticles(
+        query,
+        regulationCode,
+      );
       if (contextArticles.length === 0) {
-        logger.warn("[RegulatoryRAG] No relevant context found in vault. Proceeding with general knowledge.");
+        logger.warn("[RegulatoryRAG] No vault context. Caller should treat advice as ungrounded.");
       }
 
-      // 2. Synthesis: Prompt LLM with the context
       const contextString = contextArticles
-        .map(a => `SOURCE: ${a.regulationCode} ${a.reference}\nCONTENT: ${a.content}`)
+        .map((a) => `SOURCE: ${a.regulationCode} ${a.reference}\nCONTENT: ${a.content}`)
         .join("\n\n---\n\n");
 
       const response = await agentLLMService.analyzeRegulatoryContent(
         `CONJUNCTIVE CONTEXT FROM REGULATORY VAULT:\n\n${contextString}\n\nUSER QUERY: ${query}`,
         regulationCode || "General Compliance",
-        false // Not a draft
+        false,
       );
 
-      // 3. Return advice with citation metadata
-      return {
-        advice: (response as any)?.griot_advice || "No advice generated. Proceed with standard remediation protocols.",
-        citations: contextArticles.map(a => ({
-          reference: a.reference,
-          regulation: a.regulationCode,
-          contentPreview: a.content.substring(0, 100) + "..."
-        }))
-      };
+      const citations = contextArticles.map((a) => ({
+        reference: a.reference,
+        regulation: a.regulationCode,
+        contentPreview: a.content.substring(0, 100) + "...",
+      }));
+
+      if (response === null || response === undefined) {
+        return { advice: null, citations, grounded: false, refusalReason: "no_response" };
+      }
+
+      // Defensive Zod re-check — analyzeRegulatoryContent already validates,
+      // but the public type is `any` so don't trust the boundary.
+      const parsed = RegulatoryAnalysisSchema.safeParse(response);
+      if (!parsed.success) {
+        logger.warn(`[RegulatoryRAG] Response failed schema check: ${parsed.error.message}`);
+        return { advice: null, citations, grounded: false, refusalReason: "validation_failed" };
+      }
+
+      const advice = parsed.data.griot_advice?.trim();
+      if (!advice) {
+        return { advice: null, citations, grounded: false, refusalReason: "missing_field" };
+      }
+
+      return { advice, citations, grounded: contextArticles.length > 0 };
     } catch (err) {
       logger.error("[RegulatoryRAG] Advice orchestration failed", err);
-      return { advice: "Failed to generate verifiable advice.", citations: [] };
+      return { advice: null, citations: [], grounded: false, refusalReason: "exception" };
     }
   }
 

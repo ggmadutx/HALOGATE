@@ -111,8 +111,9 @@ export class RemediationAgent {
           controlId: control.controlId,
           name: control.name,
           severity: control.severity,
-          requirement: ragContext.advice,
-          citations: ragContext.citations
+          requirement: ragContext.advice ?? `[Ungrounded] ${control.name} per ${control.framework}`,
+          citations: ragContext.citations,
+          ragGrounded: ragContext.grounded
         }]
       });
 

@@ -17,6 +17,8 @@ import {
   DEFAULT_TEMPERATURE,
   MAX_USER_INPUT_CHARS,
 } from "../services/aiModelConfig";
+import { validateChatResponse } from "../services/aiOutputValidationService";
+import { logger } from "../logger";
 
 const sendMessageSchema = z.object({
   message: z.string().min(1).max(MAX_USER_INPUT_CHARS),
@@ -335,13 +337,46 @@ Guidelines:
       content: responseContent,
     }).returning();
 
+    // Hash the system prompt up-front so we can pass `promptVersion` into
+    // both the soft-gate validator (below) AND the burn-in record (further
+    // down). Computing it after `validateChatResponse` would TDZ-throw and
+    // silently disable the entire validation soft-gate.
+    const systemPromptHash = crypto.createHash("sha256").update(systemPrompt).digest("hex").slice(0, 16);
+
+    // Soft-gate output validation: score the response for hallucinations,
+    // adversarial echo, bias, structural issues. We do NOT block the user
+    // experience — chat is conversational — but we persist a quality record
+    // and surface a warning flag so the UI can render a "low-confidence"
+    // affordance and our QA dashboards can track regression.
+    let qualityFlag: { status: string; score: number; validationId?: number } | null = null;
+    try {
+      const validation = await validateChatResponse(responseContent, {
+        orgProfileId,
+        modelName: modelUsed,
+        promptVersion: systemPromptHash,
+      });
+      qualityFlag = {
+        status: validation.status,
+        score: validation.overallScore,
+        validationId: validation.validationId,
+      };
+    } catch (err) {
+      // Validation failures are never user-facing — they're an observability
+      // signal. Swallow and log so chat keeps working if the validation table
+      // is briefly unavailable.
+      logger.warn(
+        `[AIAssistant] Output validation failed (non-blocking): ${
+          err instanceof Error ? err.message : "unknown"
+        }`,
+      );
+    }
+
     // Black-Box record. Persist HASHES of user message / response (not raw
     // bodies) so we keep auditability without violating GDPR Art 5(1)(c)
     // data-minimization. The plaintext lives in aiMessages with the tenant's
     // own retention policy; the burn-in copy is for forensic correlation only.
     const userMsgHash = crypto.createHash("sha256").update(validated.message).digest("hex");
     const aiRespHash = crypto.createHash("sha256").update(responseContent).digest("hex");
-    const systemPromptHash = crypto.createHash("sha256").update(systemPrompt).digest("hex").slice(0, 16);
     const gapContextHash = crypto.createHash("sha256").update(gapContext).digest("hex");
 
     // Aggregate framework distribution rather than logging each gap's name. The
@@ -374,12 +409,16 @@ Guidelines:
         redactedTokenCount: armor.tokenCount,
         injectionDetected: armor.hasInjectionAttempt,
         logicModule: "ai-assistant-router",
+        outputValidationStatus: qualityFlag?.status ?? "skipped",
+        outputValidationScore: qualityFlag?.score ?? null,
+        outputValidationId: qualityFlag?.validationId ?? null,
       },
     });
 
     res.json({
       conversationId,
-      message: aiMsg
+      message: aiMsg,
+      quality: qualityFlag,
     });
   }));
 }

@@ -278,6 +278,14 @@ export interface AnalysisResult {
   llmUsed: boolean;
   /** True when the result is a synthetic non-AI fallback (so callers/auditors can distinguish). */
   synthetic?: boolean;
+  /**
+   * True when production refused to serve a synthetic fallback. Callers MUST
+   * check this and avoid persisting an empty enrichedFindings array as if it
+   * were a real LLM analysis (e.g., do not flip an evidence item to "verified"
+   * when refused === true).
+   */
+  refused?: boolean;
+  refusalReason?: string;
   modelUsed?: string;
   providerUsed?: string;
 }
@@ -296,7 +304,7 @@ export async function analyzeFindings(
   return analyzeFindingsInternal(request);
 }
 
-const RegulatoryAnalysisSchema = z.object({
+export const RegulatoryAnalysisSchema = z.object({
   summary: z.string(),
   affected_modules: z.array(z.string()).default([]),
   drift_score: z.number().min(0).max(100).default(0),
@@ -587,13 +595,21 @@ async function analyzeFindingsInternal(
   if (!consumeToken(request.orgProfileId)) {
     usageStats.rateLimited++;
     logger.warn(`[AgentLLM] Rate limited for ${request.agentType} (tenant ${request.orgProfileId})`);
-    return buildFallback(request.findings);
+    return refuseOrFallback(
+      request,
+      "rate_limited",
+      "Per-tenant token bucket exhausted",
+    );
   }
 
   const chain = buildProviderChain();
   if (!chain.primary && !chain.fallback) {
-    logger.error(`[AgentLLM] No provider available for ${request.agentType}; serving synthetic fallback.`);
-    return buildFallback(request.findings);
+    logger.error(`[AgentLLM] No provider available for ${request.agentType}.`);
+    return refuseOrFallback(
+      request,
+      "no_provider",
+      "No LLM provider configured",
+    );
   }
 
   const isHeavyTask = ["risk_assessment", "policy_monitor", "vendor_risk"].includes(
@@ -648,16 +664,21 @@ Return ONLY the JSON array, no other text.`;
     if (!jsonMatch) {
       usageStats.validationFailures++;
       logger.warn(`[AgentLLM] Could not parse LLM response for ${request.agentType}`);
-      return buildFallback(request.findings);
+      return refuseOrFallback(request, "no_json_in_response", "Response contained no JSON array");
     }
 
     let parsedRaw: unknown;
     try {
+      // Safe JSON parse with try/catch — never trust LLM output to be valid JSON.
       parsedRaw = FindingsArraySchema.parse(JSON.parse(jsonMatch[0]));
     } catch (validationError) {
       usageStats.validationFailures++;
       logger.warn(`[AgentLLM] Findings schema validation failed: ${validationError}`);
-      return buildFallback(request.findings);
+      return refuseOrFallback(
+        request,
+        "schema_validation_failed",
+        validationError instanceof Error ? validationError.message : "Zod failure",
+      );
     }
     const parsed = parsedRaw as Array<z.infer<typeof FindingsArraySchema>[number]>;
 
@@ -735,8 +756,56 @@ Return ONLY the JSON array, no other text.`;
       },
     });
 
-    return buildFallback(request.findings);
+    return refuseOrFallback(
+      request,
+      "llm_call_threw",
+      msg,
+    );
   }
+}
+
+/**
+ * Production-safety wrapper around buildFallback.
+ *
+ * In production, refuses to return synthetic data — fake compliance analyses
+ * could end up in audit trails, regulatory submissions, or risk dashboards.
+ * Returns an empty AnalysisResult flagged `refused: true` so callers can
+ * distinguish "no findings to enrich" from "we silently lied to you". In
+ * dev/test we keep the synthetic fallback so engineers can exercise downstream
+ * code paths without an LLM key.
+ *
+ * Anchors: EU AI Act Art 13/15 (transparency + accuracy), NIST AI RMF MEASURE 2.7.
+ */
+function refuseOrFallback(
+  request: AnalysisRequest,
+  reason: string,
+  detail: string,
+): AnalysisResult {
+  if (isProduction()) {
+    logger.error(
+      `[AgentLLM] REFUSED synthetic fallback in production: agent=${request.agentType} reason=${reason} detail=${detail}`,
+    );
+    void burnInTelemetryService.logEvent({
+      orgProfileId: request.orgProfileId,
+      type: "logic_trace",
+      event: `Griot Analysis Refused: ${request.agentType}`,
+      metadata: {
+        agentType: request.agentType,
+        reason,
+        detail,
+        status: "refused_in_production",
+      },
+    }).catch(() => undefined);
+    return {
+      enrichedFindings: [],
+      fromCache: false,
+      llmUsed: false,
+      synthetic: false,
+      refused: true,
+      refusalReason: reason,
+    } as AnalysisResult;
+  }
+  return buildFallback(request.findings);
 }
 
 /**

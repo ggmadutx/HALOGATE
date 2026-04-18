@@ -88,15 +88,77 @@ class DSARAgent {
     // This ensures no 3rd party PII is accidentally leaked in the DSAR response.
     const sanitizedReport = await modelArmorService.sanitizePrompt(rawReport);
 
-    // 5. Log decision in Forensic Ledger immutably
+    // 5. Output structural validation. A DSAR response that's empty,
+    // truncated, or missing required sections is a regulatory exposure — the
+    // requester has a statutory right to a complete answer, and a malformed
+    // report can itself become a complaint vector. Refuse rather than persist.
+    const validation = this.validateReportStructure(sanitizedReport, jurisdiction);
+    if (!validation.valid) {
+      logger.error(
+        `[DSARAgent] Report validation failed for [${requestId}]: ${validation.errors.join("; ")}`,
+      );
+      await forensicLedgerService.logAgentDecision(
+        "dsar_agent",
+        `GENERATE_REPORT_REFUSED:${requestId}`,
+        { jurisdiction, validationErrors: validation.errors },
+        request.orgProfileId,
+      );
+      throw new Error(
+        `DSAR report failed structural validation: ${validation.errors.join("; ")}. ` +
+          `Manual generation required for request [${requestId}].`,
+      );
+    }
+
+    // 6. Log decision in Forensic Ledger immutably
     await forensicLedgerService.logAgentDecision(
       "dsar_agent",
       `GENERATE_REPORT:${requestId}`,
-      { jurisdiction, findingsCount: discoveryFindings.length },
-      request.orgProfileId
+      {
+        jurisdiction,
+        findingsCount: discoveryFindings.length,
+        reportLength: sanitizedReport.length,
+        sectionsValidated: validation.sectionsFound,
+      },
+      request.orgProfileId,
     );
 
     return sanitizedReport;
+  }
+
+  /**
+   * Validates that a generated DSAR report contains the structural elements
+   * required for a defensible regulator response. Cheap, deterministic checks
+   * — anything that fails here is a hard refuse, not a soft warning.
+   */
+  private validateReportStructure(
+    report: string,
+    jurisdiction: string,
+  ): { valid: boolean; errors: string[]; sectionsFound: string[] } {
+    const errors: string[] = [];
+    const sectionsFound: string[] = [];
+
+    if (!report || report.trim().length < 100) {
+      errors.push("Report is empty or shorter than the 100-char minimum.");
+    }
+
+    const required = [
+      { key: "jurisdiction", pattern: /Jurisdiction:/i },
+      { key: "subject", pattern: /Subject:/i },
+      { key: "findings", pattern: /---\s*Findings\s*---/i },
+      { key: "response", pattern: /---\s*Response\s*---/i },
+    ];
+    for (const r of required) {
+      if (r.pattern.test(report)) sectionsFound.push(r.key);
+      else errors.push(`Missing required section: ${r.key}`);
+    }
+
+    // Jurisdiction string must actually appear in the body — guards against
+    // template substitution failures that produce "Jurisdiction: undefined".
+    if (!new RegExp(jurisdiction.replace(/[-/\\^$*+?.()|[\]{}]/g, "\\$&"), "i").test(report)) {
+      errors.push(`Jurisdiction value "${jurisdiction}" not present in report body.`);
+    }
+
+    return { valid: errors.length === 0, errors, sectionsFound };
   }
 }
 
