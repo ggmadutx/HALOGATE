@@ -411,23 +411,6 @@ export function SovereignIntelligenceCenter() {
                     </div>
                   )}
                 </div>
-                <div className="hidden md:flex items-center gap-2 flex-shrink-0">
-                  {quickActions.map((action) => {
-                    const Icon = action.icon;
-                    return (
-                      <Link href={action.href} key={action.label}>
-                        <Badge
-                          variant="outline"
-                          className="cursor-pointer hover:bg-accent transition-colors text-[10px] gap-1 py-0.5 border-border/60"
-                          data-testid={`griot-quick-${action.label.toLowerCase().replace(/\s/g, "-")}`}
-                        >
-                          <Icon className="h-3 w-3" />
-                          {action.label}
-                        </Badge>
-                      </Link>
-                    );
-                  })}
-                </div>
               </div>
             </button>
           )}

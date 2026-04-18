@@ -67,9 +67,6 @@ import {
 } from "@/components/ui/tooltip";
 import { SovereignIntelligenceCenter } from "@/components/dashboard/SovereignIntelligenceCenter";
 import { WorkflowModeActivator } from "@/components/dashboard/WorkflowContextPanel";
-import { SovereignHealthPulse } from "@/components/dashboard/SovereignHealthPulse";
-import { AISovereigntyGuardrailWidget } from "@/components/dashboard/AISovereigntyGuardrailWidget";
-import AiGovernanceCard from "@/components/AiGovernanceCard";
 import { ErrorBoundary } from "@/components/ui/ErrorBoundary";
 const priorityLabels: Record<string, string> = {
  high: "High",
@@ -1548,24 +1545,15 @@ export default function Dashboard() {
         />
       </div>
 
-      {/* Secondary row — supporting surfaces, de-emphasised */}
-      <div className="grid gap-4 lg:grid-cols-5">
-        <div className="lg:col-span-3 space-y-4">
-          <SovereignHealthPulse />
-          <AutomatedFeedCard />
-          <AiGovernanceCard />
-        </div>
-        <div className="lg:col-span-2 space-y-4">
-          <MissionControlCard />
-          <SmartRecommendations />
-          <AISovereigntyGuardrailWidget />
-          <ProgressMilestone
-            progress={overallProgress}
-            phases={journeyPhases}
-            getPhaseProgress={getPhaseProgress}
-          />
-          <PremiumFeaturesCard subscriptionTier={orgProfile?.subscriptionTier || undefined} />
-        </div>
+      {/* Secondary row — focused customer surfaces only */}
+      <div className="grid gap-4 lg:grid-cols-3">
+        <SmartRecommendations />
+        <ProgressMilestone
+          progress={overallProgress}
+          phases={journeyPhases}
+          getPhaseProgress={getPhaseProgress}
+        />
+        <PremiumFeaturesCard subscriptionTier={orgProfile?.subscriptionTier || undefined} />
       </div>
 
       <GriotOnboardingModal
