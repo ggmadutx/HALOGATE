@@ -11,7 +11,7 @@ interface AuditEntry {
   resourceName?: string;
   userId?: string;
   userName?: string;
-  orgProfileId?: number;
+  orgProfileId?: number | string;
   ipAddress?: string;
   userAgent?: string;
   details?: Record<string, unknown>;

@@ -100,11 +100,18 @@ const RECORD_TYPE_ICONS: Record<CommandRecord["type"], typeof Plus> = {
   control: Shield,
 };
 
+// Recents are scoped per-user so shared browsers don't cross-contaminate.
 const RECENT_PAGES_KEY = "halogate_recent_pages";
 const RECENT_ACTIONS_KEY = "halogate_recent_actions";
 const RECENT_RECORDS_KEY = "halogate_recent_records";
 const FRECENCY_KEY = "halogate_frecency";
-const MAX_RECENT = 12;
+const MAX_RECENT_PAGES = 12;
+const MAX_RECENT_ACTIONS = 10;
+const MAX_RECENT_RECORDS = 10;
+
+function userKey(base: string, userId: string | null | undefined): string {
+  return userId ? `${base}::${userId}` : `${base}::anon`;
+}
 
 interface RecentPage {
   path: string;
@@ -150,29 +157,29 @@ function writeJson(key: string, value: unknown) {
   }
 }
 
-function getRecentPages(): RecentPage[] {
-  return readJson<RecentPage[]>(RECENT_PAGES_KEY, []);
+function getRecentPages(userId: string | null | undefined): RecentPage[] {
+  return readJson<RecentPage[]>(userKey(RECENT_PAGES_KEY, userId), []);
 }
 
-function getRecentActions(): RecentAction[] {
-  return readJson<RecentAction[]>(RECENT_ACTIONS_KEY, []);
+function getRecentActions(userId: string | null | undefined): RecentAction[] {
+  return readJson<RecentAction[]>(userKey(RECENT_ACTIONS_KEY, userId), []);
 }
 
-function getRecentRecords(): RecentRecord[] {
-  return readJson<RecentRecord[]>(RECENT_RECORDS_KEY, []);
+function getRecentRecords(userId: string | null | undefined): RecentRecord[] {
+  return readJson<RecentRecord[]>(userKey(RECENT_RECORDS_KEY, userId), []);
 }
 
-function getFrecencyData(): Record<string, FrecencyEntry> {
-  return readJson<Record<string, FrecencyEntry>>(FRECENCY_KEY, {});
+function getFrecencyData(userId: string | null | undefined): Record<string, FrecencyEntry> {
+  return readJson<Record<string, FrecencyEntry>>(userKey(FRECENCY_KEY, userId), {});
 }
 
-function updateFrecency(path: string) {
-  const data = getFrecencyData();
+function updateFrecency(path: string, userId: string | null | undefined) {
+  const data = getFrecencyData(userId);
   const existing = data[path] || { path, count: 0, lastVisit: 0 };
   existing.count++;
   existing.lastVisit = Date.now();
   data[path] = existing;
-  writeJson(FRECENCY_KEY, data);
+  writeJson(userKey(FRECENCY_KEY, userId), data);
 }
 
 function getFrecencyScore(entry: FrecencyEntry): number {
@@ -182,29 +189,34 @@ function getFrecencyScore(entry: FrecencyEntry): number {
   return recencyBoost * 0.6 + frequencyScore * 0.4;
 }
 
-function saveRecentPage(path: string, title: string, portal: PortalType) {
-  const existing = getRecentPages().filter((p) => p.path !== path);
+function saveRecentPage(
+  path: string,
+  title: string,
+  portal: PortalType,
+  userId: string | null | undefined,
+) {
+  const existing = getRecentPages(userId).filter((p) => p.path !== path);
   writeJson(
-    RECENT_PAGES_KEY,
-    [{ path, title, timestamp: Date.now(), portal }, ...existing].slice(0, MAX_RECENT),
+    userKey(RECENT_PAGES_KEY, userId),
+    [{ path, title, timestamp: Date.now(), portal }, ...existing].slice(0, MAX_RECENT_PAGES),
   );
-  updateFrecency(path);
+  updateFrecency(path, userId);
 }
 
-function saveRecentAction(id: string, portal: PortalType) {
-  const existing = getRecentActions().filter((a) => a.id !== id);
+function saveRecentAction(id: string, portal: PortalType, userId: string | null | undefined) {
+  const existing = getRecentActions(userId).filter((a) => a.id !== id);
   writeJson(
-    RECENT_ACTIONS_KEY,
-    [{ id, timestamp: Date.now(), portal }, ...existing].slice(0, MAX_RECENT),
+    userKey(RECENT_ACTIONS_KEY, userId),
+    [{ id, timestamp: Date.now(), portal }, ...existing].slice(0, MAX_RECENT_ACTIONS),
   );
 }
 
-function saveRecentRecord(record: CommandRecord) {
-  const existing = getRecentRecords().filter(
+function saveRecentRecord(record: CommandRecord, userId: string | null | undefined) {
+  const existing = getRecentRecords(userId).filter(
     (r) => !(r.id === record.id && r.type === record.type),
   );
   writeJson(
-    RECENT_RECORDS_KEY,
+    userKey(RECENT_RECORDS_KEY, userId),
     [
       {
         id: record.id,
@@ -214,7 +226,7 @@ function saveRecentRecord(record: CommandRecord) {
         timestamp: Date.now(),
       },
       ...existing,
-    ].slice(0, MAX_RECENT),
+    ].slice(0, MAX_RECENT_RECORDS),
   );
 }
 
@@ -254,6 +266,7 @@ export function CommandInterface() {
 
   const currentPortal = detectCurrentPortal(location);
   const role = useMemo(() => deriveRoleScope(user), [user]);
+  const userId = user?.id ?? null;
 
   const effectiveScope: PortalType | undefined = useMemo(() => {
     if (searchScope === "all") return undefined;
@@ -261,18 +274,23 @@ export function CommandInterface() {
     return searchScope;
   }, [searchScope, currentPortal]);
 
-  // Track recents on navigation.
+  // Track recents on navigation (per-user).
   useEffect(() => {
     const page = getPageByPath(location);
-    if (page) saveRecentPage(page.path, page.title, page.portal);
-  }, [location]);
+    if (page) saveRecentPage(page.path, page.title, page.portal, userId);
+  }, [location, userId]);
 
-  // ⌘K open / close.
+  // ⌘K open / close + Tab cycles search scope between auto and all.
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
       if (e.key === "k" && (e.metaKey || e.ctrlKey)) {
         e.preventDefault();
         setOpen((prev) => !prev);
+        return;
+      }
+      if (open && e.key === "Tab" && !e.shiftKey && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        e.preventDefault();
+        setSearchScope((s) => (s === "auto" ? "all" : "auto"));
       }
     };
     const onOpenEvent = () => setOpen(true);
@@ -282,7 +300,7 @@ export function CommandInterface() {
       document.removeEventListener("keydown", down);
       window.removeEventListener(OPEN_COMMAND_EVENT, onOpenEvent);
     };
-  }, []);
+  }, [open]);
 
   // Debounce query for record search.
   useEffect(() => {
@@ -309,24 +327,19 @@ export function CommandInterface() {
   );
 
   // -------- Records (server search) --------
-  // Records are tenant-scoped customer data. Only fetch when:
-  // (a) the resolved scope is "customer", AND
-  // (b) the authenticated user has a customer role.
-  // The server enforces the same rule defensively.
-  const recordsEnabled =
-    open &&
-    debouncedQuery.length >= 2 &&
-    effectiveScope === "customer" &&
-    role === "customer";
+  // Server is the source of truth for what records the caller may see —
+  // it enforces role + tenant scoping. The client just asks; if the user
+  // is not customer-scoped the server returns an empty set.
+  const recordsEnabled = open && debouncedQuery.length >= 2;
 
   const { data: recordsData, isLoading: recordsLoading } = useQuery<{ results: CommandRecord[] }>({
-    queryKey: ["/api/search/records", { q: debouncedQuery, portal: "customer" }],
+    queryKey: [
+      "/api/search/records",
+      { q: debouncedQuery, portal: effectiveScope ?? "all" },
+    ],
     queryFn: async () => {
-      const params = new URLSearchParams({
-        q: debouncedQuery,
-        limit: "12",
-        portal: "customer",
-      });
+      const params = new URLSearchParams({ q: debouncedQuery, limit: "12" });
+      if (effectiveScope) params.set("portal", effectiveScope);
       const res = await fetch(`/api/search/records?${params.toString()}`, {
         credentials: "include",
       });
@@ -353,34 +366,34 @@ export function CommandInterface() {
     [query, effectiveScope, currentPortal, role],
   );
 
-  // -------- Recents --------
+  // -------- Recents (per-user) --------
   const recentActions = useMemo(() => {
     if (!open) return [];
-    const all = getRecentActions();
+    const all = getRecentActions(userId);
     const portalFilter = effectiveScope ?? currentPortal;
     return all
       .filter((r) => r.portal === portalFilter)
       .slice(0, 5)
       .map((r) => COMMAND_ACTIONS.find((a) => a.id === r.id))
       .filter((a): a is CommandActionDef => !!a && isActionVisible(a, portalFilter, role));
-  }, [open, effectiveScope, currentPortal, role]);
+  }, [open, effectiveScope, currentPortal, role, userId]);
 
   const recentRecords = useMemo(() => {
     if (!open) return [];
-    return getRecentRecords().slice(0, 5);
-  }, [open]);
+    return getRecentRecords(userId).slice(0, 5);
+  }, [open, userId]);
 
   const recentPages = useMemo(() => {
-    const all = getRecentPages();
+    const all = getRecentPages(userId);
     if (effectiveScope) return all.filter((p) => p.portal === effectiveScope);
     return all;
-  }, [open, effectiveScope]);
+  }, [open, effectiveScope, userId]);
 
   // -------- Navigation search --------
   const searchResults = useMemo(() => {
     if (!query.trim()) return [];
     const results = searchPages(query, effectiveScope, 12);
-    const frecency = getFrecencyData();
+    const frecency = getFrecencyData(userId);
     return results.sort((a, b) => {
       const aScore = frecency[a.path] ? getFrecencyScore(frecency[a.path]) : 0;
       const bScore = frecency[b.path] ? getFrecencyScore(frecency[b.path]) : 0;

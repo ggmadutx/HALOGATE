@@ -77,22 +77,21 @@ export function registerCommandPaletteRoutes(app: Express) {
         return res.status(403).json({ error: "Tenant context required" });
       }
 
-      // Enforce role-based access: customer record search is only available
-      // to users actually inside a customer org context. Platform staff and
-      // resellers operate on a different data model and must not surface
-      // tenant records via the palette regardless of the `portal` query arg.
-      const user = (req as any).user;
-      const role: string | undefined = user?.role ?? user?.claims?.role;
-      const isCustomerScoped =
-        role === "customer" ||
-        role === "customer_admin" ||
-        role === "customer_user" ||
-        role === "user" ||
-        // Fallback: if the request carries a real customer org context and the
-        // user is not flagged as platform/reseller staff, treat as customer.
-        (!!orgProfileId && role !== "platform_admin" && role !== "platform_staff" && role !== "reseller" && role !== "partner");
+      // Enforce role-based access using the canonical Halogate role names
+      // (see client/src/hooks/use-auth.ts):
+      //   - customer:       admin | compliance_officer | auditor | viewer
+      //   - platform staff: halogate_admin | halogate_support
+      //   - reseller:       reseller
+      // Customer record search is only surfaced to customer-role users; staff
+      // and resellers operate on a different data model and must not pull
+      // tenant records via the palette.
+      const reqUser = req.user as
+        | { id?: string; role?: string; claims?: { sub?: string; role?: string } }
+        | undefined;
+      const role = reqUser?.role ?? reqUser?.claims?.role;
+      const CUSTOMER_ROLES = new Set(["admin", "compliance_officer", "auditor", "viewer"]);
 
-      if (!isCustomerScoped) {
+      if (!role || !CUSTOMER_ROLES.has(role)) {
         return res.json({ results: [] });
       }
 
@@ -248,8 +247,10 @@ export function registerCommandPaletteRoutes(app: Express) {
       }
 
       const orgProfileId = getSecureOrgProfileId(req);
-      const user = (req as any).user;
-      const userId: string | undefined = user?.id ?? user?.claims?.sub;
+      const reqUser = req.user as
+        | { id?: string; claims?: { sub?: string } }
+        | undefined;
+      const userId: string | undefined = reqUser?.id ?? reqUser?.claims?.sub;
 
       const entry = {
         action: `command.${parsed.data.actionId}`,
@@ -257,9 +258,7 @@ export function registerCommandPaletteRoutes(app: Express) {
         resourceId: parsed.data.recordId,
         resourceName: parsed.data.actionLabel,
         userId,
-        // audit_logs.org_profile_id is a UUID string column even though the
-        // typed interface says number; pass through as-is.
-        orgProfileId: orgProfileId as unknown as number | undefined,
+        orgProfileId,
         ipAddress: req.ip,
         userAgent: req.headers["user-agent"]?.toString(),
         details: {
