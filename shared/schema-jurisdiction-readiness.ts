@@ -41,9 +41,9 @@ export const jurisdictionMeshReadiness = pgTable("jurisdiction_mesh_readiness", 
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => [
-  index("jmr_org_idx").on(table.orgProfileId),
+  index("jmr_org_idx").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`),
   index("jmr_entity_idx").on(table.entityCode),
-  index("jmr_org_entity_idx").on(table.orgProfileId, table.entityCode),
+  index("jmr_org_entity_idx").on(table.orgProfileId, table.entityCode).where(sql`org_profile_id IS NOT NULL`),
 ]);
 
 export type JurisdictionMeshReadiness = typeof jurisdictionMeshReadiness.$inferSelect;

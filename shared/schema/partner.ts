@@ -658,7 +658,9 @@ export const regulatoryAlerts = pgTable("regulatory_alerts", {
   sourceUrl: varchar("source_url", { length: 1000 }),
   isRead: boolean("is_read").default(false),
   createdAt: timestamp("created_at").defaultNow(),
-});
+}, (table) => ({
+  orgProfileIdIdx: index("regulatory_alerts_org_idx").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`),
+}));
 
 // Insert schema
 

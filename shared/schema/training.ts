@@ -71,7 +71,7 @@ export const trainingProgress = pgTable("training_progress", {
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => ({
-  orgProfileIdIdx: index("training_progress_org_idx").on(table.orgProfileId),
+  orgProfileIdIdx: index("training_progress_org_idx").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`),
   userIdx: index("training_progress_user_idx").on(table.userId), // Find all progress for a user
   userStatusIdx: index("training_progress_user_status_idx").on(table.userId, table.status, table.dueDate), // Performance: User+status+deadline queries
   moduleIdx: index("training_progress_module_idx").on(table.moduleId), // Find all progress for a module
