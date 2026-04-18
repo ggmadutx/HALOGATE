@@ -16,29 +16,38 @@ import { burnInTelemetryService } from "./burnInTelemetryService";
  * the platform enters an immutable state where compliance controls are sealed.
  */
 class SovereignAffirmationService {
-  private isShieldActive: boolean = true; // Shield is active during the burn-in epoch
+  // Default UNLOCKED. The seal must be explicitly activated by inserting a
+  // governance_state row with isSealed=true (via executeRootAffirmation() or
+  // deployMasterSeal()). Pre-launch / exploration mode should never boot into
+  // a sealed state, because the seal blocks every POST/PUT/PATCH/DELETE to
+  // /api/policies, /api/evidence, /api/audit, /api/governance, /api/org-profile,
+  // and other compliance prefixes — i.e. the entire admin UX. There are no
+  // clients or production data to protect yet.
+  private isShieldActive: boolean = false;
   private affirmationStart: Date = new Date(Date.now() - 3600000 * 24); // Started 24h ago
   private cachedRootHash: string = "0xSOV_ROOT_2964FE4B4798";
-  
+
   constructor() {
     this.initAffirmationLoop();
   }
 
   private async initAffirmationLoop() {
     try {
-      // Sync state from database on startup
+      // Sync state from database on startup. Only a persisted row can SEAL
+      // the platform; absence of a row means UNLOCKED.
       const [state] = await db.select().from(governanceState).orderBy(desc(governanceState.updatedAt)).limit(1);
       if (state) {
         this.isShieldActive = state.isSealed;
         this.cachedRootHash = state.rootHash || "0xSOV_ROOT_2964FE4B4798";
         logger.info(`[SovereignAffirmation] Sovereign Shield restored from persistence. State: ${this.isShieldActive ? 'SEALED' : 'UNLOCKED'}. Hash: ${this.cachedRootHash}`);
       } else {
-        logger.info("[SovereignAffirmation] Sovereign Shield sentinel active. State: SEALED (Default).");
+        logger.info("[SovereignAffirmation] No governance_state row found. State: UNLOCKED (default).");
       }
     } catch (error) {
-      // First-boot or pre-migration: governance_state may not yet exist.
-      // Degrade silently to in-memory sentinel; log at warn for observability.
-      logger.warn("[SovereignAffirmation] Could not load governance_state, using in-memory sentinel.", {
+      // First-boot or pre-migration: governance_state table may not yet exist.
+      // Stay UNLOCKED so the compliance APIs remain usable; log at warn so
+      // ops can see why persistence isn't engaged.
+      logger.warn("[SovereignAffirmation] Could not load governance_state — staying UNLOCKED.", {
         reason: error instanceof Error ? error.message : String(error),
       });
     }
