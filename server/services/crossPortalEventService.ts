@@ -73,6 +73,29 @@ class CrossPortalEventService {
   private isPublishing = false;
   private demoDataSeeded: boolean = false;
 
+  /**
+   * Publish a cross-portal event.
+   *
+   * `sourceOrgId` contract:
+   *   - For tenant-scoped events (helpdesk tickets, billing, incidents,
+   *     compliance changes), pass the AFFECTED tenant's `orgProfileId`.
+   *     Org-scoped subscribers with a matching orgProfileId will receive it;
+   *     subscribers without an orgProfileId (platform/admin) always receive it.
+   *   - For partner-portal events (deals, MDF, commissions) where the
+   *     "actor" is a partner that does not share the orgProfileId namespace,
+   *     pass `partner.id` as `sourceOrgId`. Targeted partner subscribers are
+   *     not yet first-class — currently only platform/admin subscribers
+   *     receive these.
+   *   - For platform/system events that are not tied to a tenant
+   *     (system.*, compliance.cross_border_signal), omit `sourceOrgId` or
+   *     pass the literal "global" sentinel. Residency checks are skipped.
+   *
+   * `sourceUserId` is the actor (claims.sub) for audit attribution.
+   * `sourcePortal` is the issuing surface (admin / partner / customer / system).
+   *
+   * Subscriber filter: see `notifySubscribers` line ~231 — subscribers with
+   * an `orgProfileId` only receive events whose `sourceOrgId` matches.
+   */
   async publishEvent(
     topic: EventTopic,
     payload: Record<string, unknown>,

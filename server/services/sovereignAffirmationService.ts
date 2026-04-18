@@ -36,7 +36,11 @@ class SovereignAffirmationService {
         logger.info("[SovereignAffirmation] Sovereign Shield sentinel active. State: SEALED (Default).");
       }
     } catch (error) {
-      logger.error("[SovereignAffirmation] Failed to sync state from database. Falling back to in-memory sentinel.");
+      // First-boot or pre-migration: governance_state may not yet exist.
+      // Degrade silently to in-memory sentinel; log at warn for observability.
+      logger.warn("[SovereignAffirmation] Could not load governance_state, using in-memory sentinel.", {
+        reason: error instanceof Error ? error.message : String(error),
+      });
     }
   }
 

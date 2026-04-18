@@ -227,6 +227,21 @@ export async function setupAuth(app: Express) {
   });
 }
 
+/**
+ * Authentication gate (provider-agnostic).
+ *
+ * Although this lives under `replit_integrations/`, the middleware itself
+ * does not depend on the Replit OIDC provider — it only reads
+ * `req.user` and `req.isAuthenticated()`, both of which are populated by
+ * Passport regardless of the underlying strategy (Replit OIDC, Google,
+ * Cognito JWT bridge, dev bypass, RIP secret bypass). To swap providers,
+ * change `setupAuth()` to register a different Passport strategy; this
+ * gate continues to work unchanged.
+ *
+ * Role-based gating: callers should perform role checks AFTER this
+ * middleware runs. There is no central `requireRole` helper today —
+ * inline `(req.user as any).role === "admin"` checks are the convention.
+ */
 export const isAuthenticated: RequestHandler = async (req, res, next) => {
   // RIP Diagnostic Bypass: Allow requests with valid secret to skip authentication
   const ripSecret = req.header("x-rip-secret");

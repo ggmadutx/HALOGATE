@@ -1,6 +1,6 @@
 import { MandatoryRulesChecker } from "./mandatoryRulesChecker";
 import { logger } from "../logger";
-import { unifiedJobScheduler } from "./unifiedJobScheduler";
+import { registerScheduledJob } from "./unifiedJobScheduler";
 
 /**
  * Compliance Scheduler Service
@@ -30,7 +30,7 @@ class ComplianceSchedulerService {
   public register() {
     logger.info("[ComplianceScheduler] Registering 6-hour mandatory rules check.");
     
-    unifiedJobScheduler.registerScheduledJob(
+    registerScheduledJob(
       "mandatory-rules-check",
       "0 */6 * * *", // Every 6 hours
       async () => {

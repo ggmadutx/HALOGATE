@@ -1027,8 +1027,18 @@ class RegulatoryIntelligenceService {
 
   // --- HARDENED ADMINISTRATIVE METHODS ---
 
-  startMonitoring(orgProfileId: string, role: string): void {
-    TenantEnforcement.validateContext(orgProfileId, role, "Start Regulatory Monitoring");
+  /**
+   * Start regulatory monitoring.
+   *
+   * Regulatory feeds are public, jurisdiction-scoped data (not tenant data),
+   * so platform-level startup may invoke this without tenant context. When
+   * called from a tenant-scoped admin action, pass orgProfileId+role to
+   * preserve the audit trail.
+   */
+  startMonitoring(orgProfileId?: string, role?: string): void {
+    if (orgProfileId && role) {
+      TenantEnforcement.validateContext(orgProfileId, role, "Start Regulatory Monitoring");
+    }
 
     if (this.monitoringInterval) {
       logger.info("[RegulatoryIntelligence] Monitoring already running");

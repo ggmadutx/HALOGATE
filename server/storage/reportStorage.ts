@@ -165,138 +165,17 @@ export async function updateReportRunHistory(id: number, orgProfileId: string, d
   return updated;
 }
 
-export async function getSovereignReport(id: number, orgProfileId?: string): Promise<SovereignReport | undefined> {
-  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
-  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
-  const [report] = await db.select().from(sovereignReports).where(and(eq(sovereignReports.id, id), eq(sovereignReports.orgProfileId, resolvedOrgId)));
-  return report;
-}
+// NOTE: getSovereignReport / getSovereignReportsByOrganization / getSovereignReportsByType /
+// createSovereignReport / updateSovereignReport are intentionally defined ONLY in
+// regulatoryStorage.ts because that version emits cross-portal Neural Bridge signals
+// (SOVEREIGN_REPORT_CREATED, SOVEREIGN_REPORT_VALIDATED). Importing from here would
+// silently drop those signals. Use the barrel export from regulatoryStorage.
 
-export async function getSovereignReportsByOrganization(orgProfileId?: string): Promise<SovereignReport[]> {
-  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
-  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
-  return db.select().from(sovereignReports).where(eq(sovereignReports.orgProfileId, resolvedOrgId)).orderBy(desc(sovereignReports.createdAt));
-}
-
-export async function getSovereignReportsByType(reportType: string, orgProfileId?: string): Promise<SovereignReport[]> {
-  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
-  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
-  return db.select().from(sovereignReports).where(and(eq(sovereignReports.reportType, reportType), eq(sovereignReports.orgProfileId, resolvedOrgId))).orderBy(desc(sovereignReports.createdAt));
-}
-
-export async function createSovereignReport(orgProfileId: string, data: InsertSovereignReport): Promise<SovereignReport> {
-  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
-  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
-  const [created] = await db.insert(sovereignReports).values({ ...data, orgProfileId: resolvedOrgId }).returning();
-  return created;
-}
-
-export async function updateSovereignReport(id: number, orgProfileId: string, data: Partial<SovereignReport>): Promise<SovereignReport> {
-  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
-  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
-  const [updated] = await db.update(sovereignReports)
-    .set({ ...data, updatedAt: new Date() })
-    .where(and(eq(sovereignReports.id, id), eq(sovereignReports.orgProfileId, resolvedOrgId)))
-    .returning();
-  return updated;
-}
-
-export async function getReportSignature(id: number, orgProfileId?: string): Promise<ReportSignature | undefined> {
-  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
-  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
-  const [signature] = await db.select({
-    id: reportSignatures.id,
-    reportId: reportSignatures.reportId,
-    byokKeyId: reportSignatures.byokKeyId,
-    documentHash: reportSignatures.documentHash,
-    hashAlgorithm: reportSignatures.hashAlgorithm,
-    signatureAlgorithm: reportSignatures.signatureAlgorithm,
-    signatureValue: reportSignatures.signatureValue,
-    signingKeyArn: reportSignatures.signingKeyArn,
-    signedAt: reportSignatures.signedAt,
-    signedBy: reportSignatures.signedBy,
-    verificationStatus: reportSignatures.verificationStatus,
-    lastVerifiedAt: reportSignatures.lastVerifiedAt,
-    certificateChain: reportSignatures.certificateChain,
-    timestampToken: reportSignatures.timestampToken,
-    metadata: reportSignatures.metadata,
-  })
-    .from(reportSignatures)
-    .innerJoin(sovereignReports, eq(reportSignatures.reportId, sovereignReports.id))
-    .where(and(eq(reportSignatures.id, id), eq(sovereignReports.orgProfileId, resolvedOrgId)));
-  return signature;
-}
-
-export async function getReportSignaturesByReport(reportId: number, orgProfileId?: string): Promise<ReportSignature[]> {
-  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
-  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
-  return db.select({
-    id: reportSignatures.id,
-    reportId: reportSignatures.reportId,
-    byokKeyId: reportSignatures.byokKeyId,
-    documentHash: reportSignatures.documentHash,
-    hashAlgorithm: reportSignatures.hashAlgorithm,
-    signatureAlgorithm: reportSignatures.signatureAlgorithm,
-    signatureValue: reportSignatures.signatureValue,
-    signingKeyArn: reportSignatures.signingKeyArn,
-    signedAt: reportSignatures.signedAt,
-    signedBy: reportSignatures.signedBy,
-    verificationStatus: reportSignatures.verificationStatus,
-    lastVerifiedAt: reportSignatures.lastVerifiedAt,
-    certificateChain: reportSignatures.certificateChain,
-    timestampToken: reportSignatures.timestampToken,
-    metadata: reportSignatures.metadata,
-  })
-    .from(reportSignatures)
-    .innerJoin(sovereignReports, eq(reportSignatures.reportId, sovereignReports.id))
-    .where(and(
-      eq(reportSignatures.reportId, reportId),
-      eq(sovereignReports.orgProfileId, resolvedOrgId)
-    ))
-    .orderBy(desc(reportSignatures.signedAt));
-}
-
-export async function createReportSignature(orgProfileId: string, data: InsertReportSignature): Promise<ReportSignature> {
-  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
-  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
-  
-  // Verify report ownership
-  const [report] = await db.select().from(sovereignReports).where(and(eq(sovereignReports.id, data.reportId), eq(sovereignReports.orgProfileId, resolvedOrgId)));
-  if (!report) throw new Error("Unauthorized to create signature for this report");
-
-  const [created] = await db.insert(reportSignatures).values(data).returning();
-  return created;
-}
-
-export async function getSovereignReportAuditLog(reportId: number, orgProfileId?: string): Promise<SovereignReportAuditLog[]> {
-  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
-  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
-  return db.select({
-    id: sovereignReportAuditLog.id,
-    reportId: sovereignReportAuditLog.reportId,
-    organizationId: sovereignReportAuditLog.organizationId,
-    action: sovereignReportAuditLog.action,
-    performedBy: sovereignReportAuditLog.performedBy,
-    timestamp: sovereignReportAuditLog.timestamp,
-    metadata: sovereignReportAuditLog.metadata,
-  })
-    .from(sovereignReportAuditLog)
-    .innerJoin(sovereignReports, eq(sovereignReportAuditLog.reportId, sovereignReports.id))
-    .where(and(eq(sovereignReportAuditLog.reportId, reportId), eq(sovereignReports.orgProfileId, resolvedOrgId)))
-    .orderBy(desc(sovereignReportAuditLog.timestamp));
-}
-
-export async function createSovereignReportAuditLog(orgProfileId: string, data: InsertSovereignReportAuditLog): Promise<SovereignReportAuditLog> {
-  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
-  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
-  
-  // Verify report ownership
-  const [report] = await db.select().from(sovereignReports).where(and(eq(sovereignReports.id, data.reportId), eq(sovereignReports.orgProfileId, resolvedOrgId)));
-  if (!report) throw new Error("Unauthorized to create audit log for this report");
-
-  const [created] = await db.insert(sovereignReportAuditLog).values(data).returning();
-  return created;
-}
+// NOTE: report signature + audit log functions (getReportSignature,
+// getReportSignaturesByReport, createReportSignature, getSovereignReportAuditLog,
+// createSovereignReportAuditLog) are defined in regulatoryStorage.ts which
+// emits the REPORT_SIGNATURE_CREATED Neural Bridge signal. Definitions removed
+// here to eliminate barrel-export shadowing of the side-effect-bearing version.
 
 export async function getCarfReports(orgProfileId?: string): Promise<CarfReport[]> {
   const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;

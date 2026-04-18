@@ -10,12 +10,6 @@ function getOrgId(req: Request): string | null {
   return u?.orgProfileId || u?.orgId || u?.claims?.metadata?.orgProfileId || u?.claims?.metadata?.orgId || null;
 }
 
-function isAdmin(req: Request): boolean {
-  const u = (req as any).user;
-  const role = u?.role || u?.claims?.metadata?.role;
-  return role === "admin" || role === "halogate_admin" || role === "superadmin";
-}
-
 let auditTablesBootstrapped = false;
 
 async function bootstrapAuditTables(): Promise<void> {
