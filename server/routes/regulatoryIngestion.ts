@@ -50,7 +50,8 @@ export function registerRegulatoryIngestionRoutes(app: Express): void {
       try {
         const validated = insertRawRegulatoryIngestionSchema.parse(req.body);
         const result = await regulatoryIngestionService.ingestRawData(validated);
-        res.status(201).json(result);
+        // 202 Accepted: row is persisted, but Griot analysis is dispatched async.
+        res.status(202).json(result);
       } catch (error) {
         logger.error("[RIP] Ingestion error:", error);
         res.status(400).json({ error: "Invalid ingestion data" });
@@ -68,7 +69,9 @@ export function registerRegulatoryIngestionRoutes(app: Express): void {
     ripAuthBypass,
     requireRole(...ADMIN_ROLES),
     asyncHandler(async (req: Request, res: Response) => {
-      const pending = await regulatoryIngestionService.getPendingRegulations();
+      const limit = Number(req.query.limit);
+      const offset = Number(req.query.offset);
+      const pending = await regulatoryIngestionService.getPendingRegulations({ limit, offset });
       res.json(pending);
     })
   );
@@ -83,7 +86,9 @@ export function registerRegulatoryIngestionRoutes(app: Express): void {
     ripAuthBypass,
     requireRole(...ADMIN_ROLES),
     asyncHandler(async (req: Request, res: Response) => {
-      const history = await regulatoryIngestionService.getApprovedHistory();
+      const limit = Number(req.query.limit);
+      const offset = Number(req.query.offset);
+      const history = await regulatoryIngestionService.getApprovedHistory({ limit, offset });
       res.json(history);
     })
   );
@@ -121,7 +126,9 @@ export function registerRegulatoryIngestionRoutes(app: Express): void {
     isAuthenticated,
     asyncHandler(async (req: Request, res: Response) => {
       const user = req.user as any;
-      const alerts = await regulatoryIngestionService.getActiveAlerts(user?.orgProfileId);
+      const limit = Number(req.query.limit);
+      const offset = Number(req.query.offset);
+      const alerts = await regulatoryIngestionService.getActiveAlerts(user?.orgProfileId, { limit, offset });
       res.json(alerts);
     })
   );
@@ -137,9 +144,20 @@ export function registerRegulatoryIngestionRoutes(app: Express): void {
     requireRole(...ADMIN_ROLES),
     burnInTelemetryService.sovereignLockMiddleware("Regulatory Re-analysis"),
     asyncHandler(async (req: Request, res: Response) => {
+      const exists = await regulatoryIngestionService.regulationExists(req.params.id);
+      if (!exists) {
+        return res.status(404).json({ error: "Regulation not found" });
+      }
       const result = await regulatoryIngestionService.processWithGriot(req.params.id);
       if (!result) {
-        return res.status(404).json({ error: "Regulation not found" });
+        // Row exists but Griot returned no analysis (rate-limited, provider
+        // refusal, or no rawContent). Surface this distinctly from 404 so
+        // operators can act instead of assuming "missing".
+        return res.status(422).json({
+          error: "Griot analysis unavailable",
+          detail:
+            "The regulation exists but Griot returned no analysis. Check provider status, rate limits, or whether the source has raw content.",
+        });
       }
       res.json(result);
     })
