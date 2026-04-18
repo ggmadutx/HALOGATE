@@ -88,9 +88,9 @@ const partnerNavItems: NavItem[] = [
   { id: "escalations", title: "Escalations", href: "/partners/escalations", icon: FileText, category: "Operations" },
 
   { id: "training", title: "Training", href: "/partners/training", icon: GraduationCap, category: "Team" },
-  { id: "battlecard", title: "Battlecard", href: "/partners/battlecard", icon: Swords, category: "Team" },
+  { id: "battlecard", title: "Battlecard", href: "/partners/deals", icon: Swords, category: "Team" },
   { id: "tier", title: "Tier Status", href: "/partners/tier", icon: Award, category: "Team" },
-  { id: "onboarding", title: "Readiness", href: "/partners/onboarding", icon: ShieldCheck, category: "Team" },
+  { id: "onboarding", title: "Readiness", href: "/partners/client-health", icon: ShieldCheck, category: "Team" },
 
   { id: "resources", title: "Knowledge Base", href: "/partners/resources", icon: BookOpen, category: "RESOURCES" },
   { id: "support", title: "Support", href: "/partners/support", icon: Headphones, category: "RESOURCES" },

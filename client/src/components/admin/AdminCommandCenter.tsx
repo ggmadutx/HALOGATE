@@ -201,7 +201,7 @@ export default function AdminCommandCenter({ children }: AdminCommandCenterProps
     { label: "Partner Applications", count: criticalItems?.pendingPartnerApplications ?? 0, href: "/halogate-admin/partner-applications", urgency: "amber" },
     { label: "Demo Requests", count: criticalItems?.pendingDemoRequests ?? 0, href: "/halogate-admin/demo-requests", urgency: "blue" },
     { label: "Commissions", count: criticalItems?.pendingCommissions ?? 0, href: "/halogate-admin/commissions", urgency: "amber" },
-    { label: "MDF Claims", count: criticalItems?.pendingMdfRequests ?? 0, href: "/halogate-admin/mdf", urgency: "blue" },
+    { label: "MDF Claims", count: criticalItems?.pendingMdfRequests ?? 0, href: "/halogate-admin/partners", urgency: "blue" },
   ].filter(item => item.count > 0);
 
   const filteredIntentGroups = intentGroups.filter((group) =>

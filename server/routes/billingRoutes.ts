@@ -7,6 +7,7 @@ import { eq } from "drizzle-orm";
 import { logger } from "../logger";
 import { requireRole } from "./shared/middleware";
 import { asyncHandler } from "../asyncHandler";
+import { crossPortalEventService } from "../services/crossPortalEventService";
 
 export function registerBillingRoutes(app: Express, isAuthenticated: any) {
   // Get billing summary for current organization
@@ -489,6 +490,21 @@ export function registerBillingRoutes(app: Express, isAuthenticated: any) {
       const { id } = req.params;
       const { paymentTerms, billingCycle, status } = req.body;
       const updated = await billingService.updateBillingAccountAdmin(id, { paymentTerms, billingCycle, status });
+      // Cross-portal: emit org status transitions so the affected tenant's Customer portal reacts in real-time.
+      const actor = req.user as any;
+      const affectedOrgId = (updated as any)?.orgProfileId;
+      if (affectedOrgId && (status === "suspended" || status === "active")) {
+        const topic = status === "suspended" ? "org.suspended" : "org.updated";
+        await crossPortalEventService.publishEvent(topic, {
+          orgProfileId: affectedOrgId,
+          billingAccountId: id,
+          reason: status === "suspended" ? "billing_admin_patch_suspend" : "billing_admin_patch_reactivate",
+        }, {
+          sourcePortal: "admin",
+          sourceUserId: actor?.id,
+          sourceOrgId: affectedOrgId, // Target the AFFECTED tenant for SSE/subscriber filtering.
+        }).catch((err) => logger.error(`[Billing Admin] Failed to publish ${topic}:`, err));
+      }
       res.json(updated);
     } catch (error: any) {
       logger.error("[Billing Admin] Error updating account:", error);
@@ -501,6 +517,20 @@ export function registerBillingRoutes(app: Express, isAuthenticated: any) {
     try {
       const { id } = req.params;
       const updated = await billingService.updateBillingAccountAdmin(id, { status: "suspended" });
+      // Cross-portal: notify Customer portal so live sessions can react (kill-switch / banner / forced re-auth).
+      const actor = req.user as any;
+      const affectedOrgId = (updated as any)?.orgProfileId;
+      if (affectedOrgId) {
+        await crossPortalEventService.publishEvent("org.suspended", {
+          orgProfileId: affectedOrgId,
+          billingAccountId: id,
+          reason: "billing_admin_suspend",
+        }, {
+          sourcePortal: "admin",
+          sourceUserId: actor?.id,
+          sourceOrgId: affectedOrgId, // Target the AFFECTED tenant, not the admin actor.
+        }).catch((err) => logger.error("[Billing Admin] Failed to publish org.suspended:", err));
+      }
       res.json(updated);
     } catch (error: any) {
       logger.error("[Billing Admin] Error suspending account:", error);
@@ -513,6 +543,20 @@ export function registerBillingRoutes(app: Express, isAuthenticated: any) {
     try {
       const { id } = req.params;
       const updated = await billingService.updateBillingAccountAdmin(id, { status: "active" });
+      // Cross-portal: notify Customer portal that suspension was lifted.
+      const actor = req.user as any;
+      const affectedOrgId = (updated as any)?.orgProfileId;
+      if (affectedOrgId) {
+        await crossPortalEventService.publishEvent("org.updated", {
+          orgProfileId: affectedOrgId,
+          billingAccountId: id,
+          change: "reactivated",
+        }, {
+          sourcePortal: "admin",
+          sourceUserId: actor?.id,
+          sourceOrgId: affectedOrgId, // Target the AFFECTED tenant, not the admin actor.
+        }).catch((err) => logger.error("[Billing Admin] Failed to publish org.updated:", err));
+      }
       res.json(updated);
     } catch (error: any) {
       logger.error("[Billing Admin] Error activating account:", error);
