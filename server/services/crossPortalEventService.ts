@@ -58,7 +58,10 @@ type EventTopic =
   | "mdf.decided"
   | "commission.status_changed"
   | "billing.invoice_voided" | "billing.payment_refunded"
-  | "incident.updated" | "incident.closed";
+  | "incident.updated" | "incident.closed"
+  // Socio-economic / Griot intelligence topics
+  | "socio_economic.shift"
+  | "justification.generated" | "justification.refused";
 
 interface SSEClient {
   id: string;

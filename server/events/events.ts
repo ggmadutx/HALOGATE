@@ -66,6 +66,7 @@ export const PLATFORM_EVENTS = {
   AUDIT_READINESS_GAP_RESOLVED: "audit_readiness.gap_resolved",
 
   BITCOIN_ANCHOR_CONFIRMED: "bitcoin_anchor.confirmed",
+  BITCOIN_ANCHOR_STALLED: "bitcoin_anchor.stalled",
   SOVEREIGNTY_VIOLATION: "sovereignty.violation",
   LOGIC_TRACE_RECORDED: "logic_trace.recorded",
 } as const;

@@ -12,8 +12,16 @@ import { paginateArray, createPaginatedResponse } from "../security/inputValidat
 import { asyncHandler } from "../asyncHandler";
 import { crossPortalEventService } from "../services/crossPortalEventService";
 import { insertMdfRequestSchema, insertPartnerCommissionSchema, insertPartnerSpecializationSchema, insertQbrSessionSchema, insertRegulatoryAlertSchema, insertResellerPartnerSchema, workflowModeUsage, customerHealthScores, partnerCoachSessions, resellerManagedClients } from "@shared/schema";
+import { registerPartnerDealsRoutes } from "./partner/dealsRoutes";
+import { registerPartnerCommissionsRoutes } from "./partner/commissionsRoutes";
+import { registerPartnerMdfRoutes } from "./partner/mdfRoutes";
+import { registerPartnerSubmissionsRoutes } from "./partner/submissionsRoutes";
 
 export function registerPartnerPortalRoutes(app: Express) {
+  registerPartnerDealsRoutes(app);
+  registerPartnerCommissionsRoutes(app);
+  registerPartnerMdfRoutes(app);
+  registerPartnerSubmissionsRoutes(app);
 // ===== Partner Portal Routes (My Partner - Current User's Partner Data) =====
 
 // GET /api/my-partner/profile - Get current partner's profile (requires reseller role)
@@ -69,57 +77,9 @@ app.get("/api/my-partner/profile", isAuthenticated, requireRole("reseller", "hal
   }
 });
 
-// GET /api/my-partner/submissions - Get current partner's client submissions
-app.get("/api/my-partner/submissions", isAuthenticated, requireRole("reseller", "halogate_admin"), async (req: Request, res: Response) => {
-  try {
-    const dbUser = (req as any).dbUser;
-    if (!dbUser) {
-      return res.status(401).json({ error: "User not found" });
-    }
-    
-    const isAdmin = dbUser.role === "halogate_admin";
-    
-    const partner = await storage.getResellerPartnerByUserId(dbUser.id);
-    if (!partner) {
-      if (isAdmin) {
-        return res.json([]);
-      }
-      return res.status(404).json({ error: "Partner profile not found" });
-    }
-    
-    const submissions = await storage.getResellerClientSubmissionsByPartner(partner.id);
-    res.json(submissions);
-  } catch (error) {
-    logger.error("Error fetching partner submissions:", error);
-    res.status(500).json({ error: "Failed to fetch submissions" });
-  }
-});
+// [MOVED to server/routes/partner/submissionsRoutes.ts via registerPartnerSubmissionsRoutes]
 
-// GET /api/my-partner/commissions - Get current partner's commissions
-app.get("/api/my-partner/commissions", isAuthenticated, requireRole("reseller", "halogate_admin"), async (req: Request, res: Response) => {
-  try {
-    const dbUser = (req as any).dbUser;
-    if (!dbUser) {
-      return res.status(401).json({ error: "User not found" });
-    }
-    
-    const isAdmin = dbUser.role === "halogate_admin";
-    
-    const partner = await storage.getResellerPartnerByUserId(dbUser.id);
-    if (!partner) {
-      if (isAdmin) {
-        return res.json([]);
-      }
-      return res.status(404).json({ error: "Partner profile not found" });
-    }
-    
-    const commissions = await storage.getPartnerCommissions(partner.id);
-    res.json(commissions);
-  } catch (error) {
-    logger.error("Error fetching partner commissions:", error);
-    res.status(500).json({ error: "Failed to fetch commissions" });
-  }
-});
+// [MOVED to server/routes/partner/commissionsRoutes.ts via registerPartnerCommissionsRoutes]
 
 // GET /api/my-partner/stats - Get aggregate stats for current partner
 app.get("/api/my-partner/stats", isAuthenticated, requireRole("reseller", "halogate_admin"), async (req: Request, res: Response) => {
@@ -296,91 +256,9 @@ app.get("/api/my-partner/clients", isAuthenticated, requireRole("reseller", "hal
 });
 
 
-// GET /api/my-partner/deals - Get current partner's registered deals
-app.get("/api/my-partner/deals", isAuthenticated, requireRole("reseller", "halogate_admin"), async (req: Request, res: Response) => {
-  try {
-    const dbUser = (req as any).dbUser;
-    if (!dbUser) {
-      return res.status(401).json({ error: "User not found" });
-    }
-    
-    const isAdmin = dbUser.role === "halogate_admin";
-    
-    const partner = await storage.getResellerPartnerByUserId(dbUser.id);
-    if (!partner) {
-      if (isAdmin) {
-        return res.json([]);
-      }
-      return res.status(404).json({ error: "Partner profile not found" });
-    }
-    
-    const deals = await storage.getPartnerDealsByPartner(partner.id);
-    res.json(deals);
-  } catch (error) {
-    logger.error("Error fetching partner deals:", error);
-    res.status(500).json({ error: "Failed to fetch partner deals" });
-  }
-});
+// [MOVED to server/routes/partner/dealsRoutes.ts via registerPartnerDealsRoutes]
 
-// POST /api/my-partner/deals - Register a new deal
-app.post("/api/my-partner/deals", isAuthenticated, requireRole("reseller", "halogate_admin"), async (req: Request, res: Response) => {
-  try {
-    const dbUser = (req as any).dbUser;
-    if (!dbUser) {
-      return res.status(401).json({ error: "User not found" });
-    }
-    
-    const isAdmin = dbUser.role === "halogate_admin";
-    
-    const partner = await storage.getResellerPartnerByUserId(dbUser.id);
-    if (!partner) {
-      return res.status(404).json({ error: "Partner profile not found" });
-    }
-
-    const { companyName, contactName, contactEmail, estimatedValue, expectedCloseDate, productsInterested, notes } = req.body;
-    
-    if (!companyName || !contactName || !contactEmail || !estimatedValue) {
-      return res.status(400).json({ error: "Missing required fields" });
-    }
-
-    const registeredAt = new Date();
-    const protectionExpiry = new Date(registeredAt);
-    protectionExpiry.setDate(protectionExpiry.getDate() + 180);
-
-    const deal = await storage.createPartnerDeal({
-      partnerId: partner.id,
-      partnerCode: partner.partnerCode,
-      companyName,
-      contactName,
-      contactEmail,
-      estimatedValue: parseInt(estimatedValue),
-      expectedCloseDate: expectedCloseDate ? new Date(expectedCloseDate) : null,
-      productsInterested: productsInterested || [],
-      notes: notes || null,
-      status: "pending",
-      registeredAt,
-      protectionExpiry,
-    });
-
-    await crossPortalEventService.publishEvent("deal.created", {
-      dealId: deal.id,
-      partnerId: partner.id,
-      partnerCode: partner.partnerCode,
-      companyName: deal.companyName,
-      estimatedValue: deal.estimatedValue,
-      status: deal.status,
-    }, {
-      sourcePortal: "partner",
-      sourceUserId: dbUser.id,
-      sourceOrgId: partner.id,
-    }).catch(err => logger.warn("[CrossPortalEvent] deal.created publish failed:", err));
-
-    res.status(201).json(deal);
-  } catch (error) {
-    logger.error("Error creating partner deal:", error);
-    res.status(500).json({ error: "Failed to create partner deal" });
-  }
-});
+// [MOVED to server/routes/partner/dealsRoutes.ts via registerPartnerDealsRoutes]
 
 
 // ============================================
@@ -529,52 +407,8 @@ app.post("/api/admin/cache/metrics/reset", isAuthenticated, requireRole("admin",
   }
 });
 
-// Admin: Get all submissions with pagination
-app.get("/api/admin/reseller-submissions", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
-  const page = Math.max(1, parseInt(req.query.page as string) || 1);
-  const limit = Math.min(200, Math.max(1, parseInt(req.query.limit as string) || 50));
-  
-  const submissions = await storage.getResellerClientSubmissions();
-  const { paginatedItems, totalCount } = paginateArray(submissions, page, limit);
-  res.json(createPaginatedResponse(paginatedItems, totalCount, page, limit));
-}));
-// Admin: Update submission status
-app.patch("/api/admin/reseller-submissions/:id", isAuthenticated, requireRole("admin", "halogate_admin"), async (req: Request, res: Response) => {
-  try {
-    const { id } = req.params;
-    const submission = await storage.updateResellerClientSubmission(id, req.body);
-    
-    if (!submission) {
-      return res.status(404).json({ error: "Submission not found" });
-    }
-    
-    await logAuditEvent(req, "UPDATE", "reseller_client_submission", submission.id, submission.clientCompanyName, { updatedFields: Object.keys(req.body) });
-
-    const status = (req.body?.status as string) || submission.status;
-    const topic = status === "approved" ? "submission.approved"
-                : status === "rejected" ? "submission.rejected"
-                : status === "provisioned" ? "submission.provisioned"
-                : null;
-    if (topic) {
-      const actor = (req.user as any);
-      await crossPortalEventService.publishEvent(topic, {
-        submissionId: submission.id,
-        partnerId: submission.partnerId,
-        clientCompanyName: submission.clientCompanyName,
-        status,
-      }, {
-        sourcePortal: "admin",
-        sourceUserId: actor?.claims?.sub,
-        sourceOrgId: submission.partnerId,
-      }).catch(err => logger.warn(`[CrossPortalEvent] ${topic} publish failed:`, err));
-    }
-
-    res.json(submission);
-  } catch (error) {
-    logger.error("Error updating reseller submission:", error);
-    res.status(500).json({ error: "Failed to update submission" });
-  }
-});
+// [MOVED to server/routes/partner/submissionsRoutes.ts via registerPartnerSubmissionsRoutes]
+// [MOVED to server/routes/partner/submissionsRoutes.ts via registerPartnerSubmissionsRoutes]
 
 // Admin: Create partner
 app.post("/api/admin/reseller-partners", isAuthenticated, requireRole("admin", "halogate_admin"), validateBody(insertResellerPartnerSchema), async (req: Request, res: Response) => {
@@ -641,27 +475,9 @@ app.get("/api/admin/partners/:partnerId", isAuthenticated, requireRole("halogate
   res.json(partner);
 }));
 
-// GET /api/admin/partners/:partnerId/submissions - Get partner's client submissions
-app.get("/api/admin/partners/:partnerId/submissions", isAuthenticated, requireRole("halogate_admin", "halogate_support"), asyncHandler(async (req: Request, res: Response) => {
-  const partnerId = req.params.partnerId;
-  if (!partnerId) {
-    return res.status(400).json({ error: "Invalid partner ID" });
-  }
-  
-  const submissions = await storage.getResellerClientSubmissionsByPartner(partnerId);
-  res.json(submissions);
-}));
+// [MOVED to server/routes/partner/submissionsRoutes.ts via registerPartnerSubmissionsRoutes]
 
-// GET /api/admin/partners/:partnerId/commissions - Get partner's commissions
-app.get("/api/admin/partners/:partnerId/commissions", isAuthenticated, requireRole("halogate_admin", "halogate_support"), asyncHandler(async (req: Request, res: Response) => {
-  const partnerId = req.params.partnerId;
-  if (!partnerId) {
-    return res.status(400).json({ error: "Invalid partner ID" });
-  }
-  
-  const commissions = await storage.getPartnerCommissions(partnerId);
-  res.json(commissions);
-}));
+// [MOVED to server/routes/partner/commissionsRoutes.ts via registerPartnerCommissionsRoutes]
 
 // GET /api/admin/partners/:partnerId/stats - Get partner's stats
 app.get("/api/admin/partners/:partnerId/stats", isAuthenticated, requireRole("halogate_admin", "halogate_support"), asyncHandler(async (req: Request, res: Response) => {
@@ -729,16 +545,7 @@ app.get("/api/admin/partners/:partnerId/pipeline", isAuthenticated, requireRole(
   res.json(pipeline);
 }));
 
-// GET /api/admin/partners/:partnerId/deals - Get partner's deals
-app.get("/api/admin/partners/:partnerId/deals", isAuthenticated, requireRole("halogate_admin", "halogate_support"), asyncHandler(async (req: Request, res: Response) => {
-  const partnerId = req.params.partnerId;
-  if (!partnerId) {
-    return res.status(400).json({ error: "Invalid partner ID" });
-  }
-  
-  const deals = await storage.getPartnerDealsByPartner(partnerId);
-  res.json(deals);
-}));
+// [MOVED to server/routes/partner/dealsRoutes.ts via registerPartnerDealsRoutes]
 
 // GET /api/admin/partners/aggregate - Get aggregated stats across all partners
 app.get("/api/admin/partners-aggregate", isAuthenticated, requireRole("halogate_admin", "halogate_support"), asyncHandler(async (req: Request, res: Response) => {
@@ -1456,15 +1263,7 @@ app.patch("/api/partner/qbr-sessions/:id", isAuthenticated, requireRole("halogat
   res.json(session);
 }));
 
-// GET /api/partner/mdf-budget/:partnerId/:fiscalYear - Get MDF budget for a partner
-app.get("/api/partner/mdf-budget/:partnerId/:fiscalYear", isAuthenticated, requireRole("reseller", "halogate_admin", "halogate_support"), asyncHandler(async (req: Request, res: Response) => {
-  const { partnerId, fiscalYear } = req.params;
-  const budget = await storage.getPartnerMdfBudget(partnerId, parseInt(fiscalYear, 10));
-  if (!budget) {
-    return res.status(404).json({ error: "MDF budget not found for this partner and fiscal year" });
-  }
-  res.json(budget);
-}));
+// [MOVED to server/routes/partner/mdfRoutes.ts via registerPartnerMdfRoutes]
 
 // =============================================
 // Partner Analytics - Workflow Adoption Reports
