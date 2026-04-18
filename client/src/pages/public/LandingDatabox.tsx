@@ -13,15 +13,12 @@ import {
   Fingerprint,
   Network,
   Lock,
-  ClipboardCheck,
   Target,
-  Briefcase,
   Gavel,
   ShieldCheck,
   Building2,
   Trash2,
   Zap,
-  Shield,
   Globe,
   Workflow,
   Search,
@@ -248,13 +245,6 @@ const howItWorks = [
   },
 ];
 
-const trustSignals = [
-  { label: "SOC 2 Type II", status: "Pathway Ready" },
-  { label: "ISO 27001", status: "Self-Assessment" },
-  { label: "HIPAA", status: "Architected" },
-  { label: "GDPR by Design", status: "Privacy-First" },
-];
-
 const frameworkSignals: Record<string, { short: string; flag: string }> = {
   gdpr: { short: "GDPR", flag: "🇪🇺" },
   mica: { short: "MiCA", flag: "🇪🇺" },
@@ -268,42 +258,11 @@ const frameworkSignals: Record<string, { short: string; flag: string }> = {
 
 export default function LandingDatabox() {
   const [activeFeature, setActiveFeature] = useState("certification");
-  const [heroVisible, setHeroVisible] = useState(false);
-  useEffect(() => {
-    const timer = setTimeout(() => setHeroVisible(true), 50);
-    return () => clearTimeout(timer);
-  }, []);
 
   useEffect(() => {
+    const previous = document.title;
     document.title = "Halogate | Cross-Border Compliance for Africa → EU → US";
-
-    const setMetaTag = (property: string, content: string, isProperty = true) => {
-      const attr = isProperty ? "property" : "name";
-      let meta = document.querySelector(`meta[${attr}="${property}"]`);
-      if (!meta) {
-        meta = document.createElement("meta");
-        meta.setAttribute(attr, property);
-        document.head.appendChild(meta);
-      }
-      meta.setAttribute("content", content);
-    };
-
-    setMetaTag("description", "Halogate is the compliance platform built for the Africa → EU → US corridor. Map regulatory overlap between NDPA, POPIA, GDPR, MiCA, SOC 2, and FinCEN — and see exactly where compliance transfers between markets.", false);
-    setMetaTag("og:title", "Halogate | Cross-Border Compliance for Africa → EU → US");
-    setMetaTag("og:description", "SOC 2 Type II, ISO 27001, and HIPAA at half the Vanta price. Bitcoin-anchored evidence no auditor can dispute. Cross-border corridors built in for when you expand globally.");
-    setMetaTag("og:type", "website");
-    setMetaTag("og:url", "https://halogate.io");
-    setMetaTag("og:site_name", "Halogate");
-    setMetaTag("og:image", "https://halogate.io/halogate-logo.jpg");
-    setMetaTag("og:image:width", "400");
-    setMetaTag("og:image:height", "400");
-    setMetaTag("og:image:type", "image/jpeg");
-    setMetaTag("twitter:card", "summary_large_image", false);
-    setMetaTag("twitter:title", "Halogate | Cross-Border Compliance Intelligence", false);
-    setMetaTag("twitter:description", "Map applicable frameworks the moment you enter a new market. NDPA, GDPR, MiCA, DORA, POPIA — across 40+ jurisdictions.", false);
-    setMetaTag("twitter:image", "https://halogate.io/halogate-logo.jpg", false);
-
-    return () => { document.title = "Halogate"; };
+    return () => { document.title = previous; };
   }, []);
 
   const currentFeature = features.find((f) => f.id === activeFeature) || features[0];
@@ -314,13 +273,7 @@ export default function LandingDatabox() {
 
       {/* ── Hero ── */}
       <section className="pt-20 pb-24 px-6 relative z-10" aria-label="Hero">
-        <div
-          className="max-w-4xl mx-auto text-center relative z-10 transition-all duration-700 ease-out"
-          style={{
-            opacity: heroVisible ? 1 : 0,
-            transform: heroVisible ? "translateY(0)" : "translateY(16px)",
-          }}
-        >
+        <div className="max-w-4xl mx-auto text-center relative z-10">
           {/* Corridor pill — geography first */}
           <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-teal-500/10 border border-teal-500/20 mb-8">
             <span className="text-sm font-semibold text-teal-600 dark:text-teal-400">🇳🇬 Africa</span>
@@ -349,7 +302,7 @@ export default function LandingDatabox() {
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-6">
             <Button
               size="lg"
-              className="bg-gradient-to-r from-teal-600 to-teal-500 hover:from-teal-500 hover:to-teal-400 border-0 h-13 px-10 text-base text-white shadow-lg shadow-teal-500/20"
+              className="bg-gradient-to-r from-teal-600 to-teal-500 hover:from-teal-500 hover:to-teal-400 border-0 h-12 px-10 text-base text-white shadow-lg shadow-teal-500/20"
               data-testid="button-hero-request-demo"
               asChild
             >
@@ -358,7 +311,7 @@ export default function LandingDatabox() {
             <Button
               size="lg"
               variant="outline"
-              className="border-teal-500/40 text-teal-600 dark:text-teal-400 hover:bg-teal-500/10 hover:border-teal-500/60 h-13 px-8 text-base"
+              className="border-teal-500/40 text-teal-600 dark:text-teal-400 hover:bg-teal-500/10 hover:border-teal-500/60 h-12 px-8 text-base"
               data-testid="button-corridor-gap"
               asChild
             >
@@ -366,8 +319,7 @@ export default function LandingDatabox() {
             </Button>
           </div>
           <p className="text-sm text-gray-500 dark:text-gray-500 mb-8">
-            {"We use Halogate ourselves. "}
-            <Link href="/trust" className="text-teal-600 dark:text-teal-400 hover:underline" data-testid="link-hero-trust-center">See our Trust Center →</Link>
+            Five minutes. No commitment. No signup required for the free tools.
           </p>
 
           {/* Framework trust strip */}
@@ -420,7 +372,7 @@ export default function LandingDatabox() {
                 </div>
                 <div className="rounded-lg bg-white dark:bg-white/[0.04] border border-gray-200 dark:border-white/10 p-4">
                   <div className="text-xs text-gray-500 mb-1 font-mono">Avg. Control Overlap</div>
-                  <div className="text-2xl font-bold text-foreground">58%</div>
+                  <div className="text-2xl font-bold text-foreground">~70%</div>
                   <div className="flex gap-1 mt-2 flex-wrap">
                     {["Shared", "Transfer", "Build"].map((f) => (
                       <span key={f} className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-teal-500/10 text-teal-600 dark:text-teal-400 border border-teal-500/20">{f}</span>
@@ -461,7 +413,7 @@ export default function LandingDatabox() {
         <div className="max-w-5xl mx-auto">
           <div className="text-center mb-12">
             <p className="text-xs font-bold uppercase tracking-widest text-teal-600 dark:text-teal-400 mb-3">Why Halogate</p>
-            <h2 className="text-2xl md:text-3xl font-bold text-foreground">Built different from the ground up</h2>
+            <h2 className="text-2xl md:text-3xl font-bold text-foreground">Three things no other compliance platform does together</h2>
           </div>
           <div className="grid md:grid-cols-3 gap-6">
             <div className="rounded-xl border border-gray-200 dark:border-white/10 bg-white dark:bg-white/[0.02] p-6 hover:border-teal-500/30 transition-all" data-testid="diff-cross-border">
@@ -518,8 +470,82 @@ export default function LandingDatabox() {
         </div>
       </section>
 
+      {/* ── Free Tools (moved up — strongest no-friction conversion lever) ── */}
+      <section className="py-16 px-6 border-y border-gray-200 dark:border-white/5 bg-gray-50/50 dark:bg-white/[0.02] relative z-10" aria-label="Free tools" data-testid="section-free-tools">
+        <div className="max-w-5xl mx-auto">
+          <div className="text-center mb-10">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-500/10 border border-teal-500/20 mb-4">
+              <Zap className="w-3.5 h-3.5 text-teal-500" />
+              <span className="text-xs font-mono font-medium text-teal-600 dark:text-teal-400 uppercase tracking-wider">Free Tools</span>
+            </div>
+            <h2 className="text-2xl md:text-3xl font-bold mb-3 text-foreground">
+              Try before you buy. No signup required.
+            </h2>
+          </div>
+          <div className="grid md:grid-cols-3 gap-6">
+            <Card className="border-amber-500/30 dark:border-amber-500/20 bg-white dark:bg-white/[0.02] hover:border-amber-500/50 transition-all" data-testid="card-tool-jurisdiction-mapper">
+              <CardContent className="p-6 flex flex-col gap-4">
+                <div className="flex items-start gap-4">
+                  <div className="p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/20 flex-shrink-0">
+                    <Globe className="w-5 h-5 text-amber-500" />
+                  </div>
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2 mb-1">
+                      <h3 className="font-bold text-foreground">Jurisdiction Mapper</h3>
+                      <Badge variant="outline" className="bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20 font-mono text-[9px] uppercase">Free</Badge>
+                    </div>
+                    <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">Tell us where you operate. See every applicable framework instantly — NDPA, GDPR, MiCA, POPIA, and more.</p>
+                    <Button size="sm" className="bg-amber-600 hover:bg-amber-500 text-white border-0" asChild data-testid="button-tool-jurisdiction-mapper">
+                      <Link href="/market/mesh">Map Your Jurisdictions<ArrowRight className="ml-2 w-3.5 h-3.5" /></Link>
+                    </Button>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+            <Card className="border-gray-200 dark:border-white/10 bg-white dark:bg-white/[0.02] hover:border-teal-500/30 transition-all" data-testid="card-tool-pii-scanner">
+              <CardContent className="p-6 flex flex-col gap-4">
+                <div className="flex items-start gap-4">
+                  <div className="p-2.5 rounded-lg bg-teal-500/10 border border-teal-500/20 flex-shrink-0">
+                    <Search className="w-5 h-5 text-teal-500" />
+                  </div>
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2 mb-1">
+                      <h3 className="font-bold text-foreground">PII Scanner</h3>
+                      <Badge variant="outline" className="bg-teal-500/10 text-teal-600 dark:text-teal-400 border-teal-500/20 font-mono text-[9px] uppercase">Free</Badge>
+                    </div>
+                    <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">Paste any text and see what we catch. SSNs, credit cards, PHI, emails — all detected in milliseconds.</p>
+                    <Button size="sm" className="bg-teal-600 hover:bg-teal-500 text-white border-0" asChild data-testid="button-tool-pii-scanner">
+                      <Link href="/free-scanner">Try PII Scanner<ArrowRight className="ml-2 w-3.5 h-3.5" /></Link>
+                    </Button>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+            <Card className="border-gray-200 dark:border-white/10 bg-white dark:bg-white/[0.02] hover:border-teal-500/30 transition-all" data-testid="card-tool-proof-verifier">
+              <CardContent className="p-6 flex flex-col gap-4">
+                <div className="flex items-start gap-4">
+                  <div className="p-2.5 rounded-lg bg-teal-500/10 border border-teal-500/20 flex-shrink-0">
+                    <Fingerprint className="w-5 h-5 text-teal-500" />
+                  </div>
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2 mb-1">
+                      <h3 className="font-bold text-foreground">Proof Verifier</h3>
+                      <Badge variant="outline" className="bg-teal-500/10 text-teal-600 dark:text-teal-400 border-teal-500/20 font-mono text-[9px] uppercase">Free</Badge>
+                    </div>
+                    <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">Independently verify any cryptographic proof. No trust required — just math.</p>
+                    <Button size="sm" className="bg-teal-600 hover:bg-teal-500 text-white border-0" asChild data-testid="button-tool-proof-verifier">
+                      <Link href="/verify">Try Proof Verifier<ArrowRight className="ml-2 w-3.5 h-3.5" /></Link>
+                    </Button>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      </section>
+
       {/* ── Stats Bar ── */}
-      <section className="py-12 px-6 border-y border-gray-200 dark:border-white/5 bg-gray-50/50 dark:bg-white/[0.02] relative z-10" aria-label="Platform stats" data-testid="section-stats">
+      <section className="py-12 px-6 border-t border-gray-200 dark:border-white/5 bg-gray-50/50 dark:bg-white/[0.02] relative z-10" aria-label="Platform stats" data-testid="section-stats">
         <div className="max-w-5xl mx-auto">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
             {stats.map((stat, index) => (
@@ -703,131 +729,57 @@ export default function LandingDatabox() {
         </div>
       </section>
 
-      {/* ── Free Tools ── */}
-      <section className="py-16 px-6 border-y border-gray-200 dark:border-white/5 bg-gray-50/50 dark:bg-white/[0.02] relative z-10" aria-label="Free tools" data-testid="section-free-tools">
-        <div className="max-w-5xl mx-auto">
-          <div className="text-center mb-10">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-500/10 border border-teal-500/20 mb-4">
-              <Zap className="w-3.5 h-3.5 text-teal-500" />
-              <span className="text-xs font-mono font-medium text-teal-600 dark:text-teal-400 uppercase tracking-wider">Free Tools</span>
-            </div>
-            <h2 className="text-2xl md:text-3xl font-bold mb-3 text-foreground">
-              Try before you buy. No signup required.
-            </h2>
-          </div>
-          <div className="grid md:grid-cols-3 gap-6">
-            <Card className="border-amber-500/30 dark:border-amber-500/20 bg-white dark:bg-white/[0.02] hover:border-amber-500/50 transition-all" data-testid="card-tool-jurisdiction-mapper">
-              <CardContent className="p-6 flex flex-col gap-4">
-                <div className="flex items-start gap-4">
-                  <div className="p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/20 flex-shrink-0">
-                    <Globe className="w-5 h-5 text-amber-500" />
-                  </div>
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2 mb-1">
-                      <h3 className="font-bold text-foreground">Jurisdiction Mapper</h3>
-                      <Badge variant="outline" className="bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20 font-mono text-[9px] uppercase">Free</Badge>
-                    </div>
-                    <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">Tell us where you operate. See every applicable framework instantly — NDPA, GDPR, MiCA, POPIA, and more.</p>
-                    <Button size="sm" className="bg-amber-600 hover:bg-amber-500 text-white border-0" asChild data-testid="button-tool-jurisdiction-mapper">
-                      <Link href="/market/mesh">Map Your Jurisdictions<ArrowRight className="ml-2 w-3.5 h-3.5" /></Link>
-                    </Button>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-            <Card className="border-gray-200 dark:border-white/10 bg-white dark:bg-white/[0.02] hover:border-teal-500/30 transition-all" data-testid="card-tool-pii-scanner">
-              <CardContent className="p-6 flex flex-col gap-4">
-                <div className="flex items-start gap-4">
-                  <div className="p-2.5 rounded-lg bg-teal-500/10 border border-teal-500/20 flex-shrink-0">
-                    <Search className="w-5 h-5 text-teal-500" />
-                  </div>
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2 mb-1">
-                      <h3 className="font-bold text-foreground">PII Scanner</h3>
-                      <Badge variant="outline" className="bg-teal-500/10 text-teal-600 dark:text-teal-400 border-teal-500/20 font-mono text-[9px] uppercase">Free</Badge>
-                    </div>
-                    <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">Paste any text and see what we catch. SSNs, credit cards, PHI, emails — all detected in milliseconds.</p>
-                    <Button size="sm" className="bg-teal-600 hover:bg-teal-500 text-white border-0" asChild data-testid="button-tool-pii-scanner">
-                      <Link href="/free-scanner">Try PII Scanner<ArrowRight className="ml-2 w-3.5 h-3.5" /></Link>
-                    </Button>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-            <Card className="border-gray-200 dark:border-white/10 bg-white dark:bg-white/[0.02] hover:border-teal-500/30 transition-all" data-testid="card-tool-proof-verifier">
-              <CardContent className="p-6 flex flex-col gap-4">
-                <div className="flex items-start gap-4">
-                  <div className="p-2.5 rounded-lg bg-teal-500/10 border border-teal-500/20 flex-shrink-0">
-                    <Fingerprint className="w-5 h-5 text-teal-500" />
-                  </div>
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2 mb-1">
-                      <h3 className="font-bold text-foreground">Proof Verifier</h3>
-                      <Badge variant="outline" className="bg-teal-500/10 text-teal-600 dark:text-teal-400 border-teal-500/20 font-mono text-[9px] uppercase">Free</Badge>
-                    </div>
-                    <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">Independently verify any cryptographic proof. No trust required — just math.</p>
-                    <Button size="sm" className="bg-teal-600 hover:bg-teal-500 text-white border-0" asChild data-testid="button-tool-proof-verifier">
-                      <Link href="/verify">Try Proof Verifier<ArrowRight className="ml-2 w-3.5 h-3.5" /></Link>
-                    </Button>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-        </div>
-      </section>
-
       {/* ── Proof of Deletion (differentiator) ── */}
       <section className="py-28 px-6 relative z-10" aria-label="Proof of Deletion" data-testid="section-proof-deletion">
         <div className="max-w-5xl mx-auto">
-          <div className="rounded-xl border border-purple-500/30 bg-gradient-to-br from-purple-950/20 via-gray-900/80 to-indigo-950/20 overflow-hidden">
+          <div className="rounded-xl border border-purple-300 dark:border-purple-500/30 bg-gradient-to-br from-purple-50 via-white to-indigo-50 dark:from-purple-950/20 dark:via-gray-900/80 dark:to-indigo-950/20 overflow-hidden">
             <div className="p-8 md:p-12">
               <div className="grid md:grid-cols-[1fr_auto] gap-10 items-center">
                 <div>
-                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/20 border border-purple-500/30 mb-6">
-                    <span className="text-xs font-mono font-medium text-purple-300 uppercase tracking-wider">Technical Differentiator</span>
+                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/10 dark:bg-purple-500/20 border border-purple-300 dark:border-purple-500/30 mb-6">
+                    <span className="text-xs font-mono font-medium text-purple-700 dark:text-purple-300 uppercase tracking-wider">Technical Differentiator</span>
                   </div>
-                  <h2 className="text-3xl md:text-4xl font-bold mb-4 text-white">
+                  <h2 className="text-3xl md:text-4xl font-bold mb-4 text-gray-900 dark:text-white">
                     Immutable evidence.<br />Provable deletion.
                   </h2>
-                  <p className="text-gray-300 mb-8 text-lg">
+                  <p className="text-gray-700 dark:text-gray-300 mb-8 text-lg">
                     Every jurisdiction demands proof. We anchor it to the blockchain.
                   </p>
                   <ul className="space-y-4 mb-8">
                     <li className="flex items-start gap-3">
-                      <Check className="w-5 h-5 text-purple-300 flex-shrink-0 mt-0.5" />
-                      <span className="text-gray-200">Bitcoin-anchored evidence trails for every compliance action</span>
+                      <Check className="w-5 h-5 text-purple-600 dark:text-purple-300 flex-shrink-0 mt-0.5" />
+                      <span className="text-gray-800 dark:text-gray-200">Bitcoin-anchored evidence trails for every compliance action</span>
                     </li>
                     <li className="flex items-start gap-3">
-                      <Check className="w-5 h-5 text-purple-300 flex-shrink-0 mt-0.5" />
-                      <span className="text-gray-200">Cryptographic proof of deletion — GDPR Art. 17 and NDPA compliant</span>
+                      <Check className="w-5 h-5 text-purple-600 dark:text-purple-300 flex-shrink-0 mt-0.5" />
+                      <span className="text-gray-800 dark:text-gray-200">Cryptographic proof of deletion — GDPR Art. 17 and NDPA compliant</span>
                     </li>
                     <li className="flex items-start gap-3">
-                      <Check className="w-5 h-5 text-purple-300 flex-shrink-0 mt-0.5" />
-                      <span className="text-gray-200">Auditor-ready certificates that hold up in Lagos, Frankfurt, or New York</span>
+                      <Check className="w-5 h-5 text-purple-600 dark:text-purple-300 flex-shrink-0 mt-0.5" />
+                      <span className="text-gray-800 dark:text-gray-200">Auditor-ready certificates that hold up in Lagos, Frankfurt, or New York</span>
                     </li>
                   </ul>
-                  <p className="text-sm text-purple-200/70">
+                  <p className="text-sm text-purple-700/80 dark:text-purple-200/70">
                     {"Want to see it work? "}
-                    <Link href="/demos" className="text-purple-300 hover:text-purple-100 underline underline-offset-2" data-testid="link-differentiator-demo">Try the live demo</Link>
+                    <Link href="/demos" className="text-purple-700 dark:text-purple-300 hover:text-purple-900 dark:hover:text-purple-100 underline underline-offset-2" data-testid="link-differentiator-demo">Try the live demo</Link>
                   </p>
                 </div>
                 <div className="hidden md:flex flex-col items-center text-center gap-6">
-                  <div className="w-28 h-28 rounded-full bg-gradient-to-br from-purple-500/20 to-indigo-500/20 border border-purple-400/30 flex items-center justify-center">
-                    <Trash2 className="w-12 h-12 text-purple-300" />
+                  <div className="w-28 h-28 rounded-full bg-gradient-to-br from-purple-500/10 to-indigo-500/10 dark:from-purple-500/20 dark:to-indigo-500/20 border border-purple-400/40 dark:border-purple-400/30 flex items-center justify-center">
+                    <Trash2 className="w-12 h-12 text-purple-600 dark:text-purple-300" />
                   </div>
                   <div className="space-y-3">
                     <div>
-                      <p className="text-2xl font-bold text-white">GDPR Art. 17</p>
-                      <p className="text-gray-400 text-xs">Right to Erasure</p>
+                      <p className="text-2xl font-bold text-gray-900 dark:text-white">GDPR Art. 17</p>
+                      <p className="text-gray-500 dark:text-gray-400 text-xs">Right to Erasure</p>
                     </div>
-                    <div className="text-gray-500 text-lg">×</div>
+                    <div className="text-gray-400 dark:text-gray-500 text-lg">×</div>
                     <div>
-                      <p className="text-2xl font-bold text-white">Immutable</p>
-                      <p className="text-gray-400 text-xs">Blockchain Records</p>
+                      <p className="text-2xl font-bold text-gray-900 dark:text-white">Immutable</p>
+                      <p className="text-gray-500 dark:text-gray-400 text-xs">Blockchain Records</p>
                     </div>
                     <div className="pt-2">
-                      <Badge className="bg-purple-500/20 text-purple-200 border-purple-500/30">= Solved</Badge>
+                      <Badge className="bg-purple-500/10 dark:bg-purple-500/20 text-purple-700 dark:text-purple-200 border-purple-300 dark:border-purple-500/30">= Solved</Badge>
                     </div>
                   </div>
                 </div>
@@ -860,38 +812,26 @@ export default function LandingDatabox() {
         </div>
       </section>
 
-      {/* ── Trust Signals ── */}
-      <section className="py-20 px-6 border-t border-gray-200 dark:border-white/5 bg-gray-50/50 dark:bg-white/[0.02] relative z-10" aria-label="Trust signals" data-testid="section-trust">
-        <div className="max-w-5xl mx-auto text-center">
+      {/* ── Pricing teaser ── */}
+      <section className="py-20 px-6 border-t border-gray-200 dark:border-white/5 bg-gray-50/50 dark:bg-white/[0.02] relative z-10" aria-label="Pricing" data-testid="section-pricing-teaser">
+        <div className="max-w-4xl mx-auto text-center">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-500/10 border border-teal-500/20 mb-4">
-            <Shield className="w-3.5 h-3.5 text-teal-500" />
-            <span className="text-xs font-mono font-medium text-teal-600 dark:text-teal-400 uppercase tracking-wider">Trust & Transparency</span>
+            <span className="text-xs font-mono font-medium text-teal-600 dark:text-teal-400 uppercase tracking-wider">Pricing</span>
           </div>
           <h2 className="text-3xl md:text-4xl font-bold mb-4 text-foreground">
-            We use Halogate on Halogate
+            From $649/mo. Roughly half the price of Vanta or Drata.
           </h2>
-          <p className="text-gray-600 dark:text-gray-400 text-lg max-w-2xl mx-auto mb-12">
-            We're our own first customer. Our compliance posture is public — inspect it yourself.
+          <p className="text-gray-600 dark:text-gray-400 text-lg max-w-2xl mx-auto mb-8">
+            Same SOC 2 / ISO 27001 / HIPAA evidence trail. Plus cross-border corridor coverage no other vendor offers.
           </p>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
-            {trustSignals.map((signal, index) => (
-              <div key={index} className="rounded-lg border border-gray-200 dark:border-white/10 bg-white dark:bg-white/[0.03] p-4" data-testid={`trust-signal-${index}`}>
-                <p className="font-semibold text-sm text-foreground mb-1">{signal.label}</p>
-                <Badge variant="outline" className="text-xs">{signal.status}</Badge>
-              </div>
-            ))}
-          </div>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <Button variant="outline" asChild data-testid="button-trust-center">
-              <Link href="/trust">
-                <ShieldCheck className="w-4 h-4 mr-2" />
-                View Trust Center
-              </Link>
+            <Button variant="outline" asChild data-testid="button-pricing">
+              <Link href="/pricing">See full pricing<ArrowRight className="w-4 h-4 ml-2" /></Link>
             </Button>
-            <Button variant="outline" asChild data-testid="button-security-page">
+            <Button variant="ghost" asChild data-testid="button-security-page">
               <Link href="/security">
                 <Lock className="w-4 h-4 mr-2" />
-                Security Architecture
+                Security architecture
               </Link>
             </Button>
           </div>
@@ -910,7 +850,7 @@ export default function LandingDatabox() {
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <Button
               size="lg"
-              className="bg-gradient-to-r from-teal-600 to-teal-500 hover:from-teal-500 hover:to-teal-400 border-0 h-13 px-10 text-base text-white shadow-lg shadow-teal-500/20"
+              className="bg-gradient-to-r from-teal-600 to-teal-500 hover:from-teal-500 hover:to-teal-400 border-0 h-12 px-10 text-base text-white shadow-lg shadow-teal-500/20"
               data-testid="button-cta-get-started"
               asChild
             >
