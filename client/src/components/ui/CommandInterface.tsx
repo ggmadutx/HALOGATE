@@ -408,7 +408,7 @@ export function CommandInterface() {
   const runAction = useCallback(
     async (action: CommandActionDef) => {
       const portal = effectiveScope ?? currentPortal;
-      saveRecentAction(action.id, portal);
+      saveRecentAction(action.id, portal, userId);
 
       const auditBase = {
         actionId: action.id,
@@ -471,7 +471,7 @@ export function CommandInterface() {
 
   const openRecord = useCallback(
     (record: CommandRecord) => {
-      saveRecentRecord(record);
+      saveRecentRecord(record, userId);
       postAudit({
         actionId: `record.open.${record.type}`,
         actionLabel: record.title,
