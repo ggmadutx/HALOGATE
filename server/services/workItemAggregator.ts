@@ -13,6 +13,10 @@ import {
   type Incident,
 } from "@shared/schema";
 import { dsarRequests, type DsarRequest } from "@shared/schema/privacy";
+import { evidenceVault } from "@shared/schema/evidence";
+import { trainingProgress } from "@shared/schema/training";
+import { jitAccessRequests } from "@shared/schema/jit-access";
+import { lt } from "drizzle-orm";
 import { logger } from "../logger";
 import { AuditLogService } from "./auditLogService";
 import type {
@@ -338,12 +342,132 @@ const adaptPartnerQueue: Adapter = async ({ portal, partnerId }) => {
   }
 };
 
+const adaptEvidenceReviews: Adapter = async ({ orgProfileId, portal }) => {
+  if (portal === "partner" || portal === "admin") return [];
+  try {
+    const rows = await db.select().from(evidenceVault)
+      .where(and(
+        eq(evidenceVault.orgProfileId, orgProfileId),
+        or(eq(evidenceVault.status, "pending"), eq(evidenceVault.status, "disputed")),
+      ))
+      .limit(20);
+    return rows.map((r): WorkItem => {
+      const priority: WorkItemPriority = r.status === "disputed" ? "high" : "medium";
+      return {
+        id: `evidence-${r.id}`,
+        sourceId: r.id,
+        source: "evidence_review",
+        portal,
+        title: `Evidence review · ${r.status}`,
+        description: r.status === "disputed"
+          ? "Evidence disputed — re-validation required"
+          : "Awaiting verification",
+        priority,
+        urgencyBand: urgencyFromDue(null, priority),
+        href: `/evidence-vault?id=${r.id}&action=review&workItemId=evidence-${r.id}`,
+        badge: r.status,
+        actions: {
+          primary: {
+            kind: "review",
+            label: "Review evidence",
+            href: `/evidence-vault?id=${r.id}&action=review&workItemId=evidence-${r.id}`,
+            payload: { evidenceId: r.id, action: "review" },
+          },
+        },
+      };
+    });
+  } catch (e) {
+    logger.warn(`[workItems] evidence adapter failed: ${(e as Error).message}`);
+    return [];
+  }
+};
+
+const adaptTrainingOverdue: Adapter = async ({ orgProfileId, portal }) => {
+  if (portal === "partner" || portal === "admin") return [];
+  try {
+    const rows = await db.select().from(trainingProgress)
+      .where(and(
+        eq(trainingProgress.orgProfileId, orgProfileId),
+        ne(trainingProgress.status, "completed"),
+        lt(trainingProgress.dueDate, new Date()),
+      ))
+      .limit(30);
+    return rows.map((r): WorkItem => {
+      const due = r.dueDate as Date | null;
+      const days = daysUntil(due);
+      const overdue = days !== null && days < 0;
+      return {
+        id: `training-${r.id}`,
+        sourceId: r.id,
+        source: "training_overdue",
+        portal,
+        title: `Training overdue`,
+        description: overdue ? `Overdue by ${Math.abs(days!)} day(s)` : "Due now",
+        priority: "high",
+        urgencyBand: "overdue",
+        href: `/training?progressId=${r.id}&workItemId=training-${r.id}`,
+        dueAt: due?.toISOString(),
+        badge: "Overdue",
+        ownerUserId: r.userId ?? undefined,
+        actions: {
+          primary: {
+            kind: "open",
+            label: "Open course",
+            href: `/training?progressId=${r.id}&workItemId=training-${r.id}`,
+            payload: { progressId: r.id, moduleId: r.moduleId ?? "" },
+          },
+        },
+      };
+    });
+  } catch (e) {
+    logger.warn(`[workItems] training adapter failed: ${(e as Error).message}`);
+    return [];
+  }
+};
+
+const adaptAccessRequests: Adapter = async ({ portal, isPlatformStaff }) => {
+  if (portal !== "admin" || !isPlatformStaff) return [];
+  try {
+    const rows = await db.select().from(jitAccessRequests)
+      .where(eq(jitAccessRequests.status, "pending"))
+      .orderBy(desc(jitAccessRequests.requestedAt))
+      .limit(20);
+    return rows.map((r): WorkItem => ({
+      id: `access-${r.id}`,
+      sourceId: r.id,
+      source: "access_request",
+      portal,
+      title: `Just-in-time access request`,
+      description: r.reason?.slice(0, 140) || "Approval required",
+      priority: "high",
+      urgencyBand: "today",
+      href: `/halogate-admin/access-requests?id=${r.id}&workItemId=access-${r.id}`,
+      badge: "Approve",
+      ownerUserId: r.requesterId ?? undefined,
+      actions: {
+        primary: {
+          kind: "approve",
+          label: "Approve / deny",
+          href: `/halogate-admin/access-requests?id=${r.id}&workItemId=access-${r.id}`,
+          payload: { requestId: r.id, action: "review" },
+        },
+      },
+    }));
+  } catch (e) {
+    logger.warn(`[workItems] access adapter failed: ${(e as Error).message}`);
+    return [];
+  }
+};
+
 const ADAPTERS: Adapter[] = [
   adaptIncidents,
   adaptDsars,
   adaptVendorReviews,
   adaptRemediation,
   adaptBreachNotifications,
+  adaptEvidenceReviews,
+  adaptTrainingOverdue,
+  adaptAccessRequests,
   adaptAdminQueue,
   adaptPartnerQueue,
 ];
@@ -377,6 +501,8 @@ async function syncWorkItems(ctx: AdapterCtx, items: WorkItem[]): Promise<void> 
       badge: i.badge ?? null,
       dueAt: i.dueAt ? new Date(i.dueAt) : null,
       assignedTo: i.assignedTo ?? null,
+      ownerUserId: i.ownerUserId ?? null,
+      actions: i.actions ?? null,
       status: "open",
       completedAt: null,
       completedBy: null,
@@ -394,6 +520,8 @@ async function syncWorkItems(ctx: AdapterCtx, items: WorkItem[]): Promise<void> 
         dueAt: sql`excluded.due_at`,
         // Keep assignedTo unless adapter provides one (DSAR carries it).
         assignedTo: sql`COALESCE(excluded.assigned_to, ${workItems.assignedTo})`,
+        ownerUserId: sql`COALESCE(excluded.owner_user_id, ${workItems.ownerUserId})`,
+        actions: sql`excluded.actions`,
         // If previously completed by a user action, leave terminal state.
         status: sql`CASE WHEN ${workItems.status} = 'completed' THEN 'completed' ELSE 'open' END`,
         syncedAt: now,
@@ -453,6 +581,8 @@ function rowToWorkItem(r: WorkItemRow): WorkItem {
     badge: r.badge ?? undefined,
     dueAt: r.dueAt?.toISOString(),
     assignedTo: r.assignedTo ?? undefined,
+    ownerUserId: r.ownerUserId ?? undefined,
+    actions: (r.actions as WorkItem["actions"]) ?? undefined,
     createdAt: r.createdAt.toISOString(),
   };
 }
@@ -471,12 +601,17 @@ export async function aggregateWorkItems(ctx: AdapterCtx): Promise<WorkItemsResp
     eq(workItems.portal, ctx.portal),
     eq(workItems.status, "open"),
   ];
-  // Personal queue: only items assigned to this user
+  // Personal queue: items the user owns OR is assigned to. "Owns" comes from
+  // the source-record owner (e.g., DSAR.assignedTo, training.userId,
+  // jit.requesterId, incident.reportedBy) projected onto workItems.ownerUserId.
+  // This makes the customer Today inbox meaningful by default — users see
+  // their owned work even when nobody has explicitly assigned it.
   if (ctx.scope === "mine") {
     if (!ctx.userId) {
       return { items: [], counts: emptyCounts(), generatedAt: new Date().toISOString() };
     }
-    conditions.push(eq(workItems.assignedTo, ctx.userId));
+    const me = ctx.userId;
+    conditions.push(or(eq(workItems.assignedTo, me), eq(workItems.ownerUserId, me))!);
   }
   const rows = await db.select().from(workItems).where(and(...conditions)).limit(500);
 
@@ -629,6 +764,36 @@ export async function completeWorkItem(
         if (updated.length === 0) return { ok: false, error: "source_not_found" };
         break;
       }
+      case "training_overdue": {
+        // Marking training "complete" from the inbox means the user finished
+        // the course in the training module; mirror status+completedAt.
+        const updated = await db.update(trainingProgress)
+          .set({ status: "completed", completedAt: now })
+          .where(and(eq(trainingProgress.id, row.sourceId), eq(trainingProgress.orgProfileId, ctx.orgProfileId)))
+          .returning({ id: trainingProgress.id });
+        if (updated.length === 0) return { ok: false, error: "source_not_found" };
+        break;
+      }
+      case "evidence_review": {
+        // Reviewing evidence from the inbox transitions pending/disputed → verified.
+        const updated = await db.update(evidenceVault)
+          .set({ status: "verified" })
+          .where(and(eq(evidenceVault.id, row.sourceId), eq(evidenceVault.orgProfileId, ctx.orgProfileId)))
+          .returning({ id: evidenceVault.id });
+        if (updated.length === 0) return { ok: false, error: "source_not_found" };
+        break;
+      }
+      case "access_request": {
+        // Admin-only (enforced by isAdminSource above). "Complete" from the
+        // inbox approves the JIT access request; full review screen is the
+        // dedicated admin page linked via actions.primary.
+        const updated = await db.update(jitAccessRequests)
+          .set({ status: "approved", approvedAt: now })
+          .where(eq(jitAccessRequests.id, row.sourceId))
+          .returning({ id: jitAccessRequests.id });
+        if (updated.length === 0) return { ok: false, error: "source_not_found" };
+        break;
+      }
       case "partner_application":
       case "demo_request":
       case "mdf_request":
@@ -683,7 +848,8 @@ function isAdminSource(source: string): boolean {
   return source === "partner_application"
       || source === "demo_request"
       || source === "mdf_request"
-      || source === "commission_approval";
+      || source === "commission_approval"
+      || source === "access_request";
 }
 
 export async function snoozeWorkItem(

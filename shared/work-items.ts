@@ -11,6 +11,8 @@ export type WorkItemSource =
   | "vendor_review"
   | "breach_notification"
   | "remediation_task"
+  | "training_overdue"
+  | "access_request"
   | "mdf_request"
   | "partner_application"
   | "demo_request"
@@ -19,6 +21,19 @@ export type WorkItemSource =
   | "deadline";
 
 export type WorkItemAction = "complete" | "snooze" | "assign";
+
+/**
+ * Pre-staged action descriptor for a WorkItem. The `payload` is consumed by
+ * the destination route (via query string or stored under
+ * `?workItemId=`) so the user lands directly in the action context — e.g.,
+ * "Resolve incident" opens the resolve dialog pre-filled, not the index page.
+ */
+export interface WorkItemActionDescriptor {
+  kind: "complete" | "open" | "review" | "approve";
+  label: string;
+  href: string;
+  payload?: Record<string, string | number | boolean>;
+}
 
 export interface WorkItem {
   id: string;                 // composite: `${source}-${sourceId}`
@@ -34,7 +49,12 @@ export interface WorkItem {
   meta?: string;
   dueAt?: string;
   ownerName?: string;
+  ownerUserId?: string;       // canonical owner of the source record (for "mine")
   assignedTo?: string;
+  actions?: {
+    primary: WorkItemActionDescriptor;
+    secondary?: WorkItemActionDescriptor[];
+  };
   createdAt?: string;
 }
 

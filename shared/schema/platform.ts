@@ -74,6 +74,8 @@ export const workItems = pgTable("work_items", {
   badge: varchar("badge"),
   dueAt: timestamp("due_at"),
   assignedTo: varchar("assigned_to"),
+  ownerUserId: varchar("owner_user_id"),
+  actions: jsonb("actions"),
   status: varchar("status").notNull().default("open"),
   completedAt: timestamp("completed_at"),
   completedBy: varchar("completed_by"),
