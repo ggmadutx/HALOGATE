@@ -1,6 +1,6 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { Link, useLocation } from "wouter";
+import { Link, useLocation, useSearch } from "wouter";
 import { apiRequest } from "@/lib/queryClient";
 import { CrossFeatureLinks, FEATURE_LINKS } from "@/components/compliance/CrossFeatureLinks";
 import { GriotActionButton } from "@/components/griot/GriotActionButton";
@@ -28,6 +28,13 @@ import {
  Collapsible,
  CollapsibleContent,
  CollapsibleTrigger} from "@/components/ui/collapsible";
+import {
+ Dialog,
+ DialogContent,
+ DialogDescription,
+ DialogFooter,
+ DialogHeader,
+ DialogTitle} from "@/components/ui/dialog";
 import {
  type ControlImplementationStatus,
  type RiskLevel,
@@ -230,7 +237,8 @@ function ControlCard({
  isSelected,
  onToggleSelection,
  gapCount,
- showGapBadge}: { 
+ showGapBadge,
+ isHighlighted}: { 
  control: Control; 
  onMarkComplete: (id: string) => void;
  onAddEvidence: (id: string) => void;
@@ -238,6 +246,7 @@ function ControlCard({
  onToggleSelection: (id: string) => void;
  gapCount?: number;
  showGapBadge?: boolean;
+ isHighlighted?: boolean;
 }) {
  const frameworkColors_ = frameworkColors[control.framework] || { badge: "bg-gray-500/10 text-gray-500 border-gray-500/30", bg: "bg-gray-500", border: "border-gray-500" };
  const Icon = frameworkIcons[control.framework] || Shield;
@@ -249,7 +258,7 @@ function ControlCard({
  const riskDot = riskDotColors[control.riskLevel] || "bg-gray-500";
  
  return (
- <Card className={`group hover-elevate ${isSelected ? 'ring-2 ring-primary' : ''}`} data-testid={`card-control-${control.id}`}> <CardContent className="p-4"> <div className="flex items-start justify-between gap-3 mb-3"> <div className="flex items-center gap-2 flex-wrap"> <Checkbox
+ <Card className={`group hover-elevate ${isSelected ? 'ring-2 ring-primary' : ''} ${isHighlighted ? 'ring-2 ring-amber-500 shadow-lg' : ''}`} data-testid={`card-control-${control.id}`}> <CardContent className="p-4"> <div className="flex items-start justify-between gap-3 mb-3"> <div className="flex items-center gap-2 flex-wrap"> <Checkbox
  checked={isSelected}
  onCheckedChange={() => onToggleSelection(control.id)}
  data-testid={`checkbox-control-${control.id}`}
@@ -322,6 +331,14 @@ function ControlsGridSkeleton() {
 export default function ControlsLibrary() {
  const [location] = useLocation();
  const isAdminContext = location.startsWith("/halogate-admin");
+ const searchString = useSearch();
+ const { deepLinkControlId, deepLinkTenantId } = useMemo(() => {
+   const params = new URLSearchParams(searchString);
+   return {
+     deepLinkControlId: params.get("id") ?? undefined,
+     deepLinkTenantId: params.get("tenantId") ?? undefined,
+   };
+ }, [searchString]);
  const [searchQuery, setSearchQuery] = useState("");
  const [frameworkFilter, setFrameworkFilter] = useState<string>("all");
  const [statusFilter, setStatusFilter] = useState<string>("all");
@@ -332,6 +349,8 @@ export default function ControlsLibrary() {
  const [viewMode, setViewMode] = useState<"frameworks" | "controls">("frameworks");
  const [frameworksExpanded, setFrameworksExpanded] = useState(true);
  const [selectedControlIds, setSelectedControlIds] = useState<Set<string>>(new Set());
+ const [highlightedControlId, setHighlightedControlId] = useState<string | null>(null);
+ const [tenantControlOpen, setTenantControlOpen] = useState(false);
  
  const { toast } = useToast();
 
@@ -412,6 +431,56 @@ export default function ControlsLibrary() {
  // Reset page when filters change
  useEffect(() => { setControlsPage(0); }, [searchQuery, frameworkFilter, statusFilter, riskFilter, priorityFilter]);
 
+ // Deep-link: when staff arrives with ?id=<controlId>, try to resolve it
+ // first against the loaded library and (when a tenantId is present) fall
+ // back to the tenant's privacy controls record so a control from the
+ // command palette always opens its concrete record.
+ const openedDeepLinkRef = useRef<string | null>(null);
+ useEffect(() => {
+ if (!deepLinkControlId || openedDeepLinkRef.current === deepLinkControlId) return;
+ if (controls.length === 0) return;
+ openedDeepLinkRef.current = deepLinkControlId;
+ const matchIdx = controls.findIndex(c => c.id === deepLinkControlId);
+ if (matchIdx >= 0) {
+ setViewMode("controls");
+ setHighlightedControlId(deepLinkControlId);
+ const filteredIdx = filteredControls.findIndex(c => c.id === deepLinkControlId);
+ if (filteredIdx >= 0) {
+ setControlsPage(Math.floor(filteredIdx / CONTROLS_PAGE_SIZE));
+ }
+ requestAnimationFrame(() => {
+ const el = document.querySelector(`[data-testid="card-control-${deepLinkControlId}"]`);
+ if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+ });
+ } else {
+ // Library miss — open the tenant privacy control record inline.
+ setTenantControlOpen(true);
+ }
+ }, [deepLinkControlId, controls, filteredControls]);
+
+ // Fetch the tenant privacy control record when the library doesn't have it
+ // (palette emits ids from tenant `privacyControls`). Pass tenantId so the
+ // server can enforce that the record belongs to the requested tenant.
+ type TenantPrivacyControl = {
+ id: string;
+ orgProfileId?: string | null;
+ controlId?: string;
+ title?: string;
+ description?: string;
+ frameworkMapping?: string;
+ status?: string;
+ };
+ const { data: tenantControl, isLoading: tenantControlLoading, isError: tenantControlError } = useQuery<TenantPrivacyControl>({
+ queryKey: ["/api/privacy-controls", deepLinkControlId, "tenant", deepLinkTenantId],
+ enabled: tenantControlOpen && !!deepLinkControlId && !!deepLinkTenantId,
+ queryFn: async () => {
+ const res = await fetch(`/api/privacy-controls/${deepLinkControlId}?tenantId=${encodeURIComponent(deepLinkTenantId!)}`, { credentials: "include" });
+ if (!res.ok) throw new Error(`${res.status}: ${res.statusText}`);
+ return res.json();
+ },
+ });
+
+
  const controlsPageStart = controlsPage * CONTROLS_PAGE_SIZE;
  const paginatedControls = filteredControls.slice(controlsPageStart, controlsPageStart + CONTROLS_PAGE_SIZE);
  const controlsTotalPages = Math.ceil(filteredControls.length / CONTROLS_PAGE_SIZE);
@@ -480,7 +549,8 @@ export default function ControlsLibrary() {
  <><RefreshCw className="h-4 w-4 mr-2 animate-spin" />Loading Gaps...</> ) : (
  <><Shield className="h-4 w-4 mr-2" />{gapData ? 'Refresh Gaps' : 'Show Gap Status'}</> )}
  </Button> <Button variant="outline" onClick={handleExport} data-testid="button-export"> <Download className="h-4 w-4 mr-2" /> Export
- </Button> <GriotActionButton actionId="control.gap_explainer" label="Explain a gap" context={{ module: "control" }} /> </div> </div> <StatsOverview stats={stats} controls={controls} /> <CorridorFilter /> {gapData && (
+ </Button> <GriotActionButton actionId="control.gap_explainer" label="Explain a gap" context={{ module: "control" }} /> </div> </div> <StatsOverview stats={stats} controls={controls} /> {deepLinkTenantId && (
+ <Card className="border-amber-500/30 bg-amber-500/5" data-testid="banner-tenant-scope"> <CardContent className="p-3 flex items-center justify-between gap-3 flex-wrap"> <div className="flex items-center gap-2 text-sm"> <Shield className="h-4 w-4 text-amber-600" /> <span className="font-medium">Tenant context:</span> <span className="font-mono text-xs">{deepLinkTenantId}</span> <span className="text-muted-foreground">— gap analysis and evidence will be scoped to this tenant.</span> </div> <Link href={isAdminContext ? "/halogate-admin/controls-library" : "/compliance-copilot"}> <Button variant="ghost" size="sm" data-testid="button-clear-tenant-scope">Clear</Button> </Link> </CardContent> </Card> )} <CorridorFilter /> {gapData && (
  <Card className="border-primary/20 bg-primary/5"> <CardContent className="p-4"> <div className="flex items-center justify-between gap-3 flex-wrap"> <div className="flex items-center gap-3"> <Shield className="h-5 w-5 text-primary" /> <div> <p className="text-sm font-medium">Gap Analysis Active</p> <p className="text-xs text-muted-foreground"> {gapData.gaps.length} gaps found across {gapData.frameworkSummaries?.length || 0} frameworks • 
  Overall coverage: {gapData.coveragePercent || 0}%
  </p> </div> </div> <Link href={isAdminContext ? "/halogate-admin/controls-library" : "/compliance-copilot?tab=gap-analysis"}> <Button variant="outline" size="sm" data-testid="button-view-full-analysis"> View Full Analysis
@@ -628,6 +698,7 @@ export default function ControlsLibrary() {
  onToggleSelection={toggleControlSelection}
  gapCount={gapData ? getControlGapCount(control) : undefined}
  showGapBadge={!!gapData}
+ isHighlighted={highlightedControlId === control.id}
  /> ))}
  </div> {controlsTotalPages > 1 && (
  <div className="flex items-center justify-between pt-4 text-sm text-muted-foreground"> <span> Showing {controlsPageStart + 1}–{Math.min(controlsPageStart + CONTROLS_PAGE_SIZE, filteredControls.length)} of {filteredControls.length} controls
@@ -653,5 +724,27 @@ export default function ControlsLibrary() {
  FEATURE_LINKS.aiCopilot,
  FEATURE_LINKS.maturityAssessment,
  FEATURE_LINKS.policyWorkspace,
- ]} /> </div> );
+ ]} /> <Dialog open={tenantControlOpen} onOpenChange={setTenantControlOpen}>
+ <DialogContent className="max-w-2xl" data-testid="dialog-tenant-control">
+ <DialogHeader>
+ <DialogTitle>{tenantControl?.title || tenantControl?.controlId || "Tenant Privacy Control"}</DialogTitle>
+ <DialogDescription>
+ {deepLinkTenantId ? <>Tenant: <span className="font-mono text-xs">{deepLinkTenantId}</span></> : "Tenant control"}
+ </DialogDescription>
+ </DialogHeader>
+ {tenantControlLoading && <div className="py-6 text-sm text-muted-foreground">Loading control…</div>}
+ {tenantControlError && <div className="py-6 text-sm text-destructive">Could not load this control. It may belong to a different tenant or have been removed.</div>}
+ {tenantControl && (
+ <div className="space-y-3 text-sm">
+ {tenantControl.controlId && <div><span className="font-medium">Control ID: </span><span className="font-mono">{tenantControl.controlId}</span></div>}
+ {tenantControl.frameworkMapping && <div><span className="font-medium">Framework: </span>{tenantControl.frameworkMapping}</div>}
+ {tenantControl.status && <div><span className="font-medium">Status: </span>{tenantControl.status}</div>}
+ {tenantControl.description && <p className="text-muted-foreground">{tenantControl.description}</p>}
+ </div>
+ )}
+ <DialogFooter>
+ <Button variant="outline" onClick={() => setTenantControlOpen(false)} data-testid="button-close-tenant-control">Close</Button>
+ </DialogFooter>
+ </DialogContent>
+ </Dialog> </div> );
 }

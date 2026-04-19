@@ -1,4 +1,5 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
+import { useSearch } from "wouter";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -123,7 +124,15 @@ function isExpired(expiresAt: string): boolean {
 
 export default function AdminDataTransfers() {
  const { toast } = useToast();
- const [orgProfileId, setOrgProfileId] = useState("");
+ const searchString = useSearch();
+ const { deepLinkExportId, deepLinkTenantId } = useMemo(() => {
+   const params = new URLSearchParams(searchString);
+   return {
+     deepLinkExportId: params.get("id") ?? undefined,
+     deepLinkTenantId: params.get("tenantId") ?? undefined,
+   };
+ }, [searchString]);
+ const [orgProfileId, setOrgProfileId] = useState(deepLinkTenantId ?? "");
  const [reason, setReason] = useState("");
  const [selectedCategories, setSelectedCategories] = useState<string[]>(DATA_CATEGORIES.map(c => c.key));
 
@@ -140,18 +149,36 @@ export default function AdminDataTransfers() {
  return false;
  }});
 
+ const visibleExports = useMemo(() => {
+ if (!exports) return [] as TenantExport[];
+ if (!deepLinkTenantId) return exports;
+ return exports.filter((e) => e.orgProfileId === deepLinkTenantId);
+ }, [exports, deepLinkTenantId]);
+
  const stats = useMemo(() => {
- if (!exports) return { total: 0, active: 0, ready: 0, expiredFailed: 0 };
+ if (!visibleExports.length) return { total: 0, active: 0, ready: 0, expiredFailed: 0 };
  return {
- total: exports.length,
- active: exports.filter((e) => isInProgress(e.status)).length,
- ready: exports.filter((e) => e.status === "ready").length,
- expiredFailed: exports.filter((e) => e.status === "expired" || e.status === "failed").length};
- }, [exports]);
+ total: visibleExports.length,
+ active: visibleExports.filter((e) => isInProgress(e.status)).length,
+ ready: visibleExports.filter((e) => e.status === "ready").length,
+ expiredFailed: visibleExports.filter((e) => e.status === "expired" || e.status === "failed").length};
+ }, [visibleExports]);
+
+ // Scroll the deep-linked export row into view once present.
+ const scrolledRef = useRef<string | null>(null);
+ useEffect(() => {
+ if (!deepLinkExportId || scrolledRef.current === deepLinkExportId) return;
+ if (!visibleExports.some((e) => e.id === deepLinkExportId)) return;
+ scrolledRef.current = deepLinkExportId;
+ requestAnimationFrame(() => {
+ const el = document.querySelector(`[data-testid="row-export-${deepLinkExportId}"]`);
+ if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+ });
+ }, [deepLinkExportId, visibleExports]);
 
  const hasInProgress = useMemo(
- () => exports?.some((e) => isInProgress(e.status)) ?? false,
- [exports]
+ () => visibleExports.some((e) => isInProgress(e.status)) ?? false,
+ [visibleExports]
  );
 
  const createExportMutation = useMutation({
@@ -253,17 +280,17 @@ export default function AdminDataTransfers() {
  data-testid="button-initiate-transfer"
  > <Package className="h-4 w-4 mr-2" /> {createExportMutation.isPending ? "Initiating..." : "Initiate Data Transfer"}
  </Button> </div> </CardContent> </Card> <Card> <CardHeader> <div className="flex items-center justify-between gap-2 flex-wrap"> <div> <CardTitle className="flex items-center gap-2 flex-wrap"> <FileArchive className="h-5 w-5" /> All Transfers
- </CardTitle> <CardDescription> {exports?.length || 0} transfer{(exports?.length || 0) !== 1 ? "s" : ""} across all tenants
+ </CardTitle> <CardDescription> {visibleExports.length} transfer{visibleExports.length !== 1 ? "s" : ""} {deepLinkTenantId ? "for the selected tenant" : "across all tenants"}
  </CardDescription> </div> {hasInProgress && (
  <div className="flex items-center gap-2 text-sm text-muted-foreground"> <RefreshCw className="h-4 w-4 animate-spin" /> Auto-refreshing...
  </div> )}
  </div> </CardHeader> <CardContent> {isLoading ? (
  <div className="space-y-4"> {[1, 2, 3].map((i) => (
  <Skeleton key={i} className="h-16 w-full" /> ))}
- </div> ) : exports && exports.length > 0 ? (
+ </div> ) : visibleExports.length > 0 ? (
  <div className="overflow-x-auto"> <Table> <TableHeader> <TableRow> <TableHead>Org ID</TableHead> <TableHead>Export ID</TableHead> <TableHead>Requested By</TableHead> <TableHead>Role</TableHead> <TableHead>Status</TableHead> <TableHead>Records</TableHead> <TableHead>Size</TableHead> <TableHead> <div className="flex items-center gap-1"> Created
- <ArrowUpDown className="h-3 w-3" /> </div> </TableHead> <TableHead>Expires</TableHead> <TableHead className="text-right">Actions</TableHead> </TableRow> </TableHeader> <TableBody> {exports.map((exportItem) => (
- <TableRow key={exportItem.id} data-testid={`row-export-${exportItem.id}`}> <TableCell className="font-mono text-sm" data-testid={`text-org-id-${exportItem.id}`}> {exportItem.orgProfileId ? exportItem.orgProfileId.substring(0, 8) + "..." : "\u2014"}
+ <ArrowUpDown className="h-3 w-3" /> </div> </TableHead> <TableHead>Expires</TableHead> <TableHead className="text-right">Actions</TableHead> </TableRow> </TableHeader> <TableBody> {visibleExports.map((exportItem) => (
+ <TableRow key={exportItem.id} data-testid={`row-export-${exportItem.id}`} className={deepLinkExportId === exportItem.id ? "bg-amber-500/10 ring-1 ring-amber-500" : undefined}> <TableCell className="font-mono text-sm" data-testid={`text-org-id-${exportItem.id}`}> {exportItem.orgProfileId ? exportItem.orgProfileId.substring(0, 8) + "..." : "\u2014"}
  </TableCell> <TableCell className="font-mono text-sm" data-testid={`text-export-id-${exportItem.id}`}> {exportItem.id.substring(0, 8)}...
  </TableCell> <TableCell data-testid={`text-requested-by-${exportItem.id}`}> {exportItem.requestedBy || "\u2014"}
  </TableCell> <TableCell data-testid={`text-role-${exportItem.id}`}> <Badge variant="outline" className="text-xs"> {exportItem.requestedByRole || "tenant"}

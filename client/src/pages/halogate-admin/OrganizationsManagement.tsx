@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
+import { useSearch } from "wouter";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -130,6 +131,14 @@ const AVAILABLE_REGULATIONS = [
 
 export default function OrganizationsManagement() {
   const { toast } = useToast();
+  const searchString = useSearch();
+  const { deepLinkTenantId, deepLinkVendorId } = useMemo(() => {
+    const params = new URLSearchParams(searchString);
+    return {
+      deepLinkTenantId: params.get("tenantId") ?? params.get("id") ?? undefined,
+      deepLinkVendorId: params.get("vendorId") ?? undefined,
+    };
+  }, [searchString]);
   const [searchQuery, setSearchQuery] = useState("");
   const [tierFilter, setTierFilter] = useState<string>("all");
   const [statusFilter, setStatusFilter] = useState<string>("all");
@@ -175,7 +184,56 @@ export default function OrganizationsManagement() {
     }
   });
 
+  // Scroll the deep-linked tenant card into view once the list loads.
+  const scrolledRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!deepLinkTenantId || scrolledRef.current === deepLinkTenantId) return;
+    if (!organizations.some(o => o.id === deepLinkTenantId)) return;
+    scrolledRef.current = deepLinkTenantId;
+    requestAnimationFrame(() => {
+      const el = document.querySelector(`[data-testid="card-org-${deepLinkTenantId}"]`);
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+  }, [deepLinkTenantId, organizations]);
+
+  // Vendor deep-link: when staff arrive with ?vendorId, automatically open
+  // the vendor record in an inline detail dialog. We fetch the vendor by id
+  // (server enforces tenant access) so staff land on the concrete record
+  // without an extra navigation step.
+  const matchedOrg = useMemo(
+    () => (deepLinkTenantId ? organizations.find(o => o.id === deepLinkTenantId) : undefined),
+    [organizations, deepLinkTenantId]
+  );
+
+  const [vendorDialogOpen, setVendorDialogOpen] = useState(false);
+  const openedVendorRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!deepLinkVendorId || openedVendorRef.current === deepLinkVendorId) return;
+    openedVendorRef.current = deepLinkVendorId;
+    setVendorDialogOpen(true);
+  }, [deepLinkVendorId]);
+
+  type VendorRecord = {
+    id: string;
+    name?: string;
+    orgProfileId?: string | null;
+    category?: string;
+    riskLevel?: string;
+    contactEmail?: string;
+    description?: string;
+  };
+  const { data: vendorRecord, isLoading: vendorLoading, isError: vendorError } = useQuery<VendorRecord>({
+    queryKey: ["/api/vendors", deepLinkVendorId, "tenant", deepLinkTenantId],
+    enabled: vendorDialogOpen && !!deepLinkVendorId && !!deepLinkTenantId,
+    queryFn: async () => {
+      const res = await fetch(`/api/vendors/${deepLinkVendorId}?tenantId=${encodeURIComponent(deepLinkTenantId!)}`, { credentials: "include" });
+      if (!res.ok) throw new Error(`${res.status}: ${res.statusText}`);
+      return res.json();
+    },
+  });
+
   const filteredOrgs = organizations.filter(org => {
+    if (deepLinkTenantId && org.id !== deepLinkTenantId) return false;
     const matchesSearch = !searchQuery || 
       org.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
       org.industry?.toLowerCase().includes(searchQuery.toLowerCase());
@@ -206,6 +264,31 @@ export default function OrganizationsManagement() {
           </Button>
         </div>
       </div>
+
+      {deepLinkVendorId && deepLinkTenantId && (
+        <div
+          className="glass-panel p-4 rounded-2xl border border-amber-500/40 bg-amber-500/5 flex flex-wrap items-center justify-between gap-3"
+          data-testid="banner-vendor-deeplink"
+        >
+          <div className="flex items-center gap-3 text-sm">
+            <Briefcase className="h-4 w-4 text-amber-500" />
+            <div>
+              <p className="font-semibold">
+                Vendor focus
+                {matchedOrg ? <> — {matchedOrg.name || "Tenant"}</> : null}
+              </p>
+              <p className="text-xs text-muted-foreground font-mono">
+                Vendor: {deepLinkVendorId} · Tenant: {deepLinkTenantId}
+              </p>
+            </div>
+          </div>
+          <Link href={`/halogate-admin/customer-health?org=${deepLinkTenantId}&vendor=${deepLinkVendorId}`}>
+            <Button size="sm" variant="outline" data-testid="button-open-vendor">
+              Open vendor in Intelligence Feed
+            </Button>
+          </Link>
+        </div>
+      )}
 
       {/* Advanced Filter Bar */}
       <div className="glass-panel p-4 rounded-2xl flex flex-wrap items-center gap-4 border-border/50">
@@ -257,7 +340,7 @@ export default function OrganizationsManagement() {
       ) : (
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {filteredOrgs.map((org) => (
-            <PremiumCard key={org.id} glow={org.onboardingCompleted === false} className="group">
+            <PremiumCard key={org.id} glow={org.onboardingCompleted === false} className={cn("group", deepLinkTenantId === org.id && "ring-2 ring-amber-500 shadow-lg")} data-testid={`card-org-${org.id}`}>
               <PremiumCardHeader className="pb-2">
                 <div className="flex justify-between items-start">
                   <div className="space-y-1">
@@ -441,6 +524,35 @@ export default function OrganizationsManagement() {
               </Button>
             </DialogFooter>
           </form>
+        </DialogContent>
+      </Dialog>
+      <Dialog open={vendorDialogOpen} onOpenChange={setVendorDialogOpen}>
+        <DialogContent className="max-w-xl glass-panel" data-testid="dialog-vendor-deeplink">
+          <DialogHeader>
+            <DialogTitle>{vendorRecord?.name || "Vendor record"}</DialogTitle>
+            <DialogDescription>
+              {matchedOrg ? <>Tenant: {matchedOrg.name || matchedOrg.id}</> : deepLinkTenantId ? <>Tenant: <span className="font-mono text-xs">{deepLinkTenantId}</span></> : "Vendor detail"}
+            </DialogDescription>
+          </DialogHeader>
+          {vendorLoading && <div className="py-6 text-sm text-muted-foreground">Loading vendor…</div>}
+          {vendorError && <div className="py-6 text-sm text-destructive">Could not load this vendor. It may belong to a different tenant or have been removed.</div>}
+          {vendorRecord && (
+            <div className="space-y-2 text-sm">
+              {vendorRecord.category && <div><span className="font-medium">Category: </span>{vendorRecord.category}</div>}
+              {vendorRecord.riskLevel && <div><span className="font-medium">Risk: </span>{vendorRecord.riskLevel}</div>}
+              {vendorRecord.contactEmail && <div><span className="font-medium">Contact: </span>{vendorRecord.contactEmail}</div>}
+              {vendorRecord.description && <p className="text-muted-foreground">{vendorRecord.description}</p>}
+              <div className="text-xs text-muted-foreground font-mono pt-2">ID: {vendorRecord.id}</div>
+            </div>
+          )}
+          <DialogFooter>
+            {deepLinkTenantId && (
+              <Link href={`/halogate-admin/customer-health?org=${deepLinkTenantId}&vendor=${deepLinkVendorId}`}>
+                <Button variant="outline" data-testid="button-vendor-intelligence">Open in Intelligence Feed</Button>
+              </Link>
+            )}
+            <Button onClick={() => setVendorDialogOpen(false)} data-testid="button-close-vendor">Close</Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
     </div>

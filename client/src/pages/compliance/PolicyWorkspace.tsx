@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Link, useLocation, useSearch } from "wouter";
 import { PageBreadcrumb } from "@/components/navigation/PageBreadcrumb";
@@ -101,6 +101,7 @@ interface Policy {
  frameworks: string[];
  category: string;
  createdAt?: string;
+ orgProfileId?: string | null;
 }
 
 interface PolicyTemplate {
@@ -233,6 +234,13 @@ export default function PolicyWorkspace() {
  const searchString = useSearch();
  const searchParams = new URLSearchParams(searchString);
  const topTabParam = searchParams.get("tab");
+ const { deepLinkPolicyId, deepLinkTenantId } = useMemo(() => {
+   const params = new URLSearchParams(searchString);
+   return {
+     deepLinkPolicyId: params.get("id") ?? params.get("policy") ?? undefined,
+     deepLinkTenantId: params.get("tenantId") ?? undefined,
+   };
+ }, [searchString]);
  const [topLevelTab, setTopLevelTab] = useState(topTabParam === "template-library" ? "template-library" : "workspace");
 
  const handleTopLevelTabChange = useCallback((value: string) => {
@@ -365,11 +373,15 @@ export default function PolicyWorkspace() {
 
  const isLoading = policiesLoading || templatesLoading || draftsLoading || historyLoading;
 
- // Fixed stats: count ALL policies, not just "active" status
- const totalPolicies = policies.length;
- const activePolicies = policies.filter(p => p.status === "active" || p.status === "published").length;
- const draftPolicies = policies.filter(p => p.status === "draft").length;
- const pendingReviews = policies.filter(p => p.status === "under_review").length + drafts.filter(d => d.status === "pending_review").length;
+ // Header metrics use the tenant-scoped list when a tenantId deep link is
+ // present so stats reflect the visible (scoped) policies, not the raw set.
+ const statsPolicies = deepLinkTenantId
+ ? policies.filter(p => p.orgProfileId === deepLinkTenantId)
+ : policies;
+ const totalPolicies = statsPolicies.length;
+ const activePolicies = statsPolicies.filter(p => p.status === "active" || p.status === "published").length;
+ const draftPolicies = statsPolicies.filter(p => p.status === "draft").length;
+ const pendingReviews = statsPolicies.filter(p => p.status === "under_review").length + drafts.filter(d => d.status === "pending_review").length;
  const totalTemplates = templates.length;
  const draftCount = drafts.length;
 
@@ -446,12 +458,33 @@ export default function PolicyWorkspace() {
  bulkActionMutation.mutate({ policyIds, action });
  };
 
+ // Tenant-scoped policies: when a tenant is in scope, only consider
+ // policies that belong to that tenant. We use this scoped list both for
+ // display and for resolving deep links so staff cannot accidentally open
+ // a record that lives outside the active tenant context.
+ const tenantScopedPolicies = useMemo(() => {
+ if (!deepLinkTenantId) return policies;
+ return policies.filter(p => p.orgProfileId === deepLinkTenantId);
+ }, [policies, deepLinkTenantId]);
+
  // Server-side search is now handled by the API, client-side filtering for status/framework only
- const filteredPolicies = policies.filter(policy => {
+ const filteredPolicies = tenantScopedPolicies.filter(policy => {
  if (statusFilter !== "all" && policy.status !== statusFilter) return false;
  if (frameworkFilter !== "all" && !(policy.frameworks || []).includes(frameworkFilter)) return false;
  return true;
  });
+
+ // Auto-open the deep-linked policy detail dialog once the matching
+ // tenant-scoped record loads.
+ const openedDeepLinkRef = useRef<string | null>(null);
+ useEffect(() => {
+ if (!deepLinkPolicyId || openedDeepLinkRef.current === deepLinkPolicyId) return;
+ const match = tenantScopedPolicies.find(p => p.id === deepLinkPolicyId);
+ if (match) {
+ openedDeepLinkRef.current = deepLinkPolicyId;
+ setSelectedPolicy(match);
+ }
+ }, [deepLinkPolicyId, tenantScopedPolicies]);
 
  const filteredTemplates = templates.filter(template => {
  // Client-side search for templates from static library

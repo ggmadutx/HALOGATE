@@ -47,9 +47,30 @@ export function registerLevel2ComplianceControlRoutes(app: Express): void {
   app.get("/api/privacy-controls/:id", isAuthenticated, requireRole("admin", "compliance_officer", "auditor"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
+      const tenantId = typeof req.query.tenantId === "string" ? req.query.tenantId : undefined;
       const control = await storage.getPrivacyControl(id);
       if (!control) {
         return res.status(404).json({ error: "Control not found" });
+      }
+      // Tenant authorization: platform staff (halogate_*) may read across
+      // tenants only when an explicit tenantId is supplied AND it matches
+      // the record's tenant. All other users must match their own tenant.
+      const user = req.user as any;
+      const userRole = user?.role;
+      const isPlatformStaff = user?.isPlatformAdmin === true
+        || userRole === "halogate_admin"
+        || userRole === "halogate_support"
+        || userRole === "halogate_staff";
+      if (isPlatformStaff) {
+        if (!tenantId || control.orgProfileId !== tenantId) {
+          return res.status(404).json({ error: "Control not found" });
+        }
+      } else {
+        const dbUser = await storage.getUser(user?.claims?.sub);
+        const userTenant = dbUser?.orgProfileId;
+        if (!userTenant || control.orgProfileId !== userTenant) {
+          return res.status(404).json({ error: "Control not found" });
+        }
       }
       res.json(control);
     } catch (error) {

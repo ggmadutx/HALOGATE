@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
+import { useSearch } from "wouter";
 import { format } from "date-fns";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -143,6 +144,15 @@ function AuditFindingsInner({ showHeader = true }: { showHeader?: boolean }) {
  const [searchQuery, setSearchQuery] = useState("");
  const { toast } = useToast();
 
+ const searchString = useSearch();
+ const { deepLinkId, deepLinkTenantId } = useMemo(() => {
+   const params = new URLSearchParams(searchString);
+   return {
+     deepLinkId: params.get("id") ?? undefined,
+     deepLinkTenantId: params.get("tenantId") ?? undefined,
+   };
+ }, [searchString]);
+
  const { data: findings, isLoading, isError } = useQuery<AuditFinding[]>({
  queryKey: ["/api/audit-findings"]});
 
@@ -270,7 +280,26 @@ function AuditFindingsInner({ showHeader = true }: { showHeader?: boolean }) {
  low: 2,
  informational: 1};
 
- const findingsArray = Array.isArray(findings) ? findings : [];
+ // When a tenant is in scope, only show findings that belong to that tenant.
+ const findingsArray = (Array.isArray(findings) ? findings : []).filter((f) => {
+   if (!deepLinkTenantId) return true;
+   const orgId = (f as AuditFinding & { orgProfileId?: string | null }).orgProfileId;
+   return orgId === deepLinkTenantId;
+ });
+
+ // Auto-open the deep-linked finding once it's available in the loaded
+ // tenant-scoped list.
+ const openedDeepLinkRef = useRef<string | null>(null);
+ useEffect(() => {
+   if (!deepLinkId || openedDeepLinkRef.current === deepLinkId) return;
+   const match = findingsArray.find((f) => f.id === deepLinkId);
+   if (match) {
+     openedDeepLinkRef.current = deepLinkId;
+     setSelectedFinding(match);
+     setIsDetailSheetOpen(true);
+   }
+ }, [deepLinkId, findingsArray]);
+
  const filteredAndSortedFindings = findingsArray
  .filter((f) => {
  if (severityFilter !== "all" && f.severity !== severityFilter) return false;
