@@ -109,12 +109,9 @@ const sidebarNavGroups: NavGroup[] = [
     label: "Certify",
     items: [
       { id: "certification-readiness", title: "Certifications", href: "/certifications", icon: Award },
-      { id: "control-gap-analysis", title: "Gap Analysis", href: "/control-gap-analysis", icon: BarChart3 },
-      { id: "us-compliance-hub", title: "US Compliance", href: "/us-compliance", icon: Flag },
-      { id: "healthcare-governance", title: "Healthcare (HIPAA)", href: "/healthcare-governance", icon: Heart },
+      { id: "readiness-hub", title: "Readiness Assessments", href: "/readiness", icon: BarChart3 },
+      { id: "regional-programs", title: "Regional Programs", href: "/regional-programs", icon: Flag },
       { id: "validation-hub", title: "Validation Hub", href: "/compliance/validation-hub", icon: ShieldCheck },
-      { id: "rcsa", title: "Risk & Control Self-Assessment", href: "/rcsa", icon: ClipboardCheck },
-      { id: "benchmarks", title: "Benchmarks", href: "/benchmarks", icon: TrendingUp },
     ],
   },
   {
@@ -123,9 +120,7 @@ const sidebarNavGroups: NavGroup[] = [
     items: [
       { id: "audit-workspace", title: "Audit Workspace", href: "/audit", icon: FileSearch },
       { id: "evidence-hub", title: "Evidence Library", href: "/evidence-hub", icon: Anchor },
-      { id: "audit-report-builder", title: "Audit Reports", href: "/audit-report-builder", icon: FileText },
-      { id: "capa-register", title: "CAPA Tracker", href: "/capa-register", icon: ClipboardList },
-      { id: "continual-improvement", title: "Continual Improvement", href: "/continual-improvement", icon: IterationCw },
+      { id: "capa-hub", title: "CAPA & Improvement", href: "/capa", icon: ClipboardList },
       { id: "auditor-portal", title: "Auditor Portal", href: "/auditor-verification", icon: ShieldCheck },
     ],
   },

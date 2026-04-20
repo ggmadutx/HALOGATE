@@ -80,6 +80,11 @@ const WhistleblowerPortal = lazy(() => import("@/pages/security/WhistleblowerPor
 // --- TRAINING & ANALYTICS ---
 const Achievements = lazy(() => import("@/pages/training/Achievements"));
 const Benchmarks = lazy(() => import("@/pages/analytics/Benchmarks"));
+
+// --- Sidebar consolidation hubs ---
+const ReadinessHub = lazy(() => import("@/pages/hubs/ReadinessHub"));
+const RegionalProgramsHub = lazy(() => import("@/pages/hubs/RegionalProgramsHub"));
+const CapaHub = lazy(() => import("@/pages/hubs/CapaHub"));
 const AnalyticsAggregator = lazy(() => import("@/pages/analytics/AnalyticsAggregator"));
 
 // --- BLOCKCHAIN (ADDITIONAL) ---
@@ -126,11 +131,14 @@ export const authenticatedRoutes: RouteConfig[] = [
   { path: "/settings", component: Settings, category: "authenticated", requiresAuth: true },
   { path: "/billing", component: Billing, category: "authenticated", requiresAuth: true },
   { path: "/cross-border-bridge", component: CrossBorderBridge, category: "authenticated", requiresAuth: true },
-  { path: "/us-compliance", component: UsComplianceHub, category: "authenticated", requiresAuth: true },
+  { path: "/us-compliance", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/regional-programs?tab=us" },
   { path: "/certifications", component: CertificationHub, category: "authenticated", requiresAuth: true },
   { path: "/compliance-calendar", component: ComplianceCalendarPage, category: "authenticated", requiresAuth: true },
   { path: "/casp-licensing", component: CaspLicensing, category: "authenticated", requiresAuth: true },
-  { path: "/rcsa", component: RCSAPage, category: "authenticated", requiresAuth: true },
+  { path: "/rcsa", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/readiness?tab=rcsa" },
+  { path: "/readiness", component: ReadinessHub, category: "authenticated", requiresAuth: true },
+  { path: "/regional-programs", component: RegionalProgramsHub, category: "authenticated", requiresAuth: true },
+  { path: "/capa", component: CapaHub, category: "authenticated", requiresAuth: true },
   { path: "/privacy-assessments", component: PrivacyAssessmentSuite, category: "authenticated", requiresAuth: true },
   { path: "/complaint-tracking", component: PrivacyComplaintTracking, category: "authenticated", requiresAuth: true },
 
@@ -154,13 +162,13 @@ export const authenticatedRoutes: RouteConfig[] = [
 
   // --- 5. AUDIT & ISO CERTIFICATION ---
   { path: "/audit-report-builder", component: AuditReportBuilder, category: "authenticated", requiresAuth: true },
-  { path: "/capa-register", component: CAPARegister, category: "authenticated", requiresAuth: true },
+  { path: "/capa-register", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/capa?tab=tracker" },
   { path: "/competence-matrix", component: CompetenceMatrix, category: "authenticated", requiresAuth: true },
-  { path: "/continual-improvement", component: ContinualImprovement, category: "authenticated", requiresAuth: true },
-  { path: "/control-gap-analysis", component: ControlGapAnalysis, category: "authenticated", requiresAuth: true },
+  { path: "/continual-improvement", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/capa?tab=improvement" },
+  { path: "/control-gap-analysis", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/readiness?tab=gap-analysis" },
 
   // --- 6. HEALTHCARE & RESILIENCE ---
-  { path: "/healthcare-governance", component: HealthcareGovernance, category: "authenticated", requiresAuth: true },
+  { path: "/healthcare-governance", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/regional-programs?tab=hipaa" },
   { path: "/strategic-resilience", component: StrategicResilienceHub, category: "authenticated", requiresAuth: true },
 
   // --- 7. COMPLIANCE & OPERATIONS ---
@@ -177,7 +185,7 @@ export const authenticatedRoutes: RouteConfig[] = [
 
   // --- 9. TRAINING & ANALYTICS ---
   { path: "/achievements", component: Achievements, category: "authenticated", requiresAuth: true },
-  { path: "/benchmarks", component: Benchmarks, category: "authenticated", requiresAuth: true },
+  { path: "/benchmarks", component: NotFound, category: "authenticated", requiresAuth: true, redirectTo: "/readiness?tab=benchmarks" },
   { path: "/analytics-aggregator", component: AnalyticsAggregator, category: "authenticated", requiresAuth: true },
 
   // --- 10. BLOCKCHAIN (ADDITIONAL) ---
