@@ -23,10 +23,12 @@ import {
 import { asyncHandler } from "../asyncHandler";
 import { logger } from "../logger";
 import {
+  addContractToRegister,
   addEntityToRegister,
   createRegister,
   getRegister,
   getRegisterReadiness,
+  listContracts,
   listEntities,
   listRegisters,
 } from "../services/doraRoiService";
@@ -57,6 +59,21 @@ const addEntitySchema = z.object({
   country: z.string().length(2).optional(),
   corporateHierarchyCode: z.string().optional(),
   valueOfTotalAssets: z.string().optional(),
+});
+
+const addContractSchema = z.object({
+  contractReferenceNumber: z.string().min(1).max(100),
+  ictProviderLei: z.string().length(20),
+  ictProviderName: z.string().min(1).optional(),
+  contractType: z.enum(["service", "framework", "subcontract", "other"]),
+  functionDescription: z.string().optional(),
+  isCriticalOrImportant: z.boolean().optional(),
+  effectiveDate: z.coerce.date(),
+  terminationDate: z.coerce.date().optional(),
+  noticePeriodDays: z.number().int().nonnegative().optional(),
+  governingLawCountry: z.string().length(2).optional(),
+  annualCost: z.string().optional(),
+  status: z.enum(["active", "terminated", "expired", "draft"]).optional(),
 });
 
 export function registerDoraRoiRoutes(app: Express): void {
@@ -155,6 +172,42 @@ export function registerDoraRoiRoutes(app: Express): void {
       } catch (err: any) {
         logger.error("[doraRoi] addEntity failed:", err);
         return sendBadRequest(res, err?.message ?? "Failed to add entity");
+      }
+    }),
+  );
+
+  app.get(
+    "/api/dora/registers/:id/contracts",
+    ...auth,
+    asyncHandler(async (req: Request, res: Response) => {
+      const orgProfileId = getOrgProfileId(req);
+      if (!orgProfileId) return sendBadRequest(res, "Organization profile ID required");
+      const reg = await getRegister(orgProfileId, req.params.id);
+      if (!reg) return sendNotFound(res, "Register not found");
+      const rows = await listContracts(orgProfileId, reg.id);
+      return sendSuccess(res, rows);
+    }),
+  );
+
+  app.post(
+    "/api/dora/registers/:id/contracts",
+    ...auth,
+    asyncHandler(async (req: Request, res: Response) => {
+      const orgProfileId = getOrgProfileId(req);
+      if (!orgProfileId) return sendBadRequest(res, "Organization profile ID required");
+      const parsed = addContractSchema.safeParse(req.body);
+      if (!parsed.success) {
+        return sendBadRequest(res, parsed.error.issues[0]?.message ?? "Invalid input");
+      }
+      try {
+        const row = await addContractToRegister(orgProfileId, {
+          ...parsed.data,
+          registerId: req.params.id,
+        });
+        return sendCreated(res, row);
+      } catch (err: any) {
+        logger.error("[doraRoi] addContract failed:", err);
+        return sendBadRequest(res, err?.message ?? "Failed to add contract");
       }
     }),
   );

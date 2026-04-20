@@ -20,8 +20,10 @@ import { db } from "../db";
 import {
   registersOfInformation,
   roiEntities,
+  roiContracts,
   type RegisterOfInformation,
   type RoiEntity,
+  type RoiContract,
 } from "@shared/schema/dora-roi";
 import { lookupLEI, isValidLeiFormat } from "./gleifService";
 import { logger } from "../logger";
@@ -43,12 +45,32 @@ export interface AddEntityInput {
   valueOfTotalAssets?: string;
 }
 
+export interface AddContractInput {
+  registerId: string;
+  contractReferenceNumber: string;
+  ictProviderLei: string;
+  // Optional — auto-filled from GLEIF if missing.
+  ictProviderName?: string;
+  contractType: "service" | "framework" | "subcontract" | "other";
+  functionDescription?: string;
+  isCriticalOrImportant?: boolean;
+  effectiveDate: Date;
+  terminationDate?: Date;
+  noticePeriodDays?: number;
+  governingLawCountry?: string;
+  annualCost?: string;
+  status?: "active" | "terminated" | "expired" | "draft";
+}
+
 export interface RegisterReadiness {
   registerId: string;
   totalEntities: number;
   reportingEntityPresent: boolean;
   entitiesMissingCountry: number;
   entitiesWithInactiveLei: number;
+  totalContracts: number;
+  contractsCritical: number;
+  contractsMissingGoverningLaw: number;
   ready: boolean;
 }
 
@@ -172,6 +194,87 @@ export async function addEntityToRegister(
   }
 }
 
+export async function listContracts(
+  orgProfileId: string,
+  registerId: string,
+): Promise<RoiContract[]> {
+  return db
+    .select()
+    .from(roiContracts)
+    .where(
+      and(
+        eq(roiContracts.orgProfileId, orgProfileId),
+        eq(roiContracts.registerId, registerId),
+      ),
+    );
+}
+
+export async function addContractToRegister(
+  orgProfileId: string,
+  input: AddContractInput,
+): Promise<RoiContract> {
+  // Tenant guard — ensure register actually belongs to this tenant.
+  const reg = await getRegister(orgProfileId, input.registerId);
+  if (!reg) throw new Error(`Register ${input.registerId} not found for org`);
+
+  const lei = input.ictProviderLei.trim().toUpperCase();
+  if (!isValidLeiFormat(lei)) {
+    throw new Error(
+      `LEI '${input.ictProviderLei}' fails ISO 17442 format check.`,
+    );
+  }
+
+  let providerName = input.ictProviderName;
+  if (!providerName) {
+    const enriched = await lookupLEI(lei);
+    if (enriched) providerName = enriched.legalName;
+  }
+  if (!providerName) {
+    throw new Error(
+      `ICT provider name required: GLEIF lookup did not resolve LEI ${lei} and no manual name was supplied.`,
+    );
+  }
+
+  // Termination must be after effective date when provided.
+  if (
+    input.terminationDate &&
+    input.terminationDate.getTime() <= input.effectiveDate.getTime()
+  ) {
+    throw new Error("terminationDate must be after effectiveDate.");
+  }
+
+  try {
+    const [row] = await db
+      .insert(roiContracts)
+      .values({
+        orgProfileId,
+        registerId: input.registerId,
+        contractReferenceNumber: input.contractReferenceNumber,
+        ictProviderLei: lei,
+        ictProviderName: providerName,
+        contractType: input.contractType,
+        functionDescription: input.functionDescription,
+        isCriticalOrImportant: input.isCriticalOrImportant ?? false,
+        effectiveDate: input.effectiveDate,
+        terminationDate: input.terminationDate,
+        noticePeriodDays: input.noticePeriodDays,
+        governingLawCountry: input.governingLawCountry,
+        annualCost: input.annualCost,
+        status: input.status ?? "active",
+      })
+      .returning();
+    return row;
+  } catch (err) {
+    const msg = (err as Error).message ?? "";
+    if (msg.includes("roi_contract_register_ref_unique")) {
+      throw new Error(
+        `Contract reference number "${input.contractReferenceNumber}" is already used in this register.`,
+      );
+    }
+    throw err;
+  }
+}
+
 /**
  * Compute a quick readiness summary for a register. Used by the UI to
  * gate the "submit" action and surface to-do items.
@@ -184,6 +287,7 @@ export async function getRegisterReadiness(
   if (!reg) throw new Error(`Register ${registerId} not found for org`);
 
   const entities = await listEntities(orgProfileId, registerId);
+  const contracts = await listContracts(orgProfileId, registerId);
 
   const reportingEntities = entities.filter((e) => e.entityType === "reporting");
   const reportingEntityPresent =
@@ -199,14 +303,23 @@ export async function getRegisterReadiness(
       e.leiRegistrationStatus.toUpperCase() !== "ACTIVE",
   ).length;
 
+  const contractsCritical = contracts.filter(
+    (c) => c.isCriticalOrImportant,
+  ).length;
+  const contractsMissingGoverningLaw = contracts.filter(
+    (c) => !c.governingLawCountry,
+  ).length;
+
   const ready =
     entities.length > 0 &&
     reportingEntityPresent &&
     entitiesMissingCountry === 0 &&
-    entitiesWithInactiveLei === 0;
+    entitiesWithInactiveLei === 0 &&
+    contracts.length > 0 &&
+    contractsMissingGoverningLaw === 0;
 
   logger.debug(
-    `[doraRoiService] readiness register=${registerId} total=${entities.length} ready=${ready}`,
+    `[doraRoiService] readiness register=${registerId} entities=${entities.length} contracts=${contracts.length} ready=${ready}`,
   );
 
   return {
@@ -215,6 +328,9 @@ export async function getRegisterReadiness(
     reportingEntityPresent,
     entitiesMissingCountry,
     entitiesWithInactiveLei,
+    totalContracts: contracts.length,
+    contractsCritical,
+    contractsMissingGoverningLaw,
     ready,
   };
 }
