@@ -569,6 +569,20 @@ export default function BreachManagement({ showHeader = true }: { showHeader?: b
                                     status: incident.status,
                                   },
                                 }}
+                                onAccept={async (result) => {
+                                  const draft = [
+                                    `# ${result.title}`,
+                                    result.summary,
+                                    ...(result.sections ?? []).map((s) => `\n## ${s.heading}\n${s.body}`),
+                                    ...(result.bullets?.length ? ["\n- " + result.bullets.join("\n- ")] : []),
+                                  ].filter(Boolean).join("\n\n");
+                                  const previous = incident.notificationMethod ?? "";
+                                  const stamped = `${previous ? previous + "\n\n---\n\n" : ""}[Griot draft ${new Date().toISOString()}]\n${draft}`;
+                                  await apiRequest.patch(`/api/enterprise/breach-incidents/${incident.id}`, {
+                                    notificationMethod: stamped,
+                                  });
+                                  queryClient.invalidateQueries({ queryKey: ["/api/enterprise/breach-incidents"] });
+                                }}
                               />
                               <Button
                                 variant="outline"
