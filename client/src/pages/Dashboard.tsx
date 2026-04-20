@@ -39,7 +39,6 @@ import {
   Globe,
   ClipboardList,
   FileText,
-  Plus,
 } from "lucide-react";
 import { Link } from "wouter";
 import type { RoadmapTask, OrgProfile } from "@shared/schema";
@@ -746,16 +745,21 @@ function AssessmentsHero({ stats }: { stats?: DashboardStats }) {
                 : "No DPIAs or risk reviews waiting on your review."}
             </p>
           </div>
-          <div className="flex items-center gap-2 shrink-0">
-            <Link href="/privacy-assessments">
-              <Button variant="outline" size="sm" data-testid="button-view-assessments">
-                View all
+          <div className="flex items-center gap-2 shrink-0 flex-wrap">
+            <Link href="/privacy-assessments?tab=legitimate-interest">
+              <Button variant="outline" size="sm" data-testid="button-legitimate-interest">
+                Legitimate interest
               </Button>
             </Link>
-            <Link href="/privacy-assessments?action=new">
-              <Button size="sm" className="gap-1.5" data-testid="button-new-assessment">
-                <Plus className="h-4 w-4" />
-                New assessment
+            <Link href="/privacy-assessments?tab=transfer-impact">
+              <Button variant="outline" size="sm" data-testid="button-transfer-impact">
+                Transfer impact
+              </Button>
+            </Link>
+            <Link href="/privacy-assessments">
+              <Button size="sm" className="gap-1.5" data-testid="button-open-assessments">
+                Open suite
+                <ChevronRight className="h-4 w-4" />
               </Button>
             </Link>
           </div>

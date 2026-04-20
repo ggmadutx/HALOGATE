@@ -10,7 +10,7 @@ import { useTabUrl } from "@/hooks/use-tab-url";
 const VALID_TABS = ["pia-dpia", "transfer-impact", "ai-impact", "legitimate-interest"] as const;
 
 export default function PrivacyAssessmentSuite() {
-  const [activeTab, handleTabChange] = useTabUrl("/privacy-assessment-suite", "pia-dpia", VALID_TABS);
+  const [activeTab, handleTabChange] = useTabUrl("/privacy-assessments", "pia-dpia", VALID_TABS);
 
   return (
     <div className="space-y-6">
