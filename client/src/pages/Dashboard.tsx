@@ -162,7 +162,7 @@ function ConfidenceBadge({ lastUpdated, framework = "default" }: { lastUpdated: 
   );
 }
 
-function HealthScoreRing({ score, size = 120, compact = false }: { score: number; size?: number; compact?: boolean }) {
+function HealthScoreRing({ score, size = 120, compact = false, evidenceLastUpdated }: { score: number; size?: number; compact?: boolean; evidenceLastUpdated?: string | Date }) {
   const strokeWidth = compact ? 3 : 6;
   const radius = (size - strokeWidth * 2) / 2;
   const circumference = 2 * Math.PI * radius;
@@ -170,7 +170,10 @@ function HealthScoreRing({ score, size = 120, compact = false }: { score: number
   const color = score >= 80 ? "text-emerald-500" : score >= 60 ? "text-amber-500" : "text-red-500";
   const strokeColor = score >= 80 ? "stroke-emerald-500" : score >= 60 ? "stroke-amber-500" : "stroke-red-500";
 
-  return (
+  const evidence = evidenceLastUpdated ? getTruthConfidence(evidenceLastUpdated, "default") : null;
+  const freshnessLabel = evidence ? (evidence.score >= 95 ? "Fresh" : evidence.score >= 75 ? "Aging" : "Stale") : null;
+
+  const ring = (
     <div className="relative inline-flex items-center justify-center" data-testid="health-score-ring">
       <svg width={size} height={size} className="-rotate-90">
         <circle
@@ -199,6 +202,32 @@ function HealthScoreRing({ score, size = 120, compact = false }: { score: number
         {!compact && <span className="text-[10px] text-muted-foreground uppercase tracking-wider">Health</span>}
       </div>
     </div>
+  );
+
+  if (!evidence) return ring;
+
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <div className="cursor-help">{ring}</div>
+      </TooltipTrigger>
+      <TooltipContent className="max-w-[240px] p-3">
+        <div className="space-y-2">
+          <div>
+            <div className="text-xs font-semibold mb-0.5">Compliance health: {score}/100</div>
+            <p className="text-[11px] leading-relaxed text-muted-foreground">
+              Composite of controls, evidence, training, and incidents.
+            </p>
+          </div>
+          <div className="border-t border-border pt-2">
+            <div className="text-[11px] font-medium flex items-center justify-between gap-3">
+              <span className="text-muted-foreground">Evidence freshness</span>
+              <span className="tabular-nums">{evidence.score}% · {freshnessLabel}</span>
+            </div>
+          </div>
+        </div>
+      </TooltipContent>
+    </Tooltip>
   );
 }
 
@@ -1264,16 +1293,18 @@ export default function Dashboard() {
           </div>
         </div>
         <div
-          className="flex items-center gap-1 shrink-0 rounded-lg border border-border bg-card/50 px-1.5 py-1"
+          className="flex items-center gap-1.5 shrink-0 rounded-lg border border-border bg-card/50 px-1.5 py-1"
           role="group"
           aria-label="Dashboard status and controls"
         >
           <WorkflowModeActivator />
-          <div className="h-5 w-px bg-border mx-0.5" aria-hidden="true" />
-          <ConfidenceBadge lastUpdated={orgProfile?.updatedAt || new Date()} />
-          <div className="h-5 w-px bg-border mx-0.5" aria-hidden="true" />
-          <HealthScoreRing score={healthScore} size={36} compact />
-          <div className="h-5 w-px bg-border mx-0.5" aria-hidden="true" />
+          <div className="h-5 w-px bg-border" aria-hidden="true" />
+          <HealthScoreRing
+            score={healthScore}
+            size={36}
+            compact
+            evidenceLastUpdated={orgProfile?.updatedAt || new Date()}
+          />
           <RestartTourButton
             isCompleted={dashboardTour.isCompleted}
             onRestart={dashboardTour.restartTour}
@@ -1335,10 +1366,7 @@ export default function Dashboard() {
             />
           </div>
 
-          {/* 2. Quick-action shortcuts — the most-clicked hubs */}
-          <SupportingShortcuts stats={stats} upcomingDeadlines={upcomingDeadlines} />
-
-          {/* 3. Program journey + Premium — supporting context */}
+          {/* 2. Program journey + Premium — supporting context */}
           <div className="grid gap-4 lg:grid-cols-2">
             <ProgressMilestone
               progress={overallProgress}
