@@ -1,6 +1,9 @@
-import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { useLocation } from "wouter";
+import { useEffect, useMemo, useState } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useLocation, useSearch } from "wouter";
+import { cn } from "@/lib/utils";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -49,7 +52,14 @@ import {
   ShieldCheck,
   Zap,
   Layers,
-  History
+  History,
+  FileText,
+  Link2,
+  Play,
+  ShieldAlert,
+  Briefcase,
+  ClipboardList,
+  Building
 } from "lucide-react";
 import { Link } from "wouter";
 import { format, differenceInDays, differenceInHours } from "date-fns";
@@ -71,6 +81,7 @@ interface Infrastructure {
 
 interface Client {
   id: string;
+  orgProfileId: string | null;
   companyName: string;
   tier: "starter" | "professional" | "business" | "enterprise";
   mrr: number;
@@ -85,6 +96,7 @@ interface Client {
 
 interface ApiClient {
   id: string;
+  orgProfileId: string | null;
   companyName: string;
   tier: string;
   mrr: number;
@@ -217,23 +229,119 @@ function ConfidenceBadge({ lastUpdated }: { lastUpdated?: string }) {
   );
 }
 
+const recordTypeMeta: Record<string, { label: string; icon: typeof FileText; tone: string }> = {
+  policy: { label: "Policy", icon: FileText, tone: "text-primary" },
+  dsar: { label: "DSAR Request", icon: ClipboardList, tone: "text-blue-400" },
+  vendor: { label: "Vendor", icon: Briefcase, tone: "text-emerald-400" },
+  incident: { label: "Incident", icon: ShieldAlert, tone: "text-destructive" },
+  control: { label: "Control", icon: ShieldCheck, tone: "text-[#FFD700]" }
+};
+
+interface ActiveCoachSession {
+  id: string;
+  orgProfileId: string;
+  sessionType: "shadow" | "support";
+  startedAt: string;
+}
+
 export default function PartnerClients() {
   const [, navigate] = useLocation();
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+  const searchString = useSearch();
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedClient, setSelectedClient] = useState<Client | null>(null);
   const [detailOpen, setDetailOpen] = useState(false);
+  const [autoOpenedFor, setAutoOpenedFor] = useState<string | null>(null);
+
+  const urlParams = useMemo(() => {
+    const params = new URLSearchParams(searchString);
+    const clientId = params.get("clientId");
+    const recordType = params.get("recordType");
+    const recordId = params.get("recordId");
+    return { clientId, recordType, recordId };
+  }, [searchString]);
 
   const { data: apiClients = [], isLoading, isError } = useQuery<ApiClient[]>({
     queryKey: ["/api/my-partner/clients"]
   });
 
+  type ActiveSessionResponse =
+    | { activeSession: ActiveCoachSession | null }
+    | ActiveCoachSession
+    | null;
+
+  // Only fetch active session info when we actually arrived from a palette
+  // deep-link, since this endpoint is partner-scoped and we don't want to
+  // produce noisy 403s for non-partner viewers (e.g. admin previews).
+  const { data: activeSessionData } = useQuery<ActiveSessionResponse>({
+    queryKey: ["/api/partner/coach/active-session"],
+    enabled: !!urlParams.clientId,
+  });
+
+  function isWrappedActiveSession(
+    value: ActiveSessionResponse,
+  ): value is { activeSession: ActiveCoachSession | null } {
+    return (
+      typeof value === "object" &&
+      value !== null &&
+      "activeSession" in value
+    );
+  }
+
+  const activeSession: ActiveCoachSession | null = activeSessionData
+    ? isWrappedActiveSession(activeSessionData)
+      ? activeSessionData.activeSession
+      : activeSessionData
+    : null;
+
+  const startCoachSession = useMutation({
+    mutationFn: async (orgProfileId: string) => {
+      return apiRequest("POST", "/api/partner/coach/start-session", {
+        orgProfileId,
+        sessionType: "support",
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/partner/coach/active-session"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/partner/coach/sessions"] });
+      toast({
+        title: "Coach Session Started",
+        description: "You are now coaching this client. Visit Coach Mode to view their dashboard.",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Failed to Start Coach Session",
+        description: error.message || "An error occurred",
+        variant: "destructive",
+      });
+    },
+  });
+
   const clients: Client[] = apiClients.map(c => ({
     ...c,
+    orgProfileId: c.orgProfileId ?? null,
     tier: c.tier as Client["tier"],
     status: c.status as Client["status"],
     renewalDate: new Date(c.renewalDate),
     contractStart: new Date(c.contractStart)
   }));
+
+  // Auto-open the targeted client when arriving from the command palette.
+  useEffect(() => {
+    if (!urlParams.clientId) return;
+    if (autoOpenedFor === urlParams.clientId) return;
+    if (clients.length === 0) return;
+    const match = clients.find(
+      c => c.orgProfileId === urlParams.clientId || c.id === urlParams.clientId
+    );
+    if (match) {
+      setSelectedClient(match);
+      setDetailOpen(true);
+      setAutoOpenedFor(urlParams.clientId);
+    }
+  }, [urlParams.clientId, clients, autoOpenedFor]);
 
   const filteredClients = clients.filter((client) => client.companyName.toLowerCase().includes(searchQuery.toLowerCase())
   );
@@ -622,6 +730,66 @@ export default function PartnerClients() {
             </SheetHeader>
             {selectedClient && (
               <div className="mt-8 space-y-8">
+                {urlParams.recordType && urlParams.recordId && autoOpenedFor && selectedClient.orgProfileId === autoOpenedFor && (() => {
+                  const meta = recordTypeMeta[urlParams.recordType] ?? {
+                    label: urlParams.recordType,
+                    icon: Link2,
+                    tone: "text-primary",
+                  };
+                  const RecordIcon = meta.icon;
+                  return (
+                    <div
+                      className="rounded-xl border border-primary/30 bg-primary/5 p-4 space-y-3"
+                      data-testid="panel-referenced-record"
+                    >
+                      <div className="flex items-start gap-3">
+                        <div className={cn("p-2 rounded-lg bg-black/30 ring-1 ring-white/10", meta.tone)}>
+                          <RecordIcon className="h-4 w-4" />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className="text-[10px] font-bold uppercase tracking-wider text-primary flex items-center gap-1">
+                            <Link2 className="h-3 w-3" />
+                            From Command Palette
+                          </p>
+                          <p className="text-sm font-semibold text-foreground mt-0.5" data-testid="text-referenced-record-label">
+                            {meta.label}
+                          </p>
+                          <p className="text-xs text-muted-foreground font-mono break-all mt-1" data-testid="text-referenced-record-id">
+                            {urlParams.recordId}
+                          </p>
+                        </div>
+                      </div>
+                      {selectedClient.orgProfileId ? (
+                        activeSession && activeSession.orgProfileId === selectedClient.id ? (
+                          <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-green-500/10 border border-green-500/20 text-xs text-green-500">
+                            <CheckCircle2 className="h-4 w-4" />
+                            <span>Coach session already active for this client.</span>
+                          </div>
+                        ) : (
+                          <Button
+                            size="sm"
+                            className="w-full bg-primary hover:bg-primary/90 text-foreground"
+                            disabled={startCoachSession.isPending || !!activeSession}
+                            onClick={() => startCoachSession.mutate(selectedClient.id)}
+                            data-testid="button-start-coach-session"
+                          >
+                            <Play className="h-4 w-4 mr-2" />
+                            {startCoachSession.isPending
+                              ? "Starting…"
+                              : activeSession
+                                ? "End current session first"
+                                : "Start Coach Session for this Client"}
+                          </Button>
+                        )
+                      ) : (
+                        <p className="text-[11px] text-muted-foreground italic">
+                          This client hasn't been provisioned yet, so coach mode is unavailable.
+                        </p>
+                      )}
+                    </div>
+                  );
+                })()}
+
                 <ClientLifecycleTracker status={selectedClient.status} healthScore={selectedClient.healthScore} />
                 
                 <div className="grid grid-cols-2 gap-4">

@@ -235,6 +235,7 @@ app.get("/api/my-partner/clients", isAuthenticated, requireRole("reseller", "hal
 
       return {
         id: submission.id,
+        orgProfileId: submission.provisionedOrgId || null,
         companyName: submission.clientCompanyName,
         tier: tierMapping[submission.selectedTier] || "starter",
         mrr: tierPricing[submission.selectedTier] || 149900,
