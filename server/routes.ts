@@ -19,6 +19,7 @@ import {
 } from "./middleware/security";
 import { auditorVerificationMiddleware } from "./middleware/auditorMiddleware";
 import { residencyGuard } from "./middleware/residencyGuard";
+import { registerDoraRoiRoutes } from "./routes/doraRoiRoutes";
 import { controlModificationGuard } from "./middleware/controlModificationGuard";
 import { griotAdvisorService } from "./services/griotAdvisorService";
 import { forensicTimelineService } from "./services/forensicTimelineService";
@@ -916,6 +917,9 @@ export async function registerRoutes(
 
   // Register Evidence Upload routes
   registerEvidenceUploadRoutes(app);
+
+  // DORA Register of Information (Article 28) — slice 1 (RT.01.01 entities).
+  registerDoraRoiRoutes(app);
 
   // Register Content Export routes for external saving
   registerContentExportRoutes(app);

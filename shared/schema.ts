@@ -7,6 +7,7 @@ export * from './schema/partner';
 export * from './schema/enterprise';
 export * from './schema/blockchain';
 export * from './schema/audit';
+export * from './schema/dora-roi';
 export * from './schema/platform';
 export * from './schema/jurisdictionMesh';
 export * from './schema/regulationRegistry';
