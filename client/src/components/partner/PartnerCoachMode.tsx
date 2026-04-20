@@ -313,15 +313,18 @@ export function PartnerCoachMode() {
     enabled: !!activeSessionData?.activeSession,
   });
 
-  // Fetch the focused record (if the partner arrived from a referenced
-  // command-palette deep link AND the active session matches the referenced
-  // client). The endpoint is scoped to the partner's active session on the
-  // server side, so we don't have to forward the org id.
+  // Fetch the focused record whenever the partner arrived via a command-palette
+  // deep link with focusRecordType + focusRecordId in the URL. The endpoint is
+  // scoped to the partner's active coaching session on the server side, so we
+  // do not require the URL's optional coachClientId hint to enable the query.
   const focusRecordEnabled =
     !!activeSessionData?.activeSession &&
     !!focus.recordType &&
-    !!focus.recordId &&
-    activeSessionData.activeSession.orgProfileId === focus.coachClientId;
+    !!focus.recordId;
+  const focusClientMismatch =
+    !!focus.coachClientId &&
+    !!activeSessionData?.activeSession &&
+    activeSessionData.activeSession.orgProfileId !== focus.coachClientId;
   const {
     data: focusRecordData,
     isLoading: focusRecordLoading,
@@ -485,7 +488,7 @@ export function PartnerCoachMode() {
               </div>
             ) : dashboardData ? (
               <div className="space-y-6">
-                {focusTarget && focus.recordId && activeSession.orgProfileId === focus.coachClientId && (
+                {focusTarget && focus.recordId && (
                   <div
                     className="space-y-3 p-3 rounded-lg border border-primary/30 bg-primary/5"
                     data-testid="banner-coach-focus"
@@ -505,6 +508,19 @@ export function PartnerCoachMode() {
                         </p>
                       </div>
                     </div>
+
+                    {focusClientMismatch && (
+                      <div
+                        className="flex items-start gap-2 p-2 rounded-md border border-amber-500/30 bg-amber-500/5 text-xs"
+                        data-testid="coach-focus-client-mismatch"
+                      >
+                        <AlertTriangle className="h-3.5 w-3.5 text-amber-600 mt-0.5 shrink-0" />
+                        <span className="text-amber-700 dark:text-amber-400">
+                          Heads up: this deep link references a different client than your
+                          current coaching session. Showing the record from your active session.
+                        </span>
+                      </div>
+                    )}
 
                     {focusRecordLoading ? (
                       <div className="space-y-2 pt-1" data-testid="coach-focus-record-loading">
