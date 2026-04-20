@@ -1301,7 +1301,7 @@ export async function registerRoutes(
       if (appStorageData !== undefined) updateData.appStorageData = appStorageData;
       if (missionControlPreferences !== undefined) updateData.missionControlPreferences = missionControlPreferences;
 
-      const prefs = await storage.upsertUserPreferences(userId, updateData);
+      const prefs = await storage.upsertUserPreferences(userId, undefined, updateData);
 
       // Cache invalidation: Clear user preferences cache
       const { invalidateUserPreferencesCaches } = await import("./lib/cache-invalidation");
