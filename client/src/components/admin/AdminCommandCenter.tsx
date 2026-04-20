@@ -240,7 +240,7 @@ export default function AdminCommandCenter({ children }: AdminCommandCenterProps
       </a>
 
       {/* Admin Command Header — always dark, Palantir-inspired command center */}
-      <header className="sticky top-0 z-50 dark bg-slate-950 border-b border-slate-800/80 shadow-md">
+      <header className="sticky top-0 z-50 dark bg-slate-950 border-b border-slate-800/80 shadow-md text-slate-200">
         <div className="flex items-center justify-between px-4 lg:px-6 h-12">
           <div className="flex items-center gap-3">
             <Link href="/halogate-admin" className="flex items-center gap-2.5">
