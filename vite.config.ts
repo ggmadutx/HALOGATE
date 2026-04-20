@@ -254,4 +254,28 @@ export default defineConfig({
       deny: ["**/.*"],
     },
   },
+  optimizeDeps: {
+    // Pre-bundle the libraries every page touches. This makes the first
+    // request deterministic and — critically — prevents Vite from doing a
+    // mid-session "optimized dependencies changed. reloading" pass that
+    // can leave a page holding two different React instances and throw
+    // "Invalid hook call" (e.g. CustomerHealthDashboard crash on 2026-04-20).
+    include: [
+      "react",
+      "react-dom",
+      "react-dom/client",
+      "react/jsx-runtime",
+      "react/jsx-dev-runtime",
+      "@tanstack/react-query",
+      "wouter",
+      "lucide-react",
+    ],
+    // Tailwind plugins are consumed by tailwind.config.ts at CSS build time
+    // only; they are never imported by app JS. Excluding them stops Vite
+    // from speculatively bundling them as JS deps and triggering reloads.
+    exclude: [
+      "tailwindcss-animate",
+      "@tailwindcss/typography",
+    ],
+  },
 });
