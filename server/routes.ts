@@ -18,6 +18,7 @@ import {
   detectSQLInjection,
 } from "./middleware/security";
 import { auditorVerificationMiddleware } from "./middleware/auditorMiddleware";
+import { residencyGuard } from "./middleware/residencyGuard";
 import { controlModificationGuard } from "./middleware/controlModificationGuard";
 import { griotAdvisorService } from "./services/griotAdvisorService";
 import { forensicTimelineService } from "./services/forensicTimelineService";
@@ -902,6 +903,16 @@ export async function registerRoutes(
   }
 
   // Register Object Storage routes for file uploads
+
+  // Sovereign Residency Guard — mounted on the high-stakes data paths
+  // (evidence vault and audit logs). The guard inspects path tokens and
+  // the x-target-region header. When a region is identified it must be
+  // covered by the tenant's declared jurisdictions or the request is
+  // refused with a 403 and a RESIDENCY_PROTECTION_EVENT audit entry.
+  // Calls without any region signal are pass-through, so this rollout
+  // is non-breaking — opt-in by callers passing x-target-region.
+  app.use("/api/evidence", residencyGuard());
+  app.use("/api/audit-logs", residencyGuard());
 
   // Register Evidence Upload routes
   registerEvidenceUploadRoutes(app);
