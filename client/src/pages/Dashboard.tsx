@@ -137,36 +137,26 @@ const journeyPhases = [
 
 function ConfidenceBadge({ lastUpdated, framework = "default" }: { lastUpdated: string | Date; framework?: string }) {
   const { score, label, color } = getTruthConfidence(lastUpdated, framework);
+  const freshnessLabel = score >= 95 ? "Fresh" : score >= 75 ? "Aging" : "Stale";
 
   return (
     <Tooltip>
       <TooltipTrigger asChild>
         <div className={cn(
-          "flex items-center gap-1.5 px-2 py-0.5 rounded-full border text-[10px] font-semibold transition-all cursor-help hover:opacity-80",
+          "flex items-center gap-1.5 px-2 py-1 rounded-md border text-[11px] font-medium transition-all cursor-help hover:opacity-80",
           color
         )} data-testid="confidence-badge">
-          <div className="flex items-center gap-1">
-            <span className="relative flex h-1.5 w-1.5">
-              <span className={cn(
-                "animate-ping absolute inline-flex h-full w-full rounded-full opacity-75",
-                score >= 95 ? "bg-blue-400" : score >= 75 ? "bg-amber-400" : "bg-red-400"
-              )}></span>
-              <span className={cn(
-                "relative inline-flex rounded-full h-1.5 w-1.5",
-                score >= 95 ? "bg-blue-500" : score >= 75 ? "bg-amber-500" : "bg-red-500"
-              )}></span>
-            </span>
-            <span>{score}% Truth</span>
-          </div>
+          <Activity className="h-3 w-3" />
+          <span className="tabular-nums">Evidence {score}%</span>
+          <span className="text-[10px] opacity-70 hidden md:inline">· {freshnessLabel}</span>
         </div>
       </TooltipTrigger>
-      <TooltipContent className="max-w-[200px] text-[10px] p-2">
-        <div className="flex items-center gap-1.5 font-bold mb-1">
-          <AlertCircle className="h-3 w-3" />
-          Epistemic Integrity Notice
-        </div>
-        This represents the confidence score in the underlying technical evidence.
-        Fresh data (refreshed in the last 24h) scales to 100%. Older data decays automatically.
+      <TooltipContent className="max-w-[220px] text-xs p-2.5">
+        <div className="font-semibold mb-1">Evidence Freshness: {score}%</div>
+        <p className="text-[11px] leading-relaxed text-muted-foreground">
+          How recently your compliance evidence was verified. Refreshed in the last 24h = 100%.
+          Older data decays automatically. Aim for ≥80%.
+        </p>
       </TooltipContent>
     </Tooltip>
   );
@@ -1031,6 +1021,39 @@ function PremiumFeaturesCard({ subscriptionTier }: { subscriptionTier?: string }
   );
 }
 
+function CorridorsCollapsibleSection() {
+  const [isExpanded, setIsExpanded] = useState(false);
+  return (
+    <Collapsible open={isExpanded} onOpenChange={setIsExpanded}>
+      <Card data-testid="card-corridors-collapsible">
+        <CollapsibleTrigger asChild>
+          <CardHeader className="pb-3 cursor-pointer hover:bg-accent/50 transition-colors rounded-t-lg" data-testid="button-toggle-corridors">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-primary/10">
+                  <Globe className="h-5 w-5 text-primary" />
+                </div>
+                <div>
+                  <CardTitle className="text-sm font-semibold">Active Corridors</CardTitle>
+                  <p className="text-xs text-muted-foreground">Cross-border framework readiness · also in sidebar</p>
+                </div>
+              </div>
+              <ChevronDown className={cn("h-4 w-4 text-muted-foreground transition-transform duration-200", isExpanded && "rotate-180")} />
+            </div>
+          </CardHeader>
+        </CollapsibleTrigger>
+        <CollapsibleContent>
+          <CardContent className="pt-0">
+            <ErrorBoundary fallback={null}>
+              <ActiveCorridorGrid />
+            </ErrorBoundary>
+          </CardContent>
+        </CollapsibleContent>
+      </Card>
+    </Collapsible>
+  );
+}
+
 export default function Dashboard() {
   const { user } = useAuth();
   const [showMilestoneNudge, setShowMilestoneNudge] = useState(true);
@@ -1240,10 +1263,17 @@ export default function Dashboard() {
             <StreakCounter days={streakDays} />
           </div>
         </div>
-        <div className="flex items-center gap-2 shrink-0">
+        <div
+          className="flex items-center gap-1 shrink-0 rounded-lg border border-border bg-card/50 px-1.5 py-1"
+          role="group"
+          aria-label="Dashboard status and controls"
+        >
           <WorkflowModeActivator />
+          <div className="h-5 w-px bg-border mx-0.5" aria-hidden="true" />
           <ConfidenceBadge lastUpdated={orgProfile?.updatedAt || new Date()} />
+          <div className="h-5 w-px bg-border mx-0.5" aria-hidden="true" />
           <HealthScoreRing score={healthScore} size={36} compact />
+          <div className="h-5 w-px bg-border mx-0.5" aria-hidden="true" />
           <RestartTourButton
             isCompleted={dashboardTour.isCompleted}
             onRestart={dashboardTour.restartTour}
@@ -1292,15 +1322,7 @@ export default function Dashboard() {
         </TabsContent>
 
         <TabsContent value="metrics" className="mt-0 space-y-5" data-testid="tabcontent-metrics">
-          {/* Active Corridors — the lens for prioritisation */}
-          <ErrorBoundary fallback={null}>
-            <ActiveCorridorGrid />
-          </ErrorBoundary>
-
-          {/* Supporting shortcuts — quick access to hub pages */}
-          <SupportingShortcuts stats={stats} upcomingDeadlines={upcomingDeadlines} />
-
-          {/* Compliance signal strip — key metrics at a glance */}
+          {/* 1. Compliance signal strip — dense at-a-glance KPIs lead the page */}
           <div data-tour-step="dashboard-widgets">
             <KeyMetrics
               stats={stats}
@@ -1311,7 +1333,10 @@ export default function Dashboard() {
             />
           </div>
 
-          {/* Secondary row — focused customer surfaces only */}
+          {/* 2. Quick-action shortcuts — the most-clicked hubs */}
+          <SupportingShortcuts stats={stats} upcomingDeadlines={upcomingDeadlines} />
+
+          {/* 3. Program journey + Smart recs + Premium — supporting context */}
           <div className="grid gap-4 lg:grid-cols-3">
             <SmartRecommendations />
             <ProgressMilestone
@@ -1321,6 +1346,9 @@ export default function Dashboard() {
             />
             <PremiumFeaturesCard subscriptionTier={orgProfile?.subscriptionTier || undefined} />
           </div>
+
+          {/* 4. Active Corridors — collapsed by default (also accessible from sidebar) */}
+          <CorridorsCollapsibleSection />
         </TabsContent>
       </Tabs>
 
