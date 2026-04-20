@@ -187,6 +187,163 @@ export const insertRoiContractSchema = createInsertSchema(roiContracts).omit({
 export type InsertRoiContract = z.infer<typeof insertRoiContractSchema>;
 export type RoiContract = typeof roiContracts.$inferSelect;
 
+/**
+ * roiIctProviders — RT.05.01 rows. The provider-side view: every ICT
+ * third-party provider (TPP) the entity contracts with, with provider
+ * type, jurisdiction, and substitutability information.
+ *
+ * A provider may be linked to many contracts (RT.02.01 → roi_contracts).
+ * The link is by LEI rather than FK so providers can be loaded
+ * independently of contracts (e.g., from a procurement system).
+ */
+export const roiIctProviders = pgTable(
+  "roi_ict_providers",
+  {
+    id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+    orgProfileId: varchar("org_profile_id")
+      .references(() => orgProfiles.id)
+      .notNull(),
+    registerId: varchar("register_id")
+      .references(() => registersOfInformation.id, { onDelete: "cascade" })
+      .notNull(),
+    lei: varchar("lei", { length: 20 }).notNull(),
+    providerName: varchar("provider_name", { length: 255 }).notNull(),
+    country: varchar("country", { length: 2 }),
+    // intra_group | external | subcontractor
+    providerType: varchar("provider_type", { length: 30 }).notNull(),
+    // ESA: ICT service type code list (e.g., S01, S02 …) — kept as free
+    // text for now; later slice will introduce an enum check constraint.
+    ictServiceTypeCode: varchar("ict_service_type_code", { length: 20 }),
+    // Whether the provider can be readily substituted (DORA Art. 28(2)).
+    isSubstitutable: boolean("is_substitutable").notNull().default(true),
+    parentLei: varchar("parent_lei", { length: 20 }),
+    leiRegistrationStatus: varchar("lei_registration_status", { length: 30 }),
+    createdAt: timestamp("created_at").defaultNow(),
+    updatedAt: timestamp("updated_at").defaultNow(),
+  },
+  (table) => ({
+    orgIdx: index("roi_provider_org_idx")
+      .on(table.orgProfileId)
+      .where(sql`org_profile_id IS NOT NULL`),
+    registerIdx: index("roi_provider_register_idx").on(table.registerId),
+    typeIdx: index("roi_provider_type_idx").on(table.providerType),
+    // One row per LEI per register.
+    registerLeiUnique: uniqueIndex("roi_provider_register_lei_unique").on(
+      table.registerId,
+      table.lei,
+    ),
+  }),
+);
+
+export const insertRoiIctProviderSchema = createInsertSchema(roiIctProviders).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+export type InsertRoiIctProvider = z.infer<typeof insertRoiIctProviderSchema>;
+export type RoiIctProvider = typeof roiIctProviders.$inferSelect;
+
+/**
+ * roiServices — RT.03.01 rows. Each row is a function/service rendered
+ * under a contract. A contract may cover multiple services. The
+ * recoverability tier captures the maximum tolerable disruption per
+ * the entity's BIA (DORA Art. 11).
+ */
+export const roiServices = pgTable(
+  "roi_services",
+  {
+    id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+    orgProfileId: varchar("org_profile_id")
+      .references(() => orgProfiles.id)
+      .notNull(),
+    contractId: varchar("contract_id")
+      .references(() => roiContracts.id, { onDelete: "cascade" })
+      .notNull(),
+    // Internal reference for the function (free text but unique per contract).
+    functionReference: varchar("function_reference", { length: 100 }).notNull(),
+    functionName: varchar("function_name", { length: 255 }).notNull(),
+    // ESA service type code (S01..) per Annex of the ITS on RoI.
+    serviceTypeCode: varchar("service_type_code", { length: 20 }),
+    // critical | important | non_critical
+    criticality: varchar("criticality", { length: 20 }).notNull().default("non_critical"),
+    // tier_1 | tier_2 | tier_3 — internal recoverability classification.
+    recoverabilityTier: varchar("recoverability_tier", { length: 20 }),
+    // Maximum tolerable disruption in hours (per BIA).
+    maxTolerableDowntimeHours: integer("max_tolerable_downtime_hours"),
+    description: text("description"),
+    createdAt: timestamp("created_at").defaultNow(),
+    updatedAt: timestamp("updated_at").defaultNow(),
+  },
+  (table) => ({
+    orgIdx: index("roi_service_org_idx")
+      .on(table.orgProfileId)
+      .where(sql`org_profile_id IS NOT NULL`),
+    contractIdx: index("roi_service_contract_idx").on(table.contractId),
+    criticalityIdx: index("roi_service_criticality_idx").on(table.criticality),
+    contractRefUnique: uniqueIndex("roi_service_contract_ref_unique").on(
+      table.contractId,
+      table.functionReference,
+    ),
+  }),
+);
+
+export const insertRoiServiceSchema = createInsertSchema(roiServices).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+export type InsertRoiService = z.infer<typeof insertRoiServiceSchema>;
+export type RoiService = typeof roiServices.$inferSelect;
+
+/**
+ * roiPendingCorrections — validator findings + regulator feedback. Each
+ * row is a single correction the compliance team needs to resolve before
+ * the register can be (re)submitted.
+ */
+export const roiPendingCorrections = pgTable(
+  "roi_pending_corrections",
+  {
+    id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+    orgProfileId: varchar("org_profile_id")
+      .references(() => orgProfiles.id)
+      .notNull(),
+    registerId: varchar("register_id")
+      .references(() => registersOfInformation.id, { onDelete: "cascade" })
+      .notNull(),
+    // validator | regulator_feedback | manual
+    source: varchar("source", { length: 30 }).notNull().default("validator"),
+    // ESA template the issue belongs to (e.g., RT.01.01) — null for cross-template.
+    template: varchar("template", { length: 20 }),
+    // ID of the offending row, if applicable.
+    rowId: varchar("row_id"),
+    // error | warning | info
+    severity: varchar("severity", { length: 10 }).notNull().default("error"),
+    code: varchar("code", { length: 64 }).notNull(),
+    message: text("message").notNull(),
+    suggestedAction: text("suggested_action"),
+    // open | resolved | suppressed
+    status: varchar("status", { length: 20 }).notNull().default("open"),
+    resolvedAt: timestamp("resolved_at"),
+    resolvedBy: varchar("resolved_by"),
+    createdAt: timestamp("created_at").defaultNow(),
+  },
+  (table) => ({
+    orgIdx: index("roi_correction_org_idx")
+      .on(table.orgProfileId)
+      .where(sql`org_profile_id IS NOT NULL`),
+    registerIdx: index("roi_correction_register_idx").on(table.registerId),
+    statusIdx: index("roi_correction_status_idx").on(table.status),
+  }),
+);
+
+export const insertRoiPendingCorrectionSchema = createInsertSchema(
+  roiPendingCorrections,
+).omit({ id: true, createdAt: true });
+export type InsertRoiPendingCorrection = z.infer<
+  typeof insertRoiPendingCorrectionSchema
+>;
+export type RoiPendingCorrection = typeof roiPendingCorrections.$inferSelect;
+
 export const insertRegisterOfInformationSchema = createInsertSchema(
   registersOfInformation,
 ).omit({ id: true, createdAt: true, updatedAt: true });
