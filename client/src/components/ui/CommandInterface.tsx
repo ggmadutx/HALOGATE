@@ -416,12 +416,13 @@ export function CommandInterface() {
   // When scope is "all" (effectiveScope === undefined) we deliberately pass
   // `undefined` so action matching spans every portal the role can access,
   // not just the current portal.
+  // Recompute on every render while open: runtime registrations may happen
+  // mid-session (e.g. a feature mounts after the palette is first opened),
+  // and the underlying lists are tiny so this stays cheap.
+  const runtimeSnapshot = open ? getRuntimeCommandActions() : [];
   const allActions = useMemo<CommandActionDef[]>(
-    () => [...COMMAND_ACTIONS, ...getGriotCommandActions(), ...getRuntimeCommandActions()],
-    // getRuntimeCommandActions is a snapshot; recomputed each render is fine
-    // because the array is small and palette is rarely open.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [open],
+    () => [...COMMAND_ACTIONS, ...getGriotCommandActions(), ...runtimeSnapshot],
+    [runtimeSnapshot],
   );
 
   const visibleActions = useMemo(
@@ -899,6 +900,7 @@ export function CommandInterface() {
               </CommandGroup>
             ) : (
               matchingActions.length === 0 &&
+              matchingWorkItems.length === 0 &&
               records.length === 0 &&
               !recordsLoading && (
                 <CommandEmpty>
