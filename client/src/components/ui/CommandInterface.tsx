@@ -59,6 +59,13 @@ import {
   type CommandRecord,
   type CommandRoleScope,
 } from "@shared/command-actions";
+import {
+  getGriotCommandActions,
+  getRuntimeCommandActions,
+  workItemIcon,
+  WORK_ITEM_PRIORITY_DOT,
+} from "@/lib/commandRegistry";
+import type { WorkItem, WorkItemsResponse } from "@shared/work-items";
 import { useAuth, isPlatformStaff, isCustomerUser, isReseller } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -403,27 +410,84 @@ export function CommandInterface() {
   const isCrossTenantResults = recordsByTenant.some((g) => !!g.tenantName) && recordsByTenant.length > 1;
 
   // -------- Actions (registry) --------
+  // We merge three registries: the static `COMMAND_ACTIONS`, the Griot
+  // adapter (so users can fire AI actions from ⌘K), and any runtime items
+  // modules registered via `registerCommandItems()`.
   // When scope is "all" (effectiveScope === undefined) we deliberately pass
   // `undefined` so action matching spans every portal the role can access,
   // not just the current portal.
-  const visibleActions = useMemo(
-    () =>
-      COMMAND_ACTIONS.filter((a) =>
-        isActionVisible(a, effectiveScope ?? (searchScope === "all" ? undefined : currentPortal), role),
-      ),
-    [effectiveScope, currentPortal, role, searchScope],
+  const allActions = useMemo<CommandActionDef[]>(
+    () => [...COMMAND_ACTIONS, ...getGriotCommandActions(), ...getRuntimeCommandActions()],
+    // getRuntimeCommandActions is a snapshot; recomputed each render is fine
+    // because the array is small and palette is rarely open.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [open],
   );
 
-  const matchingActions = useMemo(
+  const visibleActions = useMemo(
     () =>
-      searchCommandActions(
-        query,
-        effectiveScope ?? (searchScope === "all" ? undefined : currentPortal),
-        role,
-        10,
+      allActions.filter((a) =>
+        isActionVisible(a, effectiveScope ?? (searchScope === "all" ? undefined : currentPortal), role),
       ),
-    [query, effectiveScope, currentPortal, role, searchScope],
+    [allActions, effectiveScope, currentPortal, role, searchScope],
   );
+
+  const matchingActions = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    const portal = effectiveScope ?? (searchScope === "all" ? undefined : currentPortal);
+    if (!q) return [];
+    // Reuse `searchCommandActions` for static entries (richer ranking) and
+    // do a simple substring scan over the merged list for Griot/runtime so
+    // we don't lose them.
+    const staticMatches = searchCommandActions(query, portal, role, 10);
+    const dynamicMatches = allActions
+      .filter((a) => !COMMAND_ACTIONS.includes(a))
+      .filter((a) => isActionVisible(a, portal, role))
+      .filter((a) =>
+        a.label.toLowerCase().includes(q) ||
+        (a.description ?? "").toLowerCase().includes(q) ||
+        a.keywords.some((k) => k.toLowerCase().includes(q)),
+      )
+      .slice(0, 6);
+    // De-dup by id, static first.
+    const seen = new Set(staticMatches.map((a) => a.id));
+    return [...staticMatches, ...dynamicMatches.filter((a) => !seen.has(a.id))];
+  }, [query, effectiveScope, currentPortal, role, searchScope, allActions]);
+
+  // -------- Work items (live, tenant-scoped) --------
+  // Surfaces open inbox items so ⌘K can jump straight to e.g. an overdue
+  // DSAR or a partner application without going through the Today inbox.
+  // We query the same endpoint the inbox uses, so caching is shared.
+  const workItemsPortal = effectiveScope ?? currentPortal;
+  const { data: workItemsData } = useQuery<WorkItemsResponse>({
+    queryKey: ["/api/work-items", { portal: workItemsPortal, scope: "team" }],
+    queryFn: async () => {
+      const res = await fetch(
+        `/api/work-items?portal=${workItemsPortal}&scope=team`,
+        { credentials: "include" },
+      );
+      if (!res.ok) throw new Error(`work items failed (${res.status})`);
+      return res.json();
+    },
+    enabled: open,
+    staleTime: 30_000,
+  });
+
+  const workItems = workItemsData?.items ?? [];
+
+  const matchingWorkItems = useMemo<WorkItem[]>(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return workItems.slice(0, 5);
+    return workItems
+      .filter((it) =>
+        it.title.toLowerCase().includes(q) ||
+        (it.description ?? "").toLowerCase().includes(q) ||
+        it.source.toLowerCase().includes(q) ||
+        (it.badge ?? "").toLowerCase().includes(q) ||
+        (it.ownerName ?? "").toLowerCase().includes(q),
+      )
+      .slice(0, 8);
+  }, [workItems, query]);
 
   // -------- Recents (per-user) --------
   const recentActions = useMemo(() => {
@@ -640,6 +704,55 @@ export function CommandInterface() {
               </>
             )}
 
+            {/* WORK ITEMS */}
+            {matchingWorkItems.length > 0 && (
+              <>
+                <CommandGroup heading="Work items">
+                  {matchingWorkItems.map((item) => {
+                    const Icon = workItemIcon(item.source);
+                    return (
+                      <CommandItem
+                        key={`workitem-${item.id}`}
+                        value={`workitem ${item.title} ${item.source} ${item.badge ?? ""} ${item.description ?? ""}`}
+                        onSelect={() => navigateTo(item.href)}
+                        className="gap-3"
+                        data-testid={`command-workitem-${item.id}`}
+                      >
+                        <div className="flex items-center justify-center w-8 h-8 rounded-md bg-muted border shrink-0 relative">
+                          <Icon className="h-4 w-4 text-muted-foreground" />
+                          <span
+                            className={`absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full ring-2 ring-background ${WORK_ITEM_PRIORITY_DOT[item.priority]}`}
+                            aria-hidden
+                          />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <span className="font-medium truncate">{item.title}</span>
+                          {(item.badge || item.description) && (
+                            <p className="text-xs text-muted-foreground truncate">
+                              {item.badge ? `${item.badge}` : ""}
+                              {item.badge && item.description ? " · " : ""}
+                              {item.description ?? ""}
+                            </p>
+                          )}
+                        </div>
+                        {item.urgencyBand === "overdue" && (
+                          <Badge variant="destructive" className="text-[10px] px-1.5 py-0 shrink-0">
+                            Overdue
+                          </Badge>
+                        )}
+                        {item.urgencyBand === "today" && (
+                          <Badge variant="outline" className="text-[10px] px-1.5 py-0 shrink-0 border-orange-500/40 text-orange-600 dark:text-orange-400">
+                            Today
+                          </Badge>
+                        )}
+                      </CommandItem>
+                    );
+                  })}
+                </CommandGroup>
+                <CommandSeparator />
+              </>
+            )}
+
             {/* RECORDS */}
             {recordsEnabled && (
               <>
@@ -808,6 +921,46 @@ export function CommandInterface() {
           </>
         ) : (
           <>
+            {/* TOP WORK ITEMS (no query) */}
+            {matchingWorkItems.length > 0 && (
+              <>
+                <CommandGroup heading="Top work items">
+                  {matchingWorkItems.map((item) => {
+                    const Icon = workItemIcon(item.source);
+                    return (
+                      <CommandItem
+                        key={`top-workitem-${item.id}`}
+                        value={`top workitem ${item.title} ${item.source}`}
+                        onSelect={() => navigateTo(item.href)}
+                        className="gap-3"
+                        data-testid={`command-top-workitem-${item.id}`}
+                      >
+                        <div className="flex items-center justify-center w-8 h-8 rounded-md bg-muted border shrink-0 relative">
+                          <Icon className="h-4 w-4 text-muted-foreground" />
+                          <span
+                            className={`absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full ring-2 ring-background ${WORK_ITEM_PRIORITY_DOT[item.priority]}`}
+                            aria-hidden
+                          />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <span className="font-medium truncate">{item.title}</span>
+                          {item.badge && (
+                            <p className="text-xs text-muted-foreground truncate">{item.badge}</p>
+                          )}
+                        </div>
+                        {item.urgencyBand === "overdue" && (
+                          <Badge variant="destructive" className="text-[10px] px-1.5 py-0 shrink-0">
+                            Overdue
+                          </Badge>
+                        )}
+                      </CommandItem>
+                    );
+                  })}
+                </CommandGroup>
+                <CommandSeparator />
+              </>
+            )}
+
             {/* RECENT ACTIONS */}
             {recentActions.length > 0 && (
               <>

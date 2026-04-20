@@ -590,5 +590,5 @@ export default function PrivacyImpact() {
  </tbody> </table> </div> ) : (
  <p className="text-sm text-muted-foreground">No risks identified.</p> )}
  </div> <div> <h4 className="font-semibold mb-2">DPO Approval</h4> <div className="text-sm space-y-1"> <p><span className="font-medium">Status:</span> {selectedPia.privacyPosture?.replace(/_/g, " ") || "Draft"}</p> <p><span className="font-medium">DPO Signature:</span> {selectedPia.dpoSignature || "Pending"}</p> <p><span className="font-medium">Approval Date:</span> {selectedPia.dpoApprovalDate ? format(new Date(selectedPia.dpoApprovalDate), "PP") : "Pending"}</p> <p><span className="font-medium">Residual Risk Score:</span> {selectedPia.residualRiskScore ? `${selectedPia.residualRiskScore}/25` : "Not assessed"}</p> </div> </div> </div> )}
- </DialogContent> </Dialog> </div> );
+ </DialogContent> </Dialog> </div> </div> );
 }

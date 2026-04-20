@@ -351,5 +351,5 @@ export default function DestructionCertificates() {
 
  <div className="flex justify-end"> <Button onClick={() => handleDownloadPDF(selectedCert)} data-testid="button-export-from-view"> <FileDown className="h-4 w-4 mr-2" /> Download PDF
  </Button> </div> </div> )}
- </DialogContent> </Dialog> </div> );
+ </DialogContent> </Dialog> </div> </div> );
 }
