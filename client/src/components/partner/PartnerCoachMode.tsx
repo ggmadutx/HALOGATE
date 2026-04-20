@@ -1,4 +1,6 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
+import { useSearch } from "wouter";
+import { cn } from "@/lib/utils";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -132,9 +134,35 @@ function SessionTimer({ startedAt }: { startedAt: string }) {
   );
 }
 
+// Map a referenced record type (from the command palette) to the data-testid
+// of the dashboard card that's the most relevant "module" surface for it
+// inside coach mode. Coach mode is a fixed dashboard (no per-record drilldowns
+// yet), so the closest we can do is land the partner on the right card and
+// flag it visually.
+const recordTypeFocusTarget: Record<string, { testId: string; label: string }> = {
+  policy: { testId: "card-metric-policies", label: "Policies module" },
+  dsar: { testId: "card-metric-dsars", label: "DSARs module" },
+  vendor: { testId: "card-client-info", label: "Client / Vendor profile" },
+  incident: { testId: "card-metric-tasks", label: "Pending tasks & incidents" },
+  control: { testId: "card-metric-score", label: "Compliance score & controls" },
+};
+
 export function PartnerCoachMode() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const search = useSearch();
+  const focus = useMemo(() => {
+    const params = new URLSearchParams(search);
+    return {
+      coachClientId: params.get("coachClientId") ?? undefined,
+      recordType: params.get("focusRecordType") ?? undefined,
+      recordId: params.get("focusRecordId") ?? undefined,
+    };
+  }, [search]);
+  const focusTarget = focus.recordType
+    ? recordTypeFocusTarget[focus.recordType]
+    : undefined;
+  const focusedCardRef = useRef<HTMLDivElement | null>(null);
   const [selectedClientId, setSelectedClientId] = useState<string>("");
   const [sessionType, setSessionType] = useState<"shadow" | "support">("shadow");
   const [endSessionNotes, setEndSessionNotes] = useState("");
@@ -213,6 +241,31 @@ export function PartnerCoachMode() {
   const activeSession = activeSessionData?.activeSession;
   const sessions = sessionsData?.sessions || [];
 
+  // When the partner arrives from the Partner Clients sheet with a target
+  // client and no active session, pre-select that client in the picker.
+  useEffect(() => {
+    if (!focus.coachClientId) return;
+    if (activeSession) return;
+    if (selectedClientId) return;
+    const match = clients.find((c) => c.id === focus.coachClientId);
+    if (match) setSelectedClientId(match.id);
+  }, [focus.coachClientId, activeSession, selectedClientId, clients]);
+
+  // When the dashboard renders for the focused record type, scroll the
+  // matching module card into view and pulse it briefly so the partner sees
+  // exactly which surface the palette pointed them at.
+  useEffect(() => {
+    if (!focusTarget) return;
+    if (!activeSession) return;
+    if (!dashboardData) return;
+    const handle = window.setTimeout(() => {
+      const node = focusedCardRef.current;
+      if (!node) return;
+      node.scrollIntoView({ behavior: "smooth", block: "center" });
+    }, 150);
+    return () => window.clearTimeout(handle);
+  }, [focusTarget, activeSession, dashboardData]);
+
   if (clientsLoading || activeSessionLoading) {
     return (
       <div className="space-y-6">
@@ -287,8 +340,37 @@ export function PartnerCoachMode() {
               </div>
             ) : dashboardData ? (
               <div className="space-y-6">
+                {focusTarget && focus.recordId && activeSession.orgProfileId === focus.coachClientId && (
+                  <div
+                    className="flex items-center justify-between gap-3 p-3 rounded-lg border border-primary/30 bg-primary/5"
+                    data-testid="banner-coach-focus"
+                  >
+                    <div className="flex items-start gap-2 min-w-0">
+                      <Eye className="h-4 w-4 text-primary mt-0.5 shrink-0" />
+                      <div className="min-w-0">
+                        <p className="text-xs font-semibold text-primary">
+                          Referenced from Command Palette
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                          Highlighting the {focusTarget.label} for this client.
+                          Record id:{" "}
+                          <span className="font-mono break-all" data-testid="text-coach-focus-record-id">
+                            {focus.recordId}
+                          </span>
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                )}
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                  <Card data-testid="card-metric-score">
+                  <Card
+                    data-testid="card-metric-score"
+                    ref={focusTarget?.testId === "card-metric-score" ? focusedCardRef : undefined}
+                    className={cn(
+                      focusTarget?.testId === "card-metric-score" &&
+                        "ring-2 ring-primary/60 shadow-[0_0_25px_rgba(255,215,0,0.25)] transition-shadow",
+                    )}
+                  >
                     <CardContent className="pt-4">
                       <div className="flex items-center justify-between">
                         <div>
@@ -301,7 +383,14 @@ export function PartnerCoachMode() {
                     </CardContent>
                   </Card>
 
-                  <Card data-testid="card-metric-policies">
+                  <Card
+                    data-testid="card-metric-policies"
+                    ref={focusTarget?.testId === "card-metric-policies" ? focusedCardRef : undefined}
+                    className={cn(
+                      focusTarget?.testId === "card-metric-policies" &&
+                        "ring-2 ring-primary/60 shadow-[0_0_25px_rgba(255,215,0,0.25)] transition-shadow",
+                    )}
+                  >
                     <CardContent className="pt-4">
                       <div className="flex items-center justify-between">
                         <div>
@@ -315,7 +404,14 @@ export function PartnerCoachMode() {
                     </CardContent>
                   </Card>
 
-                  <Card data-testid="card-metric-dsars">
+                  <Card
+                    data-testid="card-metric-dsars"
+                    ref={focusTarget?.testId === "card-metric-dsars" ? focusedCardRef : undefined}
+                    className={cn(
+                      focusTarget?.testId === "card-metric-dsars" &&
+                        "ring-2 ring-primary/60 shadow-[0_0_25px_rgba(255,215,0,0.25)] transition-shadow",
+                    )}
+                  >
                     <CardContent className="pt-4">
                       <div className="flex items-center justify-between">
                         <div>
@@ -327,7 +423,14 @@ export function PartnerCoachMode() {
                     </CardContent>
                   </Card>
 
-                  <Card data-testid="card-metric-tasks">
+                  <Card
+                    data-testid="card-metric-tasks"
+                    ref={focusTarget?.testId === "card-metric-tasks" ? focusedCardRef : undefined}
+                    className={cn(
+                      focusTarget?.testId === "card-metric-tasks" &&
+                        "ring-2 ring-primary/60 shadow-[0_0_25px_rgba(255,215,0,0.25)] transition-shadow",
+                    )}
+                  >
                     <CardContent className="pt-4">
                       <div className="flex items-center justify-between">
                         <div>
@@ -341,7 +444,14 @@ export function PartnerCoachMode() {
                 </div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                  <Card data-testid="card-client-info">
+                  <Card
+                    data-testid="card-client-info"
+                    ref={focusTarget?.testId === "card-client-info" ? focusedCardRef : undefined}
+                    className={cn(
+                      focusTarget?.testId === "card-client-info" &&
+                        "ring-2 ring-primary/60 shadow-[0_0_25px_rgba(255,215,0,0.25)] transition-shadow",
+                    )}
+                  >
                     <CardHeader className="pb-2">
                       <CardTitle className="text-lg flex items-center gap-2">
                         <Building2 className="h-5 w-5" />

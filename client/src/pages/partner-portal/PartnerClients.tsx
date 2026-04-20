@@ -759,29 +759,72 @@ export default function PartnerClients() {
                           </p>
                         </div>
                       </div>
-                      {selectedClient.orgProfileId ? (
-                        activeSession && activeSession.orgProfileId === selectedClient.id ? (
-                          <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-green-500/10 border border-green-500/20 text-xs text-green-500">
-                            <CheckCircle2 className="h-4 w-4" />
-                            <span>Coach session already active for this client.</span>
-                          </div>
-                        ) : (
+                      {selectedClient.orgProfileId ? (() => {
+                        // Build the deep-link into Coach Mode that also tells
+                        // the coach surface which record (and which module
+                        // card) the partner came from.
+                        const coachUrl = `/partners/portal?tab=coach&coachClientId=${encodeURIComponent(
+                          selectedClient.id,
+                        )}&focusRecordType=${encodeURIComponent(
+                          urlParams.recordType!,
+                        )}&focusRecordId=${encodeURIComponent(urlParams.recordId!)}`;
+                        const sessionForThisClient =
+                          activeSession && activeSession.orgProfileId === selectedClient.id;
+                        const sessionForOtherClient =
+                          activeSession && activeSession.orgProfileId !== selectedClient.id;
+
+                        if (sessionForThisClient) {
+                          return (
+                            <Button
+                              size="sm"
+                              className="w-full bg-primary hover:bg-primary/90 text-foreground"
+                              onClick={() => navigate(coachUrl)}
+                              data-testid="button-open-in-coach"
+                            >
+                              <Eye className="h-4 w-4 mr-2" />
+                              Open this {meta.label} in Coach Mode
+                            </Button>
+                          );
+                        }
+                        if (sessionForOtherClient) {
+                          return (
+                            <div className="space-y-2">
+                              <p className="text-[11px] text-amber-500/90 italic">
+                                You're already coaching another client. End that session
+                                first to jump to this {meta.label.toLowerCase()}.
+                              </p>
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                className="w-full"
+                                disabled
+                                data-testid="button-start-coach-session"
+                              >
+                                <Play className="h-4 w-4 mr-2" />
+                                End current session first
+                              </Button>
+                            </div>
+                          );
+                        }
+                        return (
                           <Button
                             size="sm"
                             className="w-full bg-primary hover:bg-primary/90 text-foreground"
-                            disabled={startCoachSession.isPending || !!activeSession}
-                            onClick={() => startCoachSession.mutate(selectedClient.id)}
+                            disabled={startCoachSession.isPending}
+                            onClick={() =>
+                              startCoachSession.mutate(selectedClient.id, {
+                                onSuccess: () => navigate(coachUrl),
+                              })
+                            }
                             data-testid="button-start-coach-session"
                           >
                             <Play className="h-4 w-4 mr-2" />
                             {startCoachSession.isPending
                               ? "Starting…"
-                              : activeSession
-                                ? "End current session first"
-                                : "Start Coach Session for this Client"}
+                              : `Start coach session & open this ${meta.label.toLowerCase()}`}
                           </Button>
-                        )
-                      ) : (
+                        );
+                      })() : (
                         <p className="text-[11px] text-muted-foreground italic">
                           This client hasn't been provisioned yet, so coach mode is unavailable.
                         </p>

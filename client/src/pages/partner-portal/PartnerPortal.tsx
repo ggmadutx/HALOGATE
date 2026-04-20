@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useLocation } from "wouter";
+import { useLocation, useSearch } from "wouter";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -1561,6 +1561,17 @@ function BusinessMetricsWidget() {
 export default function PartnerPortal() {
  const { toast } = useToast();
  const [, navigate] = useLocation();
+ const portalSearch = useSearch();
+ // Allow external deep-links (e.g. Partner Clients sheet → "Open in Coach
+ // Mode") to land directly on a specific tab via `?tab=coach`. Forces the
+ // outer "Today/Metrics" tab to "metrics" since the inner tabs only render
+ // there.
+ const requestedTab = new URLSearchParams(portalSearch).get("tab");
+ const innerTabValue: "dashboard" | "adoption" | "coach" | "branding" | undefined =
+   requestedTab === "coach" || requestedTab === "adoption" || requestedTab === "branding" || requestedTab === "dashboard"
+     ? (requestedTab as "dashboard" | "adoption" | "coach" | "branding")
+     : undefined;
+ const outerTabValue = innerTabValue ? "metrics" : undefined;
  const { user } = useAuth();
  const isAdmin = user ? isPlatformStaff(user) : false;
  const [selectedPartnerId, setSelectedPartnerId] = useState<string | null>(null);
@@ -1859,7 +1870,7 @@ export default function PartnerPortal() {
           </div>
         </AiSynthesisPanel>
 
-        <Tabs defaultValue="today" className="w-full mb-6" data-testid="tabs-partner-today-metrics">
+        <Tabs defaultValue={outerTabValue ?? "today"} key={outerTabValue ?? "today"} className="w-full mb-6" data-testid="tabs-partner-today-metrics">
           <TabsList className="grid w-full max-w-sm grid-cols-2">
             <TabsTrigger value="today" data-testid="tab-today">
               <Inbox className="h-4 w-4 mr-2" /> Today
@@ -1873,7 +1884,7 @@ export default function PartnerPortal() {
           </TabsContent>
           <TabsContent value="metrics" className="mt-4" data-testid="tabcontent-metrics">
 
-        <Tabs defaultValue="dashboard" className="space-y-8 glass-atlas rounded-2xl p-1 shadow-2xl border-border">
+        <Tabs defaultValue={innerTabValue ?? "dashboard"} key={innerTabValue ?? "dashboard"} className="space-y-8 glass-atlas rounded-2xl p-1 shadow-2xl border-border">
           <TabsList className="bg-transparent border-b border-border rounded-none h-auto p-0 w-full justify-start gap-8 px-6 pt-2 pb-0" data-testid="tabs-partner-portal">
             <TabsTrigger 
               value="dashboard" 
