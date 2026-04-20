@@ -61,7 +61,7 @@ export const CROSS_BORDER_MAP: CrossBorderControl[] = [
       },
       EU: {
         framework: "GDPR",
-        controlId: "gdpr-art5-1c",
+        controlId: "GDPR-Art5.3",
         citation: "GDPR Article 5(1)(c)",
         summary:
           "Personal data shall be adequate, relevant and limited to what is necessary in relation to the purposes for which they are processed.",
@@ -88,7 +88,7 @@ export const CROSS_BORDER_MAP: CrossBorderControl[] = [
       },
       EU: {
         framework: "GDPR",
-        controlId: "gdpr-art12",
+        controlId: "GDPR-Art12.3",
         citation: "GDPR Article 12(3)",
         summary:
           "Provide information on action taken within one month of the request; extendable by two further months for complex requests.",
@@ -117,7 +117,7 @@ export const CROSS_BORDER_MAP: CrossBorderControl[] = [
       },
       EU: {
         framework: "GDPR",
-        controlId: "gdpr-art33",
+        controlId: "GDPR-Art33.1",
         citation: "GDPR Articles 33–34",
         summary:
           "Notify the supervisory authority within 72 hours; notify data subjects without undue delay where high risk.",
@@ -146,7 +146,7 @@ export const CROSS_BORDER_MAP: CrossBorderControl[] = [
       },
       EU: {
         framework: "GDPR",
-        controlId: "gdpr-art9",
+        controlId: "GDPR-Art9.1",
         citation: "GDPR Article 9",
         summary:
           "Processing of special categories of personal data is prohibited unless one of the Article 9(2) conditions applies (explicit consent, employment, vital interest, etc.).",
@@ -173,7 +173,7 @@ export const CROSS_BORDER_MAP: CrossBorderControl[] = [
       },
       EU: {
         framework: "GDPR",
-        controlId: "gdpr-art35",
+        controlId: "GDPR-Art35.1",
         citation: "GDPR Article 35",
         summary:
           "DPIA required for processing likely to result in a high risk; consultation with the supervisory authority required under Article 36 where residual risk is high.",
@@ -200,7 +200,7 @@ export const CROSS_BORDER_MAP: CrossBorderControl[] = [
       },
       EU: {
         framework: "GDPR",
-        controlId: "gdpr-art28",
+        controlId: "GDPR-Art28.3",
         citation: "GDPR Article 28",
         summary:
           "Article 28 contract required with mandatory minimum clauses including subject matter, duration, nature and purpose, type of personal data, controller obligations, and sub-processor authorisation.",
@@ -227,7 +227,7 @@ export const CROSS_BORDER_MAP: CrossBorderControl[] = [
       },
       EU: {
         framework: "MiCA",
-        controlId: "mica-casp-auth",
+        controlId: "MiCA-Art59.1",
         citation: "MiCA Regulation (EU) 2023/1114 Articles 59–63",
         summary:
           "Crypto-Asset Service Provider authorisation required from a national competent authority; passportable across the EU. Transition window for incumbents closes mid-2026 in most member states.",
