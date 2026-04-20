@@ -7,6 +7,10 @@ import { sendSuccess, sendError, sendCreated, sendNotFound, sendBadRequest } fro
 import { logger } from "../logger";
 import { asyncHandler } from "../asyncHandler";
 import { onRiskAssessed } from "../services/operationalEvidenceCaptureService";
+import {
+  ingestAllOpenAssessments,
+  ingestVendorAssessment,
+} from "../services/inherentRiskIngestor";
 
 const ALLOWED_ROLES = ["admin", "halogate_admin", "compliance_officer", "dpo", "privacy_manager"] as const;
 
@@ -218,4 +222,41 @@ export function registerRiskAssessmentRoutes(app: Express): void {
       return sendError(res, "Failed to retrieve risk matrix");
     }
   }));
+
+  // Inherent Risk Ingestor — bulk pull every completed/approved/submitted
+  // vendor assessment for the tenant into the central risk register.
+  // Idempotent: re-running never duplicates entries.
+  app.post(
+    "/api/risk-assessment/ingest-vendor-assessments",
+    ...authMiddleware,
+    asyncHandler(async (req: Request, res: Response) => {
+      const orgProfileId = getOrgProfileId(req);
+      if (!orgProfileId) return sendBadRequest(res, "Organization profile ID required");
+      try {
+        const summary = await ingestAllOpenAssessments(orgProfileId);
+        return sendSuccess(res, summary);
+      } catch (error: any) {
+        logger.error("[RiskAssessment] Bulk vendor ingestion failed:", error);
+        return sendError(res, "Failed to ingest vendor assessments");
+      }
+    }),
+  );
+
+  // Inherent Risk Ingestor — single-assessment ingestion (for hooks invoked
+  // immediately after an assessment is finalised).
+  app.post(
+    "/api/risk-assessment/ingest-vendor-assessments/:assessmentId",
+    ...authMiddleware,
+    asyncHandler(async (req: Request, res: Response) => {
+      const orgProfileId = getOrgProfileId(req);
+      if (!orgProfileId) return sendBadRequest(res, "Organization profile ID required");
+      try {
+        const result = await ingestVendorAssessment(orgProfileId, req.params.assessmentId);
+        return sendSuccess(res, { result });
+      } catch (error: any) {
+        logger.error("[RiskAssessment] Single vendor ingestion failed:", error);
+        return sendError(res, error?.message || "Failed to ingest vendor assessment");
+      }
+    }),
+  );
 }
