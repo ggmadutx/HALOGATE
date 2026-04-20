@@ -7,7 +7,16 @@
 
 import type { Express, Request, Response } from "express";
 import { db } from "../db";
-import { partnerCoachSessions, resellerPartners, resellerClientSubmissions, policies, dsarRequests } from "@shared/schema";
+import {
+  partnerCoachSessions,
+  resellerPartners,
+  resellerClientSubmissions,
+  policies,
+  dsarRequests,
+  incidents,
+  vendorRegistry,
+  controlMappings,
+} from "@shared/schema";
 import { eq, and, isNull, desc, gte, sql } from "drizzle-orm";
 import { z } from "zod";
 import { logger } from "../logger";
@@ -486,6 +495,164 @@ export function registerPartnerCoachRoutes(app: Express) {
     } catch (error) {
       logger.error("Error fetching client dashboard:", error);
       res.status(500).json({ error: "Failed to fetch dashboard data" });
+    }
+  }));
+
+  /**
+   * GET /api/partner/coach/record/:type/:id
+   * Fetch a single record (policy / dsar / vendor / incident / control) scoped
+   * to the partner's currently active coaching session. Returns a small
+   * read-only summary used by the Coach Mode focus banner.
+   */
+  app.get("/api/partner/coach/record/:type/:id", requirePartner, asyncHandler(async (req: Request, res: Response) => {
+    const partnerId = getPartnerId(req);
+    if (!partnerId) {
+      return res.status(403).json({ error: "Partner ID not found" });
+    }
+
+    const type = String(req.params.type || "").toLowerCase();
+    const id = String(req.params.id || "");
+    const allowed = new Set(["policy", "dsar", "vendor", "incident", "control"]);
+    if (!allowed.has(type)) {
+      return res.status(400).json({ error: `Unsupported record type: ${type}` });
+    }
+    if (!id) {
+      return res.status(400).json({ error: "Record id is required" });
+    }
+
+    // Find the partner's active session and confirm we have a provisioned org
+    // for the client being shadowed.
+    const [session] = await db
+      .select()
+      .from(partnerCoachSessions)
+      .where(
+        and(
+          eq(partnerCoachSessions.partnerId, partnerId),
+          isNull(partnerCoachSessions.endedAt),
+        ),
+      )
+      .limit(1);
+
+    if (!session) {
+      return res.status(403).json({ error: "No active coaching session" });
+    }
+
+    const [client] = await db
+      .select({ provisionedOrgId: resellerClientSubmissions.provisionedOrgId })
+      .from(resellerClientSubmissions)
+      .where(eq(resellerClientSubmissions.id, session.orgProfileId))
+      .limit(1);
+
+    const provisionedOrgId = client?.provisionedOrgId ?? null;
+    if (!provisionedOrgId) {
+      return res.status(404).json({
+        error: "Client workspace has not been provisioned yet",
+        type,
+        id,
+      });
+    }
+
+    try {
+      if (type === "policy") {
+        const [row] = await db
+          .select({
+            id: policies.id,
+            title: policies.title,
+            type: policies.type,
+            status: policies.status,
+            version: policies.version,
+            category: policies.category,
+            owner: policies.owner,
+            description: policies.description,
+            updatedAt: policies.updatedAt,
+            nextReviewDate: policies.nextReviewDate,
+          })
+          .from(policies)
+          .where(and(eq(policies.id, id), eq(policies.orgProfileId, provisionedOrgId)))
+          .limit(1);
+        if (!row) return res.status(404).json({ error: "Policy not found", type, id });
+        return res.json({ type, record: row });
+      }
+
+      if (type === "dsar") {
+        const [row] = await db
+          .select({
+            id: dsarRequests.id,
+            ticketNumber: dsarRequests.ticketNumber,
+            type: dsarRequests.type,
+            status: dsarRequests.status,
+            requesterEmail: dsarRequests.requesterEmail,
+            deadlineDate: dsarRequests.deadlineDate,
+            slaStatus: dsarRequests.slaStatus,
+            createdAt: dsarRequests.createdAt,
+          })
+          .from(dsarRequests)
+          .where(and(eq(dsarRequests.id, id), eq(dsarRequests.orgProfileId, provisionedOrgId)))
+          .limit(1);
+        if (!row) return res.status(404).json({ error: "DSAR request not found", type, id });
+        return res.json({ type, record: row });
+      }
+
+      if (type === "vendor") {
+        const [row] = await db
+          .select({
+            id: vendorRegistry.id,
+            name: vendorRegistry.name,
+            vendorType: vendorRegistry.vendorType,
+            category: vendorRegistry.category,
+            riskLevel: vendorRegistry.riskLevel,
+            status: vendorRegistry.status,
+            headquartersCountry: vendorRegistry.headquartersCountry,
+            nextReviewDate: vendorRegistry.nextReviewDate,
+            contactEmail: vendorRegistry.contactEmail,
+          })
+          .from(vendorRegistry)
+          .where(and(eq(vendorRegistry.id, id), eq(vendorRegistry.orgProfileId, provisionedOrgId)))
+          .limit(1);
+        if (!row) return res.status(404).json({ error: "Vendor not found", type, id });
+        return res.json({ type, record: row });
+      }
+
+      if (type === "incident") {
+        const [row] = await db
+          .select({
+            id: incidents.id,
+            title: incidents.title,
+            severity: incidents.severity,
+            status: incidents.status,
+            description: incidents.description,
+            resolvedAt: incidents.resolvedAt,
+            createdAt: incidents.createdAt,
+            updatedAt: incidents.updatedAt,
+          })
+          .from(incidents)
+          .where(and(eq(incidents.id, id), eq(incidents.orgProfileId, provisionedOrgId)))
+          .limit(1);
+        if (!row) return res.status(404).json({ error: "Incident not found", type, id });
+        return res.json({ type, record: row });
+      }
+
+      // control → controlMappings
+      const [row] = await db
+        .select({
+          id: controlMappings.id,
+          sourceControlName: controlMappings.sourceControlName,
+          targetFramework: controlMappings.targetFramework,
+          targetControlId: controlMappings.targetControlId,
+          targetControlName: controlMappings.targetControlName,
+          coverageLevel: controlMappings.coverageLevel,
+          confidenceScore: controlMappings.confidenceScore,
+          status: controlMappings.status,
+          updatedAt: controlMappings.updatedAt,
+        })
+        .from(controlMappings)
+        .where(and(eq(controlMappings.id, id), eq(controlMappings.orgProfileId, provisionedOrgId)))
+        .limit(1);
+      if (!row) return res.status(404).json({ error: "Control not found", type, id });
+      return res.json({ type, record: row });
+    } catch (error) {
+      logger.error("Error fetching coach record:", error);
+      return res.status(500).json({ error: "Failed to fetch record" });
     }
   }));
 }

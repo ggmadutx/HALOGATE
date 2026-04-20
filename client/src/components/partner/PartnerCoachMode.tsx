@@ -47,6 +47,7 @@ import {
   Calendar,
   Lock,
   History,
+  AlertTriangle,
 } from "lucide-react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
@@ -134,6 +135,131 @@ function SessionTimer({ startedAt }: { startedAt: string }) {
   );
 }
 
+// Read-only detail panel showing the key fields of a focused record fetched
+// from /api/partner/coach/record/:type/:id. Each supported record type renders
+// its own compact label/value list — partners can read what the conversation
+// is referring to without leaving Coach Mode.
+function FocusRecordDetailPanel({
+  type,
+  record,
+}: {
+  type: string;
+  record: Record<string, unknown>;
+}) {
+  const fmtDate = (v: unknown): string => {
+    if (!v) return "—";
+    try {
+      const d = new Date(v as string);
+      if (Number.isNaN(d.getTime())) return "—";
+      return format(d, "MMM d, yyyy");
+    } catch {
+      return "—";
+    }
+  };
+  const txt = (v: unknown): string => {
+    if (v === null || v === undefined || v === "") return "—";
+    return String(v);
+  };
+
+  type Field = { label: string; value: React.ReactNode; testId: string };
+  let title = "Record";
+  let icon = <FileText className="h-4 w-4 text-primary" />;
+  let fields: Field[] = [];
+
+  if (type === "policy") {
+    title = txt(record.title);
+    icon = <FileText className="h-4 w-4 text-primary" />;
+    fields = [
+      { label: "Type", value: txt(record.type), testId: "field-policy-type" },
+      { label: "Status", value: <Badge variant="outline">{txt(record.status)}</Badge>, testId: "field-policy-status" },
+      { label: "Version", value: txt(record.version), testId: "field-policy-version" },
+      { label: "Category", value: txt(record.category), testId: "field-policy-category" },
+      { label: "Owner", value: txt(record.owner), testId: "field-policy-owner" },
+      { label: "Last updated", value: fmtDate(record.updatedAt), testId: "field-policy-updated" },
+      { label: "Next review", value: fmtDate(record.nextReviewDate), testId: "field-policy-next-review" },
+    ];
+  } else if (type === "dsar") {
+    title = `DSAR · ${txt(record.ticketNumber)}`;
+    icon = <Users className="h-4 w-4 text-primary" />;
+    fields = [
+      { label: "Type", value: txt(record.type), testId: "field-dsar-type" },
+      { label: "Status", value: <Badge variant="outline">{txt(record.status)}</Badge>, testId: "field-dsar-status" },
+      { label: "Requester", value: txt(record.requesterEmail), testId: "field-dsar-requester" },
+      { label: "Deadline", value: fmtDate(record.deadlineDate), testId: "field-dsar-deadline" },
+      { label: "SLA", value: txt(record.slaStatus), testId: "field-dsar-sla" },
+      { label: "Opened", value: fmtDate(record.createdAt), testId: "field-dsar-created" },
+    ];
+  } else if (type === "vendor") {
+    title = txt(record.name);
+    icon = <Building2 className="h-4 w-4 text-primary" />;
+    fields = [
+      { label: "Type", value: txt(record.vendorType), testId: "field-vendor-type" },
+      { label: "Category", value: txt(record.category), testId: "field-vendor-category" },
+      { label: "Risk", value: <Badge variant="outline">{txt(record.riskLevel)}</Badge>, testId: "field-vendor-risk" },
+      { label: "Status", value: txt(record.status), testId: "field-vendor-status" },
+      { label: "HQ country", value: txt(record.headquartersCountry), testId: "field-vendor-hq" },
+      { label: "Next review", value: fmtDate(record.nextReviewDate), testId: "field-vendor-next-review" },
+      { label: "Contact", value: txt(record.contactEmail), testId: "field-vendor-contact" },
+    ];
+  } else if (type === "incident") {
+    title = txt(record.title);
+    icon = <AlertCircle className="h-4 w-4 text-primary" />;
+    fields = [
+      { label: "Severity", value: <Badge variant="outline">{txt(record.severity)}</Badge>, testId: "field-incident-severity" },
+      { label: "Status", value: txt(record.status), testId: "field-incident-status" },
+      { label: "Opened", value: fmtDate(record.createdAt), testId: "field-incident-created" },
+      { label: "Resolved", value: fmtDate(record.resolvedAt), testId: "field-incident-resolved" },
+    ];
+  } else if (type === "control") {
+    title = `${txt(record.targetFramework)} · ${txt(record.targetControlId)}`;
+    icon = <Shield className="h-4 w-4 text-primary" />;
+    fields = [
+      { label: "Source control", value: txt(record.sourceControlName), testId: "field-control-source" },
+      { label: "Target control", value: txt(record.targetControlName), testId: "field-control-target" },
+      { label: "Coverage", value: txt(record.coverageLevel), testId: "field-control-coverage" },
+      { label: "Confidence", value: `${txt(record.confidenceScore)}%`, testId: "field-control-confidence" },
+      { label: "Status", value: <Badge variant="outline">{txt(record.status)}</Badge>, testId: "field-control-status" },
+      { label: "Last updated", value: fmtDate(record.updatedAt), testId: "field-control-updated" },
+    ];
+  }
+
+  const description = typeof record.description === "string" && record.description.trim().length > 0
+    ? record.description
+    : null;
+
+  return (
+    <div
+      className="rounded-md border bg-background p-3 space-y-2"
+      data-testid="coach-focus-record-panel"
+    >
+      <div className="flex items-center gap-2">
+        {icon}
+        <p className="text-sm font-semibold truncate" data-testid="text-coach-focus-record-title">
+          {title}
+        </p>
+      </div>
+      {description && (
+        <p
+          className="text-xs text-muted-foreground line-clamp-3"
+          data-testid="text-coach-focus-record-description"
+        >
+          {description}
+        </p>
+      )}
+      <dl className="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-1.5 pt-1">
+        {fields.map((f) => (
+          <div key={f.label} className="min-w-0">
+            <dt className="text-[10px] uppercase tracking-wide text-muted-foreground">{f.label}</dt>
+            <dd className="text-xs font-medium truncate" data-testid={f.testId}>
+              {f.value}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}
+
 // Map a referenced record type (from the command palette) to the data-testid
 // of the dashboard card that's the most relevant "module" surface for it
 // inside coach mode. Coach mode is a fixed dashboard (no per-record drilldowns
@@ -185,6 +311,25 @@ export function PartnerCoachMode() {
   const { data: dashboardData, isLoading: dashboardLoading } = useQuery<DashboardData>({
     queryKey: ["/api/partner/coach/client", activeSessionData?.activeSession?.orgProfileId, "dashboard"],
     enabled: !!activeSessionData?.activeSession,
+  });
+
+  // Fetch the focused record (if the partner arrived from a referenced
+  // command-palette deep link AND the active session matches the referenced
+  // client). The endpoint is scoped to the partner's active session on the
+  // server side, so we don't have to forward the org id.
+  const focusRecordEnabled =
+    !!activeSessionData?.activeSession &&
+    !!focus.recordType &&
+    !!focus.recordId &&
+    activeSessionData.activeSession.orgProfileId === focus.coachClientId;
+  const {
+    data: focusRecordData,
+    isLoading: focusRecordLoading,
+    error: focusRecordError,
+  } = useQuery<{ type: string; record: Record<string, unknown> }>({
+    queryKey: ["/api/partner/coach/record", focus.recordType, focus.recordId],
+    enabled: focusRecordEnabled,
+    retry: false,
   });
 
   const startSessionMutation = useMutation({
@@ -342,12 +487,12 @@ export function PartnerCoachMode() {
               <div className="space-y-6">
                 {focusTarget && focus.recordId && activeSession.orgProfileId === focus.coachClientId && (
                   <div
-                    className="flex items-center justify-between gap-3 p-3 rounded-lg border border-primary/30 bg-primary/5"
+                    className="space-y-3 p-3 rounded-lg border border-primary/30 bg-primary/5"
                     data-testid="banner-coach-focus"
                   >
                     <div className="flex items-start gap-2 min-w-0">
                       <Eye className="h-4 w-4 text-primary mt-0.5 shrink-0" />
-                      <div className="min-w-0">
+                      <div className="min-w-0 flex-1">
                         <p className="text-xs font-semibold text-primary">
                           Referenced from Command Palette
                         </p>
@@ -360,6 +505,34 @@ export function PartnerCoachMode() {
                         </p>
                       </div>
                     </div>
+
+                    {focusRecordLoading ? (
+                      <div className="space-y-2 pt-1" data-testid="coach-focus-record-loading">
+                        <Skeleton className="h-4 w-1/2" />
+                        <Skeleton className="h-3 w-3/4" />
+                        <Skeleton className="h-3 w-2/3" />
+                      </div>
+                    ) : focusRecordError ? (
+                      <div
+                        className="flex items-start gap-2 p-2 rounded-md border border-amber-500/30 bg-amber-500/5 text-xs"
+                        data-testid="coach-focus-record-error"
+                      >
+                        <AlertTriangle className="h-3.5 w-3.5 text-amber-600 mt-0.5 shrink-0" />
+                        <span className="text-amber-700 dark:text-amber-400">
+                          {(focusRecordError as Error)?.message?.includes("404") ||
+                          (focusRecordError as Error)?.message?.toLowerCase().includes("not found")
+                            ? "Record not found in this client's workspace — it may have been deleted, or the client hasn't been provisioned yet."
+                            : (focusRecordError as Error)?.message?.includes("403")
+                            ? "Access denied for this record."
+                            : "Could not load record details."}
+                        </span>
+                      </div>
+                    ) : focusRecordData ? (
+                      <FocusRecordDetailPanel
+                        type={focusRecordData.type}
+                        record={focusRecordData.record}
+                      />
+                    ) : null}
                   </div>
                 )}
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
