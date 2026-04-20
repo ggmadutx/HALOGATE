@@ -13,7 +13,7 @@ import { useTabUrl } from "@/hooks/use-tab-url";
 const VALID_TABS = ["incidents", "command", "breach", "law-enforcement"] as const;
 
 export default function IncidentHub() {
- const [activeTab, handleTabChange] = useTabUrl("/incident-hub", "incidents", VALID_TABS);
+ const [activeTab, handleTabChange] = useTabUrl("/system/incidents", "incidents", VALID_TABS);
 
  return (
  <div className="space-y-6"> <div data-testid="header-incident-hub" className="flex flex-wrap items-start justify-between gap-3"> <div> <h1 className="text-2xl font-semibold" data-testid="title-incident-hub"> Incident Hub

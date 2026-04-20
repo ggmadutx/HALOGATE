@@ -192,7 +192,7 @@ function PrivacyScoreIndicator({ score }: { score: number | null | undefined }) 
 const VM_VALID_TABS = ["registry", "risk", "third-party"] as const;
 
 export default function VendorManagement() {
-  const [initialTab, handleTabChange] = useTabUrl("/vendor-management", "registry", VM_VALID_TABS);
+  const [initialTab, handleTabChange] = useTabUrl("/tprm/vendors", "registry", VM_VALID_TABS);
 
   const [searchQuery, setSearchQuery] = useState("");
   const [riskFilter, setRiskFilter] = useState<string>("all");

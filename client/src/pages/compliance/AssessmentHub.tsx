@@ -9,7 +9,7 @@ import { useTabUrl } from "@/hooks/use-tab-url";
 const VALID_TABS = ["gap", "maturity", "risk", "benchmarking"] as const;
 
 export default function AssessmentHub() {
- const [activeTab, handleTabChange] = useTabUrl("/assessment-hub", "gap", VALID_TABS);
+ const [activeTab, handleTabChange] = useTabUrl("/audit/manager", "gap", VALID_TABS);
 
  return (
  <div className="space-y-6"> <div data-testid="header-assessment-hub"> <h1 className="text-2xl font-semibold" data-testid="title-assessment-hub"> Compliance Assessment Center
