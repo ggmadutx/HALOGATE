@@ -330,7 +330,14 @@ export function PartnerCoachMode() {
     isLoading: focusRecordLoading,
     error: focusRecordError,
   } = useQuery<{ type: string; record: Record<string, unknown> }>({
-    queryKey: ["/api/partner/coach/record", focus.recordType, focus.recordId],
+    // Scope cache by active session orgProfileId so a session switch can never
+    // surface stale cross-session record data under the same type/id key.
+    queryKey: [
+      "/api/partner/coach/record",
+      activeSessionData?.activeSession?.orgProfileId,
+      focus.recordType,
+      focus.recordId,
+    ],
     enabled: focusRecordEnabled,
     retry: false,
   });
