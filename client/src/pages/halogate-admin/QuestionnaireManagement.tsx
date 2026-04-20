@@ -19,6 +19,7 @@ import {
   AlertTriangle
 } from "lucide-react";
 import type { SecurityQuestionnaire } from "@shared/schema";
+import { asArray } from "@/lib/utils";
 
 const statusVariant = (status: string | null) => {
  switch (status) {
@@ -51,8 +52,9 @@ const maturityColor = (level: string | null) => {
 };
 
 export default function QuestionnaireManagement() {
- const { data: questionnaires = [], isLoading, isError } = useQuery<SecurityQuestionnaire[]>({
+ const { data: questionnairesData, isLoading, isError } = useQuery<SecurityQuestionnaire[]>({
  queryKey: ["/api/security-questionnaires"]});
+ const questionnaires = asArray<SecurityQuestionnaire>(questionnairesData);
 
  const totalCount = questionnaires.length;
  const completedCount = questionnaires.filter(q => q.status === "completed").length;

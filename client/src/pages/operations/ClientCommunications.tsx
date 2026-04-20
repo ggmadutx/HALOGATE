@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
+import { asArray } from "@/lib/utils";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -204,17 +205,21 @@ export default function ClientCommunications() {
  const { data: stats, isLoading: statsLoading, isError: statsError } = useQuery<CommStats>({
  queryKey: ["/api/platform/communications/stats"]});
 
- const { data: qbrs = [], isLoading: qbrsLoading, isError: qbrsError } = useQuery<QBRReport[]>({
+ const { data: qbrsData, isLoading: qbrsLoading, isError: qbrsError } = useQuery<QBRReport[]>({
  queryKey: ["/api/platform/communications/qbrs"]});
+ const qbrs = asArray<QBRReport>(qbrsData);
 
- const { data: surveys = [], isLoading: surveysLoading, isError: surveysError } = useQuery<PostOnboardingSurvey[]>({
+ const { data: surveysData, isLoading: surveysLoading, isError: surveysError } = useQuery<PostOnboardingSurvey[]>({
  queryKey: ["/api/platform/communications/surveys"]});
+ const surveys = asArray<PostOnboardingSurvey>(surveysData);
 
- const { data: reminders = [], isLoading: remindersLoading, isError: remindersError } = useQuery<CommunicationReminder[]>({
+ const { data: remindersData, isLoading: remindersLoading, isError: remindersError } = useQuery<CommunicationReminder[]>({
  queryKey: ["/api/platform/communications/reminders"]});
+ const reminders = asArray<CommunicationReminder>(remindersData);
 
- const { data: tickets = [], isLoading: ticketsLoading, isError: ticketsError } = useQuery<AutomationTicket[]>({
+ const { data: ticketsData, isLoading: ticketsLoading, isError: ticketsError } = useQuery<AutomationTicket[]>({
  queryKey: ["/api/platform/communications/tickets"]});
+ const tickets = asArray<AutomationTicket>(ticketsData);
 
  const generateQBRMutation = useMutation({
  mutationFn: (data: { clientId: string; clientName: string }) => apiRequest("POST", "/api/platform/communications/qbrs", data),

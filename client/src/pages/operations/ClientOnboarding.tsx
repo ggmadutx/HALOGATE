@@ -15,6 +15,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import { useToast } from "@/hooks/use-toast";
 import { queryClient, apiRequest } from "@/lib/queryClient";
+import { asArray } from "@/lib/utils";
 import {
   Users,
   CheckCircle2,
@@ -459,21 +460,25 @@ export default function ClientOnboarding() {
  queryKey: ["/api/platform/communications/stats"],
  enabled: activeTab === "qbr-reports" || activeTab === "surveys" || activeTab === "reminders"});
 
- const { data: qbrs = [], isLoading: qbrsLoading, isError: qbrsError } = useQuery<QBRReport[]>({
+ const { data: qbrsData, isLoading: qbrsLoading, isError: qbrsError } = useQuery<QBRReport[]>({
  queryKey: ["/api/platform/communications/qbrs"],
  enabled: activeTab === "qbr-reports"});
+ const qbrs = asArray<QBRReport>(qbrsData);
 
- const { data: surveys = [], isLoading: surveysLoading, isError: surveysError } = useQuery<PostOnboardingSurvey[]>({
+ const { data: surveysData, isLoading: surveysLoading, isError: surveysError } = useQuery<PostOnboardingSurvey[]>({
  queryKey: ["/api/platform/communications/surveys"],
  enabled: activeTab === "surveys"});
+ const surveys = asArray<PostOnboardingSurvey>(surveysData);
 
- const { data: reminders = [], isLoading: remindersLoading, isError: remindersError } = useQuery<CommunicationReminder[]>({
+ const { data: remindersData, isLoading: remindersLoading, isError: remindersError } = useQuery<CommunicationReminder[]>({
  queryKey: ["/api/platform/communications/reminders"],
  enabled: activeTab === "reminders"});
+ const reminders = asArray<CommunicationReminder>(remindersData);
 
- const { data: tickets = [], isLoading: ticketsLoading, isError: ticketsError } = useQuery<AutomationTicket[]>({
+ const { data: ticketsData, isLoading: ticketsLoading, isError: ticketsError } = useQuery<AutomationTicket[]>({
  queryKey: ["/api/platform/communications/tickets"],
  enabled: activeTab === "reminders"});
+ const tickets = asArray<AutomationTicket>(ticketsData);
 
  const createInviteMutation = useMutation({
  mutationFn: async (data: typeof newInvite) => {

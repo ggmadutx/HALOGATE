@@ -29,6 +29,7 @@ import {
 import { Shield, DollarSign, Calendar, AlertTriangle, FileText, CheckCircle2, ArrowRight } from "lucide-react";
 import { Link } from "wouter";
 import { apiRequest } from "@/lib/queryClient";
+import { asArray } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 
 interface InsurancePolicy {
@@ -63,8 +64,9 @@ export default function CyberInsurance() {
  const { toast } = useToast();
  const queryClient = useQueryClient();
 
- const { data: policies = [], isLoading, isError } = useQuery<InsurancePolicy[]>({
+ const { data: policiesData, isLoading, isError } = useQuery<InsurancePolicy[]>({
  queryKey: ["/api/insurance/policies"]});
+ const policies = asArray<InsurancePolicy>(policiesData);
 
  const createMutation = useMutation({
  mutationFn: async (data: Partial<InsurancePolicy>) => {

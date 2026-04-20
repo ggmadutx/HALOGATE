@@ -51,6 +51,7 @@ import {
 } from "lucide-react";
 import { Link } from "wouter";
 import { apiRequest, queryClient } from "@/lib/queryClient";
+import { asArray } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
 import TrainingQuiz from "@/components/guidance/TrainingQuiz";
@@ -570,11 +571,13 @@ export default function TrainingCenter() {
  const [activeQuizModuleTitle, setActiveQuizModuleTitle] = useState<string>("");
  const { toast } = useToast();
 
- const { data: modules = [], isLoading: modulesLoading, isError: isErrorModules } = useQuery<TrainingModule[]>({
+ const { data: modulesData, isLoading: modulesLoading, isError: isErrorModules } = useQuery<TrainingModule[]>({
  queryKey: ['/api/training/modules']});
+ const modules = asArray<TrainingModule>(modulesData);
 
- const { data: userProgress = [], isLoading: progressLoading, isError: isErrorProgress } = useQuery<TrainingProgressItem[]>({
+ const { data: userProgressData, isLoading: progressLoading, isError: isErrorProgress } = useQuery<TrainingProgressItem[]>({
  queryKey: ['/api/training/progress']});
+ const userProgress = asArray<TrainingProgressItem>(userProgressData);
 
  const { data: stats } = useQuery<TrainingStats>({
  queryKey: ['/api/training/stats']});

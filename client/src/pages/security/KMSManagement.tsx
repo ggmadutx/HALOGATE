@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
+import { asArray } from "@/lib/utils";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -222,8 +223,6 @@ export default function KMSManagement() {
  const [emergencyData, setEmergencyData] = useState({ type: "suspected_compromise" as EmergencyEvent["type"], keyId: "" });
  const [awsCreateKeyOpen, setAwsCreateKeyOpen] = useState(false);
  const [newAwsKeyData, setNewAwsKeyData] = useState({ alias: ""});
-
- const asArray = <T,>(v: unknown): T[] => (Array.isArray(v) ? (v as T[]) : []);
 
  const { data: stats, isLoading: statsLoading, isError: statsError } = useQuery<KMSStats>({
  queryKey: ["/api/platform/kms/stats"]});
