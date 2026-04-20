@@ -325,8 +325,8 @@ export default function AuditorDashboard() {
 
       <footer className="flex justify-center text-center py-8">
         <div className="max-w-2xl text-[10px] text-muted-foreground font-mono leading-relaxed uppercase space-y-2">
-          <p>HALOGATE Sovereign Audit Framework v4.2.0 • 2026 Autonomous Compliance Standards</p>
-          <p>All data presented is verified via Distributed Evidence Oracles • Immutable Ledger Sync Active</p>
+          <p>Halogate audit framework v4.2.0 • Autonomous compliance standards</p>
+          <p>Evidence verified via blockchain anchoring • Ledger sync active</p>
           <p className="text-green-500 font-bold">BYOK & RLS Hardening Verified: PASSED</p>
         </div>
       </footer>

@@ -867,7 +867,7 @@ function RegulatoryScopeStep({ data, update, toggle }: {
       </div>
 
       <div className="space-y-4">
-        <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Select Platform Frameworks *</Label>
+        <Label className="text-sm font-medium text-foreground">Select compliance frameworks *</Label>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {FRAMEWORKS.map((fw) => (
             <div key={fw.id} className={cn(

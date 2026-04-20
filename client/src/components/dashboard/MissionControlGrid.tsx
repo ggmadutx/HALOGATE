@@ -320,9 +320,9 @@ export function MissionControlGrid() {
                  <ShieldCheck className="h-5 w-5" />
               </div>
               <div>
-                 <div className="text-sm font-black uppercase tracking-widest text-cyan-500 leading-none mb-1">SOVEREIGN ROOT AFFIRMED</div>
-                 <div className="text-[10px] font-mono text-cyan-500/70 font-semibold uppercase">
-                    Platform Integrity Verified — April 9th Affirmation :: {affirmationStatus.governanceHash}
+                 <div className="text-sm font-semibold text-emerald-600 dark:text-emerald-400 leading-none mb-1">Platform integrity verified</div>
+                 <div className="text-[10px] font-mono text-muted-foreground">
+                    Last affirmed Apr 9 · {affirmationStatus.governanceHash}
                  </div>
               </div>
            </div>
@@ -338,7 +338,7 @@ export function MissionControlGrid() {
             className="text-xl sm:text-2xl font-semibold tracking-tight"
             data-testid="text-capabilities-hub-title"
           >
-            {isAffirmed ? "Sovereign Root Console" : "Operations Hub"}
+            Operations Hub
           </h1>
           <p className="text-sm text-muted-foreground mt-0.5">
             {featureRegistry.length} compliance capabilities at your command

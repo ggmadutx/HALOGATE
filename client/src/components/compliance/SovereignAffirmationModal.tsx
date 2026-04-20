@@ -35,12 +35,12 @@ export function SovereignAffirmationModal({
               <Shield className="w-6 h-6 text-emerald-400" />
             </div>
             <DialogTitle className="text-xl font-semibold tracking-tight text-emerald-400">
-              Sovereign Liability Shield
+              Accountability affirmation
             </DialogTitle>
           </div>
           <DialogDescription className="text-zinc-400 text-sm leading-relaxed">
-            You are about to access <span className="text-emerald-400 font-medium">{moduleName}</span>, a critical Griot Power Module. 
-            Under the HALOGATE 2026 Sovereign Infrastructure framework, access to systemic risk controls requires explicit accountability affirmation.
+            You're about to access <span className="text-emerald-400 font-medium">{moduleName}</span>, a high-impact compliance control.
+            Access to systemic risk controls requires you to affirm accountability for any changes you make.
           </DialogDescription>
         </DialogHeader>
 
@@ -79,7 +79,7 @@ export function SovereignAffirmationModal({
                 htmlFor="affirmation" 
                 className="text-xs font-medium leading-none text-zinc-300 cursor-pointer select-none"
               >
-                I accept the terms of Sovereign Infrastructure operational use.
+                I accept the terms of high-impact control use.
               </label>
             </div>
           </div>

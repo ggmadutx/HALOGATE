@@ -182,7 +182,7 @@ export function ImpactMatrix() {
                 className="space-y-4 p-4 rounded-2xl bg-primary/5 border border-primary/10"
               >
                 <div className="flex items-center justify-between">
-                  <h4 className="text-xs font-black uppercase tracking-tighter text-primary">Griot Drift Intelligence</h4>
+                  <h4 className="text-xs font-semibold text-primary">Drift analysis</h4>
                   <Zap className="h-3 w-3 text-primary" />
                 </div>
                 

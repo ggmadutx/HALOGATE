@@ -273,9 +273,9 @@ export default function AccessControl() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-black tracking-tight uppercase">Identity & Access Management</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">Identity & access</h1>
           <p className="text-muted-foreground mt-1 text-sm">
-            Role-based access control — feature visibility is governed by the central Role Access Matrix.
+            Manage who in your organization has access to which features.
           </p>
         </div>
         <Badge variant="outline" className="bg-primary/5 border-primary/20 text-primary font-black px-3 py-1 text-[10px] tracking-widest uppercase">
@@ -338,30 +338,15 @@ export default function AccessControl() {
         <TabsContent value="roles" className="animate-premium-in">
           <PremiumCard glow={true}>
             <PremiumCardHeader>
-              <PremiumCardTitle className="text-xl font-black flex items-center gap-2">
-                <Shield className="h-5 w-5 text-primary" /> Role Definitions & Scopes
+              <PremiumCardTitle className="text-lg font-semibold flex items-center gap-2">
+                <Shield className="h-5 w-5 text-primary" /> Roles in your organization
               </PremiumCardTitle>
               <PremiumCardDescription>
-                All role capabilities are derived from the central Role Access Matrix. Shadow roles ignore all feature-level filters.
+                Each role grants a defined set of capabilities. Assign roles to users in the Users tab.
               </PremiumCardDescription>
             </PremiumCardHeader>
             <PremiumCardContent>
-              <Tabs defaultValue="customer" className="w-full">
-                <TabsList className="mb-4 bg-muted/30 border border-border/50 rounded-xl overflow-hidden p-0 h-auto">
-                  <TabsTrigger value="customer" className="data-[state=active]:bg-muted/50 data-[state=active]:shadow-inner rounded-none py-2 px-4 text-[10px] font-black uppercase tracking-widest border-r border-border/50">
-                    Customer Roles
-                  </TabsTrigger>
-                  <TabsTrigger value="platform" className="data-[state=active]:bg-muted/50 data-[state=active]:shadow-inner rounded-none py-2 px-4 text-[10px] font-black uppercase tracking-widest border-r border-border/50">
-                    Platform Roles
-                  </TabsTrigger>
-                  <TabsTrigger value="partner" className="data-[state=active]:bg-muted/50 data-[state=active]:shadow-inner rounded-none py-2 px-4 text-[10px] font-black uppercase tracking-widest">
-                    Partner Roles
-                  </TabsTrigger>
-                </TabsList>
-                <TabsContent value="customer"><RoleTable roles={customerRoles} /></TabsContent>
-                <TabsContent value="platform"><RoleTable roles={platformRoles} /></TabsContent>
-                <TabsContent value="partner"><RoleTable roles={partnerRoles} /></TabsContent>
-              </Tabs>
+              <RoleTable roles={customerRoles} />
             </PremiumCardContent>
           </PremiumCard>
         </TabsContent>
@@ -369,25 +354,17 @@ export default function AccessControl() {
         <TabsContent value="matrix" className="animate-premium-in">
           <PremiumCard>
             <PremiumCardHeader>
-              <PremiumCardTitle className="text-xl font-black flex items-center gap-2">
-                <Key className="h-5 w-5 text-primary" /> Feature Emission Matrix
+              <PremiumCardTitle className="text-lg font-semibold flex items-center gap-2">
+                <Key className="h-5 w-5 text-primary" /> Feature access matrix
               </PremiumCardTitle>
               <PremiumCardDescription>
-                Visualization of which features each role is authorized to access across the platform ecosystem.
+                Which features each role in your organization can access.
               </PremiumCardDescription>
             </PremiumCardHeader>
             <PremiumCardContent>
-              <Tabs defaultValue="customer-matrix">
-                <TabsList className="mb-4 bg-muted/30 border border-border/50 rounded-xl overflow-hidden p-0 h-auto w-fit">
-                  <TabsTrigger value="customer-matrix" className="data-[state=active]:bg-muted/50 data-[state=active]:shadow-inner rounded-none py-2 px-6 text-[10px] font-black uppercase tracking-widest border-r border-border/50">Customer</TabsTrigger>
-                  <TabsTrigger value="platform-matrix" className="data-[state=active]:bg-muted/50 data-[state=active]:shadow-inner rounded-none py-2 px-6 text-[10px] font-black uppercase tracking-widest">Platform</TabsTrigger>
-                </TabsList>
-                <TabsContent value="customer-matrix"><PermissionMatrix roles={customerRoles} /></TabsContent>
-                <TabsContent value="platform-matrix"><PermissionMatrix roles={platformRoles} /></TabsContent>
-              </Tabs>
-              <div className="mt-4 flex flex-wrap gap-4 text-[10px] font-bold text-muted-foreground uppercase tracking-widest">
+              <PermissionMatrix roles={customerRoles} />
+              <div className="mt-4 flex flex-wrap gap-4 text-[11px] text-muted-foreground">
                 <div className="flex items-center gap-2"><div className="h-2 w-2 rounded-full bg-primary" /> Authorized</div>
-                <div className="flex items-center gap-2"><Eye className="h-3 w-3 text-amber-500" /> Shadow Bypass</div>
                 <div className="flex items-center gap-2"><span>×</span> Restricted</div>
               </div>
             </PremiumCardContent>

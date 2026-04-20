@@ -257,7 +257,7 @@ export function PredictiveInsightsWidget() {
             <div>
               <CardTitle className="text-base font-bold">Predictive Intelligence</CardTitle>
               <p className="text-[11px] text-muted-foreground/80 mt-0.5 font-medium">
-                The Oracle is identifying potential compliance shifts
+                Forecasts where compliance gaps are most likely to emerge next
               </p>
             </div>
           </div>

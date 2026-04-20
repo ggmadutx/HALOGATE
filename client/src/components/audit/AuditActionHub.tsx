@@ -23,7 +23,7 @@ export function AuditActionHub() {
     setIsGenerating(true);
     try {
       const response = await apiRequest("POST", "/api/audit-actions/generate-live-package", {
-        requestedBy: "Sovereign Administrator",
+        requestedBy: "System Administrator",
         frameworkScope: ["SOC2", "GDPR", "NDPA"]
       });
       const data = await response.json();
@@ -126,7 +126,7 @@ export function AuditActionHub() {
             <div className="p-3 rounded-lg bg-zinc-900 border border-zinc-800">
               <div className="flex items-center justify-between mb-1">
                 <span className="text-[10px] font-black text-zinc-600 uppercase tracking-tighter">Signer Identity</span>
-                <Badge variant="outline" className="bg-primary/10 border-primary/30 text-primary">Sovereign Admin</Badge>
+                <Badge variant="outline" className="bg-primary/10 border-primary/30 text-primary">System Admin</Badge>
               </div>
               <p className="text-xs text-zinc-400">
                 This artifact was signed within the client-managed HSM environment (BYOK) at {new Date().toISOString()}.
