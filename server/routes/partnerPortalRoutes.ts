@@ -11,7 +11,7 @@ import { eq, and, or, ne, count, gte, sql } from "drizzle-orm";
 import { paginateArray, createPaginatedResponse } from "../security/inputValidation";
 import { asyncHandler } from "../asyncHandler";
 import { crossPortalEventService } from "../services/crossPortalEventService";
-import { insertMdfRequestSchema, insertPartnerCommissionSchema, insertPartnerSpecializationSchema, insertQbrSessionSchema, insertRegulatoryAlertSchema, insertResellerPartnerSchema, workflowModeUsage, customerHealthScores, partnerCoachSessions, resellerManagedClients } from "@shared/schema";
+import { insertMdfRequestSchema, insertPartnerCommissionSchema, insertPartnerSpecializationSchema, insertQbrSessionSchema, insertRegulatoryAlertSchema, insertResellerPartnerSchema, workflowModeUsage, customerHealthScores, partnerCoachSessions, resellerManagedClients, policies, dsarRequests, vendorRegistry, incidents, privacyControls } from "@shared/schema";
 import { registerPartnerDealsRoutes } from "./partner/dealsRoutes";
 import { registerPartnerCommissionsRoutes } from "./partner/commissionsRoutes";
 import { registerPartnerMdfRoutes } from "./partner/mdfRoutes";
@@ -1801,6 +1801,120 @@ app.post("/api/partner/battlecard/export-pdf", isAuthenticated, asyncHandler(asy
 }));
 
 // ===== Partner Coach Mode Routes =====
+
+// GET /api/my-partner/record-label - Resolve a friendly label for a referenced
+// record (policy/dsar/vendor/incident/control), scoped to the partner's
+// managed clients to prevent cross-tenant leakage.
+app.get(
+  "/api/my-partner/record-label",
+  isAuthenticated,
+  requireRole("reseller", "halogate_admin"),
+  asyncHandler(async (req: Request, res: Response) => {
+    const dbUser = (req as any).dbUser;
+    const recordType = String(req.query.recordType || "");
+    const recordId = String(req.query.recordId || "");
+    const orgProfileId = String(req.query.orgProfileId || "");
+
+    if (!recordType || !recordId || !orgProfileId) {
+      return res.status(400).json({
+        error: "recordType, recordId, and orgProfileId are required",
+      });
+    }
+
+    const isAdmin = dbUser?.role === "halogate_admin";
+
+    if (!isAdmin) {
+      const partner = await storage.getResellerPartnerByUserId(dbUser.id);
+      if (!partner) {
+        return res.status(404).json({ error: "Partner profile not found" });
+      }
+      const [managed] = await db
+        .select({ id: resellerManagedClients.id })
+        .from(resellerManagedClients)
+        .where(
+          and(
+            eq(resellerManagedClients.resellerId, partner.id),
+            eq(resellerManagedClients.orgProfileId, orgProfileId),
+          ),
+        )
+        .limit(1);
+      if (!managed) {
+        return res
+          .status(403)
+          .json({ error: "Client not managed by this partner" });
+      }
+    }
+
+    let label: string | null = null;
+    let subLabel: string | null = null;
+
+    if (recordType === "policy") {
+      const [row] = await db
+        .select({ title: policies.title, type: policies.type })
+        .from(policies)
+        .where(and(eq(policies.id, recordId), eq(policies.orgProfileId, orgProfileId)))
+        .limit(1);
+      if (row) {
+        label = row.title;
+        subLabel = row.type;
+      }
+    } else if (recordType === "dsar") {
+      const [row] = await db
+        .select({
+          ticketNumber: dsarRequests.ticketNumber,
+          requesterName: dsarRequests.requesterName,
+        })
+        .from(dsarRequests)
+        .where(and(eq(dsarRequests.id, recordId), eq(dsarRequests.orgProfileId, orgProfileId)))
+        .limit(1);
+      if (row) {
+        label = `${row.ticketNumber} – ${row.requesterName}`;
+        subLabel = row.requesterName;
+      }
+    } else if (recordType === "vendor") {
+      const [row] = await db
+        .select({ name: vendorRegistry.name, vendorType: vendorRegistry.vendorType })
+        .from(vendorRegistry)
+        .where(and(eq(vendorRegistry.id, recordId), eq(vendorRegistry.orgProfileId, orgProfileId)))
+        .limit(1);
+      if (row) {
+        label = row.name;
+        subLabel = row.vendorType;
+      }
+    } else if (recordType === "incident") {
+      const [row] = await db
+        .select({ title: incidents.title, severity: incidents.severity })
+        .from(incidents)
+        .where(and(eq(incidents.id, recordId), eq(incidents.orgProfileId, orgProfileId)))
+        .limit(1);
+      if (row) {
+        label = row.title;
+        subLabel = row.severity;
+      }
+    } else if (recordType === "control") {
+      const [row] = await db
+        .select({
+          controlId: privacyControls.controlId,
+          title: privacyControls.title,
+        })
+        .from(privacyControls)
+        .where(and(eq(privacyControls.id, recordId), eq(privacyControls.orgProfileId, orgProfileId)))
+        .limit(1);
+      if (row) {
+        label = `${row.controlId} – ${row.title}`;
+        subLabel = row.title;
+      }
+    } else {
+      return res.status(400).json({ error: "Unsupported recordType" });
+    }
+
+    if (!label) {
+      return res.status(404).json({ error: "Record not found" });
+    }
+
+    res.json({ recordType, recordId, label, subLabel });
+  }),
+);
 
 // GET /api/partner/coach/clients - Get clients managed by current partner
 app.get("/api/partner/coach/clients", isAuthenticated, requireRole("reseller", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {

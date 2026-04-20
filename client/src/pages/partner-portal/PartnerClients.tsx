@@ -244,6 +244,13 @@ interface ActiveCoachSession {
   startedAt: string;
 }
 
+interface RecordLabelResponse {
+  recordType: string;
+  recordId: string;
+  label: string;
+  subLabel: string | null;
+}
+
 export default function PartnerClients() {
   const [, navigate] = useLocation();
   const queryClient = useQueryClient();
@@ -278,6 +285,40 @@ export default function PartnerClients() {
     queryKey: ["/api/partner/coach/active-session"],
     enabled: !!urlParams.clientId,
   });
+
+  // Resolve a friendly label for the referenced record (policy title, DSAR
+  // ticket, vendor name, incident title, control id+name) instead of just
+  // showing the raw UUID.
+  const recordLabelOrgId = useMemo(() => {
+    if (!urlParams.recordType || !urlParams.recordId) return null;
+    if (!selectedClient || !detailOpen) return null;
+    return selectedClient.orgProfileId;
+  }, [urlParams.recordType, urlParams.recordId, selectedClient, detailOpen]);
+
+  const { data: recordLabel, isLoading: recordLabelLoading } =
+    useQuery<RecordLabelResponse>({
+      queryKey: [
+        "/api/my-partner/record-label",
+        urlParams.recordType,
+        urlParams.recordId,
+        recordLabelOrgId,
+      ],
+      queryFn: async () => {
+        const params = new URLSearchParams({
+          recordType: urlParams.recordType!,
+          recordId: urlParams.recordId!,
+          orgProfileId: recordLabelOrgId!,
+        });
+        const res = await fetch(`/api/my-partner/record-label?${params.toString()}`, {
+          credentials: "include",
+        });
+        if (!res.ok) throw new Error("Failed to resolve record label");
+        return res.json();
+      },
+      enabled:
+        !!urlParams.recordType && !!urlParams.recordId && !!recordLabelOrgId,
+      retry: false,
+    });
 
   function isWrappedActiveSession(
     value: ActiveSessionResponse,
@@ -752,9 +793,16 @@ export default function PartnerClients() {
                             From Command Palette
                           </p>
                           <p className="text-sm font-semibold text-foreground mt-0.5" data-testid="text-referenced-record-label">
-                            {meta.label}
+                            {recordLabel?.label
+                              ?? (recordLabelLoading ? "Resolving…" : meta.label)}
                           </p>
-                          <p className="text-xs text-muted-foreground font-mono break-all mt-1" data-testid="text-referenced-record-id">
+                          <p className="text-[11px] text-muted-foreground mt-0.5">
+                            {meta.label}
+                            {recordLabel?.subLabel && recordLabel.subLabel !== recordLabel.label
+                              ? ` · ${recordLabel.subLabel}`
+                              : ""}
+                          </p>
+                          <p className="text-[10px] text-muted-foreground/70 font-mono break-all mt-1" data-testid="text-referenced-record-id">
                             {urlParams.recordId}
                           </p>
                         </div>
