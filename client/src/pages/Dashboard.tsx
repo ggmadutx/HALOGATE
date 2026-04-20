@@ -1307,13 +1307,15 @@ export default function Dashboard() {
         </TabsList>
 
         <TabsContent value="today" className="mt-0 space-y-5" data-testid="tabcontent-today">
-          {/* Primary layout: Today inbox (2/3) + Griot AI rail (1/3) */}
+          {/* Primary layout: Today inbox + Smart recs (2/3) | Griot intel rail (1/3) */}
           <div className="grid gap-5 lg:grid-cols-3" data-tour-step="dashboard-actions">
             <div className="lg:col-span-2 space-y-5">
               {/* Today — unified work inbox aggregated across all sources */}
               <TodayInbox portal="customer" />
+              {/* Smart, AI-driven next-step recommendations fill the space below the inbox */}
+              <SmartRecommendations />
             </div>
-            {/* Right AI rail: Griot intelligence + MiCA deadline */}
+            {/* Right rail: Griot intelligence + MiCA deadline */}
             <div className="space-y-4">
               <SovereignIntelligenceCenter />
               <MicaDeadlineBanner />
@@ -1336,9 +1338,8 @@ export default function Dashboard() {
           {/* 2. Quick-action shortcuts — the most-clicked hubs */}
           <SupportingShortcuts stats={stats} upcomingDeadlines={upcomingDeadlines} />
 
-          {/* 3. Program journey + Smart recs + Premium — supporting context */}
-          <div className="grid gap-4 lg:grid-cols-3">
-            <SmartRecommendations />
+          {/* 3. Program journey + Premium — supporting context */}
+          <div className="grid gap-4 lg:grid-cols-2">
             <ProgressMilestone
               progress={overallProgress}
               phases={journeyPhases}

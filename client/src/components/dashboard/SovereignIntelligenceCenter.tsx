@@ -318,7 +318,7 @@ export function SovereignIntelligenceCenter() {
               </div>
               <div>
                 <CardTitle className="text-base font-bold flex items-center gap-2">
-                  Sovereign Intelligence
+                  Griot Intelligence
                   {corridorId && (
                     <span className="inline-flex items-center gap-1 rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5 text-[10px] font-medium text-primary/80">
                       <Globe className="h-2.5 w-2.5" />

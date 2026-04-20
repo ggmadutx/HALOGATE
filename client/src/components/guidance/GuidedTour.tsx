@@ -2,6 +2,8 @@ import { useEffect, useState, useCallback } from "react";
 import { createPortal } from "react-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { cn } from "@/lib/utils";
 import { X, ChevronLeft, ChevronRight, RotateCcw, HelpCircle } from "lucide-react";
 import type { TourStep } from "@/hooks/use-tour";
 
@@ -300,15 +302,20 @@ export function RestartTourButton({ isCompleted, onRestart, className }: Restart
   if (!isCompleted) return null;
 
   return (
-    <Button
-      variant="ghost"
-      size="sm"
-      onClick={onRestart}
-      className={className}
-      data-testid="tour-restart-button"
-    >
-      <RotateCcw className="w-4 h-4 mr-2" />
-      Restart Tour
-    </Button>
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={onRestart}
+          className={cn("h-8 w-8 text-muted-foreground hover:text-foreground", className)}
+          data-testid="tour-restart-button"
+          aria-label="Restart product tour"
+        >
+          <RotateCcw className="w-4 h-4" />
+        </Button>
+      </TooltipTrigger>
+      <TooltipContent>Restart product tour</TooltipContent>
+    </Tooltip>
   );
 }
