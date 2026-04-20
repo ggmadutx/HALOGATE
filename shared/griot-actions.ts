@@ -16,7 +16,9 @@ export type GriotActionId =
   | "data_inventory.classify"
   | "destruction.cert_summary"
   | "dsar.draft_response"
-  | "pia.prefill";
+  | "pia.prefill"
+  | "breach.draft_notification"
+  | "remediation.draft_plan";
 
 export type GriotActionModule =
   | "policy"
@@ -30,7 +32,9 @@ export type GriotActionModule =
   | "control"
   | "training"
   | "data_inventory"
-  | "destruction";
+  | "destruction"
+  | "breach"
+  | "remediation";
 
 /**
  * Output shape Griot returns to the client. Generic so the registry stays
@@ -207,6 +211,24 @@ export const GRIOT_ACTIONS: Record<GriotActionId, GriotActionDef> = {
     description: "Pre-fill a Privacy Impact Assessment from your processing activities.",
     saveEndpoint: null,
     latencyTargetSec: 7,
+  },
+  "breach.draft_notification": {
+    id: "breach.draft_notification",
+    module: "breach",
+    label: "Draft breach notification",
+    description:
+      "Draft regulator and data-subject breach notifications grounded in jurisdiction-specific 72-hour rules (GDPR, NDPA, DORA).",
+    saveEndpoint: null,
+    latencyTargetSec: 7,
+  },
+  "remediation.draft_plan": {
+    id: "remediation.draft_plan",
+    module: "remediation",
+    label: "Draft remediation plan",
+    description:
+      "Draft a step-by-step remediation plan with effort estimates, owners, and acceptance criteria for this gap or task.",
+    saveEndpoint: null,
+    latencyTargetSec: 8,
   },
 };
 

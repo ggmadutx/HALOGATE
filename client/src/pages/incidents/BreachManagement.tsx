@@ -58,6 +58,7 @@ import {
 } from "lucide-react";
 import { format, differenceInHours, differenceInDays, addHours, parseISO, isBefore, isAfter } from "date-fns";
 import { z } from "zod";
+import { GriotActionButton } from "@/components/griot/GriotActionButton";
 import type { BreachIncident, InsertBreachIncident, BreachNotificationRequirement } from "@shared/schema";
 import {
  type SeverityLevel,
@@ -451,7 +452,18 @@ export default function BreachManagement({ showHeader = true }: { showHeader?: b
 
  return (
  <div className="space-y-6"> {showHeader && (
- <div className="flex flex-col md:flex-row md:items-center justify-between gap-4"> <div> <h1 className="text-2xl font-semibold" data-testid="heading-breach-management">Breach Management</h1> <p className="text-muted-foreground mt-1">72-hour <GlossaryTerm termKey="gdpr">GDPR</GlossaryTerm> notification, <GlossaryTerm termKey="ndpa">NDPA</GlossaryTerm> breach reporting, and <GlossaryTerm termKey="dora">DORA</GlossaryTerm> ICT incident management</p> </div> <div className="flex gap-2 flex-wrap"> <Button 
+ <div className="flex flex-col md:flex-row md:items-center justify-between gap-4"> <div> <h1 className="text-2xl font-semibold" data-testid="heading-breach-management">Breach Management</h1> <p className="text-muted-foreground mt-1">72-hour <GlossaryTerm termKey="gdpr">GDPR</GlossaryTerm> notification, <GlossaryTerm termKey="ndpa">NDPA</GlossaryTerm> breach reporting, and <GlossaryTerm termKey="dora">DORA</GlossaryTerm> ICT incident management</p> </div> <div className="flex gap-2 flex-wrap">
+            <GriotActionButton
+              actionId="breach.draft_notification"
+              context={{
+                module: "breach",
+                payload: {
+                  openIncidents: stats.open,
+                  criticalIncidents: stats.critical,
+                },
+              }}
+            />
+            <Button 
  variant="outline" 
  onClick={() => seedMutation.mutate()}
  disabled={seedMutation.isPending}
@@ -532,12 +544,40 @@ export default function BreachManagement({ showHeader = true }: { showHeader?: b
  const discoveryDate = incident.discoveryDate ? new Date(incident.discoveryDate) : null;
  
  return (
- <Card key={incident.id} data-testid={`timeline-card-${incident.id}`}> <CardHeader className="pb-3"> <div className="flex items-start justify-between gap-4 flex-wrap"> <div> <CardTitle className="text-lg">{incident.incidentTitle}</CardTitle> <CardDescription className="flex items-center gap-2 mt-1 flex-wrap"> <span>{incident.incidentNumber}</span> <SeverityBadge severity={incident.severity || "medium"} /> <IncidentStatusBadge status={incident.status || "open"} /> </CardDescription> </div> <Button
- variant="outline"
- size="sm"
- onClick={() => setSelectedIncident(incident)}
- > View Details
- </Button> </div> </CardHeader> <CardContent> <div className="mb-4"> <div className="flex items-center gap-2 text-sm text-muted-foreground mb-2"> <Calendar className="h-4 w-4" /> <span>Discovery: {discoveryDate ? format(discoveryDate, "MMM d, yyyy h:mm a") : "N/A"}</span> </div> </div> {deadlines.length > 0 ? (
+ <Card key={incident.id} data-testid={`timeline-card-${incident.id}`}> <CardHeader className="pb-3"> <div className="flex items-start justify-between gap-4 flex-wrap"> <div> <CardTitle className="text-lg">{incident.incidentTitle}</CardTitle> <CardDescription className="flex items-center gap-2 mt-1 flex-wrap"> <span>{incident.incidentNumber}</span> <SeverityBadge severity={incident.severity || "medium"} /> <IncidentStatusBadge status={incident.status || "open"} /> </CardDescription> </div>
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <GriotActionButton
+                                actionId="breach.draft_notification"
+                                context={{
+                                  module: "breach",
+                                  recordId: incident.id,
+                                  recordType: "incident",
+                                  payload: {
+                                    incidentNumber: incident.incidentNumber,
+                                    title: incident.incidentTitle,
+                                    description: incident.incidentDescription,
+                                    severity: incident.severity,
+                                    discoveryDate: incident.discoveryDate,
+                                    occurrenceDate: incident.occurrenceDate,
+                                    incidentType: incident.incidentType,
+                                    dataCategories: incident.dataCategories,
+                                    dataSubjectsAffected: incident.dataSubjectsAffected,
+                                    dataSubjectCategories: incident.dataSubjectCategories,
+                                    jurisdictionsAffected: incident.jurisdictionsAffected,
+                                    riskToRights: incident.riskToRights,
+                                    containmentActions: incident.containmentActions,
+                                    status: incident.status,
+                                  },
+                                }}
+                              />
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => setSelectedIncident(incident)}
+                                data-testid={`button-view-incident-${incident.id}`}
+                              > View Details
+                              </Button>
+                            </div> </div> </CardHeader> <CardContent> <div className="mb-4"> <div className="flex items-center gap-2 text-sm text-muted-foreground mb-2"> <Calendar className="h-4 w-4" /> <span>Discovery: {discoveryDate ? format(discoveryDate, "MMM d, yyyy h:mm a") : "N/A"}</span> </div> </div> {deadlines.length > 0 ? (
  <div className="space-y-4"> {deadlines.map((deadline, idx) => (
  <div key={idx} className="rounded-md border p-4"> <div className="flex items-center justify-between gap-4 mb-3 flex-wrap"> <div className="flex items-center gap-2"> <Globe className="h-4 w-4 text-muted-foreground" /> <span className="font-medium">{deadline.regulation}</span> <span className="text-sm text-muted-foreground">({deadline.jurisdiction})</span> </div> </div> <div className="relative"> <div className="absolute left-0 right-0 top-4 h-1 bg-muted rounded-full" /> <div className="relative flex justify-between"> <div className="flex flex-col items-center"> <div className="h-9 w-9 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center z-10"> <AlertCircle className="h-4 w-4 text-blue-600 dark:text-blue-400" /> </div> <span className="text-xs text-muted-foreground mt-2">Discovery</span> <span className="text-xs font-medium"> {discoveryDate ? format(discoveryDate, "MMM d") : "-"}
  </span> </div> <div className="flex flex-col items-center"> <div className={`h-9 w-9 rounded-full flex items-center justify-center z-10 ${

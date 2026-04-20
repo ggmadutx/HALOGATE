@@ -2,6 +2,7 @@ import { useState, useMemo } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/api";
 import { cn } from "@/lib/utils";
+import { GriotActionButton } from "@/components/griot/GriotActionButton";
 import { useToast } from "@/hooks/use-toast";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -474,7 +475,20 @@ export default function RemediationDashboard() {
             Autonomous compliance orchestration. Review AI-proposed fixes grounded in <span className="text-primary font-bold">Global Regulatory Vaults</span>.
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
+          <GriotActionButton
+            actionId="remediation.draft_plan"
+            size="lg"
+            context={{
+              module: "remediation",
+              payload: {
+                draftCount: stats.draft,
+                activeCount: stats.active,
+                criticalCount: stats.critical,
+                completedCount: stats.completed,
+              },
+            }}
+          />
           <Button variant="outline" size="lg" className="border-primary/20 hover:bg-primary/5" onClick={() => { setRefreshing(true); Promise.all([refetchPlans(), refetchTasks()]).finally(() => setRefreshing(false)); }}>
             <RefreshCw className={cn("h-4 w-4 mr-2", refreshing && "animate-spin")} />
             Sync Engine
