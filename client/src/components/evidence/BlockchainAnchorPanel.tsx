@@ -73,27 +73,75 @@ interface EvidenceResponse {
   stats: AnchorStats;
 }
 
-function StatusBadgeForAnchor({ status }: { status: string }) {
-  if (status === "confirmed") {
-    return (
-      <Badge variant="outline" className="bg-emerald-500/10 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400" data-testid={`badge-status-${status}`}>
-        <CheckCircle2 className="h-3 w-3 mr-1" />
-        Blockchain Verified
-      </Badge>
-    );
-  }
-  if (status === "pending") {
-    return (
-      <Badge variant="outline" className="bg-amber-500/10 dark:bg-amber-500/20 text-amber-700 dark:text-amber-400" data-testid={`badge-status-${status}`}>
-        <Clock className="h-3 w-3 mr-1" />
-        Pending
-      </Badge>
-    );
-  }
+/**
+ * Anchor lifecycle state — derived from raw status + tx fields.
+ *
+ * The Halogate Truth Status pipeline distinguishes four observable phases
+ * so that the UI never claims "Sovereign Finality" for evidence that has
+ * only been queued or broadcast. This avoids the "false-finality" failure
+ * mode where a pending tx is shown to auditors as if it were confirmed.
+ *
+ *   LOCAL_TRUTH           → captured locally, not yet queued for an anchor
+ *   QUEUED_FOR_ANCHOR     → in the anchor queue, no transaction broadcast yet
+ *   ANCHORING_IN_PROGRESS → broadcast to chain, awaiting block inclusion
+ *   SOVEREIGN_FINALITY    → included in a block, audit-grade verified
+ *   FAILED                → broadcast or inclusion failed; needs retry
+ */
+type AnchorLifecycle =
+  | "LOCAL_TRUTH"
+  | "QUEUED_FOR_ANCHOR"
+  | "ANCHORING_IN_PROGRESS"
+  | "SOVEREIGN_FINALITY"
+  | "FAILED";
+
+function deriveLifecycle(item: Pick<AnchoredEvidence, "status" | "txHash" | "blockNumber">): AnchorLifecycle {
+  if (item.status === "failed") return "FAILED";
+  if (item.status === "confirmed" && item.blockNumber && item.blockNumber > 0) return "SOVEREIGN_FINALITY";
+  if (item.txHash && item.txHash.length > 0) return "ANCHORING_IN_PROGRESS";
+  if (item.status === "pending") return "QUEUED_FOR_ANCHOR";
+  return "LOCAL_TRUTH";
+}
+
+const LIFECYCLE_PRESENTATION: Record<AnchorLifecycle, { label: string; className: string; Icon: typeof Shield }> = {
+  LOCAL_TRUTH: {
+    label: "Local Truth",
+    className: "bg-slate-500/10 dark:bg-slate-500/20 text-slate-700 dark:text-slate-300",
+    Icon: Shield,
+  },
+  QUEUED_FOR_ANCHOR: {
+    label: "Queued for Anchor",
+    className: "bg-blue-500/10 dark:bg-blue-500/20 text-blue-700 dark:text-blue-400",
+    Icon: Clock,
+  },
+  ANCHORING_IN_PROGRESS: {
+    label: "Anchoring in Progress",
+    className: "bg-amber-500/10 dark:bg-amber-500/20 text-amber-700 dark:text-amber-400",
+    Icon: RefreshCw,
+  },
+  SOVEREIGN_FINALITY: {
+    label: "Sovereign Finality",
+    className: "bg-emerald-500/10 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400",
+    Icon: CheckCircle2,
+  },
+  FAILED: {
+    label: "Failed",
+    className: "bg-red-500/10 dark:bg-red-500/20 text-red-700 dark:text-red-400",
+    Icon: AlertTriangle,
+  },
+};
+
+function StatusBadgeForAnchor({ item }: { item: Pick<AnchoredEvidence, "status" | "txHash" | "blockNumber"> }) {
+  const lifecycle = deriveLifecycle(item);
+  const { label, className, Icon } = LIFECYCLE_PRESENTATION[lifecycle];
   return (
-    <Badge variant="outline" className="bg-red-500/10 dark:bg-red-500/20 text-red-700 dark:text-red-400" data-testid={`badge-status-${status}`}>
-      <AlertTriangle className="h-3 w-3 mr-1" />
-      Failed
+    <Badge
+      variant="outline"
+      className={className}
+      data-testid={`badge-lifecycle-${lifecycle.toLowerCase()}`}
+      title={`Anchor lifecycle: ${lifecycle}`}
+    >
+      <Icon className="h-3 w-3 mr-1" />
+      {label}
     </Badge>
   );
 }
@@ -324,7 +372,7 @@ export function BlockchainAnchorPanel() {
                 >
                   <div className="space-y-1 min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <StatusBadgeForAnchor status={item.status} />
+                      <StatusBadgeForAnchor item={item} />
                       <Badge variant="outline">
                         {item.evidenceType.replace(/_/g, " ")}
                       </Badge>
