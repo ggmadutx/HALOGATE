@@ -316,18 +316,31 @@ export function SovereignIntelligenceCenter() {
                   <span className="absolute -top-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-amber-400 border-2 border-card" />
                 )}
               </div>
-              <div>
-                <CardTitle className="text-base font-bold flex items-center gap-2">
-                  Griot Intelligence
-                  {corridorId && (
-                    <span className="inline-flex items-center gap-1 rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5 text-[10px] font-medium text-primary/80">
-                      <Globe className="h-2.5 w-2.5" />
-                      {corridorLabel}
-                    </span>
-                  )}
+              <div className="min-w-0">
+                <CardTitle className="text-base font-bold leading-tight truncate">
+                  Compliance Briefing
                 </CardTitle>
-                <p className="text-[11px] text-muted-foreground/80 mt-0.5">
-                  {briefingLoading ? "Loading..." : corridorId ? `Corridor intelligence — ${corridorLabel}` : activeRegulatoryAlert ? "Regulatory drift detected" : briefing ? "Griot has a briefing for you" : "Predictive compliance signals"}
+                <p className="text-[11px] text-muted-foreground/80 mt-0.5 flex items-center gap-1.5 flex-wrap">
+                  <span className="font-medium text-foreground/70">Griot AI</span>
+                  <span className="text-muted-foreground/40">·</span>
+                  <span>
+                    {briefingLoading
+                      ? "Loading…"
+                      : activeRegulatoryAlert
+                        ? "Regulatory drift detected"
+                        : briefing
+                          ? "New briefing ready"
+                          : "Monitoring predictive signals"}
+                  </span>
+                  {corridorId && (
+                    <>
+                      <span className="text-muted-foreground/40">·</span>
+                      <span className="inline-flex items-center gap-1 text-primary/80">
+                        <Globe className="h-2.5 w-2.5" />
+                        {corridorLabel}
+                      </span>
+                    </>
+                  )}
                 </p>
               </div>
             </div>
