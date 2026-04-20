@@ -39,6 +39,7 @@ import {
   Globe,
   ClipboardList,
   FileText,
+  Plus,
 } from "lucide-react";
 import { Link } from "wouter";
 import type { RoadmapTask, OrgProfile } from "@shared/schema";
@@ -709,6 +710,61 @@ function AutomatedFeedCard() {
   );
 }
 
+function AssessmentsHero({ stats }: { stats?: DashboardStats }) {
+  const pending = stats?.pendingDpias ?? 0;
+  const hasWork = pending > 0;
+  return (
+    <Card
+      className={cn(
+        "border-l-4 transition-colors",
+        hasWork ? "border-l-amber-500 bg-amber-500/[0.03]" : "border-l-emerald-500 bg-emerald-500/[0.03]"
+      )}
+      data-testid="card-assessments-hero"
+    >
+      <CardContent className="p-5">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6">
+          <div className={cn(
+            "h-12 w-12 shrink-0 rounded-xl flex items-center justify-center",
+            hasWork ? "bg-amber-500/10 text-amber-600 dark:text-amber-400" : "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+          )}>
+            <FileCheck className="h-6 w-6" />
+          </div>
+          <div className="flex-1 min-w-0">
+            <div className="flex items-baseline gap-3 flex-wrap">
+              <h3 className="text-base font-semibold text-foreground">Privacy & risk assessments</h3>
+              {hasWork ? (
+                <span className="text-xs text-muted-foreground">
+                  <span className="font-bold tabular-nums text-amber-600 dark:text-amber-400">{pending}</span> open
+                </span>
+              ) : (
+                <span className="text-xs text-emerald-600 dark:text-emerald-400 font-medium">All caught up</span>
+              )}
+            </div>
+            <p className="text-sm text-muted-foreground mt-0.5">
+              {hasWork
+                ? "Complete pending DPIAs and risk reviews to keep your compliance posture current."
+                : "No DPIAs or risk reviews waiting on your review."}
+            </p>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <Link href="/privacy-assessments">
+              <Button variant="outline" size="sm" data-testid="button-view-assessments">
+                View all
+              </Button>
+            </Link>
+            <Link href="/privacy-assessments?action=new">
+              <Button size="sm" className="gap-1.5" data-testid="button-new-assessment">
+                <Plus className="h-4 w-4" />
+                New assessment
+              </Button>
+            </Link>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
 function MicaDeadlineBanner() {
   const micaDeadline = new Date("2026-07-01T00:00:00Z");
   const now = new Date();
@@ -1338,6 +1394,9 @@ export default function Dashboard() {
         </TabsList>
 
         <TabsContent value="today" className="mt-0 space-y-5" data-testid="tabcontent-today">
+          {/* Privacy & risk assessments — front-and-center anchor for the compliance product */}
+          <AssessmentsHero stats={stats} />
+
           {/* Primary layout: Today inbox + Smart recs (2/3) | Griot intel rail (1/3) */}
           <div className="grid gap-5 lg:grid-cols-3" data-tour-step="dashboard-actions">
             <div className="lg:col-span-2 space-y-5">
