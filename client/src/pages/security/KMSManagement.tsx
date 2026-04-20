@@ -223,6 +223,8 @@ export default function KMSManagement() {
  const [awsCreateKeyOpen, setAwsCreateKeyOpen] = useState(false);
  const [newAwsKeyData, setNewAwsKeyData] = useState({ alias: ""});
 
+ const asArray = <T,>(v: unknown): T[] => (Array.isArray(v) ? (v as T[]) : []);
+
  const { data: stats, isLoading: statsLoading, isError: statsError } = useQuery<KMSStats>({
  queryKey: ["/api/platform/kms/stats"]});
 
@@ -230,29 +232,35 @@ export default function KMSManagement() {
  queryKey: ["/api/platform/kms/health"],
  refetchInterval: 30000});
 
- const { data: keys = [], isLoading: keysLoading, isError: keysError } = useQuery<TenantCMK[]>({
+ const { data: keysData, isLoading: keysLoading, isError: keysError } = useQuery<TenantCMK[]>({
  queryKey: ["/api/platform/kms/keys"]});
+ const keys = asArray<TenantCMK>(keysData);
 
- const { data: auditEvents = [] } = useQuery<KMSAuditEvent[]>({
+ const { data: auditEventsData } = useQuery<KMSAuditEvent[]>({
  queryKey: ["/api/platform/kms/audit"]});
+ const auditEvents = asArray<KMSAuditEvent>(auditEventsData);
 
- const { data: emergencies = [] } = useQuery<EmergencyEvent[]>({
+ const { data: emergenciesData } = useQuery<EmergencyEvent[]>({
  queryKey: ["/api/platform/kms/emergencies"]});
+ const emergencies = asArray<EmergencyEvent>(emergenciesData);
 
- const { data: accessDenied = [] } = useQuery<KMSAuditEvent[]>({
+ const { data: accessDeniedData } = useQuery<KMSAuditEvent[]>({
  queryKey: ["/api/platform/kms/audit/access-denied"]});
+ const accessDenied = asArray<KMSAuditEvent>(accessDeniedData);
 
  const { data: awsStatus, isLoading: awsStatusLoading, isError: awsStatusError, refetch: refetchAwsStatus } = useQuery<AWSSecurityStatus>({
  queryKey: ["/api/platform/aws-security/status"],
  refetchInterval: 60000});
 
- const { data: awsKeys = [], isLoading: awsKeysLoading, isError: awsKeysError, refetch: refetchAwsKeys } = useQuery<AWSKMSKey[]>({
+ const { data: awsKeysData, isLoading: awsKeysLoading, isError: awsKeysError, refetch: refetchAwsKeys } = useQuery<AWSKMSKey[]>({
  queryKey: ["/api/platform/aws-security/kms/keys"],
  enabled: awsStatus?.initialized ?? false});
+ const awsKeys = asArray<AWSKMSKey>(awsKeysData);
 
- const { data: awsSecrets = [], isLoading: awsSecretsLoading, isError: awsSecretsError, refetch: refetchAwsSecrets } = useQuery<AWSSecret[]>({
+ const { data: awsSecretsData, isLoading: awsSecretsLoading, isError: awsSecretsError, refetch: refetchAwsSecrets } = useQuery<AWSSecret[]>({
  queryKey: ["/api/platform/aws-security/secrets"],
  enabled: awsStatus?.initialized ?? false});
+ const awsSecrets = asArray<AWSSecret>(awsSecretsData);
 
  const initializeAwsMutation = useMutation({
  mutationFn: async () => {
