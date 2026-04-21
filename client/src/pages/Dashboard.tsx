@@ -828,7 +828,8 @@ const FRAMEWORK_DEADLINES: ReadonlyArray<{
 ];
 
 function RegulatoryDeadlineBanner() {
-  const { data: paths = [] } = useQuery<ReadinessPathSummary[]>({ queryKey: ["/api/readiness-paths"] });
+  const { data } = useQuery<{ paths: ReadinessPathSummary[] }>({ queryKey: ["/api/readiness-paths"] });
+  const paths = data?.paths ?? [];
 
   const candidate = useMemo(() => {
     const nowMs = Date.now();

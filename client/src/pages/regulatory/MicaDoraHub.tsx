@@ -333,8 +333,9 @@ function LiaisonHubTab() {
 }
 
 function ReadinessDashboardTab() {
- const { data: paths, isLoading, isError } = useQuery<ReadinessPath[]>({
+ const { data, isLoading, isError } = useQuery<{ paths: ReadinessPath[] }>({
  queryKey: ["/api/readiness-paths"]});
+ const paths = data?.paths;
 
  const activePaths = paths?.filter(p => p.status !== "not_started") || [];
  const overallProgress = activePaths.length > 0 
