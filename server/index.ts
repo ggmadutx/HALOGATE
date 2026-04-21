@@ -442,6 +442,7 @@ app.use((req, res, next) => {
           InvoiceReminderScheduler.start();
           FileEncryptionRotationScheduler.start();
           BackupScheduler.start();
+          (await import("./services/doraRoiScheduler")).DoraRoiScheduler.start();
           EvidenceCollectionScheduler.start();
 
           registerComplianceJobs();

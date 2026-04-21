@@ -44,6 +44,7 @@ import {
   Swords,
   Gift,
   FileText,
+  ScrollText,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { GriotSideSheet } from "@/components/halogate-ui/GriotSideSheet";
@@ -84,6 +85,7 @@ const partnerNavItems: NavItem[] = [
   { id: "mdf", title: "MDF Budget", href: "/partners/revenue", icon: Gift, category: "Profitability" },
 
   { id: "command-center", title: "Command Center", href: "/partners/command-center", icon: Gauge, category: "Operations" },
+  { id: "dora-roi", title: "DORA Register", href: "/partners/dora-roi", icon: ScrollText, category: "Operations" },
   { id: "qbr", title: "QBR", href: "/partners/revenue", icon: Calendar, category: "Operations" },
   { id: "escalations", title: "Escalations", href: "/partners/support", icon: FileText, category: "Operations" },
 
