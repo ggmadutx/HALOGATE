@@ -10,7 +10,7 @@ import { burnInTelemetryService } from "../services/burnInTelemetryService";
 import { complianceControls } from "@shared/schema";
 import Anthropic from "@anthropic-ai/sdk";
 import OpenAI from "openai";
-import { VertexAI } from "@google-cloud/vertexai";
+import { GoogleGenerativeAI } from "@google/generative-ai";
 import { aiGovernanceHardBlock } from "../middleware/aiGovernanceGuard";
 import { createArmorContext } from "../services/modelArmorService";
 import {
@@ -295,8 +295,7 @@ Guidelines:
     const openaiApiKey =
       process.env.AI_INTEGRATIONS_OPENAI_API_KEY ||
       process.env.OPENAI_API_KEY;
-    const vertexProjectId = process.env.GOOGLE_PROJECT_ID;
-    const vertexLocation = process.env.GOOGLE_LOCATION || "us-central1";
+    const geminiApiKey = process.env.GEMINI_API_KEY;
 
     const tryAnthropic = async (): Promise<{ text: string; model: string }> => {
       if (!anthropicApiKey) throw new Error("Anthropic key not configured");
@@ -337,26 +336,27 @@ Guidelines:
       return { text, model: "gpt-4o" };
     };
 
-    const tryVertex = async (): Promise<{ text: string; model: string }> => {
-      if (!vertexProjectId) throw new Error("Vertex project not configured");
-      const vertex = new VertexAI({ project: vertexProjectId, location: vertexLocation });
-      const generativeModel = vertex.getGenerativeModel({
-        model: AI_MODELS.vertex.pro,
+    const tryGemini = async (): Promise<{ text: string; model: string }> => {
+      if (!geminiApiKey) throw new Error("Gemini API key not configured");
+      const genai = new GoogleGenerativeAI(geminiApiKey);
+      const modelName = "gemini-1.5-pro-latest";
+      const model = genai.getGenerativeModel({
+        model: modelName,
+        systemInstruction: armoredSystemPrompt,
         generationConfig: {
           maxOutputTokens: 1024,
           temperature: DEFAULT_TEMPERATURE,
         },
-        systemInstruction: armoredSystemPrompt,
       });
-      const result = await generativeModel.generateContent({
+      const result = await model.generateContent({
         contents: armoredHistory.map((m) => ({
           role: m.role === "user" ? "user" : "model",
           parts: [{ text: m.content }],
         })),
       });
-      const text = result.response.candidates?.[0]?.content?.parts?.[0]?.text || "";
-      if (!text) throw new Error("Vertex returned empty response");
-      return { text, model: AI_MODELS.vertex.pro };
+      const text = result.response.text();
+      if (!text) throw new Error("Gemini returned empty response");
+      return { text, model: modelName };
     };
 
     const runProviderCascade = async (): Promise<{ text: string; model: string; fallback: boolean }> => {
