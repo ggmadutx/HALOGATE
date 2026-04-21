@@ -2,12 +2,34 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import express from "express";
 import request from "supertest";
 
-// Mock all external dependencies before importing the route module
+const {
+  mockGetSecureOrgProfileId,
+  mockCacheGet,
+  mockCacheSet,
+  mockCallWithFailover,
+} = vi.hoisted(() => ({
+  mockGetSecureOrgProfileId: vi.fn().mockResolvedValue("test-org-123"),
+  mockCacheGet: vi.fn().mockResolvedValue(null),
+  mockCacheSet: vi.fn().mockResolvedValue(undefined),
+  mockCallWithFailover: vi.fn().mockResolvedValue({
+    text: JSON.stringify({
+      title: "Test result",
+      summary: "Test summary",
+      sections: [],
+      bullets: [],
+      citations: [],
+      severity: "info",
+    }),
+    provider: "test-provider",
+    model: "test-model",
+    usedFallback: false,
+  }),
+}));
+
 vi.mock("../../replit_integrations/auth", () => ({
   isAuthenticated: (_req: unknown, _res: unknown, next: () => void) => next(),
 }));
 
-const mockGetSecureOrgProfileId = vi.fn().mockResolvedValue("test-org-123");
 vi.mock("../../lib/secureOrgProfile", () => ({
   getSecureOrgProfileId: mockGetSecureOrgProfileId,
 }));
@@ -16,8 +38,6 @@ vi.mock("../../middleware/userRateLimiter", () => ({
   perUserRateLimiter: () => (_req: unknown, _res: unknown, next: () => void) => next(),
 }));
 
-const mockCacheGet = vi.fn().mockResolvedValue(null);
-const mockCacheSet = vi.fn().mockResolvedValue(undefined);
 vi.mock("../../lib/cache", () => ({
   cache: { get: mockCacheGet, set: mockCacheSet },
 }));
@@ -30,19 +50,6 @@ vi.mock("../../services/aiFeedbackService", () => ({
   aiFeedbackService: { submitFeedback: vi.fn().mockResolvedValue(undefined) },
 }));
 
-const mockCallWithFailover = vi.fn().mockResolvedValue({
-  text: JSON.stringify({
-    title: "Test result",
-    summary: "Test summary",
-    sections: [],
-    bullets: [],
-    citations: [],
-    severity: "info",
-  }),
-  provider: "test-provider",
-  model: "test-model",
-  usedFallback: false,
-});
 vi.mock("../../services/agentLLMService", () => ({
   buildProviderChain: vi.fn().mockReturnValue([]),
   callWithFailover: mockCallWithFailover,
