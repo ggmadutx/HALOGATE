@@ -27,6 +27,7 @@ import {
   seedUsCyberRulesFrameworks,
   seedUsCyberRulesControlsToComplianceControls,
 } from "./seeds/usCyberRulesSeed";
+import { seedComprehensiveControlsLibrary } from "./seeds/comprehensiveControlsSeed";
 import { writeSystemInventorySnapshot } from "./lib/inventorySnapshot";
 import { seedPolicyDocuments } from "./seeds/policyDocumentsSeed";
 import { seedTrainingCenter } from "./seeds/trainingCenterSeed";
@@ -179,6 +180,7 @@ export async function runAllSeeds(): Promise<void> {
       { name: "AfricaRegionalControls", fn: seedAfricaRegionalControlsToComplianceControls },
       { name: "UsCyberRulesFrameworks", fn: seedUsCyberRulesFrameworks },
       { name: "UsCyberRulesControls", fn: seedUsCyberRulesControlsToComplianceControls },
+      { name: "ComprehensiveControlsLibrary", fn: seedComprehensiveControlsLibrary },
     ];
     
     const batch5: SeedTask[] = [
