@@ -59,3 +59,4 @@ export * from './schema-mica-governance';
 export * from './schema-occ-evidence';
 export * from './schema-partner-extensions';
 export * from './schema/marketplace';
+export * from './schema/statutes';

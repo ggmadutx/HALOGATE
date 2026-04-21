@@ -171,6 +171,9 @@ export class SamlService {
       const spEntityId = validated.spEntityId || `halogate:${validated.orgProfileId}`;
 
       // Generate ACS URL
+      if (!process.env.APP_URL && process.env.NODE_ENV === 'production') {
+        throw new Error('APP_URL environment variable is required in production for SAML ACS URL generation');
+      }
       const baseUrl = process.env.APP_URL || 'https://app.halogate.io';
       const spAcsUrl = `${baseUrl}/api/auth/sso/callback`;
       const spMetadataUrl = `${baseUrl}/api/auth/sso/metadata/${validated.orgProfileId}`;

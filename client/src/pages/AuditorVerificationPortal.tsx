@@ -67,11 +67,9 @@ export default function AuditorVerificationPortal() {
       if (result.valid) {
         import("@/hooks/use-toast").then(({ useToast }) => {
           // Toast implementation would go here, simplified for now
-          console.log("Chain Integrity Verified:", result.totalVerified);
         });
       }
     } catch (err) {
-      console.error("Verification failed", err);
     } finally {
       setTimeout(() => setIsVerifying(false), 2000);
     }

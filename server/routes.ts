@@ -270,6 +270,8 @@ import { registerAuditPhase4Routes } from "./routes/auditPhase4Routes";
 import { registerAuditEvidencePackagingRoutes } from "./routes/auditEvidencePackagingRoutes";
 import { registerAuditReportRoutes } from "./routes/auditReportRoutes";
 import { registerAuditReportBuilderRoutes } from "./routes/auditReportBuilderRoutes";
+import { registerAuditReportOrchestratorRoutes } from "./routes/auditReportOrchestratorRoutes";
+import { registerDefenseNarrativeRoutes } from "./routes/defenseNarrativeRoutes";
 import { registerGapImplementationRoutes } from "./routes/gap-implementations-routes";
 import { registerReadinessPathsRoutes } from "./routes/readiness-paths-routes";
 import { registerComprehensiveProgramRoutes } from "./routes/comprehensiveProgram";
@@ -829,6 +831,9 @@ export async function registerRoutes(
     });
     
     app.post("/api/dev-login", (req, res) => {
+      if (process.env.NODE_ENV === "production") {
+        return res.status(404).json({ error: "Not found" });
+      }
       res.clearCookie("dev_logged_out");
       res.json({ message: "Dev login restored" });
     });
@@ -1520,7 +1525,6 @@ export async function registerRoutes(
       "/consultation-requests",
       "/waitlist",
       "/partner-applications",
-      "/admin/cache/metrics/prometheus",
     ];
 
     // Prefix-match public routes (used only when the entire sub-path tree must be public)
@@ -2249,6 +2253,8 @@ export async function registerRoutes(
   registerAuditEvidencePackagingRoutes(app);
   registerAuditReportRoutes(app);
   registerAuditReportBuilderRoutes(app);
+  registerAuditReportOrchestratorRoutes(app);
+  registerDefenseNarrativeRoutes(app);
   registerInternalAuditManagementRoutes(app);
   registerRegulatoryIngestionRoutes(app);
 
@@ -2286,10 +2292,9 @@ export async function registerRoutes(
   }));
 
   // Forensic Timeline History
-  app.get("/api/admin/history/timeline", async (req, res) => {
-    if (!req.isAuthenticated()) return res.sendStatus(401);
+  app.get("/api/admin/history/timeline", isAuthenticated, requireRole("admin", "halogate_admin"), async (req, res) => {
     const orgProfileId = req.query.orgProfileId as string;
-    if (!orgProfileId) return res.status(400).send("orgProfileId required");
+    if (!orgProfileId) return res.status(400).json({ error: "orgProfileId required" });
 
     try {
       const timeline = await forensicTimelineService.getTimeline(orgProfileId, {

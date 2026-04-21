@@ -203,7 +203,10 @@ const globalApiRateLimiter = createRateLimit({
   max: process.env.NODE_ENV === "production" ? 200 : 2000,
   message: 'Too many requests, please try again later.',
 });
-const rateLimitExemptPaths = new Set(['/auth/user', '/logout', '/login', '/dev-login']);
+const rateLimitExemptPaths = new Set([
+  '/auth/user', '/logout', '/login',
+  ...(process.env.NODE_ENV !== 'production' ? ['/dev-login'] : []),
+]);
 app.use('/api', (req, res, next) => {
   if (rateLimitExemptPaths.has(req.path)) {
     return next();

@@ -360,8 +360,7 @@ export const corsConfig = {
     // Allowlist of permitted origins (both string literals and regex patterns)
     const allowedOrigins: (string | RegExp)[] = [
       process.env.FRONTEND_URL,
-      'http://localhost:5173',
-      'http://localhost:3000',
+      ...(process.env.NODE_ENV !== 'production' ? ['http://localhost:5173', 'http://localhost:3000'] : []),
       'https://compliance.griot.ai',
       // Replit development domains
       /https:\/\/.*\.replit\.dev$/,
@@ -429,16 +428,11 @@ export const sanitizeRequest = (req: Request, res: Response, next: NextFunction)
  * Detects common SQL injection patterns in request parameters
  */
 export const detectSQLInjection = (req: Request, res: Response, next: NextFunction) => {
-  // FAST PATH: Explicitly exempt the regulatory ingestion pipeline (RIP)
-  // This route handles large volumes of raw text that often triggers false positives
+  // FAST PATH: Exempt the regulatory ingestion pipeline (RIP) via server-to-server secret.
+  // Path-based bypass is intentionally omitted — the specific ingest path is in exemptRoutes below.
   const ripSecret = req.header("x-rip-secret");
   const pathToCheck = req.originalUrl || req.path;
-  const isIngestion = ripSecret === "griot_rip_secret_2026_v1" || 
-                     ripSecret === process.env.RIP_SECRET ||
-                     pathToCheck.includes('/regulatory-ingestion/') ||
-                     pathToCheck.includes('/api/regulatory-ingestion/');
-                     
-  if (isIngestion) {
+  if (process.env.RIP_SECRET && ripSecret === process.env.RIP_SECRET) {
     return next();
   }
 

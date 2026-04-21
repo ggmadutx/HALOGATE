@@ -46,12 +46,13 @@ describe('Access Control & Identity Management', () => {
       size: 'startup',
     }).onConflictDoNothing();
 
-    // Seed specific users for role testing
+    // Seed specific users for role testing (including mockUser for campaign createdById FK)
     const testUsers = [
       { id: 'ac-test-admin', email: 'admin@ac-test.com', role: 'admin' },
       { id: 'ac-test-viewer', email: 'viewer@ac-test.com', role: 'viewer' },
       { id: 'ac-test-auditor', email: 'auditor@ac-test.com', role: 'auditor' },
       { id: 'ac-test-co', email: 'co@ac-test.com', role: 'compliance_officer' },
+      { id: 'test-user-123', email: 'test@example.com', role: 'admin' },
     ];
 
     for (const u of testUsers) {
@@ -161,7 +162,8 @@ describe('Access Control & Identity Management', () => {
         expect(res.status).toBe(201);
         expect(res.body.name).toBe('RBAC Test Campaign');
 
-        // Cleanup
+        // Cleanup — certifications first (FK child), then campaign
+        await db.delete(accessReviewCertifications).where(eq(accessReviewCertifications.campaignId, res.body.id));
         await db.delete(accessReviewCampaigns).where(eq(accessReviewCampaigns.id, res.body.id));
       });
 
@@ -194,7 +196,8 @@ describe('Access Control & Identity Management', () => {
 
         expect(res.status).toBe(201);
 
-        // Cleanup
+        // Cleanup — certifications first (FK child), then campaign
+        await db.delete(accessReviewCertifications).where(eq(accessReviewCertifications.campaignId, res.body.id));
         await db.delete(accessReviewCampaigns).where(eq(accessReviewCampaigns.id, res.body.id));
       });
 

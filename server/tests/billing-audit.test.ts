@@ -1,8 +1,8 @@
 /**
- * CRITICAL BILLING SYSTEM AUDIT
+ * Billing System Audit
  *
- * This test file audits the entire billing & subscription system
- * before the first customer onboards in 2 weeks.
+ * Validates billing & subscription system correctness.
+ * Section 7 documents historical bugs that have been resolved.
  *
  * Tests cover:
  * 1. Subscription tier enforcement (7 tiers: Essentials → Custom)
@@ -20,7 +20,7 @@ import { describe, it, expect } from "vitest";
 import { TIER_CAPS, OVERAGE_PRICING } from "@shared/schema";
 import { logger } from "../logger";
 
-describe("BILLING SYSTEM AUDIT", () => {
+describe("Billing System Audit", () => {
 
   describe("1. TIER PRICING CONSISTENCY", () => {
     it("should have consistent pricing between billingService and schema", () => {
@@ -245,16 +245,16 @@ describe("BILLING SYSTEM AUDIT", () => {
     });
   });
 
-  describe("7. BUG FIX VERIFICATION", () => {
+  describe("7. Resolved Bug Verification", () => {
     it("should verify all critical bugs have been fixed", () => {
-      logger.info("\n\n✅ BILLING SYSTEM FIXES COMPLETED:\n");
+      logger.info("\n\n✅ BILLING SYSTEM — RESOLVED ISSUES:\n");
 
       const bugs = [
         {
           id: "BUG-001",
           severity: "CRITICAL",
           status: "FIXED",
-          issue: "Pricing mismatch between billingService.ts and schema.ts",
+          issue: "[RESOLVED] Pricing mismatch between billingService.ts and schema.ts",
           fix: "Updated TIER_PRICING in billingService.ts lines 20-27 to match schema.ts",
           verification: "All 7 tier prices now match schema (Essentials $649, DIY $799, Starter $1499, Professional $2999, Enterprise $6999, Enterprise+ $11999, Custom $18999)",
         },
@@ -262,7 +262,7 @@ describe("BILLING SYSTEM AUDIT", () => {
           id: "BUG-002",
           severity: "CRITICAL",
           status: "FIXED",
-          issue: "Missing getCurrentUsage() function in entitlements.ts",
+          issue: "[RESOLVED] Missing getCurrentUsage() function in entitlements.ts",
           fix: "Implemented getCurrentUsage() function in entitlements.ts lines 370-426",
           verification: "Function retrieves actual usage from tenantUsageLedger and validates downgrade eligibility",
         },
@@ -270,7 +270,7 @@ describe("BILLING SYSTEM AUDIT", () => {
           id: "BUG-003",
           severity: "HIGH",
           status: "FIXED",
-          issue: "No trial-to-paid conversion flow",
+          issue: "[RESOLVED] No trial-to-paid conversion flow",
           fix: "Implemented convertTrialToPaid() in billingService.ts lines 856-948 + API route POST /api/billing/convert-trial",
           verification: "Trial users can now convert to paid subscriptions with billing account creation and first invoice generation",
         },
@@ -278,7 +278,7 @@ describe("BILLING SYSTEM AUDIT", () => {
           id: "BUG-004",
           severity: "HIGH",
           status: "FIXED",
-          issue: "No refund/cancellation flow",
+          issue: "[RESOLVED] No refund/cancellation flow",
           fix: "Implemented processRefund() (lines 951-1019), cancelSubscription() (lines 1021-1066) + API routes",
           verification: "Refunds create negative payment records and update invoice status. Cancellations suspend billing and cancel pending invoices",
         },
@@ -286,7 +286,7 @@ describe("BILLING SYSTEM AUDIT", () => {
           id: "BUG-005",
           severity: "MEDIUM",
           status: "FIXED",
-          issue: "Seat-based billing not implemented for specialist roles",
+          issue: "[RESOLVED] Seat-based billing not implemented for specialist roles",
           fix: "Implemented calculateSeatOverages() and addSeatOveragesToInvoice() in billingService.ts lines 1163-1334",
           verification: "Tracks specialist ($150/seat) and data steward ($75/seat) overages against tier limits",
         },
@@ -294,7 +294,7 @@ describe("BILLING SYSTEM AUDIT", () => {
           id: "BUG-006",
           severity: "MEDIUM",
           status: "FIXED",
-          issue: "No prorated billing for mid-cycle tier changes",
+          issue: "[RESOLVED] No prorated billing for mid-cycle tier changes",
           fix: "Implemented calculateProration() and applyProrationToInvoice() in billingService.ts lines 1069-1160",
           verification: "Calculates daily rates and applies credits/charges for unused/new tier days during upgrades/downgrades",
         }

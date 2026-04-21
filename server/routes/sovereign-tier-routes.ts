@@ -16,7 +16,6 @@ import { reserveMonitoringService } from "../services/reserveMonitoringService";
 import { burnInTelemetryService } from "../services/burnInTelemetryService";
 import { merkleTreeService } from "../services/merkleTreeService";
 import { zkAttestationService } from "../services/zkAttestationService";
-import { burnInTelemetryService } from "../services/burnInTelemetryService";
 
 const router = Router();
 
@@ -103,7 +102,7 @@ router.patch("/security/lockdown", isAuthenticated, requireRole("admin", "haloga
       documentName: "Emergency Security Lockdown",
       version: "1.0.0-LOCKDOWN",
       changes: `Lockdown ${enabled ? "ENABLED" : "DISABLED"}: ${reason}`,
-      status: "approved",
+      status: "published",
     });
 
     logger.warn(`[Sovereign] SECURITY LOCKDOWN ${enabled ? "ACTIVE" : "INACTIVE"} for ${orgProfileId}. Reason: ${reason}`);

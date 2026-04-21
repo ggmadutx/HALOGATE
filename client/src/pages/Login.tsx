@@ -156,7 +156,6 @@ export default function Login() {
  await checkSsoStatusForOrg(data.orgProfileId);
  }
  } catch (err) {
- console.error("Email discovery error:", err);
  setError("Failed to discover organization. Please try entering your organization ID manually.");
  setCheckingEmail(false);
  }
@@ -195,7 +194,6 @@ export default function Login() {
  setCheckingEmail(false);
  }
  } catch (err) {
- console.error("SSO check error:", err);
  setError("Failed to check SSO status. Please try again.");
  setCheckingSso(false);
  setCheckingEmail(false);
@@ -236,7 +234,6 @@ export default function Login() {
  }
  setMagicLinkSent(true);
  } catch (err: any) {
- console.error("Magic link error:", err);
  setError(err.message || "Failed to send magic link. Please try again.");
  } finally {
  setSendingMagicLink(false);

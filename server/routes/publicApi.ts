@@ -202,7 +202,7 @@ export async function registerPublicApiRoutes(app: Express): Promise<void> {
       sendLeadNotification("demo", requestId, {
         fullName, workEmail, phone, companyName, jobTitle,
         industry, companySize, complianceChallenges, annualBudget, timeline
-      }).catch(() => {});
+      }).catch((err) => logger.warn("[PublicApi] Demo lead notification failed:", err?.message));
 
       res.status(201).json({
         success: true,
@@ -245,7 +245,7 @@ export async function registerPublicApiRoutes(app: Express): Promise<void> {
       sendLeadNotification("consultation", requestId, {
         fullName, workEmail, phone, companyName, jobTitle,
         companySize, biggestChallenge
-      }).catch(() => {});
+      }).catch((err) => logger.warn("[PublicApi] Consultation lead notification failed:", err?.message));
 
       res.status(201).json({
         success: true,

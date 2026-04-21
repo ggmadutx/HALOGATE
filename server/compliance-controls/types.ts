@@ -98,4 +98,27 @@ export const FRAMEWORKS: Record<string, FrameworkDefinition> = {
 
   // ── Jurisdiction Mesh ─────────────────────────────────────────────────────
   "GLOBAL-MESH": { id: "GLOBAL-MESH", name: "US-EU-Africa Market Access Mesh", description: "Cross-jurisdictional compliance framework governing the triangular market access topology between US, EU (MiCA), and African bridge jurisdictions (Mauritius, South Africa, Kenya). Enables US firms to access EU markets via African licensing bridges while African VASPs gain US institutional visibility.", version: "2025", jurisdiction: "Global" },
+
+  // ── APAC / Oceania Privacy ────────────────────────────────────────────────
+  "NZ-PrivacyAct": { id: "NZ-PrivacyAct", name: "New Zealand Privacy Act 2020", description: "New Zealand's comprehensive privacy legislation setting out information privacy principles for agencies collecting, using, and disclosing personal information, including mandatory breach notification.", version: "2020", jurisdiction: "New Zealand" },
+
+  // ── Latin America Privacy ─────────────────────────────────────────────────
+  "MX-LFPDPPP": { id: "MX-LFPDPPP", name: "Ley Federal de Protección de Datos (Mexico)", description: "Mexico's Federal Law on Protection of Personal Data Held by Private Parties — comprehensive privacy framework governing collection, use, disclosure, and cross-border transfer of personal data.", version: "2010", jurisdiction: "Mexico" },
+
+  // ── Africa — Data Protection ──────────────────────────────────────────────
+  "NG-NDPA": { id: "NG-NDPA", name: "Nigeria Data Protection Act 2023", description: "Nigeria's comprehensive data protection law establishing NDPC oversight, data subject rights, consent requirements, and mandatory breach notification for controllers processing Nigerian personal data.", version: "2023", jurisdiction: "Nigeria" },
+  "KE-DPA": { id: "KE-DPA", name: "Kenya Data Protection Act 2019", description: "Kenya's data protection law establishing the Office of the Data Protection Commissioner, eight data protection principles, and data subject rights for personal data processing in Kenya.", version: "2019", jurisdiction: "Kenya" },
+  "GH-DPA": { id: "GH-DPA", name: "Ghana Data Protection Act 2012 (Act 843)", description: "Ghana's data protection law establishing the Data Protection Commission and imposing obligations on data controllers including registration, processing principles, and data subject rights.", version: "2012", jurisdiction: "Ghana" },
+
+  // ── Africa — Crypto / VASP ────────────────────────────────────────────────
+  "NG-SEC-VASP": { id: "NG-SEC-VASP", name: "Nigeria SEC Digital Assets Rules 2022", description: "Nigeria Securities and Exchange Commission rules and guidelines for registration and operation of Virtual Asset Service Providers (VASPs) and digital asset exchanges in Nigeria.", version: "2022", jurisdiction: "Nigeria" },
+  "KE-VASP": { id: "KE-VASP", name: "Kenya VASP Regulatory Framework (CBK/CMA)", description: "Kenya Central Bank and Capital Markets Authority requirements for Virtual Asset Service Providers including registration, AML/CFT obligations, and consumer protection.", version: "2023", jurisdiction: "Kenya" },
+  "ZA-FSCA": { id: "ZA-FSCA", name: "South Africa FSCA Crypto Asset Regulations", description: "South Africa Financial Sector Conduct Authority requirements for crypto-asset service providers under the FAIS Act Category I licence, including conduct standards and AML/CFT obligations.", version: "2023", jurisdiction: "South Africa" },
+
+  // ── AI Governance ─────────────────────────────────────────────────────────
+  "AU-AI-Strategy": { id: "AU-AI-Strategy", name: "Australia AI Ethics Framework", description: "Australian Government AI Ethics Framework and associated voluntary principles for responsible AI development and deployment, including safety, transparency, fairness, and accountability requirements.", version: "2019 (Updated 2023)", jurisdiction: "Australia" },
+  "NG-AI-Commission": { id: "NG-AI-Commission", name: "Nigeria AI Regulatory Framework (NITDA)", description: "Nigeria National Information Technology Development Agency (NITDA) guidelines for responsible AI development and deployment, addressing data governance, algorithmic accountability, and sector-specific AI applications.", version: "2023", jurisdiction: "Nigeria" },
+
+  // ── Cross-Border Data ─────────────────────────────────────────────────────
+  "BRIDGE-DATA": { id: "BRIDGE-DATA", name: "US-EU-Africa Cross-Border Data Bridge", description: "Cross-jurisdictional data transfer compliance framework covering EU→Mauritius (GDPR adequacy), EU→South Africa (Article 46 SCCs), EU→US (Data Privacy Framework / SCCs), and reverse flows. Maps transfer mechanisms across the three-region mesh.", version: "2025", jurisdiction: "Global" },
 };

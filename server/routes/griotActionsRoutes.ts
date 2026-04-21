@@ -344,7 +344,7 @@ export function registerGriotActionRoutes(app: Express): void {
             recordId: body.recordId,
             error: message,
           },
-        }).catch(() => {});
+        }).catch((err: any) => logger.warn("[GriotActions] Audit log write failed:", err?.message));
         return res.status(502).json({ error: "ai_provider_failed", message });
       }
 
@@ -357,12 +357,12 @@ export function registerGriotActionRoutes(app: Express): void {
           resourceId: action.id,
           severity: "warning",
           details: { actionId: action.id, provider: providerName, model: modelName },
-        }).catch(() => {});
+        }).catch((err: any) => logger.warn("[GriotActions] Audit log write failed:", err?.message));
         return res.status(502).json({ error: "ai_response_unparseable", provider: providerName });
       }
 
       // 60s cache to avoid duplicate spend for identical (action, context).
-      await cache.set(cacheKey, { result, provider: providerName, model: modelName }, 60).catch(() => {});
+      await cache.set(cacheKey, { result, provider: providerName, model: modelName }, 60).catch((err: any) => logger.warn("[GriotActions] Cache set failed:", err?.message));
 
       await AuditLogService.log({
         orgProfileId: orgIdForAudit,

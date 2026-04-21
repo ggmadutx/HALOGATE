@@ -9,42 +9,85 @@ interface EnvVar {
 const ENV_VARS: EnvVar[] = [
   // Database
   { name: "DATABASE_URL", required: true, description: "PostgreSQL connection string" },
-  
+
+  // Application
+  { name: "APP_URL", required: false, description: "Public base URL (required in production for SAML, email links)" },
+  { name: "FRONTEND_URL", required: false, description: "Frontend origin for CORS allowlist" },
+  { name: "NODE_ENV", required: false, description: "Runtime environment (development | staging | production)" },
+
   // Authentication
   { name: "AUTH0_DOMAIN", required: false, description: "Auth0 domain for OIDC" },
   { name: "AUTH0_CLIENT_SECRET", required: false, description: "Auth0 client secret" },
-  
+
   // AWS Services
-  { name: "AWS_ACCESS_KEY_ID", required: false, description: "AWS access key" },
-  { name: "AWS_SECRET_ACCESS_KEY", required: false, description: "AWS secret key" },
+  { name: "AWS_ACCESS_KEY_ID", required: false, description: "AWS access key ID" },
+  { name: "AWS_SECRET_ACCESS_KEY", required: false, description: "AWS secret access key" },
   { name: "AWS_REGION", required: false, description: "AWS region" },
-  
+  { name: "AWS_ACCOUNT_ID", required: false, description: "AWS account ID" },
+  { name: "AWS_KMS_KEY_ID", required: false, description: "AWS KMS key ID for envelope encryption" },
+  { name: "AWS_S3_BUCKET", required: false, description: "S3 bucket for evidence/document storage" },
+  { name: "AWS_ROLE_ARN", required: false, description: "AWS IAM role ARN for cross-account access" },
+  { name: "AWS_SES_CONFIGURATION_SET", required: false, description: "SES configuration set for email tracking" },
+  { name: "AWS_MARKETPLACE_PRODUCT_CODE", required: false, description: "AWS Marketplace product code" },
+  { name: "ANCHORING_SECRETS_ARN", required: false, description: "ARN of Secrets Manager secret for anchoring keys" },
+  { name: "ANCHORING_SECRETS_NAME", required: false, description: "Name of Secrets Manager secret for anchoring keys" },
+
   // AI Services
-  { name: "OPENAI_API_KEY", required: false, description: "OpenAI API key for AI features" },
   { name: "ANTHROPIC_API_KEY", required: true, description: "Anthropic API key for primary reasoning" },
+  { name: "OPENAI_API_KEY", required: false, description: "OpenAI API key for AI features" },
+  { name: "GEMINI_API_KEY", required: false, description: "Google Gemini API key" },
   { name: "GOOGLE_PROJECT_ID", required: false, description: "Google Cloud Project ID for Vertex AI" },
-  { name: "GOOGLE_LOCATION", required: false, description: "Google Cloud Project Location (default: us-central1)" },
+  { name: "GOOGLE_LOCATION", required: false, description: "Google Cloud region (default: us-central1)" },
   { name: "GOOGLE_PROJECT_NUMBER", required: false, description: "Google Cloud Project Number" },
-  
+  { name: "AI_INTEGRATIONS_ANTHROPIC_API_KEY", required: false, description: "Anthropic key for integration AI calls" },
+  { name: "AI_INTEGRATIONS_OPENAI_API_KEY", required: false, description: "OpenAI key for integration AI calls" },
+
   // Security
-  { name: "FILE_ENCRYPTION_KEY", required: false, description: "File encryption key" },
-  { name: "SESSION_SECRET", required: false, description: "Session secret key" },
-  { name: "RIP_SECRET", required: true, description: "Regulatory Ingestion Pipeline secret key" },
-  
-  // E-Signature
-  { name: "SIGNNOW_CLIENT_ID", required: false, description: "signNow client ID" },
-  { name: "SIGNNOW_CLIENT_SECRET", required: false, description: "signNow client secret" },
-  
-  // Blockchain
-  { name: "TESTNET_WALLET_PRIVATE_KEY", required: false, description: "Testnet wallet key" },
-  
-  // Monitoring
-  { name: "SENTRY_DSN", required: false, description: "Sentry error tracking DSN" },
-  { name: "REDIS_URL", required: false, description: "Redis connection URL" },
-  
-  // Stripe Connect
-  { name: "STRIPE_SECRET_KEY", required: false, description: "Stripe Secret Key" },
-  { name: "STRIPE_WEBHOOK_SECRET", required: false, description: "Stripe Webhook Secret" },
+  { name: "FILE_ENCRYPTION_KEY", required: false, description: "AES key for file-at-rest encryption" },
+  { name: "SESSION_SECRET", required: false, description: "Session signing secret" },
+  { name: "RIP_SECRET", required: true, description: "Regulatory Ingestion Pipeline server-to-server secret" },
+
+  // Blockchain — Bitcoin
+  { name: "BTC_WALLET_WIF", required: false, description: "Bitcoin wallet WIF private key for anchoring (high-value secret)" },
+  { name: "BTC_KMS_KEY_ID", required: false, description: "AWS KMS key ID protecting the BTC anchoring key" },
+  { name: "BTC_NETWORK", required: false, description: "Bitcoin network (mainnet | testnet)" },
+
+  // Blockchain — EVM
+  { name: "ETH_ANCHOR_PRIVATE_KEY", required: false, description: "EVM private key for on-chain attestation (high-value secret)" },
+  { name: "ETH_ANCHOR_RPC_URL", required: false, description: "EVM RPC endpoint for anchoring transactions" },
+  { name: "TESTNET_WALLET_PRIVATE_KEY", required: false, description: "Testnet EVM wallet key" },
+
+  // KYC
+  { name: "ONFIDO_API_KEY", required: false, description: "Onfido API key for KYC verification" },
+  { name: "ONFIDO_API_URL", required: false, description: "Onfido API base URL" },
+  { name: "JUMIO_API_KEY", required: false, description: "Jumio API key for KYC verification" },
+  { name: "JUMIO_API_URL", required: false, description: "Jumio API base URL" },
+
+  // E-Signature (signNow)
+  { name: "SIGNNOW_CLIENT_ID", required: false, description: "signNow OAuth2 client ID" },
+  { name: "SIGNNOW_CLIENT_SECRET", required: false, description: "signNow OAuth2 client secret" },
+  { name: "SIGNNOW_USERNAME", required: false, description: "signNow account username (email)" },
+  { name: "SIGNNOW_PASSWORD", required: false, description: "signNow account password" },
+  { name: "SIGNNOW_API_URL", required: false, description: "signNow API base URL (default: api-eval.signnow.com)" },
+
+  // Monitoring & Alerting
+  { name: "SENTRY_DSN", required: false, description: "Sentry DSN for error tracking" },
+  { name: "REDIS_URL", required: false, description: "Redis connection URL for caching" },
+  { name: "PAGERDUTY_AI_QUALITY_KEY", required: false, description: "PagerDuty routing key for AI quality alerts" },
+  { name: "PAGERDUTY_ROUTING_KEY", required: false, description: "PagerDuty routing key for critical infrastructure alerts" },
+  { name: "SLACK_WEBHOOK_URL", required: false, description: "Slack webhook for operational alerts" },
+
+  // Payments
+  { name: "STRIPE_SECRET_KEY", required: false, description: "Stripe secret key (required to accept payments)" },
+  { name: "STRIPE_WEBHOOK_SECRET", required: false, description: "Stripe webhook signing secret" },
+
+  // Staging gate
+  { name: "STAGING_VERIFIED", required: false, description: "Set to 'true' to clear the staging-deployed policy gate for production deploys" },
+
+  // SETA (Socio-Economic Telemetry Agent) — optional overrides; World Bank + open.er-api are used by default
+  { name: "SETA_CACHE_TTL_SECONDS", required: false, description: "SETA signal cache TTL in seconds (default: 3600)" },
+  { name: "WORLD_BANK_API_BASE", required: false, description: "Override World Bank API base URL for SETA inflation data" },
+  { name: "EXCHANGE_RATE_API_BASE", required: false, description: "Override exchange rate API base URL for SETA currency data (default: open.er-api.com)" },
 ];
 
 export function validateEnvironment(): { valid: boolean; missing: string[]; warnings: string[] } {

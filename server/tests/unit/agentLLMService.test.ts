@@ -34,6 +34,12 @@ vi.mock('../../services/aiProviders', () => {
 
 // Mock modelArmorService and burnInTelemetryService
 vi.mock('../../services/modelArmorService', () => ({
+  createArmorContext: vi.fn().mockReturnValue({
+    redactPrompt: (p: string) => p,
+    rehydrateResponse: (p: string) => p,
+    tokenCount: 0,
+    hasInjectionAttempt: false,
+  }),
   modelArmorService: {
     redactPrompt: vi.fn().mockImplementation((p) => Promise.resolve(p)),
     rehydrateResponse: vi.fn().mockImplementation((p) => Promise.resolve(p))

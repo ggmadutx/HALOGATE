@@ -1,19 +1,9 @@
 /**
- * Non-EVM Connector Stubs - Placeholder implementations for non-EVM chains
- * 
- * These connectors return mock data with proper typing for:
- * - Cosmos SDK chains (cosmos-hub)
- * - Polkadot
- * - NEAR Protocol
- * - Sui
- * - Aptos
- * - TON
- * - Cardano
- * - XRP Ledger
- * - Stellar
- * - TRON
- * 
- * Real implementations will be added later
+ * Non-EVM Connector Stubs
+ *
+ * healthCheck() returns status for monitoring. getBalance(), getTransaction(),
+ * and getRecentTransactions() throw — callers must handle the error and surface
+ * "chain not yet supported" to users rather than showing fabricated data.
  */
 
 import crypto from 'crypto';
@@ -76,278 +66,78 @@ abstract class BaseNonEVMConnector implements NonEVMConnector {
   }
 
   abstract healthCheck(): Promise<NonEVMHealthCheck>;
-  
-  async getBalance(address: string): Promise<WalletBalance> {
-    const addrSeed = address.split("").reduce((a, c) => a + c.charCodeAt(0), 0);
-    const mockBalance = (100 + (addrSeed % 900)).toFixed(6);
 
-    const balance: WalletBalance = {
-      address,
-      network: this.network,
-      balance: (parseFloat(mockBalance) * 1e18).toString(),
-      balanceFormatted: mockBalance,
-      symbol: this.config.symbol,
-      lastUpdated: new Date(),
-      blockNumber: 1500000 + (addrSeed % 500000),
-      evidenceHash: '',
-    };
-
-    balance.evidenceHash = generateEvidenceHash(balance);
-    return balance;
+  async getBalance(_address: string): Promise<WalletBalance> {
+    throw new Error(`${this.family} chain connector is not yet implemented`);
   }
 
-  async getTransaction(txHash: string): Promise<TransactionReceipt> {
-    const txSeed = parseInt(txHash.slice(0, 8), 16) || 12345;
-    const mockBlockNumber = 1000000 + (txSeed % 1000000);
-
-    const receipt: TransactionReceipt = {
-      hash: txHash,
-      network: this.network,
-      blockNumber: mockBlockNumber,
-      blockHash: `0x${crypto.createHash('sha256').update(`block-${txHash}`).digest('hex')}`,
-      timestamp: new Date(Date.now() - 3600000),
-      from: generateMockAddress(this.family),
-      to: generateMockAddress(this.family),
-      value: ((txSeed % 100) * 1e18).toString(),
-      gasUsed: '21000',
-      gasPrice: '0',
-      status: 'success',
-      logs: [],
-      rawData: { mock: true, family: this.family },
-      evidenceHash: '',
-      capturedAt: new Date(),
-    };
-
-    receipt.evidenceHash = generateEvidenceHash({
-      hash: receipt.hash,
-      network: receipt.network,
-      blockNumber: receipt.blockNumber,
-      from: receipt.from,
-      to: receipt.to,
-      status: receipt.status,
-    });
-
-    return receipt;
+  async getTransaction(_txHash: string): Promise<TransactionReceipt> {
+    throw new Error(`${this.family} chain connector is not yet implemented`);
   }
 
-  async getRecentTransactions(address: string, limit: number = 10): Promise<TransactionReceipt[]> {
-    const transactions: TransactionReceipt[] = [];
-    
-    for (let i = 0; i < Math.min(limit, 5); i++) {
-      const tx = await this.getTransaction(generateMockTxHash(this.network));
-      tx.from = i % 2 === 0 ? address : generateMockAddress(this.family);
-      tx.to = i % 2 === 1 ? address : generateMockAddress(this.family);
-      transactions.push(tx);
-    }
-
-    return transactions;
+  async getRecentTransactions(_address: string, _limit?: number): Promise<TransactionReceipt[]> {
+    throw new Error(`${this.family} chain connector is not yet implemented`);
   }
+}
+
+function stubHealthCheck(network: ChainNetwork, family: ChainFamily): NonEVMHealthCheck {
+  return {
+    healthy: false,
+    latency: 0,
+    network,
+    family,
+    message: `${family} connector not yet implemented`,
+  };
 }
 
 export class CosmosConnector extends BaseNonEVMConnector {
-  constructor(network: ChainNetwork) {
-    super(network);
-  }
-
-  async healthCheck(): Promise<NonEVMHealthCheck> {
-    const providers = getProvidersForNetwork(this.network);
-    const startTime = Date.now();
-
-    return {
-      healthy: providers.length > 0,
-      latency: Date.now() - startTime + 50,
-      blockHeight: 20500000,
-      epoch: 750,
-      network: this.network,
-      family: this.family,
-      message: 'Cosmos SDK stub connector - mock data only',
-    };
-  }
+  constructor(network: ChainNetwork) { super(network); }
+  async healthCheck(): Promise<NonEVMHealthCheck> { return stubHealthCheck(this.network, this.family); }
 }
 
 export class PolkadotConnector extends BaseNonEVMConnector {
-  constructor(network: ChainNetwork) {
-    super(network);
-  }
-
-  async healthCheck(): Promise<NonEVMHealthCheck> {
-    const providers = getProvidersForNetwork(this.network);
-    const startTime = Date.now();
-
-    return {
-      healthy: providers.length > 0,
-      latency: Date.now() - startTime + 50,
-      blockHeight: 20700000,
-      epoch: 5500,
-      network: this.network,
-      family: this.family,
-      message: 'Polkadot stub connector - mock data only',
-    };
-  }
+  constructor(network: ChainNetwork) { super(network); }
+  async healthCheck(): Promise<NonEVMHealthCheck> { return stubHealthCheck(this.network, this.family); }
 }
 
 export class NearConnector extends BaseNonEVMConnector {
-  constructor(network: ChainNetwork) {
-    super(network);
-  }
-
-  async healthCheck(): Promise<NonEVMHealthCheck> {
-    const providers = getProvidersForNetwork(this.network);
-    const startTime = Date.now();
-
-    return {
-      healthy: providers.length > 0,
-      latency: Date.now() - startTime + 50,
-      blockHeight: 115000000,
-      epoch: 3500,
-      network: this.network,
-      family: this.family,
-      message: 'NEAR Protocol stub connector - mock data only',
-    };
-  }
+  constructor(network: ChainNetwork) { super(network); }
+  async healthCheck(): Promise<NonEVMHealthCheck> { return stubHealthCheck(this.network, this.family); }
 }
 
 export class SuiConnector extends BaseNonEVMConnector {
-  constructor(network: ChainNetwork) {
-    super(network);
-  }
-
-  async healthCheck(): Promise<NonEVMHealthCheck> {
-    const providers = getProvidersForNetwork(this.network);
-    const startTime = Date.now();
-
-    return {
-      healthy: providers.length > 0,
-      latency: Date.now() - startTime + 50,
-      sequenceNumber: 55000000,
-      epoch: 420,
-      network: this.network,
-      family: this.family,
-      message: 'Sui stub connector - mock data only',
-    };
-  }
+  constructor(network: ChainNetwork) { super(network); }
+  async healthCheck(): Promise<NonEVMHealthCheck> { return stubHealthCheck(this.network, this.family); }
 }
 
 export class AptosConnector extends BaseNonEVMConnector {
-  constructor(network: ChainNetwork) {
-    super(network);
-  }
-
-  async healthCheck(): Promise<NonEVMHealthCheck> {
-    const providers = getProvidersForNetwork(this.network);
-    const startTime = Date.now();
-
-    return {
-      healthy: providers.length > 0,
-      latency: Date.now() - startTime + 50,
-      ledgerVersion: 750000000,
-      epoch: 5200,
-      network: this.network,
-      family: this.family,
-      message: 'Aptos stub connector - mock data only',
-    };
-  }
+  constructor(network: ChainNetwork) { super(network); }
+  async healthCheck(): Promise<NonEVMHealthCheck> { return stubHealthCheck(this.network, this.family); }
 }
 
 export class TonConnector extends BaseNonEVMConnector {
-  constructor(network: ChainNetwork) {
-    super(network);
-  }
-
-  async healthCheck(): Promise<NonEVMHealthCheck> {
-    const providers = getProvidersForNetwork(this.network);
-    const startTime = Date.now();
-
-    return {
-      healthy: providers.length > 0,
-      latency: Date.now() - startTime + 50,
-      blockHeight: 42000000,
-      network: this.network,
-      family: this.family,
-      message: 'TON stub connector - mock data only',
-    };
-  }
+  constructor(network: ChainNetwork) { super(network); }
+  async healthCheck(): Promise<NonEVMHealthCheck> { return stubHealthCheck(this.network, this.family); }
 }
 
 export class CardanoConnector extends BaseNonEVMConnector {
-  constructor(network: ChainNetwork) {
-    super(network);
-  }
-
-  async healthCheck(): Promise<NonEVMHealthCheck> {
-    const providers = getProvidersForNetwork(this.network);
-    const startTime = Date.now();
-
-    return {
-      healthy: providers.length > 0,
-      latency: Date.now() - startTime + 50,
-      blockHeight: 9800000,
-      epoch: 470,
-      network: this.network,
-      family: this.family,
-      message: 'Cardano stub connector - mock data only',
-    };
-  }
+  constructor(network: ChainNetwork) { super(network); }
+  async healthCheck(): Promise<NonEVMHealthCheck> { return stubHealthCheck(this.network, this.family); }
 }
 
 export class XrpConnector extends BaseNonEVMConnector {
-  constructor(network: ChainNetwork) {
-    super(network);
-  }
-
-  async healthCheck(): Promise<NonEVMHealthCheck> {
-    const providers = getProvidersForNetwork(this.network);
-    const startTime = Date.now();
-
-    return {
-      healthy: providers.length > 0,
-      latency: Date.now() - startTime + 50,
-      ledgerVersion: 85000000,
-      network: this.network,
-      family: this.family,
-      message: 'XRP Ledger stub connector - mock data only',
-    };
-  }
+  constructor(network: ChainNetwork) { super(network); }
+  async healthCheck(): Promise<NonEVMHealthCheck> { return stubHealthCheck(this.network, this.family); }
 }
 
 export class StellarConnector extends BaseNonEVMConnector {
-  constructor(network: ChainNetwork) {
-    super(network);
-  }
-
-  async healthCheck(): Promise<NonEVMHealthCheck> {
-    const providers = getProvidersForNetwork(this.network);
-    const startTime = Date.now();
-
-    return {
-      healthy: providers.length > 0,
-      latency: Date.now() - startTime + 50,
-      ledgerVersion: 46000000,
-      network: this.network,
-      family: this.family,
-      message: 'Stellar stub connector - mock data only',
-    };
-  }
+  constructor(network: ChainNetwork) { super(network); }
+  async healthCheck(): Promise<NonEVMHealthCheck> { return stubHealthCheck(this.network, this.family); }
 }
 
 export class TronConnector extends BaseNonEVMConnector {
-  constructor(network: ChainNetwork) {
-    super(network);
-  }
-
-  async healthCheck(): Promise<NonEVMHealthCheck> {
-    const providers = getProvidersForNetwork(this.network);
-    const startTime = Date.now();
-
-    return {
-      healthy: providers.length > 0,
-      latency: Date.now() - startTime + 50,
-      blockHeight: 57000000,
-      network: this.network,
-      family: this.family,
-      message: 'TRON stub connector - mock data only',
-    };
-  }
+  constructor(network: ChainNetwork) { super(network); }
+  async healthCheck(): Promise<NonEVMHealthCheck> { return stubHealthCheck(this.network, this.family); }
 }
 
 export function createNonEVMConnector(network: ChainNetwork): NonEVMConnector | null {

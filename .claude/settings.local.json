@@ -299,7 +299,11 @@
       "Bash(node_modules/.bin/tsc --noEmit --skipLibCheck)",
       "Bash(./.cache/.bun/install/cache/typescript@5.6.3@@@1/bin/tsc --noEmit --skipLibCheck -p client/tsconfig.json)",
       "Bash(./.cache/.bun/install/cache/typescript@5.6.3@@@1/bin/tsc --noEmit --skipLibCheck)",
-      "Bash(npx vite *)"
+      "Bash(npx vite *)",
+      "Bash(awk -F: '{print $2}')",
+      "Bash(bc)",
+      "Bash(/home/runner/workspace/.cache/.bun/install/cache/typescript@5.6.3@@@1/bin/tsc --noEmit)",
+      "Bash(/home/runner/workspace/.cache/.bun/install/cache/typescript@5.6.3@@@1/bin/tsc --noEmit --project /home/runner/workspace/tsconfig.json)"
     ]
   }
 }

@@ -927,7 +927,6 @@ export async function getAllPaymentsAdmin(): Promise<any[]> {
   }));
 }
 
-// CRITICAL FIX (BUG-003): Trial-to-Paid Conversion Flow
 export async function convertTrialToPaid(
   orgProfileId?: string,
   selectedTier: string,
@@ -1055,7 +1054,6 @@ export async function convertTrialToPaid(
   };
 }
 
-// CRITICAL FIX (BUG-004): Refund and Cancellation Flows
 export async function processRefund(
   paymentId: string,
   amount: number,
@@ -1192,7 +1190,6 @@ export async function cancelSubscription(
   };
 }
 
-// CRITICAL FIX (BUG-006): Prorated Billing for Mid-Cycle Tier Changes
 export async function calculateProration(
   orgProfileId?: string,
   oldTier: string,
@@ -1309,7 +1306,6 @@ export async function applyProrationToInvoice(
   return { invoice, prorationApplied: true };
 }
 
-// CRITICAL FIX (BUG-005): Seat-Based Billing for Specialist Roles
 export async function calculateSeatOverages(orgProfileId: string): Promise<{
   specialistOverages: number;
   datastewardOverages: number;

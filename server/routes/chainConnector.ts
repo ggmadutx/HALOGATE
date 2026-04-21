@@ -450,7 +450,9 @@ chainConnectorRouter.post('/monitored-addresses', isAuthenticated, asyncHandler(
             lastSyncAt: new Date(),
           })
           .where(eq(monitoredAddresses.id, monitored.id));
-      } catch {}
+      } catch (err: any) {
+        logger.warn(`[ChainConnector] Initial balance fetch failed for ${network}/${address}: ${err?.message}`);
+      }
     }
 
     res.status(201).json(monitored);

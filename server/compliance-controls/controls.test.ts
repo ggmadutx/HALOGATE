@@ -41,12 +41,7 @@ describe("Controls Library Regression Tests", () => {
   describe("Framework Registry Drift Detection", () => {
     // Frameworks present in ALL_CONTROLS that intentionally have no FRAMEWORKS metadata entry.
     // Add to this list only when you deliberately skip the metadata — never let it grow silently.
-    const KNOWN_CONTROLS_WITHOUT_METADATA = new Set([
-      "NZ-PrivacyAct", "MX-LFPDPPP",
-      "NG-NDPA", "KE-DPA", "GH-DPA", "NG-SEC-VASP", "KE-VASP", "ZA-FSCA",
-      "AU-AI-Strategy", "NG-AI-Commission",
-      "BRIDGE-DATA",
-    ]);
+    const KNOWN_CONTROLS_WITHOUT_METADATA = new Set<string>([]);
 
     // Frameworks present in FRAMEWORKS metadata that intentionally have no controls yet.
     // Add to this list only for frameworks that are planned but not yet implemented.

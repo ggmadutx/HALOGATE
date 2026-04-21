@@ -367,7 +367,6 @@ export async function recordUsage(
   };
 }
 
-// CRITICAL FIX (BUG-002): Implement getCurrentUsage function for downgrade validation
 export async function getCurrentUsage(orgProfileId: string): Promise<{
   dsarsUsed: number;
   dataItemsUsed: number;

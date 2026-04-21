@@ -1,11 +1,15 @@
 import { Router, type Request, type Response } from "express";
 import { generateDataQualityReport } from "../services/dataQualityValidator";
-import { 
-  getComplianceScore, 
-  getAllComplianceScores, 
+import {
+  getComplianceScore,
+  getAllComplianceScores,
   getIndustryBenchmarks,
   getScoreHistory,
 } from "../services/complianceScoringService";
+import {
+  getScoreWithCorridorCredit,
+  getAllScoresWithCorridorCredit,
+} from "../services/complianceScoringBidirectional";
 import { 
   validateParams, 
   validateQuery,
@@ -179,6 +183,42 @@ router.get(
       res.status(500).json({ error: "Failed to generate health report" });
     }
   }
+);
+
+/**
+ * POST /scoring/:orgId/cross-border
+ * Returns compliance scores adjusted for an existing compliance posture.
+ * Body: { existingFrameworks: string[], frameworkId?: string }
+ *
+ * Example: Nigerian org with NDPA targeting GDPR
+ *   { existingFrameworks: ["NG-NDPA"], frameworkId: "GDPR" }
+ * Returns: adjustedScore = 70% instead of raw 40%, creditedFrom: ["NG-NDPA"]
+ */
+router.post(
+  "/scoring/:orgId/cross-border",
+  validateParams(orgIdParamSchema),
+  async (req: Request, res: Response) => {
+    try {
+      const orgId = enforceOrgScope(req, res);
+      if (!orgId) return;
+      const { existingFrameworks, frameworkId } = req.body ?? {};
+
+      if (!Array.isArray(existingFrameworks)) {
+        return res.status(400).json({ error: "existingFrameworks must be an array of framework IDs" });
+      }
+
+      if (frameworkId && typeof frameworkId === "string") {
+        const score = await getScoreWithCorridorCredit(orgId, frameworkId, existingFrameworks);
+        return res.json(score);
+      }
+
+      const scores = await getAllScoresWithCorridorCredit(orgId, existingFrameworks);
+      res.json(scores);
+    } catch (error) {
+      logger.error("[ValidationRoutes] Cross-border scoring failed:", error);
+      res.status(500).json({ error: "Failed to calculate cross-border compliance scores" });
+    }
+  },
 );
 
 export default router;

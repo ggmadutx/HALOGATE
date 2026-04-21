@@ -1,6 +1,6 @@
 import { Express, Request, Response } from "express";
 import * as billingService from "../services/billingService";
-import { StripeService } from "../services/stripe";
+import { StripeService, isStripeSimulated } from "../services/stripe";
 import { db } from "../db";
 import { billingAccounts } from "@shared/schema";
 import { eq } from "drizzle-orm";
@@ -317,8 +317,10 @@ export function registerBillingRoutes(app: Express, isAuthenticated: any) {
     }
   }));
 
-  // CRITICAL FIX (BUG-003): Trial-to-Paid Conversion Endpoint
   app.post("/api/billing/convert-trial", isAuthenticated, async (req: Request, res: Response) => {
+    if (isStripeSimulated) {
+      return res.status(503).json({ error: "Payment processing is not configured. Contact support to activate billing." });
+    }
     try {
       const user = req.user as any;
       if (!user?.orgProfileId) {
@@ -378,7 +380,6 @@ export function registerBillingRoutes(app: Express, isAuthenticated: any) {
     }
   });
 
-  // CRITICAL FIX (BUG-004): Refund Processing Endpoint
   app.post("/api/admin/billing/payments/:paymentId/refund", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { paymentId } = req.params;
@@ -410,7 +411,6 @@ export function registerBillingRoutes(app: Express, isAuthenticated: any) {
     }
   }));
 
-  // CRITICAL FIX (BUG-004): Subscription Cancellation Endpoint
   app.post("/api/billing/cancel-subscription", isAuthenticated, async (req: Request, res: Response) => {
     try {
       const user = req.user as any;
@@ -438,7 +438,6 @@ export function registerBillingRoutes(app: Express, isAuthenticated: any) {
     }
   });
 
-  // CRITICAL FIX (BUG-006): Proration Calculation Endpoint
   app.post("/api/admin/billing/calculate-proration", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { orgProfileId, oldTier, newTier, changeDate } = req.body;
@@ -461,7 +460,6 @@ export function registerBillingRoutes(app: Express, isAuthenticated: any) {
     }
   }));
 
-  // CRITICAL FIX (BUG-006): Apply Proration to Invoice Endpoint
   app.post("/api/admin/billing/apply-proration", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { orgProfileId, oldTier, newTier } = req.body;
@@ -478,7 +476,6 @@ export function registerBillingRoutes(app: Express, isAuthenticated: any) {
     }
   }));
 
-  // CRITICAL FIX (BUG-005): Seat Overage Calculation Endpoint
   app.get("/api/billing/seat-overages", isAuthenticated, async (req: Request, res: Response) => {
     try {
       const user = req.user as any;
@@ -494,7 +491,6 @@ export function registerBillingRoutes(app: Express, isAuthenticated: any) {
     }
   });
 
-  // CRITICAL FIX (BUG-005): Add Seat Overages to Invoice Endpoint
   app.post("/api/admin/billing/add-seat-overages", isAuthenticated, requireRole("admin", "halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { orgProfileId, invoiceId } = req.body;

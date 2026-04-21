@@ -26,6 +26,12 @@ export interface ProgramItem {
   templateLink?: string;
   automatable: boolean;
   dependencies?: string[]; // IDs of items that should be completed first
+  // Bidirectional / gap-closure fields (set when existingFrameworks are provided)
+  transferabilityStatus?: 'full' | 'partial' | 'gap';
+  creditedFrom?: string; // name of the existing framework that satisfies this item
+  transferabilityNote?: string; // human-readable explanation of the credit or gap
+  controlRef?: string; // regulatory citation (e.g. "§164.308(a)(1)")
+  domain?: string; // control domain for grouping in framework-driven mode
 }
 
 export interface ProgramTemplate {

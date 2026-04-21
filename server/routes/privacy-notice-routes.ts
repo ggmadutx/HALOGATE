@@ -629,7 +629,7 @@ router.post("/auto-draft", asyncHandler(async (req: Request, res: Response) => {
     }
 
     if (!content) {
-      content = `# Privacy Notice (Draft)\n\nThis notice was auto-generated as a starting point covering: ${frameworks.join(", ").toUpperCase()}.\n\n## 1. Information We Collect\n_TODO: describe data categories._\n\n## 2. How We Use Information\n_TODO: describe purposes._\n\n## 3. Sharing & Disclosure\n_TODO: describe recipients._\n\n## 4. Your Rights\n_TODO: describe rights under ${frameworks.join(", ").toUpperCase()}._\n\n## 5. Contact\n_TODO: add DPO / privacy contact._`;
+      content = `# Privacy Notice (Draft)\n\nThis notice was auto-generated as a starting point covering: ${frameworks.join(", ").toUpperCase()}.\n\n## 1. Information We Collect\n[Insert: describe the categories of personal data your organisation collects, e.g. name, email, IP address, payment details.]\n\n## 2. How We Use Information\n[Insert: describe the purposes and legal bases for processing, e.g. contract performance, legitimate interest, consent.]\n\n## 3. Sharing & Disclosure\n[Insert: list categories of third-party recipients — processors, sub-processors, regulators — and any cross-border transfer safeguards.]\n\n## 4. Your Rights\n[Insert: describe data subject rights applicable under ${frameworks.join(", ").toUpperCase()}, e.g. access, rectification, erasure, portability, objection.]\n\n## 5. Contact\n[Insert: name, email address, and postal address of your Data Protection Officer or privacy team.]`;
     }
 
     const id = `pn-${Date.now()}`;

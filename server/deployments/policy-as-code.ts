@@ -119,21 +119,21 @@ export const defaultPolicies: DeploymentPolicy[] = [
         name: "no-critical-vulnerabilities",
         type: "security",
         condition: async (ctx) => {
-          if (!ctx.securityScan) return true; // Pass if no scan
+          if (!ctx.securityScan) return false;
           return ctx.securityScan.vulnerabilities.critical === 0;
         },
         required: true,
-        message: "No critical security vulnerabilities allowed"
+        message: "No critical security vulnerabilities allowed (security scan required)"
       },
       {
         name: "no-high-vulnerabilities",
         type: "security",
         condition: async (ctx) => {
-          if (!ctx.securityScan) return true;
+          if (!ctx.securityScan) return false;
           return ctx.securityScan.vulnerabilities.high === 0;
         },
         required: false,
-        message: "High severity vulnerabilities should be fixed"
+        message: "High severity vulnerabilities should be fixed (security scan required)"
       }
     ]
   },
@@ -191,9 +191,7 @@ export const defaultPolicies: DeploymentPolicy[] = [
         name: "staging-deployed",
         type: "testing",
         condition: () => {
-          // Check if changes were deployed to staging first
-          // This would integrate with deployment history
-          return true; // Placeholder
+          return process.env.STAGING_VERIFIED === 'true';
         },
         required: true,
         message: "Changes must be deployed to staging first"

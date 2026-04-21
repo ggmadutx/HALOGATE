@@ -74,7 +74,7 @@ class KYCService {
     } = {}
   ): Promise<KYCResult> {
     if (!this.isConfigured) {
-      return this.mockCreateSession(applicantId);
+      return { success: false, error: 'KYC provider not configured. Set ONFIDO_API_KEY or JUMIO_API_KEY to enable live verification.' };
     }
 
     try {
@@ -102,7 +102,7 @@ class KYCService {
    */
   async checkLivenessSession(sessionId: string): Promise<LivenessCheckResult> {
     if (!this.isConfigured) {
-      return this.mockLivenessCheck(sessionId);
+      return { success: false, verified: false, error: 'KYC provider not configured. Set ONFIDO_API_KEY or JUMIO_API_KEY to enable live verification.' };
     }
 
     try {
@@ -132,7 +132,7 @@ class KYCService {
    */
   async verifyDocument(sessionId: string): Promise<DocumentVerificationResult> {
     if (!this.isConfigured) {
-      return this.mockDocumentVerification(sessionId);
+      return { success: false, verified: false, error: 'KYC provider not configured. Set ONFIDO_API_KEY or JUMIO_API_KEY to enable live verification.' };
     }
 
     try {
@@ -162,7 +162,7 @@ class KYCService {
    */
   async getCheckStatus(checkId: string): Promise<KYCResult> {
     if (!this.isConfigured) {
-      return this.mockGetStatus(checkId);
+      return { success: false, error: 'KYC provider not configured. Set ONFIDO_API_KEY or JUMIO_API_KEY to enable live verification.' };
     }
 
     try {
