@@ -473,14 +473,9 @@ export async function seedAfricaRegionalReadinessPath() {
   }
   const anchorId = anchorRows[0].id;
 
-  // Atomic + idempotent: ensure a partial unique index exists on
-  // (framework_id, name), then use ON CONFLICT DO NOTHING so concurrent boots
-  // can't double-insert the same readiness path.
-  await db.execute(sql`
-    CREATE UNIQUE INDEX IF NOT EXISTS readiness_paths_framework_name_uq
-    ON readiness_paths (framework_id, name)
-  `);
-
+  // Idempotency is enforced by the unique index `readiness_paths_framework_name_uq`
+  // declared on the `readinessPaths` table in `shared/schema/enterprise-platform.ts`.
+  // The ON CONFLICT clause below relies on that index.
   const description =
     "Cross-jurisdictional readiness path covering the African Union regional baselines (Malabo Convention, ECOWAS Supplementary Act, SADC Model Law) and major Tier-2 national DPAs (Nigeria NDPA 2023, Kenya DPA 2019, South Africa POPIA, Ghana Act 843, Egypt Law 151/2020, Morocco 09-08, Mauritius DPA 2017, Rwanda Law 058/2021, Tanzania PDPA 2022, Uganda DPPA 2019, Ethiopia Proclamation 1321/2024). Designed for digital-asset service providers operating across multiple African jurisdictions.";
 

@@ -2700,7 +2700,14 @@ export const readinessPaths = pgTable("readiness_paths", {
   prerequisites: text("prerequisites").array(),
   isActive: boolean("is_active").default(true),
   createdAt: timestamp("created_at").defaultNow(),
-});
+}, (table) => ({
+  // Atomic + idempotent: prevents the same readiness path from being inserted
+  // twice for the same anchor framework (e.g., from concurrent boot seeds).
+  frameworkNameUq: uniqueIndex("readiness_paths_framework_name_uq").on(
+    table.frameworkId,
+    table.name,
+  ),
+}));
 
 
 export const insertReadinessPathSchema = createInsertSchema(readinessPaths).omit({ id: true, createdAt: true });

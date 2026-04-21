@@ -100,6 +100,8 @@ export interface FrameworkSummary {
   name: string;
   version: string;
   description: string;
+  jurisdiction: string;
+  category: string;
   controlCount: number;
   implementedCount: number;
   inProgressCount: number;

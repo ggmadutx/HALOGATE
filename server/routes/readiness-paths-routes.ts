@@ -126,6 +126,21 @@ const DEFAULT_READINESS_PATHS = [
     description: "Kenya Data Protection Act compliance path including ODPC registration, data audit, DPIA for high-risk processing, and cross-border transfer impact assessments.",
     priority: "medium",
   },
+  {
+    frameworkId: "AU-MALABO",
+    name: "African Continental Data-Protection Readiness",
+    jurisdiction: "Pan-African",
+    jurisdictionCode: "AU",
+    requiredControls: 36,
+    completedControls: 0,
+    requiredDocuments: 14,
+    completedDocuments: 0,
+    estimatedWeeks: 36,
+    nextAction: "Map data flows across African jurisdictions and confirm DPO appointments",
+    nextActionUrl: "/data-inventory",
+    description: "Cross-jurisdiction readiness path covering AU regional baselines (Malabo Convention, ECOWAS Supplementary Act, SADC Model Law) and major Tier-2 national DPAs (Nigeria NDPA, Kenya DPA, South Africa POPIA, Ghana Act 843, Egypt Law 151/2020, Morocco 09-08, Mauritius DPA 2017, Rwanda Law 058/2021, Tanzania PDPA 2022, Uganda DPPA 2019, Ethiopia Proclamation 1321/2024). Designed for digital-asset service providers operating across multiple African jurisdictions.",
+    priority: "medium",
+  },
 ];
 
 export function registerReadinessPathsRoutes(app: Express) {

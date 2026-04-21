@@ -6,12 +6,20 @@
  * - TISAX, HITRUST, NERC CIP, and other frameworks
  */
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Progress } from "@/components/ui/progress";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import {
  Dialog,
  DialogContent,
@@ -36,7 +44,9 @@ import {
   Eye,
   RefreshCw,
   Settings,
-  AlertTriangle
+  AlertTriangle,
+  Search,
+  X
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
@@ -127,6 +137,43 @@ export default function FrameworkManagement() {
  const [selectedFrameworkId, setSelectedFrameworkId] = useState<string | null>(null);
  const { data: frameworkDetails, isLoading: isLoadingDetails } = useFrameworkDetails(selectedFrameworkId);
 
+ // Filter state — surfaces the new jurisdiction + category fields.
+ const [searchQuery, setSearchQuery] = useState("");
+ const [jurisdictionFilter, setJurisdictionFilter] = useState<string>("all");
+ const [categoryFilter, setCategoryFilter] = useState<string>("all");
+
+ const allFrameworks = frameworksData?.frameworks ?? [];
+
+ const jurisdictionOptions = useMemo(() => {
+   const set = new Set<string>();
+   for (const f of allFrameworks) if (f.jurisdiction) set.add(f.jurisdiction);
+   return Array.from(set).sort();
+ }, [allFrameworks]);
+
+ const categoryOptions = useMemo(() => {
+   const set = new Set<string>();
+   for (const f of allFrameworks) if (f.category) set.add(f.category);
+   return Array.from(set).sort();
+ }, [allFrameworks]);
+
+ const filteredFrameworks = useMemo(() => {
+   const q = searchQuery.trim().toLowerCase();
+   return allFrameworks.filter((f) => {
+     if (jurisdictionFilter !== "all" && f.jurisdiction !== jurisdictionFilter) return false;
+     if (categoryFilter !== "all" && f.category !== categoryFilter) return false;
+     if (q && !`${f.id} ${f.name} ${f.description}`.toLowerCase().includes(q)) return false;
+     return true;
+   });
+ }, [allFrameworks, jurisdictionFilter, categoryFilter, searchQuery]);
+
+ const filtersActive = jurisdictionFilter !== "all" || categoryFilter !== "all" || searchQuery.length > 0;
+
+ const handleClearFilters = () => {
+   setSearchQuery("");
+   setJurisdictionFilter("all");
+   setCategoryFilter("all");
+ };
+
  const handleReseed = (frameworkId: string) => {
  reseedMutation.mutate(frameworkId, {
  onSuccess: (data) => {
@@ -153,8 +200,12 @@ export default function FrameworkManagement() {
 
  return (
  <div className="space-y-6"> <div className="flex items-center justify-between gap-4 flex-wrap"> <div className="flex items-center gap-3"> <Button variant="outline" size="icon" asChild data-testid="button-back" aria-label="Go back"><Link href="/halogate-admin"> <ArrowLeft className="h-4 w-4" /> </Link></Button> <div className="p-2.5 rounded-lg bg-indigo-500/10 border border-indigo-500/30"> <Layers className="h-6 w-6 text-indigo-600" /> </div> <div> <h1 className="text-2xl font-bold tracking-tight">Framework Management</h1> <p className="text-muted-foreground">Manage compliance frameworks, controls, and seed</p> </div> </div> <div className="flex items-center gap-2"> {frameworksData && (
- <> <Badge variant="outline" className="bg-indigo-500/10 text-indigo-600 border-indigo-500/30"> {frameworksData.frameworks.length} Frameworks
- </Badge> <Badge variant="outline" className="bg-slate-500/10 text-slate-600 border-slate-500/30"> {frameworksData.frameworks.reduce((sum, f) => sum + f.controlCount, 0)} Controls
+ <> <Badge variant="outline" className="bg-indigo-500/10 text-indigo-600 border-indigo-500/30" data-testid="badge-framework-count">
+   {filtersActive
+     ? `${filteredFrameworks.length} of ${allFrameworks.length}`
+     : allFrameworks.length} Frameworks
+ </Badge> <Badge variant="outline" className="bg-slate-500/10 text-slate-600 border-slate-500/30" data-testid="badge-control-count">
+   {filteredFrameworks.reduce((sum, f) => sum + f.controlCount, 0)} Controls
  </Badge> </> )}
  <Button
  variant="outline"
@@ -178,10 +229,71 @@ export default function FrameworkManagement() {
  disabled={isRefetching || syncAllMutation.isPending}
  data-testid="button-sync-all"
  > <RefreshCw className={cn("h-4 w-4 mr-2", (isRefetching || syncAllMutation.isPending) && "animate-spin")} /> Sync All
- </Button> </div> </div> {isLoading ? (
+ </Button> </div> </div>
+
+ {/* Filter bar — search + jurisdiction + category. Hidden until frameworks load. */}
+ {frameworksData && allFrameworks.length > 0 && (
+   <Card className="border-slate-200/60">
+     <CardContent className="p-3">
+       <div className="flex items-center gap-2 flex-wrap">
+         <div className="relative flex-1 min-w-[200px]">
+           <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+           <Input
+             value={searchQuery}
+             onChange={(e) => setSearchQuery(e.target.value)}
+             placeholder="Search by name, code, or description…"
+             className="pl-8 h-9"
+             data-testid="input-framework-search"
+           />
+         </div>
+         <Select value={jurisdictionFilter} onValueChange={setJurisdictionFilter}>
+           <SelectTrigger className="w-[200px] h-9" data-testid="select-jurisdiction">
+             <SelectValue placeholder="All jurisdictions" />
+           </SelectTrigger>
+           <SelectContent>
+             <SelectItem value="all">All jurisdictions</SelectItem>
+             {jurisdictionOptions.map((j) => (
+               <SelectItem key={j} value={j} data-testid={`option-jurisdiction-${j}`}>
+                 {j}
+               </SelectItem>
+             ))}
+           </SelectContent>
+         </Select>
+         <Select value={categoryFilter} onValueChange={setCategoryFilter}>
+           <SelectTrigger className="w-[180px] h-9" data-testid="select-category">
+             <SelectValue placeholder="All categories" />
+           </SelectTrigger>
+           <SelectContent>
+             <SelectItem value="all">All categories</SelectItem>
+             {categoryOptions.map((c) => (
+               <SelectItem key={c} value={c} data-testid={`option-category-${c}`}>
+                 {c.charAt(0).toUpperCase() + c.slice(1)}
+               </SelectItem>
+             ))}
+           </SelectContent>
+         </Select>
+         {filtersActive && (
+           <Button
+             variant="ghost"
+             size="sm"
+             onClick={handleClearFilters}
+             data-testid="button-clear-filters"
+           >
+             <X className="h-3.5 w-3.5 mr-1" /> Clear
+           </Button>
+         )}
+       </div>
+     </CardContent>
+   </Card>
+ )}
+
+ {isLoading ? (
  <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3"> <Skeleton className="h-56 w-full" /> <Skeleton className="h-56 w-full" /> <Skeleton className="h-56 w-full" /> <Skeleton className="h-56 w-full" /> <Skeleton className="h-56 w-full" /> <Skeleton className="h-56 w-full" /> </div> ) : frameworksError ? (
- <Card> <CardContent className="py-12"> <div className="text-center"> <AlertTriangle className="h-10 w-10 mx-auto mb-3 text-amber-500" /> <p className="font-medium">Failed to load frameworks</p> <Button variant="outline" size="sm" className="mt-3" onClick={() => refetch()}><RefreshCw className="h-3 w-3 mr-1" /> Retry</Button> </div> </CardContent> </Card> ) : frameworksData && frameworksData.frameworks.length > 0 ? (
- <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3"> {frameworksData.frameworks.map((framework) => (
+ <Card> <CardContent className="py-12"> <div className="text-center"> <AlertTriangle className="h-10 w-10 mx-auto mb-3 text-amber-500" /> <p className="font-medium">Failed to load frameworks</p> <Button variant="outline" size="sm" className="mt-3" onClick={() => refetch()}><RefreshCw className="h-3 w-3 mr-1" /> Retry</Button> </div> </CardContent> </Card> ) : allFrameworks.length === 0 ? (
+ <Card> <CardContent className="py-12"> <div className="text-center"> <Layers className="h-12 w-12 mx-auto mb-3 text-slate-400" /> <p className="font-medium text-slate-900">No Frameworks Seeded</p> <p className="text-sm text-muted-foreground mt-1"> Seed compliance frameworks to get started
+ </p> </div> </CardContent> </Card> ) : filteredFrameworks.length === 0 ? (
+ <Card> <CardContent className="py-12"> <div className="text-center"> <Search className="h-10 w-10 mx-auto mb-3 text-slate-400" /> <p className="font-medium text-slate-900">No frameworks match your filters</p> <Button variant="outline" size="sm" className="mt-3" onClick={handleClearFilters} data-testid="button-empty-clear-filters">Clear filters</Button> </div> </CardContent> </Card> ) : (
+ <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3"> {filteredFrameworks.map((framework) => (
  <FrameworkCard
  key={framework.id}
  framework={framework}
@@ -189,9 +301,7 @@ export default function FrameworkManagement() {
  onViewDetails={handleViewDetails}
  isReseeding={reseedMutation.isPending}
  /> ))}
- </div> ) : (
- <Card> <CardContent className="py-12"> <div className="text-center"> <Layers className="h-12 w-12 mx-auto mb-3 text-slate-400" /> <p className="font-medium text-slate-900">No Frameworks Seeded</p> <p className="text-sm text-muted-foreground mt-1"> Seed compliance frameworks to get started
- </p> </div> </CardContent> </Card> )}
+ </div> )}
 
  <Dialog open={!!selectedFrameworkId} onOpenChange={(open) => !open && handleCloseDetails()}> <DialogContent className="max-w-4xl max-h-[90vh]"> {isLoadingDetails ? (
  <div className="space-y-4"> <Skeleton className="h-8 w-1/2" /> <Skeleton className="h-4 w-full" /> <Skeleton className="h-64 w-full" /> </div> ) : frameworkDetails ? (

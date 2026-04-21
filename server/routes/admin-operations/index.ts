@@ -8,7 +8,7 @@
 import type { Express } from "express";
 import { adminOperationsService } from "../../services/adminOperationsService";
 import { db } from "../../db";
-import { complianceControls, frameworkAssessments } from "@shared/schema";
+import { complianceControls, complianceFrameworks, frameworkAssessments } from "@shared/schema";
 import { eq, sql, count, desc } from "drizzle-orm";
 import { logger } from "../../logger";
 import { securityIncidents } from "@shared/schema";
@@ -142,15 +142,33 @@ export function registerAdminOperationsRoutes(app: Express) {
    */
   app.get("/api/admin/frameworks", requirePlatformStaff, async (req, res) => {
     try {
+      // LEFT JOIN compliance_frameworks on shortCode so we can surface
+      // jurisdiction + category in the response (used by the picker filters).
+      // shortCode is UNIQUE on compliance_frameworks, so the join is 1:1 — we
+      // group by the joined columns directly instead of wrapping in max().
       const frameworkStats = await db
         .select({
           framework: complianceControls.framework,
           controlCount: count(complianceControls.id),
           implementedCount: sql<number>`count(*) filter (where ${complianceControls.implementationStatus} = 'implemented')`,
           inProgressCount: sql<number>`count(*) filter (where ${complianceControls.implementationStatus} = 'in_progress')`,
+          jurisdiction: complianceFrameworks.jurisdiction,
+          category: sql<string | null>`${complianceFrameworks.category}::text`,
+          frameworkName: complianceFrameworks.name,
+          frameworkDescription: complianceFrameworks.description,
         })
         .from(complianceControls)
-        .groupBy(complianceControls.framework)
+        .leftJoin(
+          complianceFrameworks,
+          eq(complianceFrameworks.shortCode, complianceControls.framework),
+        )
+        .groupBy(
+          complianceControls.framework,
+          complianceFrameworks.jurisdiction,
+          complianceFrameworks.category,
+          complianceFrameworks.name,
+          complianceFrameworks.description,
+        )
         .orderBy(desc(sql`count(*)`));
 
       const frameworkConfig: Record<string, { name: string; version: string; description: string }> = {
@@ -174,10 +192,13 @@ export function registerAdminOperationsRoutes(app: Express) {
       };
 
       const frameworks = frameworkStats.map((stat) => {
+        // Prefer the live compliance_frameworks row (jurisdiction/category come
+        // from there) and fall back to the hardcoded config for legacy
+        // frameworks that don't have a matching shortCode row.
         const config = frameworkConfig[stat.framework] || {
-          name: stat.framework.toUpperCase().replace(/_/g, " "),
+          name: stat.frameworkName || stat.framework.toUpperCase().replace(/_/g, " "),
           version: "1.0",
-          description: `${stat.framework} compliance framework`,
+          description: stat.frameworkDescription || `${stat.framework} compliance framework`,
         };
         const compliancePercentage = stat.controlCount > 0
           ? Math.round((Number(stat.implementedCount) / Number(stat.controlCount)) * 100)
@@ -188,6 +209,8 @@ export function registerAdminOperationsRoutes(app: Express) {
           name: config.name,
           version: config.version,
           description: config.description,
+          jurisdiction: stat.jurisdiction || "Unspecified",
+          category: stat.category || "general",
           controlCount: Number(stat.controlCount),
           implementedCount: Number(stat.implementedCount),
           inProgressCount: Number(stat.inProgressCount),
