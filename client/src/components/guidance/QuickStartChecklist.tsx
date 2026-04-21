@@ -35,11 +35,11 @@ export const INDUSTRY_TASKS: Record<string, QuickStartTask[]> = {
       estimatedMinutes: 30,
     },
     {
-      id: "mica-assessment",
-      title: "Complete MiCA readiness assessment",
-      description: "Evaluate MiCA compliance gaps and requirements",
+      id: "framework-readiness",
+      title: "Start a framework readiness assessment",
+      description: "Pick your target authorization framework and score your readiness",
       completed: false,
-      url: "/mica-dora",
+      url: "/compliance/autopilot",
       estimatedMinutes: 45,
     },
     {

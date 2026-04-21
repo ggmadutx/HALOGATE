@@ -813,17 +813,39 @@ function AssessmentsHero({ stats }: { stats?: DashboardStats }) {
   );
 }
 
-function MicaDeadlineBanner() {
-  const micaDeadline = new Date("2026-07-01T00:00:00Z");
-  const now = new Date();
-  const diffMs = micaDeadline.getTime() - now.getTime();
-  const totalDays = Math.max(0, Math.ceil(diffMs / (1000 * 60 * 60 * 24)));
+type ReadinessPathSummary = { id: string; name: string; frameworkId: string };
+
+const FRAMEWORK_DEADLINES: ReadonlyArray<{
+  match: RegExp;
+  label: string;
+  date: Date;
+  dateLabel: string;
+  jurisdiction: string;
+  readinessHref: string;
+}> = [
+  { match: /mica/i,    label: "MiCA Deadline",       date: new Date("2026-07-01T00:00:00Z"), dateLabel: "July 1, 2026",     jurisdiction: "EU", readinessHref: "/casp-licensing" },
+  { match: /genius/i,  label: "GENIUS Act Deadline", date: new Date("2027-01-18T00:00:00Z"), dateLabel: "January 18, 2027", jurisdiction: "US", readinessHref: "/compliance/autopilot" },
+];
+
+function RegulatoryDeadlineBanner() {
+  const { data: paths = [] } = useQuery<ReadinessPathSummary[]>({ queryKey: ["/api/readiness-paths"] });
+
+  const candidate = useMemo(() => {
+    const nowMs = Date.now();
+    const matched = FRAMEWORK_DEADLINES
+      .filter((d) => d.date.getTime() > nowMs)
+      .filter((d) => paths.some((p) => d.match.test(p.name) || d.match.test(p.frameworkId)))
+      .sort((a, b) => a.date.getTime() - b.date.getTime());
+    return matched[0] ?? null;
+  }, [paths]);
+
+  if (!candidate) return null;
+
+  const totalDays = Math.max(0, Math.ceil((candidate.date.getTime() - Date.now()) / (1000 * 60 * 60 * 24)));
   const weeks = Math.floor(totalDays / 7);
   const days = totalDays % 7;
   const isUrgent = totalDays <= 60;
   const isWarning = totalDays <= 120;
-
-  if (totalDays <= 0) return null;
 
   const urgencyClass = isUrgent
     ? "border-red-500/40 bg-red-500/5 dark:border-red-500/30 dark:bg-red-500/10"
@@ -844,30 +866,30 @@ function MicaDeadlineBanner() {
     : "Healthy runway — use this window to front-load complex control evidence";
 
   return (
-    <div className={`flex items-center justify-between gap-4 p-3 rounded-lg border ${urgencyClass}`} data-testid="banner-mica-deadline">
+    <div className={`flex items-center justify-between gap-4 p-3 rounded-lg border ${urgencyClass}`} data-testid="banner-regulatory-deadline">
       <div className="flex items-center gap-3">
         <div className={`flex items-center justify-center w-8 h-8 rounded-full ${isUrgent ? "bg-red-500/10" : isWarning ? "bg-yellow-500/10" : "bg-blue-500/10"}`}>
           {isUrgent ? <AlertTriangle className={`w-4 h-4 ${numberClass}`} /> : <Shield className={`w-4 h-4 ${numberClass}`} />}
         </div>
         <div>
-          <p className={`text-sm font-medium ${numberClass}`} data-testid="text-mica-deadline-label">MiCA Deadline</p>
-          <p className="text-xs text-muted-foreground">July 1, 2026</p>
-          <p className="text-[10px] text-muted-foreground/70 mt-0.5 max-w-[320px]" data-testid="text-mica-impact">{impactText}</p>
+          <p className={`text-sm font-medium ${numberClass}`} data-testid="text-deadline-label">{candidate.label}</p>
+          <p className="text-xs text-muted-foreground">{candidate.dateLabel}</p>
+          <p className="text-[10px] text-muted-foreground/70 mt-0.5 max-w-[320px]" data-testid="text-deadline-impact">{impactText}</p>
         </div>
       </div>
       <div className="flex items-center gap-3">
         <div className="text-right">
-          <p className={`text-lg font-bold tabular-nums ${numberClass}`} data-testid="text-mica-days-remaining">{totalDays}</p>
+          <p className={`text-lg font-bold tabular-nums ${numberClass}`} data-testid="text-days-remaining">{totalDays}</p>
           <p className="text-[10px] text-muted-foreground">{weeks}w {days}d</p>
         </div>
         <Tooltip>
           <TooltipTrigger asChild>
-            <Button size="sm" variant={isUrgent ? "destructive" : "outline"} className="h-8 text-xs" data-testid="button-mica-readiness" asChild>
-              <Link href="/casp-licensing">Check Readiness <ArrowRight className="w-3 h-3 ml-1" /></Link>
+            <Button size="sm" variant={isUrgent ? "destructive" : "outline"} className="h-8 text-xs" data-testid="button-deadline-readiness" asChild>
+              <Link href={candidate.readinessHref}>Check Readiness <ArrowRight className="w-3 h-3 ml-1" /></Link>
             </Button>
           </TooltipTrigger>
           <TooltipContent side="bottom">
-            <p className="text-xs">Review your MiCA readiness status — no actions triggered</p>
+            <p className="text-xs">Review your readiness status — no actions triggered</p>
           </TooltipContent>
         </Tooltip>
       </div>
@@ -1472,10 +1494,10 @@ export default function Dashboard() {
               {/* Smart, AI-driven next-step recommendations fill the space below the inbox */}
               <SmartRecommendations />
             </div>
-            {/* Right rail: Griot intelligence + MiCA deadline */}
+            {/* Right rail: Griot intelligence + soonest regulatory deadline */}
             <div className="space-y-4">
               <SovereignIntelligenceCenter />
-              <MicaDeadlineBanner />
+              <RegulatoryDeadlineBanner />
             </div>
           </div>
         </TabsContent>

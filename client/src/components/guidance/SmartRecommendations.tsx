@@ -164,9 +164,9 @@ export function SmartRecommendations() {
           <div className="space-y-3 py-2">
             <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider px-1">Start here</p>
             {[
-              { label: "Run your Africa–EU gap analysis", desc: "See which of your existing controls transfer to MiCA and GDPR", href: "/cross-border-bridge", priority: "critical" },
-              { label: "Set your target jurisdictions", desc: "Select where you operate — we'll generate applicable frameworks", href: "/market/mesh", priority: "high" },
-              { label: "Take the MiCA readiness assessment", desc: "Get a scored report on your EU crypto authorization readiness", href: "/mica-assessment", priority: "high" },
+              { label: "Set your target jurisdictions", desc: "Select where you operate — we'll generate applicable frameworks", href: "/market/mesh", priority: "critical" },
+              { label: "Map your cross-border exposure", desc: "See which of your existing controls transfer between operating jurisdictions", href: "/cross-border-bridge", priority: "high" },
+              { label: "Start a framework readiness assessment", desc: "Pick a target framework and get a scored report on your authorization readiness", href: "/compliance/autopilot", priority: "high" },
             ].map((item) => (
               <a key={item.href} href={item.href} className="flex items-start gap-3 rounded-lg border border-border/60 bg-muted/30 hover:bg-muted/60 p-3 transition-colors group">
                 <div className={`mt-0.5 h-2 w-2 rounded-full shrink-0 ${item.priority === "critical" ? "bg-red-500" : "bg-amber-500"}`} />
