@@ -28,6 +28,11 @@ import {
   seedUsCyberRulesControlsToComplianceControls,
 } from "./seeds/usCyberRulesSeed";
 import { seedComprehensiveControlsLibrary } from "./seeds/comprehensiveControlsSeed";
+import { consolidateDuplicateFrameworks } from "./seeds/frameworkConsolidationSeed";
+import {
+  seedRegulatorySupplements,
+  seedAfricaRegionalReadinessPath,
+} from "./seeds/regulatorySupplementsSeed";
 import { writeSystemInventorySnapshot } from "./lib/inventorySnapshot";
 import { seedPolicyDocuments } from "./seeds/policyDocumentsSeed";
 import { seedTrainingCenter } from "./seeds/trainingCenterSeed";
@@ -153,6 +158,13 @@ export async function runAllSeeds(): Promise<void> {
   try {
     await seedManager.initialize();
 
+    // batch0 runs BEFORE everything else so duplicate framework rows are
+    // collapsed into the canonical id before any subsequent seed inserts new
+    // controls, readiness paths, or FK refs.
+    const batch0: SeedTask[] = [
+      { name: "FrameworkConsolidation", fn: consolidateDuplicateFrameworks, alwaysRun: true },
+    ];
+
     const batch1: SeedTask[] = [
       { name: "HalogateCoreOrg", fn: seedHalogateCoreOrg },
       { name: "ProtocolSecurity", fn: seedProtocolSecurityData },
@@ -180,7 +192,9 @@ export async function runAllSeeds(): Promise<void> {
       { name: "AfricaRegionalControls", fn: seedAfricaRegionalControlsToComplianceControls },
       { name: "UsCyberRulesFrameworks", fn: seedUsCyberRulesFrameworks },
       { name: "UsCyberRulesControls", fn: seedUsCyberRulesControlsToComplianceControls },
-      { name: "ComprehensiveControlsLibrary", fn: seedComprehensiveControlsLibrary },
+      { name: "ComprehensiveControlsLibrary", fn: seedComprehensiveControlsLibrary, alwaysRun: true },
+      { name: "RegulatorySupplements", fn: seedRegulatorySupplements, alwaysRun: true },
+      { name: "AfricaRegionalReadinessPath", fn: seedAfricaRegionalReadinessPath, alwaysRun: true },
     ];
     
     const batch5: SeedTask[] = [
@@ -392,6 +406,7 @@ export async function runAllSeeds(): Promise<void> {
       { name: "TexasTcdpaDrill",            fn: seedTexasDrill },
     ];
 
+    await runSeedBatchManaged(batch0, "Framework Consolidation (0/36)");
     await runSeedBatchManaged(batch1, "Core (1/36)");
     await runSeedBatchManaged(batch2, "Regulatory (2/35)");
     await runSeedBatchManaged(batch3, "Frameworks (3/35)");

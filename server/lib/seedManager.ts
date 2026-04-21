@@ -10,6 +10,13 @@ export interface SeedTask {
   fn: () => Promise<any> | any;
   batchName?: string;
   version?: string;
+  /**
+   * When true, the seed re-runs on every boot even if its `seeds_status` row is
+   * marked completed. Use for content seeds whose payload may grow over time
+   * (new frameworks, new controls). The seed body MUST be soft-idempotent at
+   * the row level (e.g. `ON CONFLICT DO NOTHING`).
+   */
+  alwaysRun?: boolean;
 }
 
 export interface SeedManagerConfig {
@@ -200,14 +207,21 @@ export class SeedManager {
   async runSeedsWithRetry(tasks: SeedTask[], batchName: string, retries = 2): Promise<void> {
     seedLogger.info(`Starting batch: ${batchName}`, { taskCount: tasks.length });
     const completedSeeds = await this.getCompletedSeeds();
-    
-    const pendingTasks = tasks.filter(t => !completedSeeds.has(t.name));
+
+    // alwaysRun seeds bypass the "already completed" skip — they re-run every
+    // boot. Their bodies must be soft-idempotent (ON CONFLICT DO NOTHING etc).
+    const pendingTasks = tasks.filter(
+      (t) => t.alwaysRun || !completedSeeds.has(t.name),
+    );
     if (pendingTasks.length === 0) {
       seedLogger.info(`Batch ${batchName}: All seeds already completed, skipping`);
       return;
     }
 
-    seedLogger.info(`Batch ${batchName}: Running ${pendingTasks.length} pending seeds (${tasks.length - pendingTasks.length} already completed)`);
+    const alwaysRunCount = pendingTasks.filter((t) => t.alwaysRun).length;
+    seedLogger.info(
+      `Batch ${batchName}: Running ${pendingTasks.length} pending seeds (${tasks.length - pendingTasks.length} already completed, ${alwaysRunCount} alwaysRun)`,
+    );
 
     for (const task of pendingTasks) {
       for (let attempt = 1; attempt <= retries; attempt++) {
