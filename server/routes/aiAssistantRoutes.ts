@@ -364,7 +364,7 @@ Guidelines:
       for (const [providerName, providerCall] of [
         ["anthropic", tryAnthropic],
         ["openai", tryOpenAI],
-        ["vertex", tryVertex],
+        ["gemini", tryGemini],
       ] as const) {
         try {
           const result = await providerCall();

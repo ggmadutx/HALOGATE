@@ -1,4 +1,4 @@
-import type { CrossMapping } from "../crossMappings";
+import type { CrossMapping } from "../types";
 
 export const US_EU_AFRICA_MESH_MAPPINGS: CrossMapping[] = [
   // Mauritius VAITOS <-> MiCA (primary Africa→EU bridge)

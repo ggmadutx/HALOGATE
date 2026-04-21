@@ -1,3 +1,12 @@
+export interface CrossMapping {
+  sourceFramework: string;
+  sourceControlId: string;
+  targetFramework: string;
+  targetControlId: string;
+  mappingStrength: 'strong' | 'moderate' | 'weak';
+  notes?: string;
+}
+
 export interface ControlDefinition {
   id: string;
   name: string;

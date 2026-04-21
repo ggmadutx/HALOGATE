@@ -141,6 +141,11 @@ import {
   ALL_OCC_BANKING_CONTROLS,
   OCC_BANKING_CONTROL_SUMMARY,
 } from "./occ-banking-frameworks";
+import {
+  US_TX_TCDPA_CONTROLS,
+  US_GENIUS_CONTROLS,
+  GLOBAL_MESH_CONTROLS,
+} from "./us-pending-frameworks";
 
 export * from "./types";
 
@@ -212,6 +217,10 @@ export const ALL_CONTROLS: Record<string, ControlDefinition[]> = {
   "MU-VAITOS": MAURITIUS_VAITOS_CONTROLS as unknown as ControlDefinition[],
   "MICA-TC": MICA_THIRD_COUNTRY_CONTROLS as unknown as ControlDefinition[],
   "BRIDGE-DATA": CROSS_BORDER_DATA_BRIDGE_CONTROLS as unknown as ControlDefinition[],
+  // US pending frameworks (previously metadata-only stubs)
+  "US-TX-TCDPA": US_TX_TCDPA_CONTROLS,
+  "US-GENIUS": US_GENIUS_CONTROLS,
+  "GLOBAL-MESH": GLOBAL_MESH_CONTROLS,
 };
 
 export function getAllControlsFlat(): ControlDefinition[] {
@@ -363,4 +372,8 @@ export {
   getRecommendedUSToEUPathway,
   getJurisdictionById,
   getMeshSummary,
+  // US pending frameworks
+  US_TX_TCDPA_CONTROLS,
+  US_GENIUS_CONTROLS,
+  GLOBAL_MESH_CONTROLS,
 };

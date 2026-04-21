@@ -1,5 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { VertexAI } from "@google-cloud/vertexai";
+import { GoogleGenerativeAI } from "@google/generative-ai";
 import { logger } from "../logger";
 import { AI_MODELS, DEFAULT_TEMPERATURE, isProduction } from "./aiModelConfig";
 
@@ -111,6 +112,52 @@ export class VertexAIProvider implements LLMProvider {
       usage: {
         promptTokens: response.usageMetadata?.promptTokenCount,
         completionTokens: response.usageMetadata?.candidatesTokenCount,
+      },
+    };
+  }
+}
+
+/**
+ * Google Generative Language API (Gemini) Provider — uses an API key,
+ * not a service account. Free-tier friendly fallback when Anthropic /
+ * Vertex are unavailable.
+ */
+export class GeminiProvider implements LLMProvider {
+  public readonly name = "Gemini";
+  private client: GoogleGenerativeAI;
+
+  constructor(apiKey: string) {
+    if (!apiKey || apiKey.trim() === "") {
+      throw new Error(
+        "[GeminiProvider] Refusing to construct without an API key. Set GEMINI_API_KEY.",
+      );
+    }
+    this.client = new GoogleGenerativeAI(apiKey);
+  }
+
+  async generate(prompt: string, options?: LLMOptions): Promise<LLMResponse> {
+    const modelName = options?.model || AI_MODELS.gemini.flash;
+    const model = this.client.getGenerativeModel({
+      model: modelName,
+      systemInstruction: options?.systemPrompt,
+      generationConfig: {
+        maxOutputTokens: options?.maxTokens || 1536,
+        temperature: options?.temperature ?? DEFAULT_TEMPERATURE,
+        responseMimeType:
+          options?.responseFormat === "json" ? "application/json" : "text/plain",
+      },
+    });
+
+    const result = await model.generateContent(prompt);
+    const text = result.response.text();
+    const usage = (result.response as any).usageMetadata;
+
+    return {
+      text,
+      model: modelName,
+      usage: {
+        promptTokens: usage?.promptTokenCount,
+        completionTokens: usage?.candidatesTokenCount,
       },
     };
   }

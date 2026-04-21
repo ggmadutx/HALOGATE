@@ -1,4 +1,4 @@
-import type { CrossMapping } from "../crossMappings";
+import type { CrossMapping } from "../types";
 
 export const EU_CORE_MAPPINGS: CrossMapping[] = [
   // SOC2 <-> ISO27001 (Access Control)

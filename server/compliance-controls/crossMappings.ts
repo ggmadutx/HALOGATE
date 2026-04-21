@@ -10,14 +10,8 @@
  *   crossMappings/us-eu-africa-mesh.ts — Mauritius bridge, MiCA↔US, jurisdiction mesh
  */
 
-export interface CrossMapping {
-  sourceFramework: string;
-  sourceControlId: string;
-  targetFramework: string;
-  targetControlId: string;
-  mappingStrength: 'strong' | 'moderate' | 'weak';
-  notes?: string;
-}
+export type { CrossMapping } from "./types";
+import type { CrossMapping } from "./types";
 
 export { EU_CORE_MAPPINGS } from "./crossMappings/eu-core";
 export { AFRICA_MAPPINGS } from "./crossMappings/africa";

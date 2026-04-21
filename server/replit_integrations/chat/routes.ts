@@ -179,7 +179,7 @@ export function registerChatRoutes(app: Express): void {
 
       // Stream response from Anthropic
       const stream = anthropic.messages.stream({
-        model: "claude-sonnet-4-5",
+        model: "claude-sonnet-4-6",
         max_tokens: 2048,
         system: COMPLIANCE_SYSTEM_PROMPT,
         messages: chatMessages,

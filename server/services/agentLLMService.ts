@@ -10,6 +10,7 @@ import { regulatoryVectorService } from "./regulatoryVectorService";
 import {
   AnthropicProvider,
   VertexAIProvider,
+  GeminiProvider,
   SimulationProvider,
   LLMProvider,
 } from "./aiProviders";
@@ -21,7 +22,21 @@ import {
 
 let _anthropicProvider: AnthropicProvider | null = null;
 let _vertexProvider: VertexAIProvider | null = null;
+let _geminiProvider: GeminiProvider | null = null;
 let _simulationProvider: SimulationProvider | null = null;
+
+function getGeminiProvider(): GeminiProvider | null {
+  if (_geminiProvider) return _geminiProvider;
+  const key = process.env.GEMINI_API_KEY;
+  if (!key) return null;
+  try {
+    _geminiProvider = new GeminiProvider(key);
+    return _geminiProvider;
+  } catch (e) {
+    logger.warn(`[AgentLLM] Gemini provider unavailable: ${e}`);
+    return null;
+  }
+}
 
 function getAnthropicProvider(): AnthropicProvider | null {
   if (_anthropicProvider) return _anthropicProvider;
@@ -455,15 +470,22 @@ export type AuditJustificationResult = z.infer<typeof AuditJustificationSchema>;
 interface ProviderCallContext {
   primary: LLMProvider | null;
   secondary: LLMProvider | null;
+  tertiary: LLMProvider | null;
   fallback: LLMProvider | null;
 }
 
 export function buildProviderChain(): ProviderCallContext {
   const vertex = getVertexProvider();
   const anthropic = getAnthropicProvider();
+  const gemini = getGeminiProvider();
+  // Order: real providers in preference (vertex, anthropic, gemini), then simulation.
+  const realChain = [vertex, anthropic, gemini].filter(
+    (p): p is LLMProvider => p !== null,
+  );
   return {
-    primary: vertex || anthropic,
-    secondary: vertex && anthropic ? anthropic : null,
+    primary: realChain[0] ?? null,
+    secondary: realChain[1] ?? null,
+    tertiary: realChain[2] ?? null,
     fallback: getSimulationProvider(),
   };
 }
@@ -518,8 +540,12 @@ export async function callWithFailover(
         `[AgentLLM] Primary (${chain.primary.name}) failed, switching to ${chain.secondary.name}: ${primaryError}`,
       );
       try {
+        // Only pass the secondaryModel hint when the secondary provider is the
+        // family it was chosen for (Anthropic). Otherwise let the provider use
+        // its own default (e.g. Gemini would reject a Claude model name).
+        const passModel = chain.secondary.name === "Anthropic";
         const r = await chain.secondary.generate(prompt, {
-          model: options.secondaryModel,
+          model: passModel ? options.secondaryModel : undefined,
           systemPrompt: options.systemPrompt,
           responseFormat: options.responseFormat,
           temperature: options.temperature ?? DEFAULT_TEMPERATURE,
@@ -533,6 +559,27 @@ export async function callWithFailover(
         };
       } catch (secondaryError) {
         logger.error(`[AgentLLM] Secondary also failed: ${secondaryError}`);
+      }
+    }
+    if (chain.tertiary) {
+      logger.warn(
+        `[AgentLLM] Secondary unavailable/failed, switching to ${chain.tertiary.name}`,
+      );
+      try {
+        const r = await chain.tertiary.generate(prompt, {
+          systemPrompt: options.systemPrompt,
+          responseFormat: options.responseFormat,
+          temperature: options.temperature ?? DEFAULT_TEMPERATURE,
+          maxTokens: DEFAULT_MAX_TOKENS,
+        });
+        return {
+          text: r.text,
+          model: r.model,
+          provider: chain.tertiary.name,
+          usedFallback: false,
+        };
+      } catch (tertiaryError) {
+        logger.error(`[AgentLLM] Tertiary also failed: ${tertiaryError}`);
       }
     }
     if (chain.fallback) {

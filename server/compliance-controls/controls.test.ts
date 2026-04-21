@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { getTotalControlCount, getControlStats, getAllControlsFlat, ALL_CONTROLS, FRAMEWORKS } from "./index";
 
 const MINIMUM_REQUIRED_CONTROLS = 1318;
-const EXPECTED_FRAMEWORKS = 61;
+const EXPECTED_FRAMEWORKS = 64;
 
 describe("Controls Library Regression Tests", () => {
   it("should have at least the minimum required control count", () => {
@@ -50,9 +50,7 @@ describe("Controls Library Regression Tests", () => {
 
     // Frameworks present in FRAMEWORKS metadata that intentionally have no controls yet.
     // Add to this list only for frameworks that are planned but not yet implemented.
-    const KNOWN_METADATA_WITHOUT_CONTROLS = new Set([
-      "US-TX-TCDPA", "US-GENIUS", "GLOBAL-MESH",
-    ]);
+    const KNOWN_METADATA_WITHOUT_CONTROLS = new Set<string>([]);
 
     it("every ALL_CONTROLS key should have a FRAMEWORKS metadata entry (or be in the known-missing list)", () => {
       const undocumented = Object.keys(ALL_CONTROLS)

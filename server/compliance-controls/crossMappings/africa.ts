@@ -1,4 +1,4 @@
-import type { CrossMapping } from "../crossMappings";
+import type { CrossMapping } from "../types";
 
 export const AFRICA_MAPPINGS: CrossMapping[] = [
   // GDPR <-> Nigeria NDPA
