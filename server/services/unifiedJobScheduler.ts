@@ -337,10 +337,22 @@ class UnifiedJobScheduler {
     });
 
     const startTime = Date.now();
+    const timeoutMs = job.timeoutMs ?? 300000;
+    let timeoutHandle: NodeJS.Timeout | undefined;
+    const timeoutPromise = new Promise<never>((_, reject) => {
+      timeoutHandle = setTimeout(
+        () => reject(new Error(`Job '${job.name}' exceeded timeout of ${timeoutMs}ms`)),
+        timeoutMs,
+      );
+    });
 
     try {
       await tenantStorage.run(createSystemContext(), async () => {
-        await Promise.race([job.handler(), timeoutPromise]);
+        try {
+          await Promise.race([job.handler(), timeoutPromise]);
+        } finally {
+          if (timeoutHandle) clearTimeout(timeoutHandle);
+        }
       });
 
       execution.status = 'completed';

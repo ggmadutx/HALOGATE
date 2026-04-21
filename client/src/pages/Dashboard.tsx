@@ -324,6 +324,9 @@ interface DashboardExtras {
   micaReadiness: number;
   overallReadiness: number;
   frameworksReady: number;
+  // Optional — not yet wired into the dashboard pipeline; the AI Sovereignty
+  // tile defaults to 0% until a producer is connected.
+  aiCompliance?: number;
 }
 
 interface MetricDefinition {
@@ -491,7 +494,7 @@ const METRIC_OPTIONS: MetricDefinition[] = [
   {
     id: "ai-governance",
     label: "AI Sovereignty",
-    getValue: (_, extras) => `${(extras as any)?.aiCompliance ?? 0}%`,
+    getValue: (_, extras) => `${extras?.aiCompliance ?? 0}%`,
     href: "/ai-governance",
     icon: Brain,
     getColor: () => "text-purple-500",
