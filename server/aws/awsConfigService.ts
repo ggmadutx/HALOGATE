@@ -154,7 +154,7 @@ class AWSConfigService {
         accessKeyId,
         secretAccessKey,
       });
-      logger.info(`[AWSConfigService] Auto-initialized from environment variables (region: ${region})`);
+      logger.debug(`[AWSConfigService] Auto-initialized from environment variables (region: ${region})`);
     } else {
       logger.info("[AWSConfigService] Waiting for configuration - missing AWS credentials");
     }

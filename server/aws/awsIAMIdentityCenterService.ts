@@ -290,9 +290,7 @@ class AWSIAMIdentityCenterService {
         secretAccessKey,
         ssoInstanceArn,
       });
-      logger.info(
-        `[IAMIdentityCenter] Auto-initialized from environment variables (region: ${region})`
-      );
+      logger.debug(`[IAMIdentityCenter] Auto-initialized from environment variables (region: ${region})`);
     } else {
       logger.info(
         "[IAMIdentityCenter] Waiting for configuration - missing AWS credentials"

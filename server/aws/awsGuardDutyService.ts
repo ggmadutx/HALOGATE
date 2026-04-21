@@ -127,9 +127,7 @@ class AWSGuardDutyService {
         accessKeyId,
         secretAccessKey,
       });
-      logger.info(
-        `[AWSGuardDutyService] Auto-initialized from environment variables (region: ${region})`
-      );
+      logger.debug(`[AWSGuardDutyService] Auto-initialized from environment variables (region: ${region})`);
     } else {
       logger.info(
         "[AWSGuardDutyService] Waiting for configuration - missing AWS credentials"

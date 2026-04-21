@@ -118,9 +118,7 @@ class AWSEventBridgeService {
         accessKeyId,
         secretAccessKey,
       });
-      logger.info(
-        `[AWSEventBridgeService] Auto-initialized from environment variables (region: ${region})`
-      );
+      logger.debug(`[AWSEventBridgeService] Auto-initialized from environment variables (region: ${region})`);
     } else {
       logger.info(
         "[AWSEventBridgeService] Waiting for configuration - missing AWS credentials"

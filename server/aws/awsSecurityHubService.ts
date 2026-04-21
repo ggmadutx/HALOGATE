@@ -176,9 +176,7 @@ class AWSSecurityHubService {
         accessKeyId,
         secretAccessKey,
       });
-      logger.info(
-        `[AWSSecurityHubService] Auto-initialized from environment variables (region: ${region})`
-      );
+      logger.debug(`[AWSSecurityHubService] Auto-initialized from environment variables (region: ${region})`);
     } else {
       logger.info(
         "[AWSSecurityHubService] Waiting for configuration - missing AWS credentials"

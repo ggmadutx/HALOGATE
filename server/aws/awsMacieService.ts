@@ -127,7 +127,7 @@ class AWSMacieService {
         accessKeyId,
         secretAccessKey,
       });
-      logger.info(`[AWSMacieService] Auto-initialized from environment variables (region: ${region})`);
+      logger.debug(`[AWSMacieService] Auto-initialized from environment variables (region: ${region})`);
     } else {
       logger.info("[AWSMacieService] Waiting for configuration - missing AWS credentials");
     }

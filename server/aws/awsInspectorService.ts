@@ -124,9 +124,7 @@ class AWSInspectorService {
         accessKeyId,
         secretAccessKey,
       });
-      logger.info(
-        `[AWSInspectorService] Auto-initialized from environment variables (region: ${region})`
-      );
+      logger.debug(`[AWSInspectorService] Auto-initialized from environment variables (region: ${region})`);
     } else {
       logger.info("[AWSInspectorService] Waiting for configuration - missing AWS credentials");
     }

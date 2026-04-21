@@ -149,9 +149,7 @@ class AWSCloudTrailService {
         accessKeyId,
         secretAccessKey,
       });
-      logger.info(
-        `[CloudTrail] Auto-initialized from environment variables (region: ${region})`
-      );
+      logger.debug(`[CloudTrail] Auto-initialized from environment variables (region: ${region})`);
     } else {
       logger.info("[CloudTrail] Waiting for configuration - missing AWS credentials");
     }

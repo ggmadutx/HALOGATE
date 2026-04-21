@@ -358,9 +358,7 @@ class AWSControlTowerService {
         accessKeyId,
         secretAccessKey,
       });
-      logger.info(
-        `[ControlTowerService] Auto-initialized from environment variables (region: ${region})`
-      );
+      logger.debug(`[ControlTowerService] Auto-initialized from environment variables (region: ${region})`);
     } else {
       this.simulationMode = true;
       logger.info(

@@ -292,41 +292,6 @@ export const AWS_SERVICES_REGISTRY: AWSServiceConfig[] = [
     requiresCredentials: true,
     complianceRelevance: ["AI Governance", "GDPR Art. 22", "EU AI Act"]
   },
-  {
-    serviceId: "aws-comprehend",
-    serviceName: "AWS Comprehend",
-    category: "ai_ml",
-    portalAccess: "both",
-    description: "NLP for PII detection and policy analysis",
-    customerFeatures: [
-      "Document PII scanning",
-      "Sentiment analysis for reviews",
-      "Entity extraction"
-    ],
-    adminFeatures: [
-      "Custom entity recognition",
-      "Batch processing jobs",
-      "Model training"
-    ],
-    tenantIsolation: true,
-    requiresCredentials: true,
-    complianceRelevance: ["GDPR", "CCPA", "HIPAA"]
-  },
-  {
-    serviceId: "aws-textract",
-    serviceName: "AWS Textract",
-    category: "ai_ml",
-    portalAccess: "customer",
-    description: "Document OCR for compliance document extraction",
-    customerFeatures: [
-      "Scan and digitize compliance documents",
-      "Extract data from forms",
-      "Table extraction from policies"
-    ],
-    tenantIsolation: true,
-    requiresCredentials: true,
-    complianceRelevance: ["Document Management", "Records Retention"]
-  },
 
   // ============================================
   // STORAGE SERVICES
@@ -355,36 +320,6 @@ export const AWS_SERVICES_REGISTRY: AWSServiceConfig[] = [
   },
 
   // ============================================
-  // COMPUTE SERVICES
-  // ============================================
-  {
-    serviceId: "aws-lambda",
-    serviceName: "AWS Lambda",
-    category: "compute",
-    portalAccess: "infrastructure",
-    description: "Serverless compute for automation workflows",
-    tenantIsolation: true,
-    requiresCredentials: true,
-    complianceRelevance: ["SOC 2", "ISO 27001"]
-  },
-  {
-    serviceId: "aws-step-functions",
-    serviceName: "AWS Step Functions",
-    category: "compute",
-    portalAccess: "admin",
-    description: "Workflow orchestration for compliance processes",
-    adminFeatures: [
-      "DSAR workflow automation",
-      "Breach notification workflows",
-      "Audit preparation workflows",
-      "Evidence collection pipelines"
-    ],
-    tenantIsolation: true,
-    requiresCredentials: true,
-    complianceRelevance: ["SOC 2", "ISO 27001", "GDPR"]
-  },
-
-  // ============================================
   // MESSAGING SERVICES
   // ============================================
   {
@@ -396,36 +331,6 @@ export const AWS_SERVICES_REGISTRY: AWSServiceConfig[] = [
     tenantIsolation: true,
     requiresCredentials: true,
     complianceRelevance: ["SOC 2", "ISO 27001"]
-  },
-  {
-    serviceId: "aws-sns",
-    serviceName: "AWS SNS",
-    category: "messaging",
-    portalAccess: "both",
-    description: "Push notifications and alerts",
-    customerFeatures: [
-      "Compliance deadline reminders",
-      "Breach notification alerts",
-      "DSAR status updates"
-    ],
-    adminFeatures: [
-      "System-wide announcements",
-      "Incident escalation",
-      "Cross-tenant notifications"
-    ],
-    tenantIsolation: true,
-    requiresCredentials: true,
-    complianceRelevance: ["SOC 2", "ISO 27001"]
-  },
-  {
-    serviceId: "aws-sqs",
-    serviceName: "AWS SQS",
-    category: "messaging",
-    portalAccess: "infrastructure",
-    description: "Message queuing for async processing",
-    tenantIsolation: true,
-    requiresCredentials: true,
-    complianceRelevance: ["SOC 2"]
   },
   {
     serviceId: "aws-ses",
@@ -452,105 +357,11 @@ export const AWS_SERVICES_REGISTRY: AWSServiceConfig[] = [
   // NETWORKING SERVICES
   // ============================================
   {
-    serviceId: "aws-privatelink",
-    serviceName: "AWS PrivateLink",
-    category: "networking",
-    portalAccess: "admin",
-    description: "Private connectivity for enterprise network isolation",
-    adminFeatures: [
-      "Configure private endpoints for enterprise customers",
-      "VPC endpoint management",
-      "Network traffic isolation",
-      "Private API access for regulated industries"
-    ],
-    tenantIsolation: true,
-    requiresCredentials: true,
-    complianceRelevance: ["SOC 2", "ISO 27001", "HIPAA", "PCI DSS", "FedRAMP"]
-  },
-  {
     serviceId: "aws-cloudfront",
     serviceName: "AWS CloudFront",
     category: "networking",
     portalAccess: "infrastructure",
     description: "CDN for content delivery",
-    tenantIsolation: false,
-    requiresCredentials: true,
-    complianceRelevance: ["SOC 2"]
-  },
-
-  // ============================================
-  // ANALYTICS SERVICES
-  // ============================================
-  {
-    serviceId: "aws-athena",
-    serviceName: "AWS Athena",
-    category: "analytics",
-    portalAccess: "admin",
-    description: "SQL analytics for compliance data",
-    adminFeatures: [
-      "Cross-tenant compliance reporting",
-      "Audit log analysis",
-      "Custom compliance dashboards"
-    ],
-    tenantIsolation: false,
-    requiresCredentials: true,
-    complianceRelevance: ["SOC 2", "ISO 27001"]
-  },
-  {
-    serviceId: "aws-quicksight",
-    serviceName: "AWS QuickSight",
-    category: "analytics",
-    portalAccess: "both",
-    description: "Business intelligence and compliance dashboards",
-    customerFeatures: [
-      "Compliance score trends",
-      "Control implementation progress",
-      "Risk assessment visualizations"
-    ],
-    adminFeatures: [
-      "Multi-tenant analytics",
-      "Executive dashboards",
-      "Custom report builder"
-    ],
-    tenantIsolation: true,
-    requiresCredentials: true,
-    complianceRelevance: ["SOC 2", "ISO 27001"]
-  },
-  {
-    serviceId: "aws-glue",
-    serviceName: "AWS Glue",
-    category: "analytics",
-    portalAccess: "infrastructure",
-    description: "ETL for compliance data integration",
-    tenantIsolation: true,
-    requiresCredentials: true,
-    complianceRelevance: ["SOC 2"]
-  },
-  {
-    serviceId: "aws-kinesis",
-    serviceName: "AWS Kinesis",
-    category: "analytics",
-    portalAccess: "infrastructure",
-    description: "Real-time data streaming for compliance events",
-    tenantIsolation: true,
-    requiresCredentials: true,
-    complianceRelevance: ["SOC 2"]
-  },
-
-  // ============================================
-  // MONITORING SERVICES
-  // ============================================
-  {
-    serviceId: "aws-xray",
-    serviceName: "AWS X-Ray",
-    category: "monitoring",
-    portalAccess: "admin",
-    description: "Distributed tracing and performance monitoring",
-    adminFeatures: [
-      "Request tracing",
-      "Performance bottleneck identification",
-      "Error analysis"
-    ],
     tenantIsolation: false,
     requiresCredentials: true,
     complianceRelevance: ["SOC 2"]
@@ -580,33 +391,6 @@ export const AWS_SERVICES_REGISTRY: AWSServiceConfig[] = [
     complianceRelevance: ["SOC 2", "ISO 27001", "GDPR"]
   },
 
-  // ============================================
-  // DATABASE SERVICES
-  // ============================================
-  {
-    serviceId: "aws-documentdb",
-    serviceName: "AWS DocumentDB",
-    category: "storage",
-    portalAccess: "infrastructure",
-    description: "Document database for unstructured compliance data",
-    tenantIsolation: true,
-    requiresCredentials: true,
-    complianceRelevance: ["SOC 2", "ISO 27001"]
-  },
-
-  // ============================================
-  // INTEGRATION SERVICES
-  // ============================================
-  {
-    serviceId: "aws-appsync",
-    serviceName: "AWS AppSync",
-    category: "compute",
-    portalAccess: "infrastructure",
-    description: "GraphQL API for real-time data synchronization",
-    tenantIsolation: true,
-    requiresCredentials: true,
-    complianceRelevance: ["SOC 2"]
-  }
 ];
 
 // ============================================

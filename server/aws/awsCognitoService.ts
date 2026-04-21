@@ -152,9 +152,7 @@ class AWSCognitoService {
         accessKeyId,
         secretAccessKey,
       });
-      logger.info(
-        `[Cognito] Auto-initialized from environment variables (region: ${region})`
-      );
+      logger.debug(`[Cognito] Auto-initialized from environment variables (region: ${region})`);
     } else {
       logger.info(
         "[Cognito] Waiting for configuration - missing AWS credentials"

@@ -228,7 +228,7 @@ class AWSBedrockService {
         accessKeyId,
         secretAccessKey,
       });
-      logger.info(`[AWSBedrockService] Auto-initialized from environment variables (region: ${region})`);
+      logger.debug(`[AWSBedrockService] Auto-initialized from environment variables (region: ${region})`);
     } else {
       logger.info("[AWSBedrockService] Waiting for configuration - missing AWS credentials");
     }

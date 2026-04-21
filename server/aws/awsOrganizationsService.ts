@@ -238,9 +238,7 @@ class AWSOrganizationsService {
         accessKeyId,
         secretAccessKey,
       });
-      logger.info(
-        `[AWSOrganizationsService] Auto-initialized from environment variables (region: ${region})`
-      );
+      logger.debug(`[AWSOrganizationsService] Auto-initialized from environment variables (region: ${region})`);
     } else {
       logger.info("[AWSOrganizationsService] Waiting for configuration - missing AWS credentials");
     }
