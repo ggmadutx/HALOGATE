@@ -19,6 +19,10 @@ import { seedEUFrameworks } from "./seeds/seedEuFrameworks";
 import { seedUKFrameworks } from "./seeds/seedUkFrameworks";
 import { seedGeniusActFramework, seedGeniusActControlsToComplianceControls } from "./seeds/geniusActSeed";
 import { seedGeniusActReadinessPath } from "./seeds/geniusActReadinessPathSeed";
+import {
+  seedAfricaRegionalFrameworks,
+  seedAfricaRegionalControlsToComplianceControls,
+} from "./seeds/africaRegionalSeed";
 import { seedPolicyDocuments } from "./seeds/policyDocumentsSeed";
 import { seedTrainingCenter } from "./seeds/trainingCenterSeed";
 import { seedAuditCenterData } from "./seeds/auditCenterSeed";
@@ -166,6 +170,8 @@ export async function runAllSeeds(): Promise<void> {
       { name: "GeniusActFramework", fn: seedGeniusActFramework },
       { name: "GeniusActControls", fn: seedGeniusActControlsToComplianceControls },
       { name: "GeniusActReadiness", fn: seedGeniusActReadinessPath },
+      { name: "AfricaRegionalFrameworks", fn: seedAfricaRegionalFrameworks },
+      { name: "AfricaRegionalControls", fn: seedAfricaRegionalControlsToComplianceControls },
     ];
     
     const batch5: SeedTask[] = [

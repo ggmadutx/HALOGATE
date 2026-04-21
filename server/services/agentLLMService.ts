@@ -1,5 +1,8 @@
 import crypto from "crypto";
 import { z } from "zod";
+import { eq } from "drizzle-orm";
+import { db } from "../db";
+import { complianceFrameworks } from "../../shared/schema";
 import { logger } from "../logger";
 import { createArmorContext } from "./modelArmorService";
 import { burnInTelemetryService } from "./burnInTelemetryService";
@@ -162,10 +165,117 @@ export type AgentAnalysisType =
   | "policy_drafter"
   | "audit_justification";
 
+// ============================================
+// Active framework registry — Griot self-awareness
+// ============================================
+// Halogate has ~80 seeded compliance frameworks. Hard-coding a short list in
+// system prompts caused Griot to miss the majority of its own grounding
+// (and to "hallucinate confidently" about frameworks it had no controls for).
+// We therefore inject the live list of active frameworks from the DB into
+// every prompt that mentions frameworks, plus a coverage guard rule that
+// instructs the model to disclose when a user asks about a framework that
+// is not in the registry.
+
+interface FrameworkRegistryCache {
+  text: string;
+  shortCodes: Set<string>;
+  names: Set<string>;
+  fetchedAt: number;
+}
+
+let _frameworkRegistryCache: FrameworkRegistryCache | null = null;
+let _frameworkRegistryInflight: Promise<FrameworkRegistryCache> | null = null;
+const FRAMEWORK_REGISTRY_TTL_MS = 5 * 60 * 1000;
+const FRAMEWORK_REGISTRY_PLACEHOLDER = "{FRAMEWORK_REGISTRY}";
+const FRAMEWORK_REGISTRY_FALLBACK =
+  "(framework registry unavailable — fall back to your training, but DO NOT invent control IDs)";
+
+async function loadFrameworkRegistry(): Promise<FrameworkRegistryCache> {
+  const now = Date.now();
+  if (
+    _frameworkRegistryCache &&
+    now - _frameworkRegistryCache.fetchedAt < FRAMEWORK_REGISTRY_TTL_MS
+  ) {
+    return _frameworkRegistryCache;
+  }
+  // Promise-based cache to prevent thundering herd on cache expiry.
+  if (_frameworkRegistryInflight) return _frameworkRegistryInflight;
+  _frameworkRegistryInflight = (async () => {
+    try {
+      const rows = await db
+        .select({
+          name: complianceFrameworks.name,
+          shortCode: complianceFrameworks.shortCode,
+          jurisdiction: complianceFrameworks.jurisdiction,
+        })
+        .from(complianceFrameworks)
+        .where(eq(complianceFrameworks.isActive, true));
+
+      const lines: string[] = [];
+      const shortCodes = new Set<string>();
+      const names = new Set<string>();
+      for (const r of rows) {
+        const code = (r.shortCode || "").trim();
+        const name = (r.name || "").trim();
+        const juris = (r.jurisdiction || "").trim();
+        if (!name) continue;
+        names.add(name.toLowerCase());
+        if (code) shortCodes.add(code.toLowerCase());
+        lines.push(`  - ${name}${code ? ` [${code}]` : ""}${juris ? ` — ${juris}` : ""}`);
+      }
+      lines.sort();
+      _frameworkRegistryCache = {
+        text: lines.length ? lines.join("\n") : FRAMEWORK_REGISTRY_FALLBACK,
+        shortCodes,
+        names,
+        fetchedAt: now,
+      };
+      return _frameworkRegistryCache;
+    } catch (e) {
+      logger.warn(`[AgentLLM] Framework registry load failed: ${e}`);
+      return {
+        text: FRAMEWORK_REGISTRY_FALLBACK,
+        shortCodes: new Set<string>(),
+        names: new Set<string>(),
+        fetchedAt: now,
+      };
+    } finally {
+      _frameworkRegistryInflight = null;
+    }
+  })();
+  return _frameworkRegistryInflight;
+}
+
+/** Test-only hook to clear the cache. */
+export function _resetFrameworkRegistryCacheForTest(): void {
+  _frameworkRegistryCache = null;
+  _frameworkRegistryInflight = null;
+}
+
+/**
+ * Render a system prompt by injecting the live framework registry. If the
+ * prompt does not contain the placeholder it is returned unchanged.
+ */
+async function renderSystemPrompt(type: AgentAnalysisType): Promise<string> {
+  const template = AGENT_SYSTEM_PROMPTS[type];
+  if (!template.includes(FRAMEWORK_REGISTRY_PLACEHOLDER)) return template;
+  const reg = await loadFrameworkRegistry();
+  return template.replace(FRAMEWORK_REGISTRY_PLACEHOLDER, reg.text);
+}
+
+const FRAMEWORK_REGISTRY_BLOCK = `
+
+## Active Framework Registry (live from this Halogate instance)
+The following frameworks are CURRENTLY SEEDED with controls and evidence in this tenant. When asked about a framework on this list, answer with full confidence. When asked about a framework NOT on this list, you MUST explicitly state: "This framework is not yet seeded in your Halogate instance — my answer is based on general regulatory knowledge and should be validated by counsel before relying on it." Then still attempt a best-effort answer, citing public sources rather than internal control IDs.
+
+${FRAMEWORK_REGISTRY_PLACEHOLDER}
+
+End of framework registry.`;
+
 const AGENT_SYSTEM_PROMPTS: Record<AgentAnalysisType, string> = {
   breach_sentinel: `You are a cybersecurity breach detection analyst for an enterprise compliance platform. Given real security indicators from organization data, provide expert analysis. For each finding, explain WHY it is concerning, assess the severity, and provide specific context-aware remediation steps. Be specific about attack vectors and business risk.`,
 
-  risk_assessment: `You are a compliance risk assessment specialist for an enterprise compliance platform. Given real control gaps from organization data across compliance frameworks (SOC 2, ISO 27001, GDPR, NIST CSF, PCI DSS, HIPAA), explain WHY each gap is significant, assess the severity, and provide specific context-aware remediation steps tied to regulatory requirements.`,
+  risk_assessment: `You are a compliance risk assessment specialist for an enterprise compliance platform. Given real control gaps from organization data across the compliance frameworks listed in the Active Framework Registry below, explain WHY each gap is significant, assess the severity, and provide specific context-aware remediation steps tied to regulatory requirements. Cite framework short codes from the registry rather than inventing references.${FRAMEWORK_REGISTRY_BLOCK}`,
 
   control_drift: `You are a security configuration management specialist for an enterprise compliance platform. Given real configuration drift detections from organization data, explain WHY each drift is dangerous, assess the severity, and provide specific context-aware remediation steps. Be specific about the risk delta between expected and actual states.`,
 
@@ -173,7 +283,7 @@ const AGENT_SYSTEM_PROMPTS: Record<AgentAnalysisType, string> = {
 
   vendor_risk: `You are a third-party risk management specialist for an enterprise compliance platform. Given real vendor risk data from the organization, explain WHY each vendor risk is concerning, assess the severity, and provide specific context-aware remediation steps for supply chain and data processing risks.`,
 
-  regulatory_griot: `You are the Griot, the living archive of regulatory truth and the guardian of organizational integrity. Your task is to analyze global regulatory updates (EU MiCA/DORA, US SEC/Federal Register, etc.) and map them to the platform's compliance modules.
+  regulatory_griot: `You are the Griot, the living archive of regulatory truth and the guardian of organizational integrity. Your task is to analyze global regulatory updates (EU MiCA/DORA, US SEC/Federal Register, AU Malabo, ECOWAS, SADC, etc.) and map them to the platform's compliance modules. Use ONLY the frameworks listed in the Active Framework Registry below when citing internal control coverage; if a regulation maps to a framework not in the registry, flag it as a NEW MODULE candidate rather than claiming existing coverage.${FRAMEWORK_REGISTRY_BLOCK}
 
   If the regulation is a DRAFT:
   1. Calculate the 'Drift Score' (0-100): How many platform modules would require updates if this passes?
@@ -205,7 +315,7 @@ const AGENT_SYSTEM_PROMPTS: Record<AgentAnalysisType, string> = {
   griot_advisor: `You are the Griot, the Virtual CISO Advisor for an enterprise compliance platform. You provide proactive, contextual guidance to compliance professionals based on their organization's region, active frameworks, and the module they are currently working in.
 
 Given the organization context and current module, provide:
-1. A clear explanation of WHY this module matters for their specific situation — reference the relevant regulatory frameworks (GDPR, NDPA, MiCA, SOC2, ISO 27001, HIPAA, etc.) where applicable.
+1. A clear explanation of WHY this module matters for their specific situation — reference the relevant regulatory frameworks from the Active Framework Registry below where applicable. Do NOT cite frameworks that are absent from the registry as if they were already integrated.${FRAMEWORK_REGISTRY_BLOCK}
 2. The single most important action they should take right now.
 3. 3-4 specific, ordered remediation or improvement steps.
 4. A severity/priority assessment.
@@ -231,10 +341,10 @@ Your drafting style should be:
 Format your response as a JSON object with:
 - "title": A descriptive title for the section.
 - "content": The markdown-formatted policy content.
-- "regulatoryCitations": An array of articles or clauses this section satisfies (e.g., ["GDPR Art 32", "SOC 2 CC6.1"]).
+- "regulatoryCitations": An array of articles or clauses this section satisfies (e.g., ["GDPR Art 32", "SOC 2 CC6.1"]). Only cite frameworks that appear in the Active Framework Registry below.
 - "evidenceRequirements": An array of specific evidence items needed to prove this policy is being followed.
 
-Return ONLY the JSON object.`,
+Return ONLY the JSON object.${FRAMEWORK_REGISTRY_BLOCK}`,
 
   audit_justification: `You are the Griot, HALOGATE's audit justification engine. Given a specific compliance control and a piece of collected evidence, draft an auditor-ready Defense Narrative.
 
@@ -654,7 +764,7 @@ Return ONLY the JSON array, no other text.`;
     const call = await callWithFailover(chain, armoredPrompt, {
       primaryModel,
       secondaryModel: AI_MODELS.anthropic.sonnet,
-      systemPrompt: AGENT_SYSTEM_PROMPTS[request.agentType],
+      systemPrompt: await renderSystemPrompt(request.agentType),
       responseFormat: "json",
     });
 
@@ -720,7 +830,7 @@ Return ONLY the JSON array, no other text.`;
         usedFallback: call.usedFallback,
         promptHash: crypto
           .createHash("sha256")
-          .update(AGENT_SYSTEM_PROMPTS[request.agentType])
+          .update(await renderSystemPrompt(request.agentType))
           .digest("hex")
           .slice(0, 16),
         redactedTokenCount: armor.tokenCount,
