@@ -151,7 +151,7 @@ const sidebarNavGroups: NavGroup[] = [
     id: "ai-automation",
     label: "AI",
     items: [
-      { id: "griot-advisor", title: "Griot Copilot", href: "/ops/griot", icon: Sparkles },
+      { id: "readiness-assessments", title: "Readiness Assessments", href: "/readiness", icon: Target },
       { id: "ai-governance", title: "AI Governance", href: "/ops/ai-gov", icon: Bot },
       { id: "automation-studio", title: "Automation Studio", href: "/automation-studio", icon: Zap },
       { id: "regulatory-intelligence", title: "Regulatory Intelligence", href: "/ops/intel", icon: Radio },

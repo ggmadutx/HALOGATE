@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Plus, ArrowRight, Zap, ShieldCheck, Activity } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
+import { GriotIcon } from "@/components/icons/GriotIcon";
 
 interface EmptyStateAction {
   label: string;
@@ -79,13 +80,13 @@ export function EmptyState({
         
         {showGriot ? (
           <div className={cn(
-            "relative rounded-2xl overflow-hidden border border-primary/20 bg-background shadow-xl transition-all duration-500",
+            "relative rounded-2xl border border-primary/20 bg-primary/5 flex items-center justify-center shadow-sm transition-all duration-500",
             isForensic && "group-hover:scale-110 shadow-primary/20",
             iconContainerSizes[size]
           )}>
-            <img src="/images/griot-mascot.png" alt="Griot AI" className="w-full h-full object-cover" />
+            <GriotIcon className={cn("text-primary", iconSizes[size])} aria-label="Griot AI" />
             {isLoading && (
-              <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
+              <div className="absolute inset-0 bg-black/40 flex items-center justify-center rounded-2xl">
                 <Activity className="w-5 h-5 text-primary animate-spin" />
               </div>
             )}

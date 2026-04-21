@@ -10,6 +10,8 @@ import { executeAICallWithResilience } from "../ai/aiServiceResilience";
 import { burnInTelemetryService } from "../services/burnInTelemetryService";
 import { complianceControls } from "@shared/schema";
 import Anthropic from "@anthropic-ai/sdk";
+import OpenAI from "openai";
+import { VertexAI } from "@google-cloud/vertexai";
 import { aiGovernanceHardBlock } from "../middleware/aiGovernanceGuard";
 import { createArmorContext } from "../services/modelArmorService";
 import {
@@ -291,33 +293,91 @@ Guidelines:
     const anthropicApiKey =
       process.env.AI_INTEGRATIONS_ANTHROPIC_API_KEY ||
       process.env.ANTHROPIC_API_KEY;
+    const openaiApiKey =
+      process.env.AI_INTEGRATIONS_OPENAI_API_KEY ||
+      process.env.OPENAI_API_KEY;
+    const vertexProjectId = process.env.GOOGLE_PROJECT_ID;
+    const vertexLocation = process.env.GOOGLE_LOCATION || "us-central1";
+
+    const tryAnthropic = async (): Promise<{ text: string; model: string }> => {
+      if (!anthropicApiKey) throw new Error("Anthropic key not configured");
+      const anthropic = new Anthropic({ apiKey: anthropicApiKey });
+      const response = await anthropic.messages.create({
+        model: AI_MODELS.anthropic.sonnet,
+        max_tokens: 1024,
+        temperature: DEFAULT_TEMPERATURE,
+        system: armoredSystemPrompt,
+        messages: armoredHistory.map((m) => ({
+          role: m.role === "user" ? ("user" as const) : ("assistant" as const),
+          content: m.content,
+        })),
+      });
+      const textBlock = response.content.find((b) => b.type === "text");
+      const text = (textBlock as any)?.text || "";
+      if (!text) throw new Error("Anthropic returned empty response");
+      return { text, model: AI_MODELS.anthropic.sonnet };
+    };
+
+    const tryOpenAI = async (): Promise<{ text: string; model: string }> => {
+      if (!openaiApiKey) throw new Error("OpenAI key not configured");
+      const openai = new OpenAI({ apiKey: openaiApiKey });
+      const response = await openai.chat.completions.create({
+        model: "gpt-4o",
+        max_tokens: 1024,
+        temperature: DEFAULT_TEMPERATURE,
+        messages: [
+          { role: "system" as const, content: armoredSystemPrompt },
+          ...armoredHistory.map((m) => ({
+            role: m.role === "user" ? ("user" as const) : ("assistant" as const),
+            content: m.content,
+          })),
+        ],
+      });
+      const text = response.choices[0]?.message?.content || "";
+      if (!text) throw new Error("OpenAI returned empty response");
+      return { text, model: "gpt-4o" };
+    };
+
+    const tryVertex = async (): Promise<{ text: string; model: string }> => {
+      if (!vertexProjectId) throw new Error("Vertex project not configured");
+      const vertex = new VertexAI({ project: vertexProjectId, location: vertexLocation });
+      const generativeModel = vertex.getGenerativeModel({
+        model: AI_MODELS.vertex.pro,
+        generationConfig: {
+          maxOutputTokens: 1024,
+          temperature: DEFAULT_TEMPERATURE,
+        },
+        systemInstruction: armoredSystemPrompt,
+      });
+      const result = await generativeModel.generateContent({
+        contents: armoredHistory.map((m) => ({
+          role: m.role === "user" ? "user" : "model",
+          parts: [{ text: m.content }],
+        })),
+      });
+      const text = result.response.candidates?.[0]?.content?.parts?.[0]?.text || "";
+      if (!text) throw new Error("Vertex returned empty response");
+      return { text, model: AI_MODELS.vertex.pro };
+    };
 
     const aiResult = await executeAICallWithResilience<{ text: string; model: string }>(
       'griot-chat',
       async () => {
-        if (!anthropicApiKey) {
-          throw new Error("Anthropic API key not configured");
+        const errors: string[] = [];
+        for (const [providerName, providerCall] of [
+          ["anthropic", tryAnthropic],
+          ["openai", tryOpenAI],
+          ["vertex", tryVertex],
+        ] as const) {
+          try {
+            return await providerCall();
+          } catch (err) {
+            const msg = err instanceof Error ? err.message : String(err);
+            errors.push(`${providerName}: ${msg}`);
+            logger.warn(`[GriotChat] ${providerName} provider failed: ${msg}`);
+          }
         }
-        const anthropic = new Anthropic({ apiKey: anthropicApiKey });
-
-        const response = await anthropic.messages.create({
-          model: AI_MODELS.anthropic.sonnet,
-          max_tokens: 1024,
-          temperature: DEFAULT_TEMPERATURE,
-          system: armoredSystemPrompt,
-          messages: armoredHistory.map((m) => ({
-            role: m.role === "user" ? ("user" as const) : ("assistant" as const),
-            content: m.content,
-          })),
-        });
-
-        const textBlock = response.content.find((b) => b.type === "text");
-        return {
-          text:
-            (textBlock as any)?.text ||
-            "I wasn't able to generate a response. Please try rephrasing your question.",
-          model: AI_MODELS.anthropic.sonnet,
-        };
+        throw new Error(`All AI providers failed — ${errors.join("; ")}`);
       },
       () => ({
         text: `I'm temporarily unable to connect to my AI service, but here's what I can tell you based on your current compliance posture: ${gapContext} I recommend checking your gap analysis dashboard for the most urgent items. Try asking me again in a moment.`,
