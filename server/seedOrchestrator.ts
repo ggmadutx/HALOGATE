@@ -23,6 +23,11 @@ import {
   seedAfricaRegionalFrameworks,
   seedAfricaRegionalControlsToComplianceControls,
 } from "./seeds/africaRegionalSeed";
+import {
+  seedUsCyberRulesFrameworks,
+  seedUsCyberRulesControlsToComplianceControls,
+} from "./seeds/usCyberRulesSeed";
+import { writeSystemInventorySnapshot } from "./lib/inventorySnapshot";
 import { seedPolicyDocuments } from "./seeds/policyDocumentsSeed";
 import { seedTrainingCenter } from "./seeds/trainingCenterSeed";
 import { seedAuditCenterData } from "./seeds/auditCenterSeed";
@@ -172,6 +177,8 @@ export async function runAllSeeds(): Promise<void> {
       { name: "GeniusActReadiness", fn: seedGeniusActReadinessPath },
       { name: "AfricaRegionalFrameworks", fn: seedAfricaRegionalFrameworks },
       { name: "AfricaRegionalControls", fn: seedAfricaRegionalControlsToComplianceControls },
+      { name: "UsCyberRulesFrameworks", fn: seedUsCyberRulesFrameworks },
+      { name: "UsCyberRulesControls", fn: seedUsCyberRulesControlsToComplianceControls },
     ];
     
     const batch5: SeedTask[] = [
@@ -424,6 +431,10 @@ export async function runAllSeeds(): Promise<void> {
     seedManager.setSeedsCompleted(true);
     const duration = ((Date.now() - startTime) / 1000).toFixed(1);
     seedLogger.info(`All seeds completed in ${duration}s`);
+
+    // Write a live system-inventory snapshot so the agent (and ops) always
+    // have an accurate, ground-truth summary of what is seeded right now.
+    await writeSystemInventorySnapshot();
   } catch (error: any) {
     seedLogger.error("Seed orchestration failed", { error: error.message });
   } finally {

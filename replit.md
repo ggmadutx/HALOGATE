@@ -1,5 +1,10 @@
 # Halogate - Compliance Operating System for Digital Asset Service Providers
 
+## ⚡ Session Start: Read Live System Inventory First
+Before claiming any framework, control, or capability is missing, **read `.local/system-inventory.md`**. It is auto-generated at every server boot by `server/lib/inventorySnapshot.ts` and reflects the actual database state (currently 84 active frameworks, 2,143 controls grouped by jurisdiction). The Griot LLM also pulls a live framework registry every 5 minutes via `server/services/agentLLMService.ts::loadFrameworkRegistry()` — both must agree with reality before adding new seeds.
+
+US federal cyber rules (CIRCIA, SEC Reg S-K Item 1.05, SEC Reg S-P 2024) live in `server/compliance-controls/us-cyber-rules.ts` and are seeded by `server/seeds/usCyberRulesSeed.ts` (wired into `seedOrchestrator` batch 4). Africa regional baseline (Malabo/ECOWAS/SADC) lives in `server/compliance-controls/africa-regional.ts`. The 23k-line `server/compliance-data/comprehensive-controls-library.ts` defines GLBA/SOX/FFIEC/NIS2/etc. control detail but is **not** piped into `compliance_controls` — it is only consulted by `mandatoryRulesChecker` and the AI suggestion services. Treat it as reference data, not seeded data.
+
 ## Overview
 Halogate is the compliance operating system for digital asset service providers expanding across jurisdictions. It maps regulatory requirements across Africa, the EU, and the US simultaneously — covering frameworks including MiCA, DORA, FSCA, NDPA, FATF Travel Rule, and US federal/state regimes. The platform automates cross-border compliance using cryptographic proofs, blockchain-anchored evidence, advanced automation, and AI, addressing the critical market need for digital asset businesses to achieve and maintain regulatory authorization without $50–200K consulting engagements.
 
