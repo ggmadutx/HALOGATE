@@ -7,16 +7,19 @@ vi.mock("../../replit_integrations/auth", () => ({
   isAuthenticated: (_req: unknown, _res: unknown, next: () => void) => next(),
 }));
 
+const mockGetSecureOrgProfileId = vi.fn().mockResolvedValue("test-org-123");
 vi.mock("../../lib/secureOrgProfile", () => ({
-  getSecureOrgProfileId: vi.fn().mockResolvedValue("test-org-123"),
+  getSecureOrgProfileId: mockGetSecureOrgProfileId,
 }));
 
 vi.mock("../../middleware/userRateLimiter", () => ({
   perUserRateLimiter: () => (_req: unknown, _res: unknown, next: () => void) => next(),
 }));
 
+const mockCacheGet = vi.fn().mockResolvedValue(null);
+const mockCacheSet = vi.fn().mockResolvedValue(undefined);
 vi.mock("../../lib/cache", () => ({
-  cache: { get: vi.fn().mockResolvedValue(null), set: vi.fn().mockResolvedValue(undefined) },
+  cache: { get: mockCacheGet, set: mockCacheSet },
 }));
 
 vi.mock("../../services/auditLogService", () => ({
@@ -27,21 +30,22 @@ vi.mock("../../services/aiFeedbackService", () => ({
   aiFeedbackService: { submitFeedback: vi.fn().mockResolvedValue(undefined) },
 }));
 
+const mockCallWithFailover = vi.fn().mockResolvedValue({
+  text: JSON.stringify({
+    title: "Test result",
+    summary: "Test summary",
+    sections: [],
+    bullets: [],
+    citations: [],
+    severity: "info",
+  }),
+  provider: "test-provider",
+  model: "test-model",
+  usedFallback: false,
+});
 vi.mock("../../services/agentLLMService", () => ({
   buildProviderChain: vi.fn().mockReturnValue([]),
-  callWithFailover: vi.fn().mockResolvedValue({
-    text: JSON.stringify({
-      title: "Test result",
-      summary: "Test summary",
-      sections: [],
-      bullets: [],
-      citations: [],
-      severity: "info",
-    }),
-    provider: "test-provider",
-    model: "test-model",
-    usedFallback: false,
-  }),
+  callWithFailover: mockCallWithFailover,
 }));
 
 vi.mock("../../storage", () => ({
@@ -72,11 +76,10 @@ function buildApp() {
 describe("griotActionsRoutes", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    const { cache } = require("../../lib/cache");
-    cache.get.mockResolvedValue(null);
-    cache.set.mockResolvedValue(undefined);
-    const { callWithFailover } = require("../../services/agentLLMService");
-    callWithFailover.mockResolvedValue({
+    mockGetSecureOrgProfileId.mockResolvedValue("test-org-123");
+    mockCacheGet.mockResolvedValue(null);
+    mockCacheSet.mockResolvedValue(undefined);
+    mockCallWithFailover.mockResolvedValue({
       text: JSON.stringify({
         title: "Test result",
         summary: "Test summary",
@@ -96,7 +99,6 @@ describe("griotActionsRoutes", () => {
       const app = buildApp();
       const res = await request(app).get("/api/griot/actions");
       expect(res.status).toBe(200);
-      expect(res.body.actions).toBeDefined();
       expect(Array.isArray(res.body.actions)).toBe(true);
       expect(res.body.actions.length).toBeGreaterThan(0);
     });
@@ -105,7 +107,7 @@ describe("griotActionsRoutes", () => {
       const app = buildApp();
       const res = await request(app).get("/api/griot/actions");
       for (const action of res.body.actions) {
-        expect(action.id, `action.id missing on ${JSON.stringify(action)}`).toBeTruthy();
+        expect(action.id, `action.id missing`).toBeTruthy();
         expect(action.label, `action.label missing on ${action.id}`).toBeTruthy();
         expect(action.module, `action.module missing on ${action.id}`).toBeTruthy();
         expect(action.description, `action.description missing on ${action.id}`).toBeTruthy();
@@ -139,20 +141,16 @@ describe("griotActionsRoutes", () => {
         .send({ payload: { framework: "GDPR" } });
       expect(res.status).toBe(200);
       expect(res.body.actionId).toBe("policy.draft");
-      expect(res.body.result).toBeDefined();
       expect(res.body.result.title).toBeTruthy();
       expect(res.body.result.summary).toBeTruthy();
     });
 
     it("returns cached result when cache hit", async () => {
-      const { cache } = await import("../../lib/cache");
-      const cachedPayload = {
+      mockCacheGet.mockResolvedValueOnce({
         result: { title: "Cached", summary: "From cache", sections: [], bullets: [], citations: [] },
         provider: "cache-provider",
         model: "cache-model",
-      };
-      (cache.get as ReturnType<typeof vi.fn>).mockResolvedValue(cachedPayload);
-
+      });
       const app = buildApp();
       const res = await request(app)
         .post("/api/griot/actions/policy.draft")
@@ -163,9 +161,7 @@ describe("griotActionsRoutes", () => {
     });
 
     it("returns 403 when no tenant context", async () => {
-      const { getSecureOrgProfileId } = await import("../../lib/secureOrgProfile");
-      (getSecureOrgProfileId as ReturnType<typeof vi.fn>).mockResolvedValueOnce(null);
-
+      mockGetSecureOrgProfileId.mockResolvedValueOnce(null);
       const app = buildApp();
       const res = await request(app)
         .post("/api/griot/actions/policy.draft")
