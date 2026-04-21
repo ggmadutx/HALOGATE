@@ -196,6 +196,20 @@ Produce the JSON object as specified.`;
       synthetic: false,
     };
   }
+
+  async generateAuditorNarrative(
+    orgProfileId: string,
+    controlId: string,
+    evidenceHashes: string[],
+  ): Promise<AuditorNarrative | null> {
+    return this.generateNarrative({
+      orgProfileId,
+      frameworkRequirement: controlId,
+      regulationReference: controlId,
+      evidenceHashes,
+      impactData: {},
+    });
+  }
 }
 
 export const narrativeGeneratorService = new NarrativeGeneratorService();

@@ -89,6 +89,7 @@ import { neuralBriefingService } from "./services/neuralBriefingService";
 import { resolutionHistoryService } from "./services/resolutionHistoryService";
 import { anonymizationSentinelService } from "./services/anonymizationSentinelService";
 import { griotAuditEvidenceService } from "./services/griotAuditEvidenceService";
+import { socioEconomicTelemetryAgent } from "./services/socioEconomicTelemetryAgent";
 
 // Initialize Sentry first (before creating app)
 if (process.env.LIGHT_MODE !== 'true') {
@@ -479,11 +480,31 @@ app.use((req, res, next) => {
           autoAnchoringService.initialize();
           logger.info("[STARTUP] Auto-anchoring & regulatory monitoring started");
 
+          socioEconomicTelemetryAgent.refreshSignals().catch((err: any) =>
+            logger.warn("[STARTUP] SETA initial refresh failed (non-fatal):", err?.message)
+          );
+
           const syntheticInterval = isProduction ? 300 : 120;
           syntheticMonitor.start(syntheticInterval);
           logger.info(`[STARTUP] Synthetic transaction monitoring started (${syntheticInterval}s interval, DB-backed)`);
 
           const { registerScheduledJob } = await import("./services/unifiedJobScheduler");
+          registerScheduledJob(
+            'seta-refresh',
+            '0 */6 * * *',
+            async () => {
+              await socioEconomicTelemetryAgent.refreshSignals();
+              logger.info("[SETA] Scheduled signal refresh complete");
+            },
+            {
+              id: 'seta-refresh',
+              description: 'Refresh SETA live macro-economic signals every 6 hours',
+              priority: 'low',
+              category: 'monitoring',
+              timeoutMs: 30000,
+              retryOnFailure: false,
+            }
+          );
           registerScheduledJob(
             'synthetic-monitoring-cleanup',
             '0 3 * * *',
