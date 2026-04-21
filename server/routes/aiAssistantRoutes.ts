@@ -339,7 +339,7 @@ Guidelines:
     const tryGemini = async (): Promise<{ text: string; model: string }> => {
       if (!geminiApiKey) throw new Error("Gemini API key not configured");
       const genai = new GoogleGenerativeAI(geminiApiKey);
-      const modelName = "gemini-1.5-pro-latest";
+      const modelName = "gemini-2.5-flash";
       const model = genai.getGenerativeModel({
         model: modelName,
         systemInstruction: armoredSystemPrompt,
