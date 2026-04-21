@@ -422,78 +422,71 @@ function ServiceItem({ service }: { service: AWSService }) {
 }
 
 function AWSServicesOverview() {
- // Security & Compliance (6 services) - Cost range: $50-128/mo
+ // Security (8 services)
  const securityServices: AWSService[] = [
  { name: "Macie", icon: <Search className="h-4 w-4" />, status: "pending", monthlyCost: "$15-30/mo", freeTier: "1GB free" },
  { name: "GuardDuty", icon: <ShieldCheck className="h-4 w-4" />, status: "pending", monthlyCost: "$15-40/mo", freeTier: "30 days free" },
  { name: "Security Hub", icon: <Layers className="h-4 w-4" />, status: "pending", monthlyCost: "$10-25/mo", freeTier: "30 days free" },
  { name: "Config", icon: <BarChart3 className="h-4 w-4" />, status: "pending", monthlyCost: "$3-8/mo" },
  { name: "Inspector", icon: <Eye className="h-4 w-4" />, status: "pending", monthlyCost: "$5-15/mo", freeTier: "15 days free" },
- { name: "CloudTrail", icon: <Activity className="h-4 w-4" />, status: "pending", monthlyCost: "$2-10/mo", freeTier: "90 days free" },
+ { name: "WAF", icon: <ShieldCheck className="h-4 w-4" />, status: "connected", monthlyCost: "$5-20/mo" },
+ { name: "KMS", icon: <ShieldCheck className="h-4 w-4" />, status: "connected", monthlyCost: "$1-5/mo" },
+ { name: "Secrets Manager", icon: <ShieldCheck className="h-4 w-4" />, status: "connected", monthlyCost: "$0.40-2/mo" },
  ];
 
- // AI/ML (3 services) - Cost range: $22-70/mo
+ // Compliance & Audit (3 services)
+ const complianceServices: AWSService[] = [
+ { name: "CloudTrail", icon: <Activity className="h-4 w-4" />, status: "pending", monthlyCost: "$2-10/mo", freeTier: "90 days free" },
+ { name: "Audit Manager", icon: <BarChart3 className="h-4 w-4" />, status: "pending", monthlyCost: "$3-15/mo" },
+ { name: "Artifact", icon: <FileText className="h-4 w-4" />, status: "pending", monthlyCost: "Free" },
+ ];
+
+ // AI/ML (1 service)
  const aimlServices: AWSService[] = [
  { name: "Bedrock", icon: <Brain className="h-4 w-4" />, status: "connected", monthlyCost: "$15-40/mo" },
- { name: "Textract", icon: <FileText className="h-4 w-4" />, status: "pending", monthlyCost: "$1.50-15/mo", freeTier: "1K pages free" },
- { name: "Comprehend", icon: <MessageSquare className="h-4 w-4" />, status: "pending", monthlyCost: "$5-15/mo", freeTier: "50K units free" },
  ];
 
- // Analytics & BI (4 services)
- const analyticsServices: AWSService[] = [
- { name: "QuickSight", icon: <LineChart className="h-4 w-4" />, status: "pending", monthlyCost: "$10-30/mo", freeTier: "1 author free" },
- { name: "Athena", icon: <Database className="h-4 w-4" />, status: "pending", monthlyCost: "$5-20/mo", freeTier: "$5/TB scanned" },
- { name: "Glue", icon: <Wrench className="h-4 w-4" />, status: "pending", monthlyCost: "$5-30/mo", freeTier: "1M DPU hours free" },
- { name: "X-Ray", icon: <TrendingUp className="h-4 w-4" />, status: "pending", monthlyCost: "$5-15/mo", freeTier: "100K traces free" },
- ];
-
- // Infrastructure (8 services) - Cost range: $33-143/mo
+ // Infrastructure (4 services)
  const infrastructureServices: AWSService[] = [
- { name: "Lambda", icon: <Zap className="h-4 w-4" />, status: "pending", monthlyCost: "$10-20/mo", freeTier: "1M requests free" },
- { name: "Step Functions", icon: <GitBranch className="h-4 w-4" />, status: "pending", monthlyCost: "$1-3/mo", freeTier: "4K transitions free" },
+ { name: "S3", icon: <Database className="h-4 w-4" />, status: "connected", monthlyCost: "$5-25/mo" },
+ { name: "SES", icon: <Bell className="h-4 w-4" />, status: "connected", monthlyCost: "$0.10-3/mo" },
  { name: "EventBridge", icon: <Radio className="h-4 w-4" />, status: "pending", monthlyCost: "$0.50-1/mo", freeTier: "Free tier" },
- { name: "SNS", icon: <Bell className="h-4 w-4" />, status: "pending", monthlyCost: "$0.50-2/mo", freeTier: "1M publishes free" },
- { name: "SQS", icon: <MessageSquare className="h-4 w-4" />, status: "pending", monthlyCost: "$0.50-2/mo", freeTier: "1M requests free" },
- { name: "AppSync", icon: <Network className="h-4 w-4" />, status: "pending", monthlyCost: "$1-10/mo", freeTier: "250K requests free" },
- { name: "DocumentDB", icon: <Database className="h-4 w-4" />, status: "pending", monthlyCost: "$20-100/mo", freeTier: "750 hours free" },
  { name: "Cognito", icon: <Users className="h-4 w-4" />, status: "pending", monthlyCost: "$0-5/mo", freeTier: "50K MAUs free" },
  ];
 
- // Streaming (1 service)
- const streamingServices: AWSService[] = [
- { name: "Kinesis", icon: <Activity className="h-4 w-4" />, status: "pending", monthlyCost: "$5-20/mo", freeTier: "Pay per shard" },
+ // Networking & CDN (1 service)
+ const networkingServices: AWSService[] = [
+ { name: "CloudFront", icon: <Globe className="h-4 w-4" />, status: "connected", monthlyCost: "$5-10/mo", freeTier: "1TB free" },
  ];
 
- // Additional Services (configured separately)
- const additionalServices: AWSService[] = [
- { name: "S3", icon: <HardDrive className="h-4 w-4" />, status: "connected", monthlyCost: "$1-5/mo", freeTier: "5GB free" },
- { name: "SES", icon: <Mail className="h-4 w-4" />, status: "connected", monthlyCost: "$0-2/mo", freeTier: "62K emails free" },
- { name: "CloudFront", icon: <Globe className="h-4 w-4" />, status: "connected", monthlyCost: "$5-10/mo", freeTier: "1TB free" },
- { name: "Secrets Manager", icon: <Key className="h-4 w-4" />, status: "connected", monthlyCost: "$5-8/mo" },
- { name: "KMS", icon: <LockIcon className="h-4 w-4" />, status: "pending", monthlyCost: "$1-5/mo" },
- { name: "WAF", icon: <Shield className="h-4 w-4" />, status: "connected", monthlyCost: "$30-50/mo" },
+ // Governance & Multi-Account (4 services)
+ const governanceServices: AWSService[] = [
+ { name: "Organizations", icon: <Layers className="h-4 w-4" />, status: "pending", monthlyCost: "Free" },
+ { name: "Control Tower", icon: <Layers className="h-4 w-4" />, status: "pending", monthlyCost: "$5-30/mo" },
+ { name: "IAM Identity Center", icon: <Users className="h-4 w-4" />, status: "pending", monthlyCost: "Free" },
+ { name: "Nitro Enclaves", icon: <LockIcon className="h-4 w-4" />, status: "pending", monthlyCost: "$50-200/mo" },
  ];
 
  return (
  <div className="space-y-4" data-testid="aws-services-overview"> {/* AWS Startups Program Banner */}
  <Card className="border-blue-200 bg-blue-50 dark:bg-blue-950/20 dark:border-blue-800"> <CardHeader className="pb-3"> <CardTitle className="text-base text-blue-900 dark:text-blue-100">AWS Startups Program</CardTitle> <CardDescription className="text-blue-800 dark:text-blue-300">Get $1K-$1M in AWS credits</CardDescription> </CardHeader> </Card> {/* Service Count Summary */}
- <Card> <CardHeader className="pb-3"> <div className="flex items-center justify-between gap-2"> <div className="flex items-center gap-2"> <Server className="h-5 w-5 text-green-500" /> <CardTitle className="text-base">Service Overview</CardTitle> </div> <Badge className="bg-green-500/20 text-green-600 border-green-500/30" data-testid="badge-total-services">28 Services</Badge> </div> <CardDescription>Complete AWS infrastructure with full AWS</CardDescription> </CardHeader> <CardContent> <div className="grid grid-cols-2 md:grid-cols-3 gap-3"> <div className="p-3 border rounded-lg text-center"> <div className="text-2xl font-bold text-red-600">7</div> <div className="text-xs text-muted-foreground">Security & Compliance</div> </div> <div className="p-3 border rounded-lg text-center"> <div className="text-2xl font-bold text-purple-600">3</div> <div className="text-xs text-muted-foreground">AI/ML</div> </div> <div className="p-3 border rounded-lg text-center"> <div className="text-2xl font-bold text-cyan-600">4</div> <div className="text-xs text-muted-foreground">Analytics & BI</div> </div> <div className="p-3 border rounded-lg text-center"> <div className="text-2xl font-bold text-blue-600">7</div> <div className="text-xs text-muted-foreground">Infrastructure</div> </div> <div className="p-3 border rounded-lg text-center"> <div className="text-2xl font-bold text-orange-600">1</div> <div className="text-xs text-muted-foreground">Streaming</div> </div> <div className="p-3 border rounded-lg text-center"> <div className="text-2xl font-bold text-indigo-600">6</div> <div className="text-xs text-muted-foreground">Additional Services</div> </div> </div> </CardContent> </Card> {/* Security & Compliance */}
- <Card data-testid="card-security-services"> <CardHeader className="pb-3"> <div className="flex items-center justify-between gap-2"> <div className="flex items-center gap-2"> <Shield className="h-5 w-5 text-red-500" /> <CardTitle className="text-base">Security & Compliance (6 services)</CardTitle> </div> <Badge className="bg-red-500/20 text-red-600 border-red-500/30" data-testid="badge-security-cost">$50-128/mo</Badge> </div> <CardDescription>Threat detection, compliance monitoring</CardDescription> </CardHeader> <CardContent> <div className="grid grid-cols-1 md:grid-cols-2 gap-2"> {securityServices.map((service) => (
+ <Card> <CardHeader className="pb-3"> <div className="flex items-center justify-between gap-2"> <div className="flex items-center gap-2"> <Server className="h-5 w-5 text-green-500" /> <CardTitle className="text-base">Service Overview</CardTitle> </div> <Badge className="bg-green-500/20 text-green-600 border-green-500/30" data-testid="badge-total-services">21 Services</Badge> </div> <CardDescription>Complete AWS infrastructure with full AWS</CardDescription> </CardHeader> <CardContent> <div className="grid grid-cols-2 md:grid-cols-3 gap-3"> <div className="p-3 border rounded-lg text-center"> <div className="text-2xl font-bold text-red-600">8</div> <div className="text-xs text-muted-foreground">Security</div> </div> <div className="p-3 border rounded-lg text-center"> <div className="text-2xl font-bold text-emerald-600">3</div> <div className="text-xs text-muted-foreground">Compliance & Audit</div> </div> <div className="p-3 border rounded-lg text-center"> <div className="text-2xl font-bold text-purple-600">1</div> <div className="text-xs text-muted-foreground">AI/ML</div> </div> <div className="p-3 border rounded-lg text-center"> <div className="text-2xl font-bold text-blue-600">4</div> <div className="text-xs text-muted-foreground">Infrastructure</div> </div> <div className="p-3 border rounded-lg text-center"> <div className="text-2xl font-bold text-slate-600">1</div> <div className="text-xs text-muted-foreground">Networking & CDN</div> </div> <div className="p-3 border rounded-lg text-center"> <div className="text-2xl font-bold text-indigo-600">4</div> <div className="text-xs text-muted-foreground">Governance</div> </div> </div> </CardContent> </Card> {/* Security */}
+ <Card data-testid="card-security-services"> <CardHeader className="pb-3"> <div className="flex items-center justify-between gap-2"> <div className="flex items-center gap-2"> <Shield className="h-5 w-5 text-red-500" /> <CardTitle className="text-base">Security (8 services)</CardTitle> </div> <Badge className="bg-red-500/20 text-red-600 border-red-500/30" data-testid="badge-security-cost">$54-188/mo</Badge> </div> <CardDescription>Threat detection, encryption, key management</CardDescription> </CardHeader> <CardContent> <div className="grid grid-cols-1 md:grid-cols-2 gap-2"> {securityServices.map((service) => (
+ <ServiceItem key={service.name} service={service} /> ))}
+ </div> </CardContent> </Card> {/* Compliance & Audit */}
+ <Card data-testid="card-compliance-services"> <CardHeader className="pb-3"> <div className="flex items-center justify-between gap-2"> <div className="flex items-center gap-2"> <BarChart3 className="h-5 w-5 text-emerald-500" /> <CardTitle className="text-base">Compliance & Audit (3 services)</CardTitle> </div> <Badge className="bg-emerald-500/20 text-emerald-600 border-emerald-500/30" data-testid="badge-compliance-cost">$7-35/mo</Badge> </div> <CardDescription>Audit trails, audit automation, compliance reports</CardDescription> </CardHeader> <CardContent> <div className="grid grid-cols-1 md:grid-cols-2 gap-2"> {complianceServices.map((service) => (
  <ServiceItem key={service.name} service={service} /> ))}
  </div> </CardContent> </Card> {/* AI/ML */}
- <Card data-testid="card-aiml-services"> <CardHeader className="pb-3"> <div className="flex items-center justify-between gap-2"> <div className="flex items-center gap-2"> <Brain className="h-5 w-5 text-purple-500" /> <CardTitle className="text-base">AI/ML Services (3 services)</CardTitle> </div> <Badge className="bg-purple-500/20 text-purple-600 border-purple-500/30" data-testid="badge-aiml-cost">$22-70/mo</Badge> </div> <CardDescription>Generative AI, document processing</CardDescription> </CardHeader> <CardContent> <div className="grid grid-cols-1 md:grid-cols-3 gap-2"> {aimlServices.map((service) => (
- <ServiceItem key={service.name} service={service} /> ))}
- </div> </CardContent> </Card> {/* Analytics & BI */}
- <Card data-testid="card-analytics-services"> <CardHeader className="pb-3"> <div className="flex items-center justify-between gap-2"> <div className="flex items-center gap-2"> <BarChart3 className="h-5 w-5 text-cyan-500" /> <CardTitle className="text-base">Analytics & BI (4 services)</CardTitle> </div> <Badge className="bg-cyan-500/20 text-cyan-600 border-cyan-500/30" data-testid="badge-analytics-cost">$25-95/mo</Badge> </div> <CardDescription>Business intelligence, SQL queries, ETL</CardDescription> </CardHeader> <CardContent> <div className="grid grid-cols-1 md:grid-cols-2 gap-2"> {analyticsServices.map((service) => (
+ <Card data-testid="card-aiml-services"> <CardHeader className="pb-3"> <div className="flex items-center justify-between gap-2"> <div className="flex items-center gap-2"> <Brain className="h-5 w-5 text-purple-500" /> <CardTitle className="text-base">AI/ML (1 service)</CardTitle> </div> <Badge className="bg-purple-500/20 text-purple-600 border-purple-500/30" data-testid="badge-aiml-cost">$15-40/mo</Badge> </div> <CardDescription>Generative AI foundation models for Griot</CardDescription> </CardHeader> <CardContent> <div className="grid grid-cols-1 gap-2"> {aimlServices.map((service) => (
  <ServiceItem key={service.name} service={service} /> ))}
  </div> </CardContent> </Card> {/* Infrastructure */}
- <Card data-testid="card-infrastructure-services"> <CardHeader className="pb-3"> <div className="flex items-center justify-between gap-2"> <div className="flex items-center gap-2"> <Server className="h-5 w-5 text-blue-500" /> <CardTitle className="text-base">Infrastructure (8 services)</CardTitle> </div> <Badge className="bg-blue-500/20 text-blue-600 border-blue-500/30" data-testid="badge-infrastructure-cost">$33-143/mo</Badge> </div> <CardDescription>Compute, messaging, workflows</CardDescription> </CardHeader> <CardContent> <div className="grid grid-cols-1 md:grid-cols-2 gap-2"> {infrastructureServices.map((service) => (
+ <Card data-testid="card-infrastructure-services"> <CardHeader className="pb-3"> <div className="flex items-center justify-between gap-2"> <div className="flex items-center gap-2"> <Server className="h-5 w-5 text-blue-500" /> <CardTitle className="text-base">Infrastructure (4 services)</CardTitle> </div> <Badge className="bg-blue-500/20 text-blue-600 border-blue-500/30" data-testid="badge-infrastructure-cost">$5-35/mo</Badge> </div> <CardDescription>Storage, email, identity, event triggers</CardDescription> </CardHeader> <CardContent> <div className="grid grid-cols-1 md:grid-cols-2 gap-2"> {infrastructureServices.map((service) => (
  <ServiceItem key={service.name} service={service} /> ))}
- </div> </CardContent> </Card> {/* Streaming */}
- <Card data-testid="card-streaming-services"> <CardHeader className="pb-3"> <div className="flex items-center justify-between gap-2"> <div className="flex items-center gap-2"> <Activity className="h-5 w-5 text-orange-500" /> <CardTitle className="text-base">Streaming (1 service)</CardTitle> </div> <Badge className="bg-orange-500/20 text-orange-600 border-orange-500/30" data-testid="badge-streaming-cost">$5-20/mo</Badge> </div> <CardDescription>Real-time event streaming and data processing</CardDescription> </CardHeader> <CardContent> <div className="grid grid-cols-1 gap-2"> {streamingServices.map((service) => (
+ </div> </CardContent> </Card> {/* Networking & CDN */}
+ <Card data-testid="card-networking-services"> <CardHeader className="pb-3"> <div className="flex items-center justify-between gap-2"> <div className="flex items-center gap-2"> <Globe className="h-5 w-5 text-slate-500" /> <CardTitle className="text-base">Networking & CDN (1 service)</CardTitle> </div> <Badge className="bg-slate-500/20 text-slate-600 border-slate-500/30" data-testid="badge-networking-cost">$5-10/mo</Badge> </div> <CardDescription>Global content delivery via CloudFront</CardDescription> </CardHeader> <CardContent> <div className="grid grid-cols-1 gap-2"> {networkingServices.map((service) => (
  <ServiceItem key={service.name} service={service} /> ))}
- </div> </CardContent> </Card> {/* Additional Services (Configured Separately) */}
- <Card data-testid="card-additional-services"> <CardHeader className="pb-3"> <div className="flex items-center justify-between gap-2"> <div className="flex items-center gap-2"> <Layers className="h-5 w-5 text-indigo-500" /> <CardTitle className="text-base">Additional Services (6 services)</CardTitle> </div> <Badge className="bg-indigo-500/20 text-indigo-600 border-indigo-500/30" data-testid="badge-additional-cost">$42-88/mo</Badge> </div> <CardDescription>Foundational services configured separately with dedicated</CardDescription> </CardHeader> <CardContent> <div className="grid grid-cols-1 md:grid-cols-2 gap-2"> {additionalServices.map((service) => (
+ </div> </CardContent> </Card> {/* Governance & Multi-Account */}
+ <Card data-testid="card-governance-services"> <CardHeader className="pb-3"> <div className="flex items-center justify-between gap-2"> <div className="flex items-center gap-2"> <Layers className="h-5 w-5 text-indigo-500" /> <CardTitle className="text-base">Governance & Multi-Account (4 services)</CardTitle> </div> <Badge className="bg-indigo-500/20 text-indigo-600 border-indigo-500/30" data-testid="badge-governance-cost">$55-230/mo</Badge> </div> <CardDescription>Multi-account governance, SSO, confidential compute</CardDescription> </CardHeader> <CardContent> <div className="grid grid-cols-1 md:grid-cols-2 gap-2"> {governanceServices.map((service) => (
  <ServiceItem key={service.name} service={service} /> ))}
  </div> </CardContent> </Card> {/* Cost Summary by Tier */}
  <Card data-testid="card-cost-summary"> <CardHeader className="pb-3"> <div className="flex items-center justify-between gap-2"> <div className="flex items-center gap-2"> <DollarSign className="h-5 w-5 text-green-500" /> <CardTitle className="text-base">Cost Summary by Tier</CardTitle> </div> </div> <CardDescription>Estimated monthly costs covered by AWS</CardDescription> </CardHeader> <CardContent className="space-y-4"> <div className="grid grid-cols-2 md:grid-cols-4 gap-3"> <div className="p-3 border rounded-lg text-center" data-testid="cost-tier-startup"> <div className="text-lg font-bold text-green-600" data-testid="cost-value-startup">$100/mo</div> <div className="text-xs text-muted-foreground">Startup</div> <div className="text-xs text-muted-foreground mt-1">1-5 users</div> <div className="text-xs text-green-600 mt-2 font-medium">Covered 10+ years</div> </div> <div className="p-3 border rounded-lg text-center" data-testid="cost-tier-growth"> <div className="text-lg font-bold text-blue-600" data-testid="cost-value-growth">$250/mo</div> <div className="text-xs text-muted-foreground">Growth</div> <div className="text-xs text-muted-foreground mt-1">5-25 users</div> <div className="text-xs text-blue-600 mt-2 font-medium">Covered 4+ years</div> </div> <div className="p-3 border rounded-lg text-center" data-testid="cost-tier-scale"> <div className="text-lg font-bold text-purple-600" data-testid="cost-value-scale">$450/mo</div> <div className="text-xs text-muted-foreground">Scale</div> <div className="text-xs text-muted-foreground mt-1">25-100 users</div> <div className="text-xs text-purple-600 mt-2 font-medium">Covered 2+ years</div> </div> <div className="p-3 border rounded-lg text-center" data-testid="cost-tier-enterprise"> <div className="text-lg font-bold text-amber-600" data-testid="cost-value-enterprise">$750+/mo</div> <div className="text-xs text-muted-foreground">Enterprise</div> <div className="text-xs text-muted-foreground mt-1">100+ users</div> <div className="text-xs text-amber-600 mt-2 font-medium">Full $1M coverage</div> </div> </div> <div className="border-t pt-4 mt-4"> <p className="text-xs text-muted-foreground mb-3"> <span className="font-semibold">AWS Startups Program:</span> Get $1K-$1M in AWS credits covering 2-5+ years of full infrastructure costs. No management overhead, fully automated scaling.
@@ -503,7 +496,7 @@ function AWSServicesOverview() {
 export default function InfrastructureMonitor() {
  return (
  <div className="p-6 max-w-6xl mx-auto"> <div className="mb-6"> <h1 className="text-2xl font-bold flex items-center gap-2"> <Server className="h-6 w-6" /> AWS Infrastructure Monitor
- </h1> <p className="text-muted-foreground mt-1">Manage all 28 AWS services across 5 categories:</p> </div> <Tabs defaultValue="overview" className="space-y-4"> <TabsList className="grid w-full grid-cols-6"> <TabsTrigger value="overview" className="flex items-center gap-2" data-testid="tab-overview"> <LayoutGrid className="h-4 w-4" /> Overview
+ </h1> <p className="text-muted-foreground mt-1">Manage all 21 AWS services across 6 categories</p> </div> <Tabs defaultValue="overview" className="space-y-4"> <TabsList className="grid w-full grid-cols-6"> <TabsTrigger value="overview" className="flex items-center gap-2" data-testid="tab-overview"> <LayoutGrid className="h-4 w-4" /> Overview
  </TabsTrigger> <TabsTrigger value="waf" className="flex items-center gap-2" data-testid="tab-waf"> <Shield className="h-4 w-4" /> WAF
  </TabsTrigger> <TabsTrigger value="cloudfront" className="flex items-center gap-2" data-testid="tab-cloudfront"> <Globe className="h-4 w-4" /> CDN
  </TabsTrigger> <TabsTrigger value="s3" className="flex items-center gap-2" data-testid="tab-s3"> <HardDrive className="h-4 w-4" /> S3

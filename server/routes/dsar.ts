@@ -17,7 +17,7 @@
  * ├─────────────────────────────────────────────────────────────
  * │ Redaction System (server/services/redactionService.ts)
  * │   → Applies PII redaction rules before export
- * │   → Uses AWS Comprehend for PII detection
+ * │   → Uses pattern-based detectors and AI-assisted PII detection
  * │   → Ensures third-party data protection
  * ├─────────────────────────────────────────────────────────────
  * │ Consent Management (server/services/consentExpiryMonitorService.ts)

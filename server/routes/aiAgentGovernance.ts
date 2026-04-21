@@ -346,7 +346,7 @@ export function registerAiAgentGovernanceRoutes(app: Express): void {
           status: "active" as const,
           riskLevel: "low" as const,
           accessScope: "function_specific" as const,
-          vendor: "AWS Comprehend",
+          vendor: "Anthropic Claude (Bedrock)",
           version: "3.2",
           owner: "Information Security Team",
           department: "Security",
