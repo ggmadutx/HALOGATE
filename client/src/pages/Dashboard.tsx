@@ -17,6 +17,7 @@ import {
   AlertTriangle,
   GraduationCap,
   Shield,
+  ShieldCheck,
   FileCheck,
   Database,
   Zap,
@@ -321,6 +322,8 @@ interface DashboardExtras {
   jurisdictionsActive: number;
   frameworksMapped: number;
   micaReadiness: number;
+  overallReadiness: number;
+  frameworksReady: number;
 }
 
 interface MetricDefinition {
@@ -434,8 +437,44 @@ const METRIC_OPTIONS: MetricDefinition[] = [
     getTrend: (_, extras) => (extras?.frameworksMapped ?? 0) > 0 ? "mapped" : "→ Align blueprints",
   },
   {
+    id: "overall-readiness",
+    label: "Overall Readiness",
+    getValue: (_, extras) => `${extras?.overallReadiness ?? 0}%`,
+    href: "/compliance/autopilot",
+    icon: TrendingUp,
+    getColor: (_, extras) => {
+      const r = extras?.overallReadiness ?? 0;
+      return r >= 80 ? "text-emerald-500" : r >= 50 ? "text-amber-500" : "text-red-500";
+    },
+    getBgColor: (_, extras) => {
+      const r = extras?.overallReadiness ?? 0;
+      return r >= 80 ? "bg-emerald-500/10" : r >= 50 ? "bg-amber-500/10" : "bg-red-500/10";
+    },
+    getTrend: (_, extras) => (extras?.overallReadiness ?? 0) > 0 ? "across active paths" : "→ Activate paths",
+  },
+  {
+    id: "frameworks-ready",
+    label: "Frameworks Ready",
+    getValue: (_, extras) => `${extras?.frameworksReady ?? 0}/${extras?.frameworksMapped ?? 0}`,
+    href: "/compliance/autopilot",
+    icon: ShieldCheck,
+    getColor: (_, extras) => {
+      const ready = extras?.frameworksReady ?? 0;
+      const total = extras?.frameworksMapped ?? 0;
+      const pct = total > 0 ? (ready / total) * 100 : 0;
+      return pct >= 80 ? "text-emerald-500" : pct >= 50 ? "text-amber-500" : "text-slate-500";
+    },
+    getBgColor: (_, extras) => {
+      const ready = extras?.frameworksReady ?? 0;
+      const total = extras?.frameworksMapped ?? 0;
+      const pct = total > 0 ? (ready / total) * 100 : 0;
+      return pct >= 80 ? "bg-emerald-500/10" : pct >= 50 ? "bg-amber-500/10" : "bg-slate-500/10";
+    },
+    getTrend: (_, extras) => (extras?.frameworksReady ?? 0) > 0 ? "certified" : "→ Drive to cert",
+  },
+  {
     id: "mica-readiness",
-    label: "Capital Corridors",
+    label: "MiCA Readiness",
     getValue: (_, extras) => `${extras?.micaReadiness ?? 0}%`,
     href: "/market/mica-dora",
     icon: TrendingUp,
@@ -461,7 +500,7 @@ const METRIC_OPTIONS: MetricDefinition[] = [
   },
 ];
 
-const DEFAULT_METRICS = ["jurisdictions-active", "frameworks-mapped", "mica-readiness", "open-incidents", "early-warnings"];
+const DEFAULT_METRICS = ["jurisdictions-active", "frameworks-mapped", "overall-readiness", "open-incidents", "early-warnings"];
 const METRICS_PREF_KEY = "griot_dashboard_metrics";
 
 function getStoredMetrics(): string[] {
@@ -477,17 +516,19 @@ function getStoredMetrics(): string[] {
   }
 }
 
-function KeyMetrics({ stats, predictiveAlertCount, jurisdictionsActive, frameworksMapped, micaReadiness }: {
+function KeyMetrics({ stats, predictiveAlertCount, jurisdictionsActive, frameworksMapped, micaReadiness, overallReadiness, frameworksReady }: {
   stats?: DashboardStats;
   predictiveAlertCount: number;
   jurisdictionsActive: number;
   frameworksMapped: number;
   micaReadiness: number;
+  overallReadiness: number;
+  frameworksReady: number;
 }) {
   const [selectedMetricIds, setSelectedMetricIds] = useState<string[]>(getStoredMetrics);
   const [isCustomizing, setIsCustomizing] = useState(false);
 
-  const extras: DashboardExtras = { predictiveAlertCount, jurisdictionsActive, frameworksMapped, micaReadiness };
+  const extras: DashboardExtras = { predictiveAlertCount, jurisdictionsActive, frameworksMapped, micaReadiness, overallReadiness, frameworksReady };
 
   const activeMetrics = selectedMetricIds
     .map(id => METRIC_OPTIONS.find(m => m.id === id))
@@ -1288,6 +1329,25 @@ export default function Dashboard() {
     return Math.round((micaPath.completedControls / micaPath.requiredControls) * 100);
   }, [readinessPaths]);
 
+  // Average readiness across every active path — framework-agnostic so it
+  // makes sense whether the org is pursuing SOC 2, FSCA, NDPA, or MiCA.
+  const overallReadiness = useMemo(() => {
+    const scoredPaths = readinessPaths.filter(p => p.requiredControls > 0);
+    if (scoredPaths.length === 0) return 0;
+    const sum = scoredPaths.reduce(
+      (acc, p) => acc + (p.completedControls / p.requiredControls) * 100,
+      0,
+    );
+    return Math.round(sum / scoredPaths.length);
+  }, [readinessPaths]);
+
+  // Count of paths that are fully complete (100% of required controls).
+  const frameworksReady = useMemo(() => {
+    return readinessPaths.filter(
+      p => p.requiredControls > 0 && p.completedControls >= p.requiredControls,
+    ).length;
+  }, [readinessPaths]);
+
   if (statsLoading) {
     return (
       <div className="max-w-[1400px] mx-auto space-y-5" data-testid="page-dashboard-loading">
@@ -1426,6 +1486,8 @@ export default function Dashboard() {
               jurisdictionsActive={jurisdictionsActive}
               frameworksMapped={frameworksMapped}
               micaReadiness={micaReadiness}
+              overallReadiness={overallReadiness}
+              frameworksReady={frameworksReady}
             />
           </div>
 
