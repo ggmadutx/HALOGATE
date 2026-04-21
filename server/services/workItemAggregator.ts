@@ -73,6 +73,8 @@ export interface AdapterCtx {
   userId?: string;
   scope: WorkItemScope;
   isPlatformStaff: boolean;
+  /** When set, only items matching one of these sources are returned. */
+  sourceFilter?: WorkItemSource[];
 }
 
 type Adapter = (ctx: AdapterCtx) => Promise<WorkItem[]>;
@@ -617,9 +619,11 @@ export async function aggregateWorkItems(ctx: AdapterCtx): Promise<WorkItemsResp
 
   // 4. Filter snoozed items (per-user)
   const snoozed = await getActiveSnoozedItemIds(ctx.userId);
+  const sourceSet = ctx.sourceFilter?.length ? new Set(ctx.sourceFilter) : null;
   const items = rows
     .map(rowToWorkItem)
     .filter(i => !snoozed.has(i.id))
+    .filter(i => !sourceSet || sourceSet.has(i.source))
     .sort((a, b) => {
       const bandDiff = BAND_RANK[a.urgencyBand] - BAND_RANK[b.urgencyBand];
       if (bandDiff !== 0) return bandDiff;

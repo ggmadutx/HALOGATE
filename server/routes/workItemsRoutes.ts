@@ -13,6 +13,7 @@ import {
 import { storage } from "../storage";
 import type {
   WorkItemPortal,
+  WorkItemSource,
   WorkItemAction,
   WorkItemActionResult,
 } from "@shared/work-items";
@@ -98,8 +99,13 @@ export function registerWorkItemsRoutes(app: Express): void {
         partnerId = partner?.id;
       }
 
+      const sourceParam = req.query.source as string | undefined;
+      const sourceFilter: WorkItemSource[] | undefined = sourceParam
+        ? (sourceParam.split(",").filter(Boolean) as WorkItemSource[])
+        : undefined;
+
       const result = await aggregateWorkItems({
-        orgProfileId, portal, partnerId, userId, scope, isPlatformStaff,
+        orgProfileId, portal, partnerId, userId, scope, isPlatformStaff, sourceFilter,
       });
       res.json(result);
     } catch (e) {
