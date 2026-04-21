@@ -6,7 +6,6 @@ import { aiConversations, aiMessages } from "@shared/schema";
 import { eq, and, desc, asc, inArray } from "drizzle-orm";
 import { z } from "zod";
 import { asyncHandler } from "../asyncHandler";
-import { executeAICallWithResilience } from "../ai/aiServiceResilience";
 import { burnInTelemetryService } from "../services/burnInTelemetryService";
 import { complianceControls } from "@shared/schema";
 import Anthropic from "@anthropic-ai/sdk";
@@ -360,30 +359,32 @@ Guidelines:
       return { text, model: AI_MODELS.vertex.pro };
     };
 
-    const aiResult = await executeAICallWithResilience<{ text: string; model: string }>(
-      'griot-chat',
-      async () => {
-        const errors: string[] = [];
-        for (const [providerName, providerCall] of [
-          ["anthropic", tryAnthropic],
-          ["openai", tryOpenAI],
-          ["vertex", tryVertex],
-        ] as const) {
-          try {
-            return await providerCall();
-          } catch (err) {
-            const msg = err instanceof Error ? err.message : String(err);
-            errors.push(`${providerName}: ${msg}`);
-            logger.warn(`[GriotChat] ${providerName} provider failed: ${msg}`);
-          }
+    const runProviderCascade = async (): Promise<{ text: string; model: string; fallback: boolean }> => {
+      const errors: string[] = [];
+      for (const [providerName, providerCall] of [
+        ["anthropic", tryAnthropic],
+        ["openai", tryOpenAI],
+        ["vertex", tryVertex],
+      ] as const) {
+        try {
+          const result = await providerCall();
+          logger.info(`[GriotChat] Provider ${providerName} succeeded (model=${result.model})`);
+          return { ...result, fallback: false };
+        } catch (err) {
+          const msg = err instanceof Error ? err.message : String(err);
+          errors.push(`${providerName}: ${msg}`);
+          logger.warn(`[GriotChat] ${providerName} provider failed: ${msg}`);
         }
-        throw new Error(`All AI providers failed — ${errors.join("; ")}`);
-      },
-      () => ({
+      }
+      logger.error(`[GriotChat] All AI providers failed: ${errors.join("; ")}`);
+      return {
         text: `I'm temporarily unable to connect to my AI service, but here's what I can tell you based on your current compliance posture: ${gapContext} I recommend checking your gap analysis dashboard for the most urgent items. Try asking me again in a moment.`,
         model: "fallback-canned",
-      }),
-    );
+        fallback: true,
+      };
+    };
+
+    const aiResult = { data: await runProviderCascade() };
 
     const rawResponseText =
       aiResult.data?.text ||
