@@ -48,11 +48,19 @@ import {
   Cpu,
   ChevronRight,
   Globe,
+  Bell,
+  Sparkles,
+  Star,
+  Rocket,
+  Wand2,
+  CheckCircle2,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { ROLE_ACCESS_MATRIX, isShadowRole } from "@shared/roleAccessMatrix";
 import type { ClientOnboardingChecklist } from "@shared/schema-onboarding";
 import confetti from "canvas-confetti";
+import { useMissionControlPreferences } from "@/hooks/useMissionControlPreferences";
+import { featureRegistry } from "@/lib/featureRegistry";
 import {
   PremiumCard,
   PremiumCardContent,
@@ -157,6 +165,19 @@ const JURISDICTIONS = [
   { id: "kenya", label: "Kenya (CBK/ODPC)", frameworks: ["ke_dpa", "iso27001"] },
   { id: "ghana", label: "Ghana (DPC)", frameworks: ["iso27001"] },
 ];
+
+// ─── Industry Templates (one-click presets) ──────────────────────────────────
+
+interface IndustryTemplate {
+  id: string;
+  label: string;
+  tagline: string;
+  icon: React.ElementType;
+  accent: string; // tailwind color class fragment, e.g. "primary" | "violet-500"
+  apply: (sd: StepData) => StepData;
+}
+
+// Defined after StepData interface — see below.
 
 const MATURITY_LEVELS = [
   { value: "starting_fresh", label: "Starting Fresh", description: "No existing compliance program" },
@@ -316,6 +337,14 @@ interface StepData {
     members: { name: string; email: string; role: string }[];
     notifications: { email: boolean; slack: boolean; inApp: boolean };
   };
+  workspace_setup: {
+    expandedDomains: string[];
+    pinnedFeatures: string[];
+    notificationsEnabled: boolean;
+  };
+  meta: {
+    appliedTemplate: string | null;
+  };
 }
 
 interface StepDefinition {
@@ -460,6 +489,21 @@ const STEP_DEFINITIONS: StepDefinition[] = [
       />
     ),
   },
+  {
+    id: "workspace_setup",
+    title: "Personalize Workspace",
+    icon: Sparkles,
+    description: "Pick the domains and features you want front-and-center on your dashboard.",
+    validate: () => null,
+    render: (sd, update, toggle) => (
+      <WorkspaceSetupStep
+        data={sd.workspace_setup}
+        orgData={sd.org_profile}
+        update={(f, v) => update("workspace_setup", f, v)}
+        toggle={(f, i) => toggle("workspace_setup", f, i)}
+      />
+    ),
+  },
 ];
 
 const defaultStepData: StepData = {
@@ -470,7 +514,91 @@ const defaultStepData: StepData = {
   initial_assessment: { answers: {} },
   evidence_setup: { collectionMethod: "", integrations: [], evidenceTypes: [] },
   team_setup: { members: [], notifications: { email: true, slack: false, inApp: true } },
+  workspace_setup: { expandedDomains: ["audit_workspace"], pinnedFeatures: [], notificationsEnabled: true },
+  meta: { appliedTemplate: null },
 };
+
+// ─── Industry Template Definitions ────────────────────────────────────────────
+
+const INDUSTRY_TEMPLATES: IndustryTemplate[] = [
+  {
+    id: "us_fintech",
+    label: "US Fintech / SaaS",
+    tagline: "SOC 2 + ISO 27001 + NIST. Customer-procurement ready.",
+    icon: Briefcase,
+    accent: "primary",
+    apply: (sd) => ({
+      ...sd,
+      org_profile: { ...sd.org_profile, orgType: "traditional_enterprise", handlesBlockchain: false, frameworks: ["soc2", "iso27001", "nist"] },
+      regulatory_scope: { jurisdictions: ["us"], selectedFrameworks: ["soc2", "iso27001", "nist", "ccpa"] },
+      compliance_program: { ...sd.compliance_program, maturityLevel: sd.compliance_program.maturityLevel || "basic", priorityAreas: ["Access Control", "Audit & Monitoring", "Vendor Management", "Incident Response"], timeline: sd.compliance_program.timeline || "6_months" },
+      target_state: { targetMaturityLevel: "intermediate", certificationGoals: ["soc2_type1", "iso27001"], businessDriver: "customer_demand", targetTimeline: "6_months" },
+      meta: { appliedTemplate: "us_fintech" },
+    }),
+  },
+  {
+    id: "crypto_native",
+    label: "Crypto Exchange / VASP",
+    tagline: "MiCA + DORA + SOC 2. EU & US authorization.",
+    icon: Cpu,
+    accent: "violet-500",
+    apply: (sd) => ({
+      ...sd,
+      org_profile: { ...sd.org_profile, orgType: "digital_asset", handlesBlockchain: true, frameworks: ["mica", "dora", "soc2", "gdpr"] },
+      regulatory_scope: { jurisdictions: ["eu", "us"], selectedFrameworks: ["mica", "dora", "soc2", "gdpr", "casp_esma"] },
+      compliance_program: { ...sd.compliance_program, maturityLevel: sd.compliance_program.maturityLevel || "starting_fresh", priorityAreas: ["Data Protection", "Access Control", "Incident Response", "Audit & Monitoring"], timeline: sd.compliance_program.timeline || "6_months" },
+      target_state: { targetMaturityLevel: "intermediate", certificationGoals: ["mica_casp", "soc2_type1", "dora_compliance"], businessDriver: "regulatory_mandate", targetTimeline: "6_months" },
+      workspace_setup: { ...sd.workspace_setup, expandedDomains: ["market_intelligence", "audit_workspace"] },
+      meta: { appliedTemplate: "crypto_native" },
+    }),
+  },
+  {
+    id: "eu_fintech",
+    label: "EU Fintech",
+    tagline: "GDPR + DORA + ISO 27001. Built for the single market.",
+    icon: Globe,
+    accent: "blue-500",
+    apply: (sd) => ({
+      ...sd,
+      org_profile: { ...sd.org_profile, orgType: "traditional_enterprise", handlesBlockchain: false, frameworks: ["gdpr", "iso27001", "dora"] },
+      regulatory_scope: { jurisdictions: ["eu"], selectedFrameworks: ["gdpr", "iso27001", "dora", "iso27701"] },
+      compliance_program: { ...sd.compliance_program, maturityLevel: sd.compliance_program.maturityLevel || "basic", priorityAreas: ["Data Protection", "Vendor Management", "Business Continuity", "Audit & Monitoring"], timeline: sd.compliance_program.timeline || "6_months" },
+      target_state: { targetMaturityLevel: "intermediate", certificationGoals: ["gdpr_readiness", "iso27001", "dora_compliance"], businessDriver: "regulatory_mandate", targetTimeline: "6_months" },
+      meta: { appliedTemplate: "eu_fintech" },
+    }),
+  },
+  {
+    id: "africa_vasp",
+    label: "Africa Crypto VASP",
+    tagline: "NDPA + POPIA + FSCA + ISO 27001. Cross-border ready.",
+    icon: Shield,
+    accent: "emerald-500",
+    apply: (sd) => ({
+      ...sd,
+      org_profile: { ...sd.org_profile, orgType: "digital_asset", handlesBlockchain: true, frameworks: ["ndpa", "popia", "iso27001"] },
+      regulatory_scope: { jurisdictions: ["nigeria", "south_africa"], selectedFrameworks: ["ndpa", "popia", "ng_sec_vasp", "za_fsca", "iso27001"] },
+      compliance_program: { ...sd.compliance_program, maturityLevel: sd.compliance_program.maturityLevel || "starting_fresh", priorityAreas: ["Data Protection", "Access Control", "Incident Response", "Vendor Management"], timeline: sd.compliance_program.timeline || "12_months" },
+      target_state: { targetMaturityLevel: "intermediate", certificationGoals: ["ndpa", "fsca_license"], businessDriver: "regulatory_mandate", targetTimeline: "12_months" },
+      workspace_setup: { ...sd.workspace_setup, expandedDomains: ["market_intelligence", "audit_workspace"] },
+      meta: { appliedTemplate: "africa_vasp" },
+    }),
+  },
+  {
+    id: "healthcare",
+    label: "Healthcare / HealthTech",
+    tagline: "HIPAA + SOC 2 + NIST. PHI-handling baseline.",
+    icon: Award,
+    accent: "rose-500",
+    apply: (sd) => ({
+      ...sd,
+      org_profile: { ...sd.org_profile, orgType: "traditional_enterprise", handlesBlockchain: false, frameworks: ["hipaa", "soc2", "nist"] },
+      regulatory_scope: { jurisdictions: ["us"], selectedFrameworks: ["hipaa", "soc2", "nist", "iso27001"] },
+      compliance_program: { ...sd.compliance_program, maturityLevel: sd.compliance_program.maturityLevel || "basic", priorityAreas: ["Data Protection", "Access Control", "Audit & Monitoring", "Employee Training"], timeline: sd.compliance_program.timeline || "6_months" },
+      target_state: { targetMaturityLevel: "intermediate", certificationGoals: ["hipaa_attestation", "soc2_type2"], businessDriver: "regulatory_mandate", targetTimeline: "6_months" },
+      meta: { appliedTemplate: "healthcare" },
+    }),
+  },
+];
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -495,6 +623,7 @@ export default function ClientOnboarding() {
   const [stepData, setStepData] = useState<StepData>(defaultStepData);
   const [completedSteps, setCompletedSteps] = useState<Set<number>>(new Set());
   const [showCelebration, setShowCelebration] = useState(false);
+  const { updatePreferences: updateMcPreferences } = useMissionControlPreferences();
 
   const { data: checklist, isLoading, isError, refetch } = useQuery<{ steps: ClientOnboardingChecklist[]; overallProgress: number; currentStep: string }>({
     queryKey: ["/api/client-onboarding/checklist"]
@@ -574,6 +703,19 @@ export default function ClientOnboarding() {
       if (currentStepIndex < STEP_DEFINITIONS.length - 1) {
         setCurrentStepIndex(currentStepIndex + 1);
       } else {
+        // Apply unified workspace prefs atomically so the dashboard is prefilled
+        // and the legacy MissionControlSetupWizard popup never triggers.
+        try {
+          const ws = stepData.workspace_setup;
+          updateMcPreferences((prev) => ({
+            ...prev,
+            expandedDomains: Array.from(new Set([...(prev.expandedDomains || []), ...ws.expandedDomains])),
+            pinnedFeatures: Array.from(new Set([...(prev.pinnedFeatures || []), ...ws.pinnedFeatures])),
+            welcomeBannerDismissed: true,
+          }));
+        } catch {
+          // non-fatal — dashboard will fall back to defaults
+        }
         setShowCelebration(true);
         triggerConfetti();
       }
@@ -581,6 +723,11 @@ export default function ClientOnboarding() {
       // handled in mutation
     }
   };
+
+  const applyTemplate = useCallback((tpl: IndustryTemplate) => {
+    setStepData((prev) => tpl.apply(prev));
+    toast({ title: `Applied: ${tpl.label}`, description: "Pre-filled jurisdictions, frameworks, and goals — review and tweak as you go." });
+  }, [toast]);
 
   const handlePrev = () => {
     if (currentStepIndex > 0) setCurrentStepIndex(currentStepIndex - 1);
@@ -700,6 +847,13 @@ export default function ClientOnboarding() {
             );
           })}
         </div>
+
+        {currentStepIndex === 0 && (
+          <IndustryTemplatePicker
+            applied={stepData.meta.appliedTemplate}
+            onApply={applyTemplate}
+          />
+        )}
 
         <PremiumCard glow={true}>
           <PremiumCardHeader className="border-b border-border/50 pb-6">
@@ -1042,15 +1196,54 @@ function EvidenceSetupStep({ data, update, toggle }: {
         </div>
       </div>
       <div className="space-y-3">
-        <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Cloud Integrations</Label>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-          {AVAILABLE_INTEGRATIONS.map(intg => (
-            <div key={intg} className="flex items-center gap-2 p-3 rounded-xl bg-muted/30">
-              <Checkbox checked={data.integrations.includes(intg)} onCheckedChange={() => toggle("integrations", intg)} />
-              <span className="text-xs font-bold">{intg}</span>
-            </div>
-          ))}
+        <div className="flex items-center justify-between">
+          <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Cloud Integrations</Label>
+          <span className="text-[10px] font-bold text-muted-foreground/70">Queued for Integration Hub</span>
         </div>
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+          {AVAILABLE_INTEGRATIONS.map(intg => {
+            const selected = data.integrations.includes(intg);
+            return (
+              <button
+                key={intg}
+                type="button"
+                onClick={() => toggle("integrations", intg)}
+                data-testid={`integration-card-${intg.toLowerCase().replace(/\s+/g, "-")}`}
+                className={cn(
+                  "group relative flex flex-col gap-2 p-4 rounded-2xl border-2 text-left transition-all",
+                  selected
+                    ? "border-primary bg-primary/5 shadow-lg shadow-primary/10"
+                    : "border-border/50 bg-muted/20 hover:border-primary/40 hover:bg-muted/40"
+                )}
+              >
+                <div className="flex items-center justify-between">
+                  <div className={cn(
+                    "w-9 h-9 rounded-xl flex items-center justify-center font-black text-xs uppercase tracking-tight",
+                    selected ? "bg-primary text-primary-foreground" : "bg-background text-foreground/70 border border-border/50"
+                  )}>
+                    {intg.slice(0, 2)}
+                  </div>
+                  {selected ? (
+                    <div className="w-5 h-5 rounded-full bg-primary flex items-center justify-center">
+                      <CheckCircle2 className="w-3 h-3 text-primary-foreground" />
+                    </div>
+                  ) : (
+                    <div className="w-5 h-5 rounded-full border-2 border-border/50" />
+                  )}
+                </div>
+                <div className="space-y-0.5">
+                  <div className="text-xs font-black tracking-tight">{intg}</div>
+                  <div className="text-[10px] text-muted-foreground/80">
+                    {selected ? "Pending connection" : "Tap to queue"}
+                  </div>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+        <p className="text-[10px] text-muted-foreground/70 leading-relaxed">
+          Selected integrations are queued — finish onboarding, then complete OAuth from the Integration Hub.
+        </p>
       </div>
     </div>
   );
@@ -1091,6 +1284,173 @@ function TeamSetupStep({ data, update }: {
             <span className="text-[10px] font-black uppercase tracking-widest">{n.label}</span>
           </div>
         ))}
+      </div>
+    </div>
+  );
+}
+
+// ─── Industry Template Picker ────────────────────────────────────────────────
+
+function IndustryTemplatePicker({ applied, onApply }: { applied: string | null; onApply: (tpl: IndustryTemplate) => void }) {
+  return (
+    <PremiumCard className="border-primary/20">
+      <PremiumCardContent className="p-5 space-y-4">
+        <div className="flex items-start gap-3">
+          <div className="w-10 h-10 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center shrink-0">
+            <Wand2 className="w-5 h-5 text-primary" />
+          </div>
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center gap-2 flex-wrap">
+              <h3 className="text-sm font-black tracking-tight">Quick-start with an industry template</h3>
+              {applied && (
+                <Badge variant="secondary" className="text-[9px] font-black uppercase tracking-widest" data-testid="badge-applied-template">
+                  Applied
+                </Badge>
+              )}
+            </div>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              One click pre-fills jurisdictions, frameworks, priority areas, and certification goals. Keep editing — nothing is locked.
+            </p>
+          </div>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+          {INDUSTRY_TEMPLATES.map((tpl) => {
+            const Icon = tpl.icon;
+            const active = applied === tpl.id;
+            return (
+              <button
+                key={tpl.id}
+                type="button"
+                onClick={() => onApply(tpl)}
+                data-testid={`button-template-${tpl.id}`}
+                className={cn(
+                  "group flex items-start gap-3 p-3 rounded-xl border-2 text-left transition-all",
+                  active
+                    ? "border-primary bg-primary/5 shadow-md shadow-primary/10"
+                    : "border-border/50 bg-muted/20 hover:border-primary/40 hover:bg-muted/40"
+                )}
+              >
+                <div className={cn(
+                  "w-8 h-8 rounded-lg flex items-center justify-center shrink-0",
+                  active ? "bg-primary text-primary-foreground" : "bg-background border border-border/50 text-foreground/70"
+                )}>
+                  <Icon className="w-4 h-4" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="text-xs font-black tracking-tight">{tpl.label}</div>
+                  <div className="text-[10px] text-muted-foreground/80 leading-snug mt-0.5">{tpl.tagline}</div>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </PremiumCardContent>
+    </PremiumCard>
+  );
+}
+
+// ─── Workspace Setup Step (merged Mission Control wizard) ─────────────────────
+
+function WorkspaceSetupStep({ data, orgData, update, toggle }: {
+  data: StepData["workspace_setup"];
+  orgData: StepData["org_profile"];
+  update: (f: keyof StepData["workspace_setup"], v: any) => void;
+  toggle: (f: keyof StepData["workspace_setup"], i: string) => void;
+}) {
+  const allFeatures = featureRegistry;
+  const visibleDomains = Array.from(new Set(allFeatures.map((f) => f.domain)));
+  const showBlockchain = orgData.handlesBlockchain;
+
+  // Recommended pins based on org profile
+  const recommendedDomains: string[] = showBlockchain
+    ? ["audit_workspace", "market_intelligence", "sovereign_data"]
+    : ["audit_workspace", "sovereign_data", "tprm_hub"];
+  const recommended = allFeatures
+    .filter((f) => recommendedDomains.includes(f.domain))
+    .slice(0, 8);
+
+  return (
+    <div className="space-y-6">
+      <div className="p-4 rounded-2xl bg-primary/5 border border-primary/15 flex items-start gap-3">
+        <Sparkles className="w-5 h-5 text-primary shrink-0 mt-0.5" />
+        <div className="space-y-1">
+          <p className="text-sm font-black tracking-tight">Make Mission Control feel like home</p>
+          <p className="text-xs text-muted-foreground leading-relaxed">
+            Pin the features you use daily and choose which domains expand by default. You can always change this later from the dashboard.
+          </p>
+        </div>
+      </div>
+
+      <div className="space-y-3">
+        <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Expanded Domains</Label>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          {visibleDomains.map((d) => {
+            const checked = data.expandedDomains.includes(d);
+            const label = d.split("_").map((s) => s[0].toUpperCase() + s.slice(1)).join(" ");
+            const count = allFeatures.filter((f) => f.domain === d).length;
+            return (
+              <button
+                key={d}
+                type="button"
+                onClick={() => toggle("expandedDomains", d)}
+                data-testid={`toggle-domain-${d}`}
+                className={cn(
+                  "flex items-center justify-between p-3 rounded-xl border-2 text-left transition-all",
+                  checked ? "border-primary bg-primary/5" : "border-border/50 bg-muted/20 hover:border-primary/40"
+                )}
+              >
+                <div>
+                  <div className="text-xs font-black tracking-tight">{label}</div>
+                  <div className="text-[10px] text-muted-foreground">{count} features</div>
+                </div>
+                <Checkbox checked={checked} className="pointer-events-none" />
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="space-y-3">
+        <div className="flex items-center justify-between">
+          <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Pinned Features</Label>
+          <span className="text-[10px] font-bold text-muted-foreground/70">{data.pinnedFeatures.length} selected</span>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          {recommended.map((f) => {
+            const checked = data.pinnedFeatures.includes(f.id);
+            return (
+              <button
+                key={f.id}
+                type="button"
+                onClick={() => toggle("pinnedFeatures", f.id)}
+                data-testid={`toggle-feature-${f.id}`}
+                className={cn(
+                  "flex items-start gap-3 p-3 rounded-xl border-2 text-left transition-all",
+                  checked ? "border-primary bg-primary/5" : "border-border/50 bg-muted/20 hover:border-primary/40"
+                )}
+              >
+                <Star className={cn("w-4 h-4 shrink-0 mt-0.5", checked ? "fill-primary text-primary" : "text-muted-foreground/50")} />
+                <div className="min-w-0">
+                  <div className="text-xs font-black tracking-tight truncate">{f.shortTitle || f.title}</div>
+                  <div className="text-[10px] text-muted-foreground/80 leading-snug line-clamp-2">{f.description}</div>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="flex items-center gap-3 p-3 rounded-xl bg-muted/30 border border-border/50">
+        <Bell className="w-4 h-4 text-primary" />
+        <div className="flex-1">
+          <div className="text-xs font-black tracking-tight">Daily compliance digest</div>
+          <div className="text-[10px] text-muted-foreground">Email summary of risks, gaps, and pending tasks</div>
+        </div>
+        <Checkbox
+          checked={data.notificationsEnabled}
+          onCheckedChange={(v) => update("notificationsEnabled", !!v)}
+          data-testid="checkbox-notifications-enabled"
+        />
       </div>
     </div>
   );
