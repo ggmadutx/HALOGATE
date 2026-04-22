@@ -33,8 +33,8 @@ const features = [
     id: "certification",
     label: "SOC 2 · ISO 27001 · HIPAA",
     icon: ShieldCheck,
-    description: `Get SOC 2 Type II, ISO 27001, or HIPAA-ready in weeks — at half the cost of Vanta or Drata. Evidence collection runs automatically. When your auditor arrives, the package is ready. Bitcoin-anchored so no one can dispute it.`,
-    bullets: ["SOC 2 Type II ready in 12–16 weeks", "ISO 27001 + HIPAA on the same evidence trail", "50% lower cost than Vanta or Drata"],
+    description: `Get SOC 2 Type II, ISO 27001, or HIPAA-ready in weeks. Evidence collection runs automatically. When your auditor arrives, the package is ready — Bitcoin-anchored so no one can dispute it.`,
+    bullets: ["SOC 2 Type II ready in 12–16 weeks", "ISO 27001 + HIPAA on the same evidence trail", "Bitcoin-anchored audit trail no one can dispute"],
   },
   {
     id: "cross-border",
@@ -198,8 +198,8 @@ function ChainEvidenceVisual() {
 const personas = [
   {
     title: "US Fintechs & Crypto Companies",
-    subtitle: "SOC 2 / ISO 27001 / HIPAA at half the Vanta price",
-    pain: "Close enterprise deals. Satisfy security questionnaires. Pay $649/mo, not $3,000.",
+    subtitle: "SOC 2, ISO 27001, and HIPAA on one evidence trail",
+    pain: "Close enterprise deals. Satisfy security questionnaires. Ship audit-ready evidence in weeks, not quarters.",
     icon: Building2,
   },
   {
@@ -812,21 +812,42 @@ export default function LandingDatabox() {
         </div>
       </section>
 
-      {/* ── Pricing teaser ── */}
-      <section className="py-20 px-6 border-t border-gray-200 dark:border-white/5 bg-gray-50/50 dark:bg-white/[0.02] relative z-10" aria-label="Pricing" data-testid="section-pricing-teaser">
-        <div className="max-w-4xl mx-auto text-center">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-500/10 border border-teal-500/20 mb-4">
-            <span className="text-xs font-mono font-medium text-teal-600 dark:text-teal-400 uppercase tracking-wider">Pricing</span>
+      {/* ── Value & pricing teaser ── */}
+      <section className="py-20 px-6 border-t border-gray-200 dark:border-white/5 bg-gray-50/50 dark:bg-white/[0.02] relative z-10" aria-label="Why Halogate" data-testid="section-pricing-teaser">
+        <div className="max-w-5xl mx-auto">
+          <div className="text-center mb-12">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-500/10 border border-teal-500/20 mb-4">
+              <span className="text-xs font-mono font-medium text-teal-600 dark:text-teal-400 uppercase tracking-wider">Why Halogate</span>
+            </div>
+            <h2 className="text-3xl md:text-4xl font-bold mb-4 text-foreground">
+              One platform. Every framework. Every corridor.
+            </h2>
+            <p className="text-gray-600 dark:text-gray-400 text-lg max-w-2xl mx-auto">
+              Stop stitching tools, spreadsheets, and consultants together. Halogate runs your certification, evidence, and cross-border compliance on a single audit-ready trail.
+            </p>
           </div>
-          <h2 className="text-3xl md:text-4xl font-bold mb-4 text-foreground">
-            From $649/mo. Roughly half the price of Vanta or Drata.
-          </h2>
-          <p className="text-gray-600 dark:text-gray-400 text-lg max-w-2xl mx-auto mb-8">
-            Same SOC 2 / ISO 27001 / HIPAA evidence trail. Plus cross-border corridor coverage no other vendor offers.
-          </p>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-10">
+            <div className="p-6 rounded-xl border border-gray-200 dark:border-white/10 bg-white dark:bg-white/[0.02]">
+              <ShieldCheck className="w-6 h-6 text-teal-500 mb-3" />
+              <h3 className="font-semibold text-foreground mb-1.5">Audit-ready in weeks</h3>
+              <p className="text-sm text-gray-600 dark:text-gray-400">SOC 2, ISO 27001, and HIPAA evidence collected automatically and signed when your auditor logs in.</p>
+            </div>
+            <div className="p-6 rounded-xl border border-gray-200 dark:border-white/10 bg-white dark:bg-white/[0.02]">
+              <Globe className="w-6 h-6 text-teal-500 mb-3" />
+              <h3 className="font-semibold text-foreground mb-1.5">Cross-border by default</h3>
+              <p className="text-sm text-gray-600 dark:text-gray-400">NDPA, GDPR, MiCA, DORA, POPIA, FinCEN, state MTLs — every jurisdiction mapped from one workspace.</p>
+            </div>
+            <div className="p-6 rounded-xl border border-gray-200 dark:border-white/10 bg-white dark:bg-white/[0.02]">
+              <Lock className="w-6 h-6 text-teal-500 mb-3" />
+              <h3 className="font-semibold text-foreground mb-1.5">Tamper-proof evidence</h3>
+              <p className="text-sm text-gray-600 dark:text-gray-400">Bitcoin-anchored hashes mean your audit trail can be independently verified — not just trusted.</p>
+            </div>
+          </div>
+
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <Button variant="outline" asChild data-testid="button-pricing">
-              <Link href="/pricing">See full pricing<ArrowRight className="w-4 h-4 ml-2" /></Link>
+              <Link href="/pricing">See pricing<ArrowRight className="w-4 h-4 ml-2" /></Link>
             </Button>
             <Button variant="ghost" asChild data-testid="button-security-page">
               <Link href="/security">
