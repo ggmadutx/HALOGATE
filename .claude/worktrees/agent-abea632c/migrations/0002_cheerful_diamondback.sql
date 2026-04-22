@@ -1,4 +1,0 @@
-ALTER TABLE "control_mappings" ALTER COLUMN "org_profile_id" SET DATA TYPE varchar;--> statement-breakpoint
-ALTER TABLE "mapping_validation_config" ALTER COLUMN "org_profile_id" SET DATA TYPE varchar;--> statement-breakpoint
-ALTER TABLE "control_mappings" ADD CONSTRAINT "control_mappings_org_profile_id_org_profiles_id_fk" FOREIGN KEY ("org_profile_id") REFERENCES "public"."org_profiles"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "mapping_validation_config" ADD CONSTRAINT "mapping_validation_config_org_profile_id_org_profiles_id_fk" FOREIGN KEY ("org_profile_id") REFERENCES "public"."org_profiles"("id") ON DELETE no action ON UPDATE no action;
