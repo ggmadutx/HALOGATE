@@ -467,6 +467,29 @@ export default function LandingDatabox() {
               </div>
             ))}
           </div>
+
+          {/* Africa → EU corridor teaser */}
+          <div className="mt-10 rounded-xl border border-teal-500/30 bg-gradient-to-br from-teal-500/[0.06] to-transparent p-6 md:p-7" data-testid="card-africa-eu-teaser">
+            <div className="flex flex-col md:flex-row md:items-center gap-5">
+              <div className="flex-1">
+                <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-teal-500/10 border border-teal-500/20 mb-3">
+                  <span className="text-[10px] font-mono font-medium text-teal-600 dark:text-teal-400 uppercase tracking-wider">New · Africa → EU Corridor</span>
+                </div>
+                <h3 className="text-lg md:text-xl font-bold mb-1 text-foreground">
+                  Selling into the EU from South Africa, Nigeria, Kenya or Mauritius?
+                </h3>
+                <p className="text-sm text-gray-600 dark:text-gray-400">
+                  One mesh maps your POPIA, NDPA, FSCA, or VAITOS posture to GDPR, MiCA, and DORA — so you implement once and prove twice.
+                </p>
+              </div>
+              <Button asChild className="bg-teal-600 hover:bg-teal-500 text-white border-0 shrink-0" data-testid="button-africa-eu-teaser">
+                <Link href="/africa-eu-readiness">
+                  See the corridor
+                  <ArrowRight className="ml-2 w-4 h-4" />
+                </Link>
+              </Button>
+            </div>
+          </div>
         </div>
       </section>
 

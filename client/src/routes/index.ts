@@ -122,6 +122,7 @@ export const publicAuthenticatedPaths = [
   "/occ-crypto-custody-audit-program",
   "/verify",
   "/insights", "/blog", "/about", "/free-scanner", "/verify-hash", "/product-tour",
+  "/africa-eu-readiness", "/mica-readiness",
   "/compliance-scorecard", "/subprocessor-registry", "/subprocessors", "/sla",
   "/waitlist", "/auditor-guide"
 ];

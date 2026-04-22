@@ -55,6 +55,7 @@ export function PublicLayout({ children, hideFooter, breadcrumbs }: PublicLayout
   
   const navLinks = [
     { label: "Features", href: "/#features" },
+    { label: "Africa → EU", href: "/africa-eu-readiness" },
     { label: "Verify", href: "/verify" },
     { label: "Trust Center", href: "/trust" },
     { label: "About", href: "/about" },

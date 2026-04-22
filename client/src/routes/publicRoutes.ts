@@ -48,6 +48,7 @@ const PartnerCommissionCalculator = lazy(() => import("@/pages/public/PartnerCom
 const IndustryLanding = lazy(() => import("@/pages/public/IndustryLanding"));
 const DemoHub = lazy(() => import("@/pages/public/DemoHub"));
 const MicaReadinessLanding = lazy(() => import("@/pages/public/MicaReadinessLanding"));
+const AfricaEuReadiness = lazy(() => import("@/pages/public/AfricaEuReadiness"));
 const MicaReadinessDemo = lazy(() => import("@/pages/demos/MicaReadinessDemo"));
 const MicaAssessment = lazy(() => import("@/pages/public/MicaAssessment"));
 const StablecoinReserveDemo = lazy(() => import("@/pages/demos/StablecoinReserveDemo"));
@@ -101,6 +102,7 @@ export const publicRoutes: RouteConfig[] = [
   { path: "/", component: LandingDatabox, category: "public" },
   { path: "/login", component: Login, category: "public" },
   { path: "/mica-readiness", component: MicaReadinessLanding, category: "public" },
+  { path: "/africa-eu-readiness", component: AfricaEuReadiness, category: "public" },
   { path: "/pricing", component: Pricing, category: "public" },
   { path: "/free-scanner", component: FreeScanner, category: "public" },
   { path: "/verify-hash", component: VerifyHashDemo, category: "public" },
