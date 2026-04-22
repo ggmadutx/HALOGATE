@@ -54,19 +54,31 @@ export function GriotSideSheet({ open, onClose, corridorId, corridorLabel }: Gri
   })
 
   const sendMessage = useMutation({
-    mutationFn: async ({ message, convId }: { message: string; convId: number }) => {
+    mutationFn: async ({ message, convId }: { message: string; convId: number | null }) => {
       const res = await apiRequest("POST", "/api/ai-assistant/chat", {
         message,
         conversationId: convId,
       })
       return res.json()
     },
-    onSuccess: () => {
-      if (conversationId) {
+    onSuccess: (data) => {
+      if (data?.conversationId && !conversationId) {
+        setConversationId(data.conversationId)
+      }
+      const targetConvId = data?.conversationId || conversationId
+      if (targetConvId) {
         queryClient.invalidateQueries({
-          queryKey: ["/api/ai-assistant/conversations", conversationId, "messages"]
+          queryKey: ["/api/ai-assistant/conversations", targetConvId, "messages"]
         })
       }
+    },
+    onError: () => {
+      setLocalMessages(prev => [...prev, {
+        id: Date.now() + 2,
+        role: "assistant",
+        content: "I'm having trouble reaching the AI service right now. Please try again in a moment, or check that your session is still active.",
+        createdAt: new Date().toISOString()
+      }])
     }
   })
 

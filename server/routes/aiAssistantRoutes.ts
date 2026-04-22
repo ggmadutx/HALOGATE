@@ -23,7 +23,7 @@ import { logger } from "../logger";
 
 const sendMessageSchema = z.object({
   message: z.string().min(1).max(MAX_USER_INPUT_CHARS),
-  conversationId: z.number().nullable(),
+  conversationId: z.number().nullable().optional(),
 });
 
 const renameConversationSchema = z.object({
