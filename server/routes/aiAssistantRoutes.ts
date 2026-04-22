@@ -26,6 +26,41 @@ const sendMessageSchema = z.object({
   conversationId: z.number().nullable().optional(),
 });
 
+/**
+ * Normalize non-standard markup that LLMs occasionally emit so the chat
+ * surface renders cleanly. Models sometimes mix in Confluence (`++bold++`),
+ * AsciiDoc/MediaWiki (`__bold__` outside underscores-in-identifiers context),
+ * highlight syntax (`==text==`), or LaTeX arrows. None of those parse as
+ * GitHub-Flavored Markdown, so they leak through as literal characters and
+ * make the response look broken. We rewrite them to canonical Markdown
+ * before persisting / returning.
+ */
+function sanitizeAiOutput(input: string): string {
+  if (!input) return input;
+  let s = input;
+
+  // LaTeX arrows / math escapes -> plain Unicode.
+  s = s.replace(/\$\s*\\?rightarrow\s*\$/g, "→");
+  s = s.replace(/\\rightarrow/g, "→");
+  s = s.replace(/\$\s*\\?to\s*\$/g, "→");
+  s = s.replace(/-->/g, "→");
+  // Standalone "->" between words (not inside code) -> →
+  s = s.replace(/(\s)->(\s)/g, "$1→$2");
+  // \text{Foo} -> Foo
+  s = s.replace(/\\text\{([^}]*)\}/g, "$1");
+
+  // Confluence "++bold++" -> "**bold**" (only when it wraps content).
+  s = s.replace(/\+\+([^\n+][^+\n]*?)\+\+/g, "**$1**");
+
+  // Highlight "==text==" -> "**text**".
+  s = s.replace(/==([^=\n][^=\n]*?)==/g, "**$1**");
+
+  // Collapse 3+ blank lines.
+  s = s.replace(/\n{3,}/g, "\n\n");
+
+  return s.trim();
+}
+
 const renameConversationSchema = z.object({
   title: z.string().min(1),
 });
@@ -276,12 +311,12 @@ VOICE
 - Default to 2–4 short paragraphs. Only use a list when the user is genuinely asking for a list of items, and keep it to 3–6 tight bullets.
 - Be specific. Name the article, agency, deadline, or control instead of vague references.
 
-FORMATTING (strict)
+FORMATTING (strict — this is rendered in a chat panel, not a document)
 - Plain prose only. Never use LaTeX, math notation, or escape sequences (no \\$, \\\\rightarrow, \\text{}, \\frac{}, etc.).
-- Use the literal Unicode arrow → for corridors and flows. Never use $\\rightarrow$ or -->.
-- Use **bold** sparingly — only for the 1–2 most important terms in a response, never for every list item label.
-- No headings (#, ##) inside chat replies. The reply is a chat message, not a document.
-- No tables unless the user explicitly asks for one.
+- Use the literal Unicode arrow → for corridors and flows. Never \`$\\rightarrow$\`, \`-->\`, or \`->\`.
+- For emphasis, use standard Markdown only: **bold** with double asterisks. Never use \`++text++\`, \`__text__\`, or \`==text==\` — those are not Markdown.
+- Use **bold** sparingly — at most 1–2 phrases per response, and never to label every bullet.
+- No headings (#, ##). No horizontal rules. No tables unless the user explicitly asks for one.
 - Inline code (backticks) only for true identifiers: control IDs, API field names, regulation citations like \`Article 67 MiCAR\`.
 
 GUARDRAILS
@@ -390,7 +425,7 @@ GUARDRAILS
       aiResult.data?.text ||
       "I encountered an error processing your request. Please try again.";
     const modelUsed = aiResult.data?.model || "unknown";
-    const responseContent = armor.rehydrateResponse(rawResponseText);
+    const responseContent = sanitizeAiOutput(armor.rehydrateResponse(rawResponseText));
 
     const [aiMsg] = await db.insert(aiMessages).values({
       conversationId,
