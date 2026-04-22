@@ -77,7 +77,7 @@ const traditionalTiers: PricingTier[] = [
   {
     id: "starter",
     name: "Essentials",
-    description: "Your first compliance certification, fully automated",
+    description: "Your first compliance certification, streamlined and automated",
     annualPrice: 20000,
     annualDisplay: "$20,000",
     icon: Rocket,
@@ -178,7 +178,7 @@ const traditionalTiers: PricingTier[] = [
   {
     id: "enterprise",
     name: "Enterprise",
-    description: "Autonomous compliance at scale",
+    description: "Automated compliance at scale",
     annualPrice: 216000,
     annualDisplay: "$216,000+",
     icon: Crown,
@@ -197,12 +197,12 @@ const traditionalTiers: PricingTier[] = [
     },
     features: [
       "Everything in Business, plus:",
-      "Predictive analytics — control failure forecasting, risk prediction, audit readiness scoring",
-      "Autonomous compliance agents — continuous evidence collection, gap remediation",
-      "Zero-knowledge proof support — compliance attestations without revealing underlying data",
+      "Predictive risk scoring — early-warning signals on control health and audit readiness",
+      "Automated compliance agents — continuous evidence collection and AI-assisted gap remediation",
+      "Zero-knowledge proof framework — selective disclosure for compliance attestations (early access)",
       "Multi-entity governance — separate programs per entity with unified executive reporting",
       "Custom integrations and unlimited API",
-      "White-glove onboarding — dedicated 6-week implementation program",
+      "Guided enterprise implementation — typical 6–8 weeks with a dedicated team",
       "OCC Charter Module eligible (add-on)",
       "Dedicated customer success manager (single named contact)",
       "Direct Slack or Teams channel with the Halogate team",
@@ -221,25 +221,25 @@ const traditionalTiers: PricingTier[] = [
     popular: false,
     track: "traditional",
     target: "Global Enterprises, Highly Regulated Governments",
-    supportLevel: "24/7 Sovereign Ops · Redundant Support · Executive Oversight",
+    supportLevel: "24/7 critical incident line · Executive sponsor · Quarterly reviews",
     cta: "Contact Sales",
     ctaLink: "/consultation?tier=sovereign",
     caps: {
       users: "Unlimited",
       regulations: "Full Global Catalog",
-      dsars: "Infinite / Autonomous",
-      integrations: "Unlimited / Air-gapped Support",
-      aiQueries: "Infinite / Dedicated GPU"
+      dsars: "Unlimited",
+      integrations: "Unlimited / Private deployment",
+      aiQueries: "Unlimited / Dedicated tenant"
     },
     features: [
       "Everything in Enterprise, plus:",
-      "Private Dedicated Instance — Isolated infrastructure and database",
-      "BYOK (Bring Your Own Key) Management — Fully encrypted at rest and in transit",
-      "Sovereign Regulatory Reporting — Real-time NCA and Auditor portals",
-      "Custom HSM (Hardware Security Module) integration",
-      "White-glove implementation with onsite audit support",
-      "Air-gapped deployment option available",
-      "Geographic data pinning — strict regional isolation",
+      "Private dedicated instance — isolated infrastructure and database",
+      "BYOK (Bring Your Own Key) management — encrypted at rest and in transit",
+      "Sovereign regulatory reporting — NCA-ready exports and auditor workspaces",
+      "HSM / KMS integration support, scoped per deployment",
+      "Guided implementation with onsite audit support available",
+      "Private and isolated deployment options, scoped per engagement",
+      "Geographic data pinning where supported by hosting region",
       "Priority roadmap collaboration and executive sponsorship",
       "Unlimited training and security certification support"
     ]
@@ -305,10 +305,10 @@ const blockchainTiers: PricingTier[] = [
     },
     features: [
       "All Protocol features, plus:",
-      "Full MiCA compliance + DORA operational resilience workflows",
-      "Travel Rule — 6 providers: Notabene, TRISA, Sygna, Veriscope, 21 Analytics, Sumsub",
-      "On-chain attestation and Bitcoin/Ethereum evidence anchoring",
-      "Chain Evidence Mesh — cryptographically verifiable audit trails across 15 networks",
+      "Full MiCA workflows and DORA operational resilience program",
+      "Travel Rule — IVMS101 with adapters for major providers (Notabene, TRISA, Sygna, Veriscope, 21 Analytics, Sumsub)",
+      "Bitcoin-anchored evidence with on-chain attestation support",
+      "Chain Evidence Mesh — verifiable audit trails across major EVM networks and Bitcoin",
       "AI compliance recommendations and automated evidence collection",
       "AML/KYC workflow coordination and stablecoin reserve monitoring",
       "Smart contract audit tracking",
@@ -319,7 +319,7 @@ const blockchainTiers: PricingTier[] = [
   {
     id: "global",
     name: "Global",
-    description: "Autonomous compliance monitoring at institutional scale",
+    description: "Automated compliance monitoring at institutional scale",
     annualPrice: 300000,
     annualDisplay: "$300,000+",
     icon: Globe,
@@ -340,11 +340,11 @@ const blockchainTiers: PricingTier[] = [
     },
     features: [
       "All Exchange features, plus:",
-      "Zero-knowledge compliance proofs — attest to regulators without revealing underlying data",
-      "Autonomous compliance agents — continuous monitoring across 30+ networks",
-      "Predictive risk analytics — control failure forecasting and audit readiness scoring",
+      "Zero-knowledge proof framework — selective disclosure for regulator attestations (early access)",
+      "Automated compliance monitoring across supported EVM and Bitcoin networks",
+      "Predictive risk scoring — early-warning signals on control health and audit readiness",
       "Multi-jurisdiction VASP licensing and sovereign regulatory reporting (CARF)",
-      "GENIUS Act compliance and DAO governance frameworks",
+      "GENIUS Act readiness pathway and DAO governance controls",
       "Multi-entity governance with unified executive reporting",
       "Dedicated customer success manager (single named contact)",
       "Direct Slack or Teams channel with the Halogate team",
@@ -363,27 +363,27 @@ const blockchainTiers: PricingTier[] = [
     popular: false,
     track: "blockchain",
     target: "Institutional Custodians, Central Banks, Governments",
-    supportLevel: "24/7 Sovereign Ops · Executive Oversight · Institutional Support",
+    supportLevel: "24/7 critical incident line · Executive sponsor · Institutional onboarding",
     cta: "Contact Sales",
     ctaLink: "/consultation?tier=sovereign_blockchain",
     caps: {
       users: "Unlimited",
       regulations: "Global + Blockchain Catalog",
-      dsars: "Infinite / Autonomous",
-      integrations: "Custom / Air-gapped Support",
-      aiQueries: "Infinite / Dedicated GPU",
-      chains: "Infinite / Custom Private Chains",
+      dsars: "Unlimited",
+      integrations: "Custom / Private deployment",
+      aiQueries: "Unlimited / Dedicated tenant",
+      chains: "Custom (incl. private chains)",
       wallets: "Unlimited"
     },
     features: [
       "Everything in Global, plus:",
-      "Private Dedicated Instance — Isolated compliance infrastructure",
-      "BYOK (Bring Your Own Key) Management — Cryptographic sovereignty",
-      "Cross-Chain Sovereign Proofs — Real-time attestations to National Competent Authorities",
-      "Private Chain Node Support — Compliance for permissioned and private networks",
-      "Institutional-grade HSM integration for all compliance keys",
-      "White-glove implementation with on-chain audit and forensic support",
-      "Geographic data pinning for PII and transaction metadata",
+      "Private dedicated instance — isolated compliance infrastructure",
+      "BYOK (Bring Your Own Key) management for cryptographic sovereignty",
+      "Cross-chain attestation framework — NCA-ready evidence packages",
+      "Support for permissioned and private chain deployments",
+      "HSM and BYOK key management, scoped per deployment",
+      "Guided implementation with on-chain audit and forensic support available",
+      "Geographic data pinning for PII and transaction metadata where supported",
       "Priority roadmap collaboration and executive sponsorship",
       "Unlimited training and security certification support"
     ]
@@ -486,11 +486,11 @@ const usDigitalAssetTiers: PricingTier[] = [
       "Cross-border expansion activation — EU (MiCA CASP) and Africa frameworks unlocked",
       "MiCA CASP authorization preparation module — NCA passport tracker, whitepaper generation",
       "Africa corridor mapping — FSCA, NDPA, POPIA, Kenya VASP Act",
-      "Predictive analytics — control failure forecasting, regulatory change impact modeling",
-      "Zero-knowledge compliance proofs — attest to regulators without exposing underlying data",
+      "Predictive risk scoring — control health and regulatory change tracking",
+      "Zero-knowledge proof framework — selective disclosure for compliance attestations (early access)",
       "Multi-entity governance — separate compliance programs per subsidiary",
       "Custom integrations and unlimited API",
-      "White-glove onboarding — dedicated 6-week implementation program",
+      "Guided enterprise implementation — typical 6–8 weeks with a dedicated team",
       "Dedicated customer success manager (single named contact)",
       "Direct Slack or Teams channel with the Halogate team",
       "Quarterly strategic reviews — program health, regulatory calendar, upcoming exams",
@@ -531,7 +531,7 @@ const usDigitalAssetComparisonFeatures = [
       { name: "MiCA CASP Preparation Module", starter: false, professional: false, enterprise: true },
       { name: "Africa Corridor Mapping (FSCA, POPIA, NDPA)", starter: false, professional: false, enterprise: true },
       { name: "Multi-Entity / Subsidiary Governance", starter: false, professional: false, enterprise: true },
-      { name: "Zero-Knowledge Compliance Proofs", starter: false, professional: false, enterprise: true },
+      { name: "Zero-Knowledge Proof Framework (early access)", starter: false, professional: false, enterprise: true },
     ]
   },
   {
@@ -539,7 +539,7 @@ const usDigitalAssetComparisonFeatures = [
     features: [
       { name: "Blockchain-Anchored Audit Trail", starter: true, professional: true, enterprise: true },
       { name: "Automated Evidence Collection", starter: false, professional: true, enterprise: true },
-      { name: "Predictive Analytics (control failure forecasting)", starter: false, professional: false, enterprise: true },
+      { name: "Predictive Risk Scoring (control health signals)", starter: false, professional: false, enterprise: true },
     ]
   },
   {
@@ -556,7 +556,7 @@ const usDigitalAssetComparisonFeatures = [
       { name: "Users", starter: "Up to 15", professional: "Up to 50", enterprise: "Unlimited" },
       { name: "Griot AI Queries / Month", starter: "750", professional: "5,000", enterprise: "Unlimited" },
       { name: "Integrations", starter: "10", professional: "30", enterprise: "Unlimited" },
-      { name: "Onboarding", starter: "3 setup calls", professional: "Named account manager", enterprise: "6-week white-glove" },
+      { name: "Onboarding", starter: "3 setup calls", professional: "Named account manager", enterprise: "6–8 week guided implementation" },
       { name: "Support SLA", starter: "2 business days", professional: "Same-day", enterprise: "After-hours critical line" },
     ]
   },
@@ -586,7 +586,7 @@ const comparisonFeatures = [
   {
     category: "DSAR & Privacy",
     features: [
-      { name: "DSAR Workflow", professional: "Basic", business: "Full", enterprise: "Full", sovereign: "Autonomous", protocol: "Basic", exchange: "Full", global: "Full", sovereign_blockchain: "Autonomous" },
+      { name: "DSAR Workflow", professional: "Basic", business: "Full", enterprise: "Full", sovereign: "Automated", protocol: "Basic", exchange: "Full", global: "Full", sovereign_blockchain: "Automated" },
       { name: "Consent Management", professional: "Basic", business: "Advanced", enterprise: "Enterprise", sovereign: "Enterprise", protocol: "Basic", exchange: "Advanced", global: "Enterprise", sovereign_blockchain: "Enterprise" },
       { name: "SLA Tracking", professional: true, business: true, enterprise: true, sovereign: true, protocol: true, exchange: true, global: true, sovereign_blockchain: true },
       { name: "Data Discovery", professional: "Basic", business: "Advanced", enterprise: "Enterprise", sovereign: "Strategic", protocol: "Advanced", exchange: "Enterprise", global: "Enterprise", sovereign_blockchain: "Strategic" },
@@ -605,7 +605,7 @@ const comparisonFeatures = [
     features: [
       { name: "MiCA Compliance", professional: false, business: false, enterprise: false, sovereign: false, protocol: "Core", exchange: "Full", global: "Full + API", sovereign_blockchain: "Sovereign" },
       { name: "Travel Rule", professional: false, business: false, enterprise: false, sovereign: false, protocol: "Basic", exchange: "Full", global: "Full + API", sovereign_blockchain: "Sovereign" },
-      { name: "Chain Evidence Mesh", professional: false, business: false, enterprise: false, sovereign: false, protocol: "5 chains", exchange: "15 chains", global: "30+ chains", sovereign_blockchain: "Infinite" },
+      { name: "Chain Evidence Mesh", professional: false, business: false, enterprise: false, sovereign: false, protocol: "Core EVM + BTC", exchange: "Major EVM + BTC", global: "Extended EVM + BTC", sovereign_blockchain: "Custom (incl. private)" },
       { name: "Sovereign Proofs", professional: false, business: false, enterprise: false, sovereign: true, protocol: false, exchange: false, global: false, sovereign_blockchain: true },
     ]
   },
@@ -614,7 +614,7 @@ const comparisonFeatures = [
     features: [
       { name: "Onboarding", professional: "Assisted", business: "Guided", enterprise: "White-glove", sovereign: "White-glove", protocol: "Assisted", exchange: "Guided", global: "White-glove", sovereign_blockchain: "White-glove" },
       { name: "Success Manager", professional: false, business: "Shared", enterprise: "Dedicated", sovereign: "Executive", protocol: false, exchange: "Shared", global: "Dedicated", sovereign_blockchain: "Executive" },
-      { name: "Response Time", professional: "1 day", business: "Same day", enterprise: "Same day", sovereign: "Instant", protocol: "1 day", exchange: "Same day", global: "Same day", sovereign_blockchain: "Instant" },
+      { name: "Response Time", professional: "1 day", business: "Same day", enterprise: "Same day", sovereign: "24/7 critical line", protocol: "1 day", exchange: "Same day", global: "Same day", sovereign_blockchain: "24/7 critical line" },
       { name: "SSO/SAML", professional: false, business: true, enterprise: true, sovereign: true, protocol: false, exchange: true, global: true, sovereign_blockchain: true },
     ]
   },
@@ -623,7 +623,7 @@ const comparisonFeatures = [
 const faqData = [
   {
     question: "What is the Sovereign Tier?",
-    answer: "The Sovereign Tier is Halogate's maximum-security offering designed for global enterprises and governments. It provides full data sovereignty through Private Dedicated Instances, Bring Your Own Key (BYOK) management, and air-gapped deployment options."
+    answer: "The Sovereign Tier is Halogate's maximum-security offering designed for global enterprises and governments. It provides full data sovereignty through private dedicated instances, Bring Your Own Key (BYOK) management, and private/isolated deployment options scoped per engagement."
   },
   {
     question: "Why are there three pricing tracks?",
@@ -643,7 +643,7 @@ const faqData = [
   },
   {
     question: "Can I get a trial or proof of concept?",
-    answer: "Yes. We offer a 14-day guided proof-of-concept with your actual data and workflows. Our team works with you to demonstrate value before you commit. Book a demo to get started."
+    answer: "Yes. We offer guided proof-of-concept engagements with your data and workflows. Scope and duration are agreed during the demo so we can match the right team to your environment. Book a demo to get started."
   },
   {
     question: "Do Blockchain tiers include traditional compliance?",
