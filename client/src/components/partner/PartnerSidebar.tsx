@@ -22,7 +22,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { useAuth, isPlatformStaff } from "@/hooks/use-auth";
+import { useAuth } from "@/hooks/use-auth";
 import { usePartnerArchetype } from "@/hooks/usePartnerArchetype";
 import {
   LayoutDashboard,
@@ -247,13 +247,8 @@ export function PartnerSidebar() {
                 </Badge>
               </div>
               <DropdownMenuSeparator />
-              {isPlatformStaff(user) && (
-                <>
-                  <DropdownMenuItem asChild><Link href="/halogate-admin">Admin Portal</Link></DropdownMenuItem>
-                  <DropdownMenuItem asChild><Link href="/dashboard">Customer Portal</Link></DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                </>
-              )}
+              <DropdownMenuItem asChild><Link href="/settings">Settings</Link></DropdownMenuItem>
+              <DropdownMenuSeparator />
               <DropdownMenuItem onClick={() => logout()} className="text-destructive">Sign Out</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>

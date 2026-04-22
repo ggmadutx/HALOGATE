@@ -68,7 +68,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
-import { useAuth, isPlatformStaff, isReseller } from "@/hooks/use-auth";
+import { useAuth } from "@/hooks/use-auth";
 import { useQuery } from "@tanstack/react-query";
 import type { OrgProfile } from "@shared/schema";
 
@@ -208,7 +208,6 @@ export function CustomerSidebar({ onOpenMegaDrawer }: { onOpenMegaDrawer: () => 
   const userInitials = (user?.firstName?.[0] || user?.email?.[0] || "U").toUpperCase();
   const userName = user?.firstName || user?.email?.split("@")[0] || "User";
   const userRole = (user as any)?.role || "member";
-  const showAdminLink = isPlatformStaff(user);
 
   const { data: orgProfile } = useQuery<OrgProfile>({
     queryKey: ["/api/org-profile"],
@@ -503,10 +502,6 @@ export function CustomerSidebar({ onOpenMegaDrawer }: { onOpenMegaDrawer: () => 
               <DropdownMenuLabel>Account</DropdownMenuLabel>
               <DropdownMenuSeparator />
               <DropdownMenuItem asChild><Link href="/settings">Settings</Link></DropdownMenuItem>
-              {showAdminLink && <DropdownMenuItem asChild><Link href="/halogate-admin">Admin Portal</Link></DropdownMenuItem>}
-              {(isReseller(user) || isPlatformStaff(user)) && (
-                <DropdownMenuItem asChild><Link href="/partners/portal">Partner Portal</Link></DropdownMenuItem>
-              )}
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={() => logout()} className="text-destructive" data-testid="button-sign-out">Sign Out</DropdownMenuItem>
             </DropdownMenuContent>

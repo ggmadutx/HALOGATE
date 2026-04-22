@@ -1,5 +1,4 @@
 import { useEffect, useRef } from "react";
-import { Link } from "wouter";
 import { SidebarProvider, SidebarTrigger, useSidebar } from "@/components/ui/sidebar";
 import { CustomerSidebar } from "@/components/navigation/CustomerSidebar";
 import { ErrorBoundary } from "@/components/ui/ErrorBoundary";
@@ -11,9 +10,8 @@ import { FocusModeBanner, FocusModeToggle } from "@/components/ui/FocusModeToggl
 import { PortalSwitcher } from "@/components/navigation/PortalSwitcher";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { openCommandPalette } from "@/components/ui/CommandInterface";
-import { useAuth, isPlatformStaff } from "@/hooks/use-auth";
 import { useFocusMode } from "@/hooks/useFocusMode";
-import { Search, Settings } from "lucide-react";
+import { Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { WorkflowContextPanel } from "@/components/dashboard/WorkflowContextPanel";
 import { GriotFAB } from "@/components/dashboard/GriotFAB";
@@ -32,9 +30,7 @@ interface MissionControlLayoutProps {
 }
 
 export function MissionControlLayout({ children }: MissionControlLayoutProps) {
-  const { user } = useAuth();
   const { focusMode } = useFocusMode();
-  const showAdminLink = isPlatformStaff(user);
 
   return (
     <SidebarProvider defaultOpen={true} className="h-screen overflow-hidden">
@@ -76,14 +72,6 @@ export function MissionControlLayout({ children }: MissionControlLayoutProps) {
             >
               <Search className="h-4 w-4" />
             </Button>
-            {showAdminLink && !focusMode && (
-              <Button variant="ghost" size="sm" asChild className="hidden sm:flex h-8 text-xs gap-1.5 text-muted-foreground hover:text-foreground" data-testid="link-admin">
-                <Link href="/halogate-admin">
-                  <Settings className="h-3.5 w-3.5" />
-                  <span className="hidden lg:inline">Admin</span>
-                </Link>
-              </Button>
-            )}
             {!focusMode && (
               <span className="hidden sm:flex items-center">
                 <div className="h-4 w-px bg-border mx-0.5" />
