@@ -453,8 +453,8 @@ export default function Insights() {
  return (
  <PublicLayout breadcrumbs={[{ label: "Insights" }]}> <div className="py-16 px-4 sm:px-6" data-testid="insights-page"> <div className="max-w-4xl mx-auto"> <div className="text-center mb-16 animate-in fade-in-0 duration-700"> <Badge className="mb-4 bg-teal-500/10 text-teal-400 border-teal-500/20" data-testid="badge-page-header"> Research & Whitepapers
  </Badge> <h1 className="text-4xl md:text-5xl font-bold mb-6" data-testid="text-page-title"> Insights
- </h1> <p className="text-lg text-gray-600 dark:text-gray-400 max-w-2xl mx-auto mb-2"> Your Compliance Program is a Liability, Not an Asset
- </p> <p className="text-base text-gray-500 dark:text-gray-500 max-w-xl mx-auto"> Research-backed investigations into why traditional compliance fails and how cryptographic proof changes the game.
+ </h1> <p className="text-lg text-gray-600 dark:text-gray-400 max-w-2xl mx-auto mb-2"> Helping compliance leaders turn programs into a strategic advantage.
+ </p> <p className="text-base text-gray-500 dark:text-gray-500 max-w-xl mx-auto"> Practical research on cross-border regulation, cryptographic evidence, and how modern compliance teams move from paperwork to provable trust.
  </p> </div> {/* Featured Whitepapers */}
  {featuredWhitepapers.length > 0 && (
  <div className="mb-16">
