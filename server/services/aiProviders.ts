@@ -161,6 +161,45 @@ export class GeminiProvider implements LLMProvider {
       },
     };
   }
+
+  /**
+   * Multi-turn variant for chat-style use cases (Griot assistant). Accepts a
+   * conversation history of {role, content} messages and a system instruction.
+   */
+  async generateWithHistory(
+    history: Array<{ role: "user" | "assistant"; content: string }>,
+    options?: LLMOptions,
+  ): Promise<LLMResponse> {
+    const modelName = options?.model || AI_MODELS.gemini.flash;
+    const model = this.client.getGenerativeModel({
+      model: modelName,
+      systemInstruction: options?.systemPrompt,
+      generationConfig: {
+        maxOutputTokens: options?.maxTokens || 1024,
+        temperature: options?.temperature ?? DEFAULT_TEMPERATURE,
+        responseMimeType:
+          options?.responseFormat === "json" ? "application/json" : "text/plain",
+      },
+    });
+
+    const result = await model.generateContent({
+      contents: history.map((m) => ({
+        role: m.role === "user" ? "user" : "model",
+        parts: [{ text: m.content }],
+      })),
+    });
+    const text = result.response.text();
+    const usage = (result.response as any).usageMetadata;
+
+    return {
+      text,
+      model: modelName,
+      usage: {
+        promptTokens: usage?.promptTokenCount,
+        completionTokens: usage?.candidatesTokenCount,
+      },
+    };
+  }
 }
 
 /**

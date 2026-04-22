@@ -10,7 +10,7 @@ import { burnInTelemetryService } from "../services/burnInTelemetryService";
 import { complianceControls } from "@shared/schema";
 import Anthropic from "@anthropic-ai/sdk";
 import OpenAI from "openai";
-import { GoogleGenerativeAI } from "@google/generative-ai";
+import { GeminiProvider } from "../services/aiProviders";
 import { aiGovernanceHardBlock } from "../middleware/aiGovernanceGuard";
 import { createArmorContext } from "../services/modelArmorService";
 import {
@@ -338,25 +338,15 @@ Guidelines:
 
     const tryGemini = async (): Promise<{ text: string; model: string }> => {
       if (!geminiApiKey) throw new Error("Gemini API key not configured");
-      const genai = new GoogleGenerativeAI(geminiApiKey);
-      const modelName = "gemini-2.5-flash";
-      const model = genai.getGenerativeModel({
-        model: modelName,
-        systemInstruction: armoredSystemPrompt,
-        generationConfig: {
-          maxOutputTokens: 1024,
-          temperature: DEFAULT_TEMPERATURE,
-        },
+      const provider = new GeminiProvider(geminiApiKey);
+      const result = await provider.generateWithHistory(armoredHistory, {
+        model: AI_MODELS.gemini.flash,
+        systemPrompt: armoredSystemPrompt,
+        maxTokens: 1024,
+        temperature: DEFAULT_TEMPERATURE,
       });
-      const result = await model.generateContent({
-        contents: armoredHistory.map((m) => ({
-          role: m.role === "user" ? "user" : "model",
-          parts: [{ text: m.content }],
-        })),
-      });
-      const text = result.response.text();
-      if (!text) throw new Error("Gemini returned empty response");
-      return { text, model: modelName };
+      if (!result.text) throw new Error("Gemini returned empty response");
+      return { text: result.text, model: result.model };
     };
 
     const runProviderCascade = async (): Promise<{ text: string; model: string; fallback: boolean }> => {

@@ -81,6 +81,22 @@ function getSimulationProvider(): SimulationProvider | null {
 
 const DEFAULT_MAX_TOKENS = 1536;
 
+function pickPrimaryModel(
+  providerName: string | undefined,
+  tier: "pro" | "flash",
+): string | undefined {
+  switch (providerName) {
+    case "VertexAI":
+      return tier === "pro" ? AI_MODELS.vertex.pro : AI_MODELS.vertex.flash;
+    case "Anthropic":
+      return AI_MODELS.anthropic.sonnet;
+    case "Gemini":
+      return tier === "pro" ? AI_MODELS.gemini.pro : AI_MODELS.gemini.flash;
+    default:
+      return undefined;
+  }
+}
+
 interface CacheEntry {
   result: string;
   expiresAt: number;
@@ -501,7 +517,7 @@ export async function callWithFailover(
   chain: ProviderCallContext,
   prompt: string,
   options: {
-    primaryModel: string;
+    primaryModel?: string;
     secondaryModel: string;
     systemPrompt: string;
     responseFormat: "json" | "text";
@@ -658,8 +674,7 @@ export async function analyzeRegulatoryContent(
     const armoredPrompt = armor.redactPrompt(userPrompt);
 
     const call = await callWithFailover(chain, armoredPrompt, {
-      primaryModel:
-        chain.primary?.name === "VertexAI" ? AI_MODELS.vertex.pro : AI_MODELS.anthropic.sonnet,
+      primaryModel: pickPrimaryModel(chain.primary?.name, "pro"),
       secondaryModel: AI_MODELS.anthropic.sonnet,
       systemPrompt: AGENT_SYSTEM_PROMPTS.regulatory_griot,
       responseFormat: "json",
@@ -772,12 +787,10 @@ async function analyzeFindingsInternal(
   const isHeavyTask = ["risk_assessment", "policy_monitor", "vendor_risk"].includes(
     request.agentType,
   );
-  const primaryModel =
-    chain.primary?.name === "VertexAI"
-      ? isHeavyTask
-        ? AI_MODELS.vertex.pro
-        : AI_MODELS.vertex.flash
-      : AI_MODELS.anthropic.sonnet;
+  const primaryModel = pickPrimaryModel(
+    chain.primary?.name,
+    isHeavyTask ? "pro" : "flash",
+  );
 
   try {
     const findingsText = request.findings
@@ -1017,8 +1030,7 @@ Produce the JSON object as specified in your system instructions.`;
     const armor = createArmorContext();
     const armored = armor.redactPrompt(userPrompt);
     const call = await callWithFailover(chain, armored, {
-      primaryModel:
-        chain.primary?.name === "VertexAI" ? AI_MODELS.vertex.pro : AI_MODELS.anthropic.sonnet,
+      primaryModel: pickPrimaryModel(chain.primary?.name, "pro"),
       secondaryModel: AI_MODELS.anthropic.sonnet,
       systemPrompt: AGENT_SYSTEM_PROMPTS.audit_justification,
       responseFormat: "json",
