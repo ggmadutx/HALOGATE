@@ -75,11 +75,42 @@ interface PricingTier {
 
 const traditionalTiers: PricingTier[] = [
   {
+    id: "launch",
+    name: "Launch",
+    description: "SOC 2 readiness on autopilot for pre-seed and seed startups",
+    annualPrice: 7500,
+    annualDisplay: "$7,500",
+    icon: Sparkles,
+    popular: false,
+    track: "traditional",
+    target: "Pre-seed/Seed, under 25 employees",
+    supportLevel: "Self-serve onboarding · Knowledge base + email · 5 business days",
+    cta: "Start Free Trial",
+    ctaLink: "/consultation?tier=launch",
+    caps: {
+      users: "Up to 5",
+      regulations: "SOC 2 only",
+      dsars: "—",
+      integrations: "5",
+      aiQueries: "200/month"
+    },
+    features: [
+      "SOC 2 Type II readiness pathway with control library",
+      "Automated evidence collection for core SOC 2 controls",
+      "Policy templates — security, access, incident response",
+      "Compliance readiness scoring with gap visibility",
+      "Audit trail and evidence library",
+      "Self-serve onboarding with video walkthroughs",
+      "Email support — 5 business day response",
+      "Available month-to-month or annual",
+    ]
+  },
+  {
     id: "starter",
     name: "Essentials",
     description: "Your first compliance certification, streamlined and automated",
-    annualPrice: 20000,
-    annualDisplay: "$20,000",
+    annualPrice: 12000,
+    annualDisplay: "$12,000",
     icon: Rocket,
     popular: false,
     track: "traditional",
@@ -110,8 +141,8 @@ const traditionalTiers: PricingTier[] = [
     id: "professional",
     name: "Professional",
     description: "Replace your DSAR tracker, vendor spreadsheet, and compliance silos with one unified platform",
-    annualPrice: 54000,
-    annualDisplay: "$54,000",
+    annualPrice: 42000,
+    annualDisplay: "$42,000",
     icon: Shield,
     popular: false,
     track: "traditional",
@@ -180,7 +211,7 @@ const traditionalTiers: PricingTier[] = [
     name: "Enterprise",
     description: "Automated compliance at scale",
     annualPrice: 216000,
-    annualDisplay: "$216,000+",
+    annualDisplay: "Custom",
     icon: Crown,
     popular: false,
     track: "traditional",
@@ -216,7 +247,7 @@ const traditionalTiers: PricingTier[] = [
     name: "Sovereign",
     description: "Maximum data sovereignty and isolation",
     annualPrice: 432000,
-    annualDisplay: "$432,000+",
+    annualDisplay: "Custom",
     icon: Shield,
     popular: false,
     track: "traditional",
@@ -251,8 +282,8 @@ const blockchainTiers: PricingTier[] = [
     id: "protocol",
     name: "Protocol",
     description: "Everything a DeFi protocol needs to operate under MiCA, DORA, and digital asset regulation",
-    annualPrice: 75000,
-    annualDisplay: "$75,000",
+    annualPrice: 60000,
+    annualDisplay: "$60,000",
     icon: Wallet,
     popular: false,
     track: "blockchain",
@@ -321,7 +352,7 @@ const blockchainTiers: PricingTier[] = [
     name: "Global",
     description: "Automated compliance monitoring at institutional scale",
     annualPrice: 300000,
-    annualDisplay: "$300,000+",
+    annualDisplay: "Custom",
     icon: Globe,
     popular: false,
     track: "blockchain",
@@ -358,7 +389,7 @@ const blockchainTiers: PricingTier[] = [
     name: "Sovereign",
     description: "Institutional-grade sovereignty and regulatory isolation",
     annualPrice: 600000,
-    annualDisplay: "$600,000+",
+    annualDisplay: "Custom",
     icon: Shield,
     popular: false,
     track: "blockchain",
@@ -392,11 +423,43 @@ const blockchainTiers: PricingTier[] = [
 
 const usDigitalAssetTiers: PricingTier[] = [
   {
+    id: "us-lite",
+    name: "US Lite",
+    description: "FinCEN, OFAC, and state MTL tracking — your minimum viable US compliance stack",
+    annualPrice: 14000,
+    annualDisplay: "$14,000",
+    icon: Sparkles,
+    popular: false,
+    track: "us-digital-asset",
+    target: "Pre-seed US digital asset startups",
+    supportLevel: "Self-serve onboarding + email · 3 business days",
+    cta: "Book Demo",
+    ctaLink: "/consultation?tier=us-lite",
+    caps: {
+      users: "Up to 5",
+      regulations: "FinCEN + 50-state MTL",
+      dsars: "25/year",
+      integrations: "5",
+      aiQueries: "300/month"
+    },
+    features: [
+      "FinCEN BSA AML program — policies, risk assessments, control evidence",
+      "50-state MTL tracker — know exactly where you need a license",
+      "OFAC sanctions screening integration and blocked-address logging",
+      "Bitcoin-anchored audit trail — Bitcoin-backed evidence for any examiner",
+      "Policy template library — AML, KYC, data retention",
+      "Compliance readiness score with gap visibility",
+      "Self-serve onboarding with knowledge base",
+      "Email support — 3 business day response",
+      "Available month-to-month or annual",
+    ]
+  },
+  {
     id: "us-starter",
     name: "US Starter",
     description: "Get your US compliance house in order before your first regulator shows up",
-    annualPrice: 49000,
-    annualDisplay: "$49,000",
+    annualPrice: 29000,
+    annualDisplay: "$29,000",
     icon: Flag,
     popular: false,
     track: "us-digital-asset",
@@ -466,7 +529,7 @@ const usDigitalAssetTiers: PricingTier[] = [
     name: "US Enterprise",
     description: "Full-stack compliance for large US digital asset operations — with cross-border expansion ready",
     annualPrice: 216000,
-    annualDisplay: "$216,000+",
+    annualDisplay: "Custom",
     icon: Building2,
     popular: false,
     track: "us-digital-asset",
@@ -676,7 +739,9 @@ function TierCard({ tier, showBlockchainCaps = false }: { tier: PricingTier; sho
         <CardDescription className="text-sm min-h-[40px]">{tier.description}</CardDescription>
         <div className="mt-4">
           <div className="text-3xl font-bold">{tier.annualDisplay}</div>
-          <div className="text-sm text-muted-foreground">per year</div>
+          <div className="text-sm text-muted-foreground">
+            {tier.annualDisplay === "Custom" ? "Tailored to scope" : "per year"}
+          </div>
         </div>
         <div className="text-xs text-muted-foreground mt-2">{tier.target}</div>
       </CardHeader>
@@ -843,10 +908,12 @@ export default function Pricing() {
         </div>
 
         {/* Pricing Cards */}
-        <div className={`grid gap-6 mb-12 overflow-x-auto pb-4 ${
+        <div className={`grid gap-6 mb-8 overflow-x-auto pb-4 ${
           activeTrack === "us-digital-asset"
-            ? "md:grid-cols-3"
-            : "md:grid-cols-3 lg:grid-cols-5"
+            ? "md:grid-cols-2 lg:grid-cols-4"
+            : activeTrack === "traditional"
+            ? "md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6"
+            : "md:grid-cols-2 lg:grid-cols-4"
         }`}>
           {(activeTrack === "traditional"
             ? traditionalTiers
@@ -862,12 +929,49 @@ export default function Pricing() {
           ))}
         </div>
 
+        {/* Programs & Discounts */}
+        <section className="mb-16 grid gap-4 md:grid-cols-3" aria-label="Pricing programs">
+          <Card className="bg-muted/30">
+            <CardContent className="pt-6">
+              <div className="flex items-start gap-3">
+                <Calendar className="h-5 w-5 text-primary mt-0.5 shrink-0" />
+                <div>
+                  <p className="font-semibold mb-1">Multi-year discounts</p>
+                  <p className="text-sm text-muted-foreground">Save 15% on a 2-year commitment, 25% on 3-year. Available on all annual tiers.</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+          <Card className="bg-muted/30">
+            <CardContent className="pt-6">
+              <div className="flex items-start gap-3">
+                <Sparkles className="h-5 w-5 text-primary mt-0.5 shrink-0" />
+                <div>
+                  <p className="font-semibold mb-1">Early-stage program</p>
+                  <p className="text-sm text-muted-foreground">50% off Launch and US Lite for pre-seed startups under $1M raised. Apply during your demo.</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+          <Card className="bg-muted/30">
+            <CardContent className="pt-6">
+              <div className="flex items-start gap-3">
+                <Zap className="h-5 w-5 text-primary mt-0.5 shrink-0" />
+                <div>
+                  <p className="font-semibold mb-1">Flexible billing</p>
+                  <p className="text-sm text-muted-foreground">Launch, US Lite, and Protocol available month-to-month. Annual billing unlocks every other tier.</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </section>
+
         {/* Feature Comparison */}
         {activeTrack === "us-digital-asset" ? (
           <section className="mb-16">
             <div className="text-center mb-8">
               <h2 className="text-2xl font-bold mb-2">US Digital Asset — Feature Comparison</h2>
-              <p className="text-muted-foreground">Detailed breakdown across the US compliance track tiers</p>
+              <p className="text-muted-foreground">Detailed breakdown across the main US tiers. <span className="text-xs">US Lite is a simplified entry tier — see the card above.</span></p>
             </div>
             <Card className="overflow-hidden">
               <div className="overflow-x-auto">
@@ -875,9 +979,9 @@ export default function Pricing() {
                   <TableHeader>
                     <TableRow>
                       <TableHead className="w-[260px]">Feature</TableHead>
-                      <TableHead className="text-center">US Starter<br /><span className="text-xs font-normal text-muted-foreground">$49k/yr</span></TableHead>
+                      <TableHead className="text-center">US Starter<br /><span className="text-xs font-normal text-muted-foreground">$29k/yr</span></TableHead>
                       <TableHead className="text-center bg-primary/5">US Professional<br /><span className="text-xs font-normal text-muted-foreground">$108k/yr</span></TableHead>
-                      <TableHead className="text-center">US Enterprise<br /><span className="text-xs font-normal text-muted-foreground">$216k+/yr</span></TableHead>
+                      <TableHead className="text-center">US Enterprise<br /><span className="text-xs font-normal text-muted-foreground">Custom</span></TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
