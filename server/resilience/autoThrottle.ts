@@ -9,6 +9,7 @@
  * - Integration with Morning Pulse alerting
  */
 
+import crypto from "crypto";
 import type { Request, Response, NextFunction } from "express";
 
 // Tier-based rate limits
@@ -275,7 +276,7 @@ class AutoThrottleService {
     limit: number
   ): ThrottleEvent {
     const event: ThrottleEvent = {
-      id: `throttle-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+      id: `throttle-${Date.now()}-${crypto.randomBytes(4).toString("hex")}`,
       timestamp: new Date().toISOString(),
       tenantId,
       tier,

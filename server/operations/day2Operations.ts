@@ -9,6 +9,7 @@
  * 5. Black Swan Communication Templates
  */
 
+import crypto from "crypto";
 import { Request, Response, NextFunction } from "express";
 import { db } from "../db";
 import { tenantTelemetry, orgProfiles } from "@shared/schema";
@@ -254,7 +255,7 @@ export class SLABreachService {
   static recordIncident(incident: Omit<SLAIncident, "id">): SLAIncident {
     const newIncident: SLAIncident = {
       ...incident,
-      id: `inc-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+      id: `inc-${Date.now()}-${crypto.randomBytes(4).toString("hex")}`,
     };
     this.incidents.push(newIncident);
     return newIncident;

@@ -74,6 +74,8 @@ const AutonomousAgents = lazy(() => import("@/pages/operations/AutonomousAgents"
 // --- PRIVACY & SECURITY ---
 const BiometricPrivacy = lazy(() => import("@/pages/privacy/BiometricPrivacy"));
 const DataRedaction = lazy(() => import("@/pages/privacy/DataRedaction"));
+const DestructionCertificates = lazy(() => import("@/pages/privacy/DestructionCertificates"));
+const BreachManagement = lazy(() => import("@/pages/incidents/BreachManagement"));
 const CyberInsurance = lazy(() => import("@/pages/security/CyberInsurance"));
 const WhistleblowerPortal = lazy(() => import("@/pages/security/WhistleblowerPortal"));
 
@@ -180,6 +182,8 @@ export const authenticatedRoutes: RouteConfig[] = [
   // --- 8. PRIVACY & SECURITY ---
   { path: "/biometric-privacy", component: BiometricPrivacy, category: "authenticated", requiresAuth: true },
   { path: "/data-redaction", component: DataRedaction, category: "authenticated", requiresAuth: true },
+  { path: "/destruction-certificates", component: DestructionCertificates, category: "authenticated", requiresAuth: true },
+  { path: "/breach-management", component: BreachManagement, category: "authenticated", requiresAuth: true },
   { path: "/cyber-insurance", component: CyberInsurance, category: "authenticated", requiresAuth: true },
   { path: "/whistleblower", component: WhistleblowerPortal, category: "authenticated", requiresAuth: true },
 

@@ -147,7 +147,8 @@ function InvoiceDetailsDialog({ invoice }: { invoice: Invoice }) {
  {format(new Date(invoice.periodEnd), "MMM d, yyyy")}
  </DialogDescription> </DialogHeader> <div className="space-y-6"> <div className="flex items-center justify-between gap-4 p-4 bg-muted/50 rounded-md flex-wrap"> <div> <p className="text-sm text-muted-foreground">Total Amount</p> <p className="text-2xl font-bold">${parseFloat(invoice.totalAmount || "0").toLocaleString()}</p> </div> <div> <p className="text-sm text-muted-foreground">Amount Due</p> <p className="text-xl font-semibold">${parseFloat(invoice.amountDue || "0").toLocaleString()}</p> </div> <div> <p className="text-sm text-muted-foreground">Status</p> <Badge variant={getInvoiceBadgeVariant((invoice.status as InvoiceStatus) || "pending")}> {getInvoiceLabel((invoice.status as InvoiceStatus) || "pending")}
  </Badge> </div> <div> <p className="text-sm text-muted-foreground">Due Date</p> <p className="font-medium">{format(new Date(invoice.dueDate), "MMM d, yyyy")}</p> </div> </div> {isLoading ? (
- <div className="space-y-2"> <Skeleton className="h-8" /> <Skeleton className="h-24" /> </div> ) : details ? (
+ <div className="space-y-2"> <Skeleton className="h-8" /> <Skeleton className="h-24" /> </div> ) : isError ? (
+ <div className="flex items-center gap-2 py-4 text-destructive"> <AlertCircle className="h-4 w-4" /> <p className="text-sm">Failed to load invoice details.</p> </div> ) : details ? (
  <> <div> <h4 className="font-medium mb-3">Line Items</h4> <Table> <TableHeader> <TableRow> <TableHead>Description</TableHead> <TableHead className="text-right">Qty</TableHead> <TableHead className="text-right">Unit Price</TableHead> <TableHead className="text-right">Total</TableHead> </TableRow> </TableHeader> <TableBody> {details.lineItems?.map((item) => (
  <TableRow key={item.id}> <TableCell>{item.description}</TableCell> <TableCell className="text-right">{item.quantity}</TableCell> <TableCell className="text-right">${parseFloat(item.unitPrice || "0").toLocaleString()}</TableCell> <TableCell className="text-right font-medium">${parseFloat(item.total || "0").toLocaleString()}</TableCell> </TableRow> ))}
  {(!details.lineItems || details.lineItems.length === 0) && (
@@ -196,6 +197,11 @@ export default function Billing() {
  </div> <Skeleton className="h-96" /> </div> );
  }
 
+ if (isErrorSummary) {
+ return (
+ <div className="container mx-auto py-8 px-4"> <div className="flex items-center gap-2 text-destructive"> <AlertCircle className="h-5 w-5" /> <p>Failed to load billing information. Please try again later.</p> </div> </div> );
+ }
+
  const subscriptionTier = summary?.account?.billingName?.includes("Enterprise") ? "enterprise" : 
  summary?.account?.billingName?.includes("Professional") ? "professional" :
  summary?.account?.billingName?.includes("Starter") ? "starter" : "free";
@@ -236,7 +242,7 @@ export default function Billing() {
  {format(new Date(invoice.periodEnd), "MMM d, yyyy")}
  </TableCell> <TableCell className="font-medium"> ${parseFloat(invoice.totalAmount || "0").toLocaleString()}
  </TableCell> <TableCell className="text-sm"> {format(new Date(invoice.dueDate), "MMM d, yyyy")}
- </TableCell> <TableCell> <Badge variant={statusConfig[invoice.status]?.variant || "secondary"}> {statusConfig[invoice.status]?.label || invoice.status}
+ </TableCell> <TableCell> <Badge variant={getInvoiceBadgeVariant((invoice.status as InvoiceStatus) || "pending")}> {getInvoiceLabel((invoice.status as InvoiceStatus) || "pending")}
  </Badge> </TableCell> <TableCell className="text-right"> <div className="flex items-center justify-end gap-1"> <InvoiceDetailsDialog invoice={invoice} /> <Button 
  variant="ghost" 
  size="sm" 

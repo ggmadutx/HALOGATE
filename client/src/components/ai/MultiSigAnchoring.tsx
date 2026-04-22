@@ -159,7 +159,10 @@ export function MultiSigAnchoringCard() {
               <Fingerprint className="h-5 w-5 text-white" />
             </div>
             <div>
-              <CardTitle className="text-lg">Multi-Sig Evidence Anchoring</CardTitle>
+              <div className="flex items-center gap-2">
+                <CardTitle className="text-lg">Multi-Sig Evidence Anchoring</CardTitle>
+                <Badge variant="secondary" className="text-[10px] font-normal opacity-60">Demo Data</Badge>
+              </div>
               <p className="text-xs text-muted-foreground mt-0.5">
                 Dual-witness proofs — AI data + Human validation, cryptographically bound
               </p>

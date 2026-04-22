@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import { logger } from "../logger";
 import { PLATFORM_EVENTS, onPlatformEvent, type PlatformEventData } from "../events/events";
 
@@ -53,7 +54,7 @@ function addNotification(orgId: string, notification: NotificationInput) {
   const orgNotifications = notifications.get(orgId)!;
 
   const newNotification = {
-    id: `notif-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+    id: `notif-${Date.now()}-${crypto.randomBytes(4).toString("hex")}`,
     orgId,
     ...notification,
     isRead: false,

@@ -4,7 +4,7 @@ import { logger } from "../logger";
 import { isAuthenticated, requireRole } from "./shared/middleware";
 import { storage } from "../storage";
 import { db } from "../db";
-import { orgProfiles, billingAccounts, invoices, invoiceLineItems, payments, PLATFORM_STAFF_PERMISSIONS, platformSettings, auditLogs } from "@shared/schema";
+import { orgProfiles, billingAccounts, invoices, invoiceLineItems, payments, PLATFORM_STAFF_PERMISSIONS, platformSettings, auditLogs, platformStaffAuditLog } from "@shared/schema";
 import { insertBillingAccountSchema, insertInvoiceSchema, insertPaymentSchema } from "@shared/schema";
 import { nanoid } from "nanoid";
 import { paginateArray, createPaginatedResponse } from "../security/inputValidation";
@@ -45,7 +45,7 @@ export function registerAdminPlatformRoutes(app: Express): void {
   // GET /api/entitlements - Get current organization's entitlements and usage
   app.get("/api/entitlements", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const user = req.user as any;
+      const user = req.user!;
       const orgProfileId = user?.orgProfileId;
       
       if (!orgProfileId) {
@@ -65,7 +65,7 @@ export function registerAdminPlatformRoutes(app: Express): void {
   // GET /api/entitlements/check/:metric - Check if usage is allowed for specific metric
   app.get("/api/entitlements/check/:metric", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const user = req.user as any;
+      const user = req.user!;
       const orgProfileId = user?.orgProfileId;
       const { metric } = req.params;
       const amount = parseInt(req.query.amount as string) || 1;
@@ -92,7 +92,7 @@ export function registerAdminPlatformRoutes(app: Express): void {
   // POST /api/entitlements/record/:metric - Record usage for a metric
   app.post("/api/entitlements/record/:metric", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const user = req.user as any;
+      const user = req.user!;
       const orgProfileId = user?.orgProfileId;
       const { metric } = req.params;
       const { amount } = req.body;
@@ -135,7 +135,7 @@ export function registerAdminPlatformRoutes(app: Express): void {
     try {
       const { orgId } = req.params;
       const { tier, reason } = req.body;
-      const user = req.user as any;
+      const user = req.user!;
 
       const validTiers = ["diy", "starter", "professional", "enterprise", "custom"];
       if (!validTiers.includes(tier)) {
@@ -932,14 +932,14 @@ export function registerAdminPlatformRoutes(app: Express): void {
     if (!staffMember || !staffMember.isActive) {
       return res.status(403).json({ error: "Access denied - not a platform staff member" });
     }
-    (req as any).platformStaff = staffMember;
+    req.platformStaff = staffMember;
     next();
   };
 
   // Middleware to check specific permissions
   const requiresPermission = (permission: keyof typeof PLATFORM_STAFF_PERMISSIONS["owner"]) => {
     return async (req: Request, res: Response, next: Function) => {
-      const staffMember = (req as any).platformStaff;
+      const staffMember = req.platformStaff;
       if (!staffMember) {
         return res.status(403).json({ error: "Platform staff access required" });
       }
@@ -965,7 +965,7 @@ export function registerAdminPlatformRoutes(app: Express): void {
   // GET /api/admin/platform-staff/me - Get current staff member info
   app.get("/api/admin/platform-staff/me", isAuthenticated, isPlatformStaff, async (req: Request, res: Response) => {
     try {
-      const staffMember = (req as any).platformStaff;
+      const staffMember = req.platformStaff;
       const permissions = PLATFORM_STAFF_PERMISSIONS[staffMember.role as keyof typeof PLATFORM_STAFF_PERMISSIONS];
       res.json({ ...staffMember, permissions });
     } catch (error) {
@@ -999,7 +999,7 @@ export function registerAdminPlatformRoutes(app: Express): void {
       if (Object.keys(updates).length === 0) {
         return res.status(400).json({ error: "No valid settings provided" });
       }
-      const user = (req as any).user;
+      const user = req.user!;
       updates.updatedAt = new Date();
       updates.updatedBy = user?.email ?? "unknown";
       const [updated] = await db.update(platformSettings).set(updates).where(eq(platformSettings.id, "global")).returning();
@@ -1053,7 +1053,7 @@ export function registerAdminPlatformRoutes(app: Express): void {
   // POST /api/admin/platform-staff - Create new platform staff member
   app.post("/api/admin/platform-staff", isAuthenticated, isPlatformStaff, requiresPermission("canManageStaff"), asyncHandler(async (req: Request, res: Response) => {
     try {
-      const currentStaff = (req as any).platformStaff;
+      const currentStaff = req.platformStaff;
       const { email, firstName, lastName, role } = req.body;
       
       if (!email || !firstName || !lastName) {
@@ -1090,6 +1090,13 @@ export function registerAdminPlatformRoutes(app: Express): void {
         userId: String(currentStaff.id ?? ""),
         severity: "info",
       });
+      await db.insert(platformStaffAuditLog).values({
+        targetStaffId: newStaff.id,
+        performedById: currentStaff.id,
+        performedByEmail: currentStaff.email,
+        action: "created",
+        newValue: newStaff.role,
+      });
 
       res.status(201).json(newStaff);
     } catch (error) {
@@ -1102,7 +1109,7 @@ export function registerAdminPlatformRoutes(app: Express): void {
   app.patch("/api/admin/platform-staff/:id", isAuthenticated, isPlatformStaff, requiresPermission("canManageStaff"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
-      const currentStaff = (req as any).platformStaff;
+      const currentStaff = req.platformStaff;
       const { firstName, lastName, role, isActive } = req.body;
       
       const targetStaff = await storage.getPlatformStaffMember(id);
@@ -1135,6 +1142,24 @@ export function registerAdminPlatformRoutes(app: Express): void {
 
       if (role && role !== targetStaff.role) {
         emitPlatformEvent(PLATFORM_EVENTS.STAFF_ROLE_CHANGED, "system", { staffId: updated.id, username: `${updated.firstName} ${updated.lastName}`, role: updated.role, previousRole: targetStaff.role, performedBy: `${currentStaff.firstName} ${currentStaff.lastName}` });
+        await db.insert(platformStaffAuditLog).values({
+          targetStaffId: updated.id,
+          performedById: currentStaff.id,
+          performedByEmail: currentStaff.email,
+          action: "role_changed",
+          previousValue: targetStaff.role,
+          newValue: updated.role,
+        });
+      }
+      if (typeof isActive === "boolean" && isActive !== targetStaff.isActive) {
+        await db.insert(platformStaffAuditLog).values({
+          targetStaffId: updated.id,
+          performedById: currentStaff.id,
+          performedByEmail: currentStaff.email,
+          action: isActive ? "activated" : "deactivated",
+          previousValue: String(targetStaff.isActive),
+          newValue: String(isActive),
+        });
       }
       res.json(updated);
     } catch (error) {
@@ -1147,7 +1172,7 @@ export function registerAdminPlatformRoutes(app: Express): void {
   app.delete("/api/admin/platform-staff/:id", isAuthenticated, isPlatformStaff, requiresPermission("canManageStaff"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
-      const currentStaff = (req as any).platformStaff;
+      const currentStaff = req.platformStaff;
       
       if (id === currentStaff.id) {
         return res.status(403).json({ error: "Cannot deactivate your own account" });
@@ -1166,6 +1191,14 @@ export function registerAdminPlatformRoutes(app: Express): void {
       const deactivated = await storage.deactivatePlatformStaff(id);
 
       emitPlatformEvent(PLATFORM_EVENTS.STAFF_DEACTIVATED, "system", { staffId: deactivated.id, username: `${deactivated.firstName} ${deactivated.lastName}`, role: deactivated.role, performedBy: `${currentStaff.firstName} ${currentStaff.lastName}` });
+      await db.insert(platformStaffAuditLog).values({
+        targetStaffId: deactivated.id,
+        performedById: currentStaff.id,
+        performedByEmail: currentStaff.email,
+        action: "deactivated",
+        previousValue: "true",
+        newValue: "false",
+      });
       res.json(deactivated);
     } catch (error) {
       logger.error("Error deactivating platform staff:", error);
@@ -1177,7 +1210,7 @@ export function registerAdminPlatformRoutes(app: Express): void {
   app.post("/api/admin/platform-staff/:id/reactivate", isAuthenticated, isPlatformStaff, requiresPermission("canManageStaff"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
-      const currentStaff = (req as any).platformStaff;
+      const currentStaff = req.platformStaff;
       
       const targetStaff = await storage.getPlatformStaffMember(id);
       if (!targetStaff) {
@@ -1191,10 +1224,34 @@ export function registerAdminPlatformRoutes(app: Express): void {
       const reactivated = await storage.updatePlatformStaff(id, { isActive: true });
 
       emitPlatformEvent(PLATFORM_EVENTS.STAFF_REACTIVATED, "system", { staffId: reactivated.id, username: `${reactivated.firstName} ${reactivated.lastName}`, role: reactivated.role, performedBy: `${currentStaff.firstName} ${currentStaff.lastName}` });
+      await db.insert(platformStaffAuditLog).values({
+        targetStaffId: reactivated.id,
+        performedById: currentStaff.id,
+        performedByEmail: currentStaff.email,
+        action: "activated",
+        previousValue: "false",
+        newValue: "true",
+      });
       res.json(reactivated);
     } catch (error) {
       logger.error("Error reactivating platform staff:", error);
       res.status(500).json({ error: "Failed to reactivate platform staff" });
+    }
+  }));
+
+  // GET /api/admin/platform-staff/:id/audit-log - Retrieve audit trail for a staff member
+  app.get("/api/admin/platform-staff/:id/audit-log", isAuthenticated, isPlatformStaff, requiresPermission("canManageStaff"), asyncHandler(async (req: Request, res: Response) => {
+    try {
+      const { id } = req.params;
+      const entries = await db
+        .select()
+        .from(platformStaffAuditLog)
+        .where(eq(platformStaffAuditLog.targetStaffId, id))
+        .orderBy(platformStaffAuditLog.createdAt);
+      res.json(entries);
+    } catch (error) {
+      logger.error("Error fetching platform staff audit log:", error);
+      res.status(500).json({ error: "Failed to fetch audit log" });
     }
   }));
 
@@ -1206,7 +1263,7 @@ export function registerAdminPlatformRoutes(app: Express): void {
     try {
       const { sanctionsScreeningService } = await import("../services/sanctionsScreeningService");
 
-      const user = req.user as any;
+      const user = req.user!;
       const orgProfileId = user?.orgProfileId || "1";
 
       const history = await sanctionsScreeningService.getScreeningHistory(orgProfileId);
@@ -1254,7 +1311,7 @@ export function registerAdminPlatformRoutes(app: Express): void {
   app.post("/api/admin/sanctions-screenings/run", isAuthenticated, async (req: Request, res: Response) => {
     try {
       const { sanctionsScreeningService } = await import("../services/sanctionsScreeningService");
-      const user = req.user as any;
+      const user = req.user!;
       const orgProfileId = user?.orgProfileId || "1";
       const { entityName, entityType } = req.body;
 

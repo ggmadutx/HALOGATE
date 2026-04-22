@@ -7,6 +7,7 @@
  * Created: 2026-01-07
  */
 
+import crypto from "crypto";
 import { db } from "../db";
 import { logger } from "../logger";
 
@@ -166,7 +167,7 @@ export class DocumentVersionControlService {
     }
 
     const acceptance: DocumentAcceptance = {
-      id: `acc-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+      id: `acc-${Date.now()}-${crypto.randomBytes(4).toString("hex")}`,
       userId,
       organizationId,
       documentVersionId: version.id,
@@ -276,7 +277,7 @@ export class DocumentVersionControlService {
     author: string
   ): Promise<ChangeLogEntry> {
     const changeLog: ChangeLogEntry = {
-      id: `changelog-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+      id: `changelog-${Date.now()}-${crypto.randomBytes(4).toString("hex")}`,
       documentId,
       fromVersion,
       toVersion,

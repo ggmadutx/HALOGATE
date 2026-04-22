@@ -19,25 +19,44 @@ type User = BaseUser & {
       incidents: number;
     };
   } | null;
+  /** Populated when the user also has an active entry in the platform_staff
+   *  table (e.g. advisory roles). Enables admin-portal routing even when the
+   *  user's customer role is not halogate_admin / halogate_support. */
+  platformStaffRole?: string | null;
 };
 
 /**
  * RBAC Helper Functions
- * 
+ *
  * Three distinct access domains:
- * 1. Platform Staff (halogate_admin, halogate_support) - Internal Griot employees
- * 2. Customer/Tenant (admin, compliance_officer, auditor, viewer) - Privacy platform users
+ * 1. Platform Staff (halogate_admin, halogate_support) - Internal Halogate employees
+ * 2. Customer/Tenant - All 10 customer roles defined in roleAccessMatrix
  * 3. Reseller/Partner (reseller) - Channel partners
  */
 
 export function isPlatformStaff(user: User | null | undefined): boolean {
-  if (!user?.role) return false;
-  return user.role === "halogate_admin" || user.role === "halogate_support";
+  if (!user) return false;
+  // Primary check: explicit platform user role
+  if (user.role === "halogate_admin" || user.role === "halogate_support") return true;
+  // Secondary check: user has a platform_staff record (e.g. advisory roles
+  // provisioned alongside a customer account)
+  return !!user.platformStaffRole;
 }
 
 export function isCustomerUser(user: User | null | undefined): boolean {
   if (!user?.role) return false;
-  return ["admin", "compliance_officer", "auditor", "viewer"].includes(user.role);
+  return [
+    "admin",
+    "compliance_officer",
+    "auditor",
+    "viewer",
+    "dpo",
+    "privacy_manager",
+    "privacy_analyst",
+    "security_architect",
+    "data_steward",
+    "executive_sponsor",
+  ].includes(user.role);
 }
 
 export function isReseller(user: User | null | undefined): boolean {

@@ -35,7 +35,6 @@ export { isAuthenticated } from "../../replit_integrations/auth";
 // customer-side roles like admin/compliance_officer/auditor).
 const PLATFORM_STAFF_ROLES = new Set([
   "halogate_admin",
-  "halogate_staff",
   "halogate_support",
 ]);
 
@@ -73,7 +72,7 @@ export function requirePlatformRole(requiredRole?: string): RequestHandler {
       return res.status(401).json({ message: "Authentication required" });
     }
     const user = req.user;
-    const platformRoles = ["halogate_admin", "halogate_staff", "halogate_support"];
+    const platformRoles = ["halogate_admin", "halogate_support"];
     
     if (!user?.role || !platformRoles.includes(user.role)) {
       return res.status(403).json({ message: "Platform role required" });
@@ -136,30 +135,14 @@ export function requirePlatformPermission(
         });
       }
 
-      // Short-circuit: owner role always has full access
-      if (role === "owner") {
-        return next();
-      }
-
-      // Map deprecated roles to their modern equivalents
-      let effectiveRole = role;
-      if (role === "operator") {
-        effectiveRole = "operations_lead";
-      } else if (role === "readonly") {
-        effectiveRole = "auditor";
-      }
-
-      // Check if the user has the required permission
-      const hasPermission = hasPermissionSection(
-        effectiveRole,
-        sectionId,
-        requiredAccess
-      );
+      // hasPermissionSection handles owner bypass and deprecated role
+      // mapping internally via resolveEffectiveStaffRole.
+      const hasPermission = hasPermissionSection(role, sectionId, requiredAccess);
 
       if (!hasPermission) {
         logger.warn("[Middleware] Access denied - insufficient permissions", {
           userId: user?.claims?.sub,
-          role: effectiveRole,
+          role,
           sectionId,
           requiredAccess,
         });
@@ -225,22 +208,10 @@ export function requirePlatformPermissions(
         });
       }
 
-      // Short-circuit: owner role always has full access
-      if (role === "owner") {
-        return next();
-      }
-
-      // Map deprecated roles to their modern equivalents
-      let effectiveRole = role;
-      if (role === "operator") {
-        effectiveRole = "operations_lead";
-      } else if (role === "readonly") {
-        effectiveRole = "auditor";
-      }
-
-      // Check if the user has ALL required permissions
+      // hasPermissionSection handles owner bypass and deprecated role
+      // mapping internally via resolveEffectiveStaffRole.
       const allGranted = permissions.every((perm) =>
-        hasPermissionSection(effectiveRole, perm.sectionId, perm.access || "read")
+        hasPermissionSection(role, perm.sectionId, perm.access || "read")
       );
 
       if (!allGranted) {
@@ -248,7 +219,7 @@ export function requirePlatformPermissions(
           "[Middleware] Access denied - insufficient permissions for one or more sections",
           {
             userId: user?.claims?.sub,
-            role: effectiveRole,
+            role,
             requiredPermissions: permissions,
           }
         );

@@ -11,6 +11,7 @@
  * - Intelligent Next Action recommendations
  */
 
+import crypto from "crypto";
 import { platformEvents, PLATFORM_EVENTS, type PlatformEventData } from "../events/events";
 import { logger } from "../logger";
 
@@ -256,7 +257,7 @@ export async function autoCaptureEvidence(
   metadata: Record<string, any> = {}
 ): Promise<AutoCapturedEvidence> {
   const evidence: AutoCapturedEvidence = {
-    id: `evidence-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+    id: `evidence-${Date.now()}-${crypto.randomBytes(4).toString("hex")}`,
     orgId,
     sourceType,
     sourceId,

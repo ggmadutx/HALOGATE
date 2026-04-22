@@ -11,6 +11,8 @@
  * Texas governing law with maximum legal protection and defensibility.
  */
 
+import crypto from "crypto";
+
 export interface LegalDocumentTemplate {
   id: string;
   name: string;
@@ -3416,7 +3418,7 @@ export class LegalDocumentsService {
     }
 
     const doc: GeneratedDocument = {
-      id: `doc-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+      id: `doc-${Date.now()}-${crypto.randomBytes(4).toString("hex")}`,
       templateId,
       templateName: template.name,
       generatedAt: new Date().toISOString(),

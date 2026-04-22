@@ -3209,6 +3209,20 @@ export const platformStaff = pgTable("platform_staff", {
   createdById: varchar("created_by_id"), // Staff member who created this account
 });
 
+export const platformStaffAuditLog = pgTable("platform_staff_audit_log", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  targetStaffId: varchar("target_staff_id").notNull().references(() => platformStaff.id, { onDelete: "cascade" }),
+  performedById: varchar("performed_by_id").notNull(),
+  performedByEmail: varchar("performed_by_email").notNull(),
+  action: varchar("action").notNull(), // "role_changed" | "activated" | "deactivated" | "created"
+  previousValue: varchar("previous_value"),
+  newValue: varchar("new_value"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export type PlatformStaffAuditLog = typeof platformStaffAuditLog.$inferSelect;
+export type InsertPlatformStaffAuditLog = typeof platformStaffAuditLog.$inferInsert;
+
 export const governanceState = pgTable("governance_state", {
   id: serial("id").primaryKey(),
   isSealed: boolean("is_sealed").notNull().default(false),
@@ -3542,16 +3556,22 @@ export const PLATFORM_ROLE_DEFINITIONS: Record<PlatformStaffRole, PlatformRoleDe
 // Helper Functions for Permission Checking
 // ---------------------------------------------------------------------------
 
-// ---------------------------------------------------------------------------
-// Helper Functions for Permission Checking
-// ---------------------------------------------------------------------------
-export function getStaffPermissions(role: PlatformStaffRole): PlatformRoleDefinition {
-  return PLATFORM_ROLE_DEFINITIONS[role];
+/** Maps deprecated roles to their modern equivalents at the shared level
+ *  so every caller gets consistent behaviour regardless of code path. */
+export function resolveEffectiveStaffRole(role: PlatformStaffRole): PlatformStaffRole {
+  if (role === "operator") return "operations_lead";
+  if (role === "readonly") return "auditor";
+  return role;
 }
 
+export function getStaffPermissions(role: PlatformStaffRole): PlatformRoleDefinition {
+  return PLATFORM_ROLE_DEFINITIONS[resolveEffectiveStaffRole(role)];
+}
 
 export function hasPermissionSection(role: PlatformStaffRole, sectionId: PlatformPermissionSection, requiredAccess: "read" | "full" = "read"): boolean {
-  const def = PLATFORM_ROLE_DEFINITIONS[role];
+  const effective = resolveEffectiveStaffRole(role);
+  if (effective === "owner") return true;
+  const def = PLATFORM_ROLE_DEFINITIONS[effective];
   if (!def) return false;
   const section = def.sections.find(s => s.sectionId === sectionId);
   if (!section) return false;
@@ -3559,9 +3579,8 @@ export function hasPermissionSection(role: PlatformStaffRole, sectionId: Platfor
   return section.access === "full";
 }
 
-
 export function getAccessibleSections(role: PlatformStaffRole): { sectionId: PlatformPermissionSection; access: "full" | "read" }[] {
-  return PLATFORM_ROLE_DEFINITIONS[role]?.sections || [];
+  return PLATFORM_ROLE_DEFINITIONS[resolveEffectiveStaffRole(role)]?.sections || [];
 }
 
 

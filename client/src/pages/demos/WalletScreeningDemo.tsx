@@ -107,9 +107,9 @@ const SCREENING_TYPES = [
 ];
 
 const SAMPLE_WALLETS = [
- { address: "0x742d35Cc6634C0532925a3b844Bc9e7595f3a8Bc", label: "Clean Wallet (Low Risk)" },
- { address: "0x8ba1f109551bD432803012645Ac136ddd64DBA72", label: "Medium Risk Wallet" },
- { address: "0x1234567890abcdef1234567890abcdef12345678", label: "High Risk Wallet" },
+ { address: "0x742d35Cc6634C0532925a3b844Bc9e7595f3a8Bc", label: "Sample Address A (Demo — Low Risk)" },
+ { address: "0x8ba1f109551bD432803012645Ac136ddd64DBA72", label: "Sample Address B (Demo — Medium Risk)" },
+ { address: "0x1234567890abcdef1234567890abcdef12345678", label: "Sample Address C (Demo — High Risk)" },
 ];
 
 const SANCTIONS_LISTS = [

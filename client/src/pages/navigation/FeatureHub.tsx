@@ -29,9 +29,11 @@ import {
   Lightbulb,
   CheckCircle2,
   Circle,
-  Route
+  Route,
+  Lock,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useRoleAccess } from "@/hooks/useRoleAccess";
 
 const domainGradients: Record<FeatureDomain, string> = {
   blockchain_web3: "from-cyan-500/10 to-cyan-500/5 border-cyan-500/20 hover:border-cyan-500/40",
@@ -363,6 +365,7 @@ function DomainDetail({ domainId }: { domainId: FeatureDomain }) {
   const DomainIcon = domain?.icon;
   const gettingStarted = DOMAIN_GETTING_STARTED[domainId];
   const { getClusterProgress, getDomainProgress, isFeatureExplored } = useFeatureProgress();
+  const { can, isShadow } = useRoleAccess();
 
   const clusters = useMemo(() => {
     const domainFeatures = getFeaturesByDomain(domainId);
@@ -522,12 +525,15 @@ function DomainDetail({ domainId }: { domainId: FeatureDomain }) {
                   {cluster.features.map(feature => {
                     const Icon = feature.icon;
                     const explored = isFeatureExplored(feature.id);
+                    const locked = !isShadow && !!feature.roleKey && !can(feature.roleKey);
                     return (
-                      <Link key={feature.id} href={feature.url}>
+                      <Link key={feature.id} href={locked ? "#" : feature.url} onClick={locked ? (e) => e.preventDefault() : undefined}>
                         <Card
                           className={cn(
-                            "border hover:shadow-sm transition-all duration-200 cursor-pointer group h-full",
-                            explored ? "bg-card/80" : "bg-card hover:bg-accent/50"
+                            "border transition-all duration-200 h-full relative",
+                            locked
+                              ? "bg-muted/30 cursor-not-allowed opacity-60"
+                              : explored ? "bg-card/80 cursor-pointer hover:shadow-sm" : "bg-card cursor-pointer hover:bg-accent/50 hover:shadow-sm group"
                           )}
                           data-testid={`card-feature-${feature.id}`}
                         >
@@ -538,13 +544,16 @@ function DomainDetail({ domainId }: { domainId: FeatureDomain }) {
                             <div className="min-w-0 flex-1">
                               <div className="flex items-center gap-2 mb-1">
                                 <span className="font-medium text-sm">{feature.shortTitle}</span>
-                                {explored && <CheckCircle2 className="h-3 w-3 text-green-500 shrink-0" />}
-                                {feature.new && !explored && <Badge variant="secondary" className="text-[10px] px-1.5 py-0">New</Badge>}
-                                {feature.premium && <Crown className="h-3 w-3 text-amber-500" />}
+                                {locked && <Lock className="h-3 w-3 text-muted-foreground shrink-0" />}
+                                {!locked && explored && <CheckCircle2 className="h-3 w-3 text-green-500 shrink-0" />}
+                                {!locked && feature.new && !explored && <Badge variant="secondary" className="text-[10px] px-1.5 py-0">New</Badge>}
+                                {feature.premium && !locked && <Crown className="h-3 w-3 text-amber-500" />}
                               </div>
-                              <p className="text-xs text-muted-foreground line-clamp-2">{feature.description}</p>
+                              <p className="text-xs text-muted-foreground line-clamp-2">
+                                {locked ? "Not available on your current plan" : feature.description}
+                              </p>
                             </div>
-                            <ChevronRight className="h-4 w-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity shrink-0 mt-1" />
+                            {!locked && <ChevronRight className="h-4 w-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity shrink-0 mt-1" />}
                           </CardContent>
                         </Card>
                       </Link>

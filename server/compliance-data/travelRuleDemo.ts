@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import type { Express, Request, Response } from "express";
 import { logger } from "../logger";
 
@@ -17,7 +18,7 @@ const PROTOCOL_DETAILS: Record<string, any> = {
 };
 
 function generateHash(length: number = 64): string {
-  return Array.from({ length }, () => Math.floor(Math.random() * 16).toString(16)).join("");
+  return crypto.randomBytes(Math.ceil(length / 2)).toString("hex").slice(0, length);
 }
 
 function generateSignature(): string {
@@ -28,14 +29,14 @@ export function registerTravelRuleDemoRoutes(app: Express) {
   app.post("/api/travel-rule-demo/configure-transfer", async (req: Request, res: Response) => {
     try {
       const { amount, assetType, originatorName, originatorWallet, originatorCountry, beneficiaryName, beneficiaryWallet, beneficiaryCountry, counterpartyVasp } = req.body;
-      const sessionId = `tr-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+      const sessionId = `tr-${Date.now()}-${crypto.randomBytes(3).toString("hex")}`;
       const vasp = SAMPLE_VASPS.find(v => v.id === counterpartyVasp);
       
       res.json({
         success: true,
         sessionId,
         transferConfig: {
-          transferId: `TXN-${Math.random().toString(36).slice(2, 10).toUpperCase()}`,
+          transferId: `TXN-${crypto.randomBytes(4).toString("hex").toUpperCase()}`,
           amount: parseFloat(amount) || 15000,
           assetType: assetType || "USDT",
           originator: {
@@ -93,7 +94,7 @@ export function registerTravelRuleDemoRoutes(app: Express) {
       
       const vasp = SAMPLE_VASPS.find(v => v.id === counterpartyVaspId);
       const directoryLookup = {
-        queryId: `DIR-${Date.now()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`,
+        queryId: `DIR-${Date.now()}-${crypto.randomBytes(2).toString("hex").toUpperCase()}`,
         directoryService: protocol === "TRISA" ? "TRISA Global Directory Service" : `${protocol} Registry`,
         queryTimestamp: new Date().toISOString(),
         responseLatency: "145ms",
@@ -133,7 +134,7 @@ export function registerTravelRuleDemoRoutes(app: Express) {
       const { sessionId, transferConfig, protocol } = req.body;
       await new Promise(resolve => setTimeout(resolve, 800));
       
-      const messageId = `IVMS-${Date.now()}-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
+      const messageId = `IVMS-${Date.now()}-${crypto.randomBytes(3).toString("hex").toUpperCase()}`;
       const ivms101Message = {
         messageId,
         messageType: "transfer",
@@ -168,7 +169,7 @@ export function registerTravelRuleDemoRoutes(app: Express) {
                 dateOfBirth: "1985-03-15",
                 placeOfBirth: "New York, US"
               },
-              customerIdentification: `CID-${Math.random().toString(36).slice(2, 10).toUpperCase()}`
+              customerIdentification: `CID-${crypto.randomBytes(4).toString("hex").toUpperCase()}`
             }
           }],
           accountNumber: [transferConfig?.originator?.wallet || "0x742d35Cc6634C0532925a3b844Bc9e7595f3a8Bc"]
@@ -192,7 +193,7 @@ export function registerTravelRuleDemoRoutes(app: Express) {
                 postCode: "10001",
                 country: transferConfig?.beneficiary?.country || "US"
               }],
-              customerIdentification: `CID-${Math.random().toString(36).slice(2, 10).toUpperCase()}`
+              customerIdentification: `CID-${crypto.randomBytes(4).toString("hex").toUpperCase()}`
             }
           }],
           accountNumber: [transferConfig?.beneficiary?.wallet || "0x8ba1f109551bD432803012645Ac136ddd64DBA72"]
@@ -248,7 +249,7 @@ export function registerTravelRuleDemoRoutes(app: Express) {
       await new Promise(resolve => setTimeout(resolve, 1500));
       
       const protocolInfo = PROTOCOL_DETAILS[protocol] || PROTOCOL_DETAILS.TRISA;
-      const transmissionId = `TX-${Date.now()}-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
+      const transmissionId = `TX-${Date.now()}-${crypto.randomBytes(3).toString("hex").toUpperCase()}`;
       
       const secureTransmission = {
         transmissionId,
@@ -308,7 +309,7 @@ export function registerTravelRuleDemoRoutes(app: Express) {
       const { sessionId, transmissionId, protocol, counterpartyVasp } = req.body;
       await new Promise(resolve => setTimeout(resolve, 1800));
       
-      const confirmationId = `ACK-${Date.now()}-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
+      const confirmationId = `ACK-${Date.now()}-${crypto.randomBytes(3).toString("hex").toUpperCase()}`;
       
       const confirmation = {
         confirmationId,
@@ -374,14 +375,14 @@ export function registerTravelRuleDemoRoutes(app: Express) {
       const { sessionId, transferConfig, protocol, ivms101Message, secureTransmission, confirmation } = req.body;
       await new Promise(resolve => setTimeout(resolve, 1000));
       
-      const proofId = `PROOF-${Date.now()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
+      const proofId = `PROOF-${Date.now()}-${crypto.randomBytes(2).toString("hex").toUpperCase()}`;
       
       const complianceProof = {
         proofId,
         sessionId,
         generatedAt: new Date().toISOString(),
         transfer: {
-          transferId: transferConfig?.transferId || `TXN-${Math.random().toString(36).slice(2, 10).toUpperCase()}`,
+          transferId: transferConfig?.transferId || `TXN-${crypto.randomBytes(4).toString("hex").toUpperCase()}`,
           amount: transferConfig?.amount || 15000,
           assetType: transferConfig?.assetType || "USDT",
           originatorWallet: transferConfig?.originator?.wallet,

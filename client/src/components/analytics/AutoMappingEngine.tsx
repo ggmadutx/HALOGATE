@@ -107,6 +107,7 @@ export function AutoMappingCard() {
             <ArrowLeftRight className="w-5 h-5 text-cyan-600 dark:text-cyan-400" />
             Auto-Mapping Engine
             <Badge variant="outline" className="text-[10px] font-normal ml-1">Semantic Inference</Badge>
+            <Badge variant="secondary" className="text-[10px] font-normal ml-1 opacity-60">Demo Data</Badge>
           </CardTitle>
         </div>
         <div className="flex items-center gap-4 mt-2 text-xs">

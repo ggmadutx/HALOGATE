@@ -33,4 +33,3 @@ function loadEnvFile() {
 }
 
 loadEnvFile();
-console.log("[HALOGATE] Native environment loader initialized.");

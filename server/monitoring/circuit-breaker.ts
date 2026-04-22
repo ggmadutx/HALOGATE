@@ -155,7 +155,7 @@ export class CircuitBreaker {
     this.totalCalls = 0;
     this.rejectedCalls = 0;
 
-    console.info(`🟢 Circuit breaker CLOSED for ${this.config.name}`);
+    logger.info(`Circuit breaker CLOSED for ${this.config.name}`);
   }
 
   /**

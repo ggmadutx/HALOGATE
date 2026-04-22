@@ -155,6 +155,8 @@ const sidebarNavGroups: NavGroup[] = [
       { id: "ai-governance", title: "AI Governance", href: "/ops/ai-gov", icon: Bot },
       { id: "automation-studio", title: "Automation Studio", href: "/automation-studio", icon: Zap },
       { id: "regulatory-intelligence", title: "Regulatory Intelligence", href: "/ops/intel", icon: Radio },
+      { id: "autonomous-fleet", title: "Autonomous Fleet", href: "/regulatory/autonomous-fleet", icon: Map },
+      { id: "logic-traces", title: "Logic Traces", href: "/regulatory/logic-traces", icon: ClipboardCheck },
     ],
   },
   {
@@ -502,6 +504,8 @@ export function CustomerSidebar({ onOpenMegaDrawer }: { onOpenMegaDrawer: () => 
               <DropdownMenuLabel>Account</DropdownMenuLabel>
               <DropdownMenuSeparator />
               <DropdownMenuItem asChild><Link href="/settings">Settings</Link></DropdownMenuItem>
+              <DropdownMenuItem asChild><Link href="/billing">Billing</Link></DropdownMenuItem>
+              <DropdownMenuItem asChild><Link href="/achievements">Achievements</Link></DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={() => logout()} className="text-destructive" data-testid="button-sign-out">Sign Out</DropdownMenuItem>
             </DropdownMenuContent>

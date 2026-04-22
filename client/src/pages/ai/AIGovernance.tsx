@@ -227,6 +227,9 @@ export default function AIGovernance() {
    },
    onSuccess: () => {
      queryClient.invalidateQueries({ queryKey: ["/api/ai-governance/systems", selectedSystem?.id, "control-mappings"] });
+   },
+   onError: (error: any) => {
+     toast({ title: "Failed to update control mapping", description: error.message, variant: "destructive" });
    }
  });
 
@@ -236,6 +239,9 @@ export default function AIGovernance() {
      queryClient.invalidateQueries({ queryKey: ["/api/ai-governance/systems"] });
      setSelectedSystem(updated);
      toast({ title: "System Submitted", description: "Governance review has been triggered." });
+   },
+   onError: (error: any) => {
+     toast({ title: "Submission Failed", description: error.message || "Could not submit system for review.", variant: "destructive" });
    }
  });
 
@@ -245,6 +251,9 @@ export default function AIGovernance() {
      queryClient.invalidateQueries({ queryKey: ["/api/ai-governance/systems"] });
      setSelectedSystem(updated);
      toast({ title: "System Approved", description: "The AI system is now authorized for production." });
+   },
+   onError: (error: any) => {
+     toast({ title: "Approval Failed", description: error.message || "Could not approve system.", variant: "destructive" });
    }
  });
 
@@ -254,6 +263,9 @@ export default function AIGovernance() {
      queryClient.invalidateQueries({ queryKey: ["/api/ai-governance/systems"] });
      setSelectedSystem(updated);
      toast({ title: "System Rejected", description: "The AI system has been rejected/blocked." });
+   },
+   onError: (error: any) => {
+     toast({ title: "Rejection Failed", description: error.message || "Could not reject system.", variant: "destructive" });
    }
  });
 
@@ -263,6 +275,9 @@ export default function AIGovernance() {
      queryClient.invalidateQueries({ queryKey: ["/api/ai-governance/systems", selectedSystem?.id, "risk-assessments"] });
      setIsRiskAssessmentDialogOpen(false);
      toast({ title: "Risk Assessment Logged", description: "Granular risk metrics have been recorded." });
+   },
+   onError: (error: any) => {
+     toast({ title: "Failed to log risk assessment", description: error.message, variant: "destructive" });
    }
  });
 

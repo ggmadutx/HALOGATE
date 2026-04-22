@@ -350,7 +350,7 @@ export default function BurnInHUD() {
                                      </Badge>
                                   </div>
                                   <div className="text-[9px] font-mono text-cyan-500/70 truncate bg-muted/30 p-1.5 rounded border border-transparent group-hover:border-cyan-500/20 group-hover:bg-cyan-500/5 transition-all">
-                                    {block.hash || "0xHASH_STUB_DATA"}
+                                    {block.hash || "Pending..."}
                                   </div>
                                </div>
                             </div>
@@ -381,13 +381,13 @@ export default function BurnInHUD() {
                             <div>
                                <label className="text-[9px] font-black uppercase text-muted-foreground tracking-widest block mb-1">Sovereign Root Hash</label>
                                <div className="text-[10px] font-mono font-bold text-cyan-500 p-2 bg-black/40 rounded border border-cyan-500/20 break-all select-all">
-                                  {status?.sovereignRootHash || "0xSOV_ROOT_2964FE4B4798"}
+                                  {status?.sovereignRootHash || "Not available"}
                                </div>
                             </div>
                             <div>
                                <label className="text-[9px] font-black uppercase text-muted-foreground tracking-widest block mb-1">Blockchain Anchor (Tx)</label>
                                <div className="text-[10px] font-mono font-bold text-muted-foreground p-2 bg-black/40 rounded border border-border/20 truncate">
-                                  {status?.anchorTxId || "0x2ded8241d3ce8f..."}
+                                  {status?.anchorTxId || "Not available"}
                                </div>
                             </div>
                          </div>
@@ -395,7 +395,7 @@ export default function BurnInHUD() {
                          <div className="grid grid-cols-2 gap-3">
                             <div className="p-3 bg-muted/20 border rounded-lg text-center">
                                <p className="text-[9px] font-bold text-muted-foreground uppercase mb-1">Confidence</p>
-                               <p className="text-lg font-mono font-black text-cyan-500">99.998%</p>
+                               <p className="text-lg font-mono font-black text-cyan-500">{status?.metrics?.confidence != null ? `${status.metrics.confidence}%` : "N/A"}</p>
                             </div>
                             <div className="p-3 bg-muted/20 border rounded-lg text-center">
                                <p className="text-[9px] font-bold text-muted-foreground uppercase mb-1">Blocks</p>
@@ -469,7 +469,14 @@ export default function BurnInHUD() {
                                     </div>
                                     <div className="space-y-1">
                                        <label className="text-[9px] font-bold text-muted-foreground uppercase opacity-60">Success Rate</label>
-                                       <p className="text-3xl font-mono font-black text-emerald-500">0.00%</p>
+                                       <p className="text-3xl font-mono font-black text-emerald-500">
+                                         {(() => {
+                                           const totalProbes = chaosLog.reduce((acc, curr) => acc + curr.probes, 0);
+                                           const totalRejections = chaosLog.reduce((acc, curr) => acc + curr.rejections, 0);
+                                           if (totalProbes === 0) return "N/A";
+                                           return `${((totalProbes - totalRejections) / totalProbes * 100).toFixed(2)}%`;
+                                         })()}
+                                       </p>
                                     </div>
                                  </div>
                               </div>

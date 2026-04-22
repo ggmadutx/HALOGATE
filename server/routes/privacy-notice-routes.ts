@@ -3,6 +3,7 @@ import { z } from "zod";
 import { sql, SQL } from "drizzle-orm";
 import { db } from "../db";
 import { asyncHandler } from "../asyncHandler";
+import { logger } from "../logger";
 
 const router = Router();
 
@@ -625,7 +626,7 @@ router.post("/auto-draft", asyncHandler(async (req: Request, res: Response) => {
       );
       content = draft?.content || "";
     } catch (e) {
-      console.warn("[privacy-notices/auto-draft] synthesis failed, using fallback:", e);
+      logger.warn("[privacy-notices/auto-draft] synthesis failed, using fallback", { error: e });
     }
 
     if (!content) {
@@ -664,7 +665,7 @@ router.post("/auto-draft", asyncHandler(async (req: Request, res: Response) => {
       notice: mapNotice(row),
     });
   } catch (error) {
-    console.error("[privacy-notices/auto-draft] failed:", error);
+    logger.error("[privacy-notices/auto-draft] failed", { error });
     res.status(500).json({ error: "Failed to auto-draft notice" });
   }
 }));

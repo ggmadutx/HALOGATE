@@ -52,7 +52,7 @@ export function useRoleAccess(): RoleAccessResult {
       can: (feature: FeatureKey) => roleCanAccess(role, feature),
       features: getFeaturesForRole(role),
       isShadow: isShadowRole(role),
-      isReadOnly: role ? READ_ONLY_BYPASS_ROLES.has(role as AllRole) : false,
+      isReadOnly: entry?.isReadOnly ?? false,
       isExecutiveOnly: entry?.isExecutiveOnly ?? false,
       capabilities: entry?.capabilities ?? [],
       roleLabel: entry?.label ?? "Unknown",

@@ -27,6 +27,7 @@ import {
  SelectValue} from "@/components/ui/select";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { apiRequest } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 import {
   ArrowLeft,
   ArrowRight,
@@ -148,6 +149,7 @@ const steps = [
 
 export default function ResellerClientForm() {
  const { isAuthenticated } = useAuth();
+ const { toast } = useToast();
  const [currentStep, setCurrentStep] = useState(1);
  const [isSubmitted, setIsSubmitted] = useState(false);
  const [submissionNumber, setSubmissionNumber] = useState("");
@@ -209,6 +211,9 @@ export default function ResellerClientForm() {
  onSuccess: (data) => {
  setSubmissionNumber(data.submissionNumber);
  setIsSubmitted(true);
+ },
+ onError: (error: any) => {
+ toast({ title: "Submission Failed", description: error.message || "Could not submit client. Please try again.", variant: "destructive" });
  }});
 
  const handleValidatePartner = () => {
@@ -295,6 +300,7 @@ export default function ResellerClientForm() {
  data-testid="button-submit-another"
  > Submit Another Client
  </Button> <Button asChild data-testid="button-back-home"><Link href="/partners/portal"> Back to Home
+ </Link></Button> <Button asChild variant="outline" data-testid="button-track-submission"><Link href="/partners/clients"> Track Submissions
  </Link></Button> </div> </div> </main> </div> );
  }
 

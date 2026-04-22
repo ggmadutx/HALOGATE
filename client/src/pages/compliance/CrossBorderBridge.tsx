@@ -460,12 +460,12 @@ export default function CrossBorderBridge() {
               <CardTitle className="text-xs uppercase tracking-widest text-muted-foreground">Corridor Resources</CardTitle>
             </CardHeader>
             <CardContent className="space-y-2">
-              <Button variant="link" className="h-auto p-0 text-xs text-indigo-500 justify-start" asChild>
-                <a href="#">Official {target} Regulatory Portal</a>
-              </Button>
-              <Button variant="link" className="h-auto p-0 text-xs text-indigo-500 justify-start" asChild>
-                <a href="#">Legal Counsel Template: {source}→{target}</a>
-              </Button>
+              <p className="text-xs text-muted-foreground/60 italic">
+                Official {target} Regulatory Portal — coming soon
+              </p>
+              <p className="text-xs text-muted-foreground/60 italic">
+                Legal Counsel Template: {source}→{target} — coming soon
+              </p>
             </CardContent>
           </Card>
         </div>

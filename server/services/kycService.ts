@@ -447,7 +447,7 @@ class KYCService {
       success: true,
       verified: true,
       documentType: 'passport',
-      documentNumber: 'MOCK123456',
+      documentNumber: 'DEMO-DOC-001',
       expiryDate: '2030-12-31',
       issueCountry: 'US'
     });

@@ -1214,7 +1214,7 @@ export default function Dashboard() {
   const { user } = useAuth();
   const [showMilestoneNudge, setShowMilestoneNudge] = useState(true);
   const [isGriotOnboardingOpen, setIsGriotOnboardingOpen] = useState(
-    user?.role === "org_admin" && !user?.hasSeenGriotOnboarding
+    user?.role === "admin" && !user?.hasSeenGriotOnboarding
   );
 
   const dashboardTour = useTour({
@@ -1373,6 +1373,15 @@ export default function Dashboard() {
       p => p.requiredControls > 0 && p.completedControls >= p.requiredControls,
     ).length;
   }, [readinessPaths]);
+
+  if (isErrorStats) {
+    return (
+      <div className="max-w-[1400px] mx-auto py-12 flex items-center justify-center gap-2 text-destructive" data-testid="page-dashboard-error">
+        <AlertTriangle className="h-5 w-5" />
+        <p>Failed to load dashboard data. Please refresh and try again.</p>
+      </div>
+    );
+  }
 
   if (statsLoading) {
     return (

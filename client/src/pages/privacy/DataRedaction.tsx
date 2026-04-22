@@ -247,12 +247,7 @@ export default function DataRedaction() {
  executionCount: 89},
  ];
 
- const mockLogs: ExecutionLog[] = executionLogs || [
- { id: "1", profileId: "1", profileName: "DSAR Export Redaction", status: "completed", startedAt: "2024-12-21T10:30:00", completedAt: "2024-12-21T10:32:15", documentsProcessed: 45, redactionsApplied: 234, errors: 0, triggeredBy: "John Doe" },
- { id: "2", profileId: "2", profileName: "Third-Party Data Sharing", status: "completed", startedAt: "2024-12-20T14:00:00", completedAt: "2024-12-20T14:05:30", documentsProcessed: 12, redactionsApplied: 67, errors: 1, triggeredBy: "Jane Smith" },
- { id: "3", profileId: "1", profileName: "DSAR Export Redaction", status: "running", startedAt: "2024-12-21T11:00:00", documentsProcessed: 23, redactionsApplied: 112, errors: 0, triggeredBy: "System" },
- { id: "4", profileId: "3", profileName: "Analytics Export", status: "failed", startedAt: "2024-12-19T09:00:00", completedAt: "2024-12-19T09:01:30", documentsProcessed: 5, redactionsApplied: 12, errors: 3, triggeredBy: "Bob Johnson" },
- ];
+ const mockLogs: ExecutionLog[] = executionLogs || [];
 
  const stats = {
  totalProfiles: mockProfiles.length,

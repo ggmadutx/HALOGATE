@@ -16,6 +16,7 @@ const PartnerRevenue = lazy(() => import("@/pages/partner-portal/PartnerRevenue"
 const ManagedServicesPackages = lazy(() => import("@/pages/partner/ManagedServicesPackages"));
 const PartnerCommandCenter = lazy(() => import("@/pages/partner/PartnerCommandCenter"));
 const DoraRegisterOfInformation = lazy(() => import("@/pages/partner/DoraRegisterOfInformation"));
+const PartnerSettings = lazy(() => import("@/pages/partner-portal/PartnerSettings"));
 
 export const partnerRoutes: RouteConfig[] = [
   { path: "/partners/portal", component: PartnerPortal, category: "partner", requiresAuth: true },
@@ -31,6 +32,7 @@ export const partnerRoutes: RouteConfig[] = [
   { path: "/partners/legal", component: PartnerLegal, category: "partner", requiresAuth: true },
   { path: "/partners/support", component: PartnerSupportHub, category: "partner", requiresAuth: true },
   { path: "/partners/dora-roi", component: DoraRegisterOfInformation, category: "partner", requiresAuth: true },
+  { path: "/partners/settings", component: PartnerSettings, category: "partner", requiresAuth: true },
 
   // Redirects — sub-pages now live as tabs within their hub
   { path: "/partners/onboarding", redirectTo: "/partners/client-health", category: "partner", requiresAuth: true },

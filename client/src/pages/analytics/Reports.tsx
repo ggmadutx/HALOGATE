@@ -156,7 +156,7 @@ function GeneratedReportsTab() {
  form.reset();
  toast({
  title: "Report Created",
- description: "Your report created"});
+ description: "Your report has been created successfully."});
  },
  onError: (error: any) => {
  const errorMessage = error?.message || error?.error || "Failed to create report. Please try again.";
@@ -174,7 +174,7 @@ function GeneratedReportsTab() {
  queryClient.invalidateQueries({ queryKey: ["/api/reports"] });
  toast({
  title: "Report Generated",
- description: "Your PDF report generated and is"});
+ description: "Your PDF report has been generated and is ready for download."});
  },
  onError: () => {
  toast({
@@ -191,7 +191,7 @@ function GeneratedReportsTab() {
  queryClient.invalidateQueries({ queryKey: ["/api/reports"] });
  toast({
  title: "Report Deleted",
- description: "The report removed."});
+ description: "The report has been removed."});
  },
  onError: () => {
  toast({
@@ -402,7 +402,7 @@ function ComplianceReportCard({ report }: { report: typeof complianceReportTypes
  setWasGenerated(true);
  toast({
  title: "Report Generated",
- description: `${report.title}generated successfully`});
+ description: `${report.title} generated successfully`});
  },
  onError: (error: any) => {
  const errorMessage = error?.message || error?.error || "Failed to generate report. Please try again.";

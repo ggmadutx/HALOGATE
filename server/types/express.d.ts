@@ -1,10 +1,11 @@
 /**
- * Express type augmentation — typed authenticated user on req.user
+ * Express type augmentation — typed authenticated user on req.user and req.platformStaff
  *
- * Replaces the pervasive `req.user as any` pattern throughout route handlers.
- * Import AuthenticatedUser when you need the type directly; the req.user
- * augmentation is applied globally once this file is included in the build.
+ * Replaces the pervasive `req.user as any` and `(req as any).platformStaff` patterns
+ * throughout route handlers. Import AuthenticatedUser when you need the type directly.
  */
+
+import type { PlatformStaff } from "@shared/schema";
 
 export interface AuthenticatedUser {
   /** Internal database ID */
@@ -37,5 +38,9 @@ export interface AuthenticatedUser {
 declare global {
   namespace Express {
     interface User extends AuthenticatedUser {}
+    interface Request {
+      /** Set by isPlatformStaff middleware after successful staff authentication */
+      platformStaff?: PlatformStaff;
+    }
   }
 }

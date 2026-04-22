@@ -290,17 +290,29 @@ export default function Policies() {
  const handleEditSubmit = (e: React.FormEvent<HTMLFormElement>) => {
  e.preventDefault();
  if (!editingPolicy) return;
- 
+
  const formData = new FormData(e.currentTarget);
+ const title = (formData.get("title") as string)?.trim();
+ const content = (formData.get("content") as string)?.trim();
+
+ if (!title) {
+   toast({ title: "Title required", description: "Please enter a policy title.", variant: "destructive" });
+   return;
+ }
+ if (!content) {
+   toast({ title: "Content required", description: "Please enter policy content.", variant: "destructive" });
+   return;
+ }
+
  const newVersion = incrementVersion(editingPolicy.version || "1.0");
- 
+
  updateMutation.mutate({
  id: editingPolicy.id,
  data: {
- title: formData.get("title") as string,
- content: formData.get("content") as string,
+ title,
+ content,
  version: newVersion,
- status: "draft", // Edits create a new draft
+ status: "draft",
  }});
  };
 

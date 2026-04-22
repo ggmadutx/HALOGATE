@@ -45,6 +45,7 @@ import {
   Gift,
   FileText,
   ScrollText,
+  Settings,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { GriotSideSheet } from "@/components/halogate-ui/GriotSideSheet";
@@ -94,6 +95,7 @@ const partnerNavItems: NavItem[] = [
 
   { id: "resources", title: "Knowledge Base", href: "/partners/resources", icon: BookOpen, category: "RESOURCES" },
   { id: "support", title: "Support", href: "/partners/support", icon: Headphones, category: "RESOURCES" },
+  { id: "settings", title: "Settings", href: "/partners/settings", icon: Settings, category: "RESOURCES" },
 ];
 
 export function PartnerSidebar() {
@@ -247,7 +249,7 @@ export function PartnerSidebar() {
                 </Badge>
               </div>
               <DropdownMenuSeparator />
-              <DropdownMenuItem asChild><Link href="/settings">Settings</Link></DropdownMenuItem>
+              <DropdownMenuItem asChild><Link href="/partners/settings">Settings</Link></DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={() => logout()} className="text-destructive">Sign Out</DropdownMenuItem>
             </DropdownMenuContent>

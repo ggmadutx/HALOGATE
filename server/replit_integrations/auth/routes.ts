@@ -2,7 +2,7 @@ import type { Express } from "express";
 import { authStorage } from "./storage";
 import { isAuthenticated } from "./replitAuth";
 import { db } from "../../db";
-import { orgProfiles } from "@shared/schema";
+import { orgProfiles, platformStaff } from "@shared/schema";
 import { eq } from "drizzle-orm";
 import { logger } from "../../logger";
 
@@ -49,10 +49,23 @@ export function registerAuthRoutes(app: Express): void {
         }
       }
       
-      // Return user with subscription tier for entitlement checks
+      // Check if this user also has a platform staff record (advisory or otherwise)
+      const email = dbUser.email || req.user.claims?.email;
+      let platformStaffRole: string | null = null;
+      if (email) {
+        const [staffRecord] = await db
+          .select({ role: platformStaff.role })
+          .from(platformStaff)
+          .where(eq(platformStaff.email, email))
+          .limit(1);
+        platformStaffRole = staffRecord?.role ?? null;
+      }
+
+      // Return user with subscription tier and platform staff role for portal routing
       res.json({
         ...dbUser,
         subscriptionTier,
+        ...(platformStaffRole ? { platformStaffRole } : {}),
       });
     } catch (error) {
       logger.error("Error fetching user:", error);

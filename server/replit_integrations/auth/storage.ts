@@ -2,6 +2,7 @@ import { users, type User, type UpsertUser } from "@shared/models/auth";
 import { orgProfiles } from "@shared/schema";
 import { db } from "../../db";
 import { eq } from "drizzle-orm";
+import { logger } from "../../logger";
 
 // Interface for auth storage operations
 // (IMPORTANT) These user operations are mandatory for Replit Auth.
@@ -134,7 +135,7 @@ class AuthStorage implements IAuthStorage {
 
       return getUserWithProfile(user.id);
     } catch (orgError) {
-      console.error("Failed to auto-create org profile for new user:", orgError);
+      logger.error("Failed to auto-create org profile for new user", { error: orgError });
       return user;
     }
   }

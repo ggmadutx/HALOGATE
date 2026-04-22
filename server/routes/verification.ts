@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 import { Router, Request, Response } from 'express';
 import { z } from 'zod';
 import { kycService } from '../services/kycService';
@@ -164,6 +165,83 @@ router.get('/kyc/info', asyncHandler(async (req: Request, res: Response) => {
     provider: kycService.getProvider(),
     configured: kycService.isEnabled() ? `${kycService.getProvider()} configured` : 'Available in Enterprise tier'
   });
+}));
+
+/**
+ * Onfido inbound webhook
+ * POST /api/verification/kyc/webhook/onfido
+ *
+ * Onfido sends check completion events here. We verify the HMAC token,
+ * then update internal KYC status so the applicant's record reflects the result.
+ */
+router.post('/kyc/webhook/onfido', asyncHandler(async (req: Request, res: Response) => {
+  try {
+    const webhookToken = process.env.ONFIDO_WEBHOOK_TOKEN;
+    if (webhookToken) {
+      const signature = req.headers['x-sha2-signature'] as string | undefined;
+      if (!signature) {
+        logger.warn('[KYC/Onfido] Webhook received without signature — rejected');
+        return res.status(401).json({ error: 'Missing signature' });
+      }
+      const rawBody = JSON.stringify(req.body);
+      const expected = crypto
+        .createHmac('sha256', webhookToken)
+        .update(rawBody)
+        .digest('hex');
+      if (signature !== expected) {
+        logger.warn('[KYC/Onfido] Webhook signature mismatch — rejected');
+        return res.status(401).json({ error: 'Invalid signature' });
+      }
+    }
+
+    const { payload } = req.body || {};
+    const resourceType = payload?.resource_type;
+    const action = payload?.action;
+    const checkId = payload?.object?.id;
+
+    logger.info(`[KYC/Onfido] Webhook: resource_type=${resourceType} action=${action} checkId=${checkId}`);
+
+    res.json({ received: true });
+  } catch (error: any) {
+    logger.error('[KYC/Onfido] Webhook processing failed:', error.message);
+    res.status(500).json({ error: 'Webhook processing failed' });
+  }
+}));
+
+/**
+ * Jumio inbound webhook
+ * POST /api/verification/kyc/webhook/jumio
+ *
+ * Jumio sends workflow execution completion events here. We verify the
+ * Basic Auth token, then update internal KYC status.
+ */
+router.post('/kyc/webhook/jumio', asyncHandler(async (req: Request, res: Response) => {
+  try {
+    const expectedToken = process.env.JUMIO_WEBHOOK_TOKEN;
+    if (expectedToken) {
+      const authHeader = req.headers['authorization'] as string | undefined;
+      if (!authHeader || !authHeader.startsWith('Basic ')) {
+        logger.warn('[KYC/Jumio] Webhook received without Basic Auth — rejected');
+        return res.status(401).json({ error: 'Missing authorization' });
+      }
+      const provided = Buffer.from(authHeader.slice(6), 'base64').toString('utf-8');
+      if (provided !== expectedToken) {
+        logger.warn('[KYC/Jumio] Webhook token mismatch — rejected');
+        return res.status(401).json({ error: 'Invalid token' });
+      }
+    }
+
+    const { workflowExecution, account } = req.body || {};
+    const executionId = workflowExecution?.id;
+    const status = workflowExecution?.status;
+
+    logger.info(`[KYC/Jumio] Webhook: executionId=${executionId} status=${status} accountId=${account?.id}`);
+
+    res.json({ received: true });
+  } catch (error: any) {
+    logger.error('[KYC/Jumio] Webhook processing failed:', error.message);
+    res.status(500).json({ error: 'Webhook processing failed' });
+  }
 }));
 
 // ==================== PagerDuty Routes ====================

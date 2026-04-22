@@ -804,8 +804,7 @@ class AWSNitroEnclavesService {
   }
 
   private async decryptPII(encryptedData: string, kmsKeyId?: string): Promise<Partial<PIIProcessingResult>> {
-    // In production, would use KMS for key unwrapping
-    return { processedData: "[DECRYPTED_DATA_PLACEHOLDER]" };
+    throw new Error("PII decryption requires KMS key unwrapping — not yet implemented outside Nitro enclave.");
   }
 
   private async validatePII(data: string, dataType: string): Promise<Partial<PIIProcessingResult>> {

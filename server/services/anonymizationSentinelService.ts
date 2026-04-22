@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import { logger } from "../logger";
 import { detectPII } from "./piiDetectionService";
 
@@ -69,7 +70,7 @@ class AnonymizationSentinelService {
       scrubbedData: scrubbed,
       timestamp: new Date().toISOString(),
       // We do NOT include orgProfileId in the final fingerprint output
-      identityToken: "ANON_ID_" + Math.random().toString(36).substring(7) 
+      identityToken: "ANON_ID_" + crypto.randomBytes(4).toString("hex")
     };
   }
 }

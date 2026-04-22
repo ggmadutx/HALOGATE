@@ -9,6 +9,7 @@ import {
   ArrowUpCircle, Droplet, Gift, Eye, Radio, Cpu, CheckCircle2, Search, Mail, Route, RefreshCw,
   Package, Bell
 } from "lucide-react";
+import type { FeatureKey } from "@shared/roleAccessMatrix";
 
 export type FeatureDomain = 
   | "sovereign_data" 
@@ -42,6 +43,8 @@ export interface Feature {
   domain: FeatureDomain;
   cluster: FeatureCluster;
   keywords: string[];
+  /** Maps to ROLE_ACCESS_MATRIX FeatureKey; if set, role-gating is enforced in FeatureHub */
+  roleKey?: FeatureKey;
   premium?: boolean;
   new?: boolean;
   commandActions?: string[];
@@ -51,286 +54,305 @@ export const featureRegistry: Feature[] = [
   // ═══════════════════════════════════════════════════════════════════════════
   // SOVEREIGN DATA ENGINE
   // ═══════════════════════════════════════════════════════════════════════════
-  { 
-    id: "data_engine", 
-    title: "Sovereign Data Engine", 
-    shortTitle: "Data Engine", 
-    description: "Unified data inventory, PII discovery, mapping, and automated scanning", 
-    url: "/sovereign/data-inventory", 
-    icon: Database, 
-    domain: "sovereign_data", 
-    cluster: "data_engine", 
-    keywords: ["data", "inventory", "pii", "discovery", "mapping", "scanning", "engine"], 
-    new: true 
+  {
+    id: "data_engine",
+    title: "Sovereign Data Engine",
+    shortTitle: "Data Engine",
+    description: "Unified data inventory, PII discovery, mapping, and automated scanning",
+    url: "/sovereign/inventory",
+    icon: Database,
+    domain: "sovereign_data",
+    cluster: "data_engine",
+    roleKey: "data_inventory",
+    keywords: ["data", "inventory", "pii", "discovery", "mapping", "scanning", "engine"],
+    new: true
   },
-  { 
-    id: "rights_ops", 
-    title: "Rights Operations", 
-    shortTitle: "DSARs", 
-    description: "Automated DSAR management, correction propagation, and retention enforcement", 
-    url: "/sovereign/rights", 
-    icon: FileSearch, 
-    domain: "sovereign_data", 
-    cluster: "rights_ops", 
-    keywords: ["dsar", "rights", "access", "retention", "gdpr", "ccpa"] 
+  {
+    id: "rights_ops",
+    title: "Rights Operations",
+    shortTitle: "DSARs",
+    description: "Automated DSAR management, correction propagation, and retention enforcement",
+    url: "/sovereign/rights",
+    icon: FileSearch,
+    domain: "sovereign_data",
+    cluster: "rights_ops",
+    roleKey: "dsar_management",
+    keywords: ["dsar", "rights", "access", "retention", "gdpr", "ccpa"]
   },
-  { 
-    id: "consent_hub", 
-    title: "Consent & Preference Hub", 
-    shortTitle: "Consent", 
-    description: "Unified cookie, biometric, and preference management center", 
-    url: "/sovereign/consent", 
-    icon: CheckCircle2, 
-    domain: "sovereign_data", 
-    cluster: "consent_prefs", 
-    keywords: ["consent", "cookie", "preferences", "biometric", "opt-in"] 
+  {
+    id: "consent_hub",
+    title: "Consent & Preference Hub",
+    shortTitle: "Consent",
+    description: "Unified cookie, biometric, and preference management center",
+    url: "/sovereign/consent",
+    icon: CheckCircle2,
+    domain: "sovereign_data",
+    cluster: "consent_prefs",
+    roleKey: "consent_management",
+    keywords: ["consent", "cookie", "preferences", "biometric", "opt-in"]
   },
-  { 
-    id: "privacy_design", 
-    title: "Privacy by Design", 
-    shortTitle: "Privacy", 
-    description: "PIA/DPIA assessments, privacy architecture, and linter scans", 
-    url: "/sovereign/privacy-design", 
-    icon: Shield, 
-    domain: "sovereign_data", 
-    cluster: "privacy_design", 
-    keywords: ["pia", "dpia", "design", "architecture", "linter", "privacy"] 
+  {
+    id: "privacy_design",
+    title: "Privacy by Design",
+    shortTitle: "Privacy",
+    description: "PIA/DPIA assessments, privacy architecture, and linter scans",
+    url: "/sovereign/design",
+    icon: Shield,
+    domain: "sovereign_data",
+    cluster: "privacy_design",
+    roleKey: "privacy_design",
+    keywords: ["pia", "dpia", "design", "architecture", "linter", "privacy"]
   },
-  { 
-    id: "transparency_gateway", 
-    title: "Transparency Gateway", 
-    shortTitle: "Gateway", 
-    description: "Unified public trust center and privacy portal with live compliance status", 
-    url: "/sovereign/transparency", 
-    icon: Laptop, 
-    domain: "sovereign_data", 
-    cluster: "transparency", 
-    keywords: ["public", "trust", "portal", "transparency", "gateway"], 
-    new: true 
+  {
+    id: "transparency_gateway",
+    title: "Transparency Gateway",
+    shortTitle: "Gateway",
+    description: "Unified public trust center and privacy portal with live compliance status",
+    url: "/sovereign/transparency",
+    icon: Laptop,
+    domain: "sovereign_data",
+    cluster: "transparency",
+    keywords: ["public", "trust", "portal", "transparency", "gateway"],
+    new: true
   },
 
   // ═══════════════════════════════════════════════════════════════════════════
   // AUDIT-READY WORKSPACE
   // ═══════════════════════════════════════════════════════════════════════════
-  { 
-    id: "evidence_vault", 
-    title: "Evidence Vault", 
-    shortTitle: "Vault", 
-    description: "Cryptographically-secured evidence repository with automated collection pulses", 
-    url: "/audit/evidence-vault", 
-    icon: FolderOpen, 
-    domain: "audit_workspace", 
-    cluster: "evidence_management", 
-    keywords: ["evidence", "vault", "collection", "hash", "attestation", "blockchain"], 
-    premium: true 
+  {
+    id: "evidence_vault",
+    title: "Evidence Vault",
+    shortTitle: "Vault",
+    description: "Cryptographically-secured evidence repository with automated collection pulses",
+    url: "/audit/vault",
+    icon: FolderOpen,
+    domain: "audit_workspace",
+    cluster: "evidence_management",
+    roleKey: "evidence_vault",
+    keywords: ["evidence", "vault", "collection", "hash", "attestation", "blockchain"],
+    premium: true
   },
-  { 
-    id: "audit_manager", 
-    title: "Audit Manager", 
-    shortTitle: "Audit", 
-    description: "Readiness scoring, pre-flight checks, finding management, and package exports", 
-    url: "/audit/manager", 
-    icon: Target, 
-    domain: "audit_workspace", 
-    cluster: "audit_ops", 
-    keywords: ["audit", "readiness", "score", "checks", "exports", "auditor"] 
+  {
+    id: "audit_manager",
+    title: "Audit Manager",
+    shortTitle: "Audit",
+    description: "Readiness scoring, pre-flight checks, finding management, and package exports",
+    url: "/audit/manager",
+    icon: Target,
+    domain: "audit_workspace",
+    cluster: "audit_ops",
+    roleKey: "audit_manager",
+    keywords: ["audit", "readiness", "score", "checks", "exports", "auditor"]
   },
-  { 
-    id: "controls_risk", 
-    title: "Controls & Risk Engine", 
-    shortTitle: "Risk/Controls", 
-    description: "Unified controls library, risk register, and automated effectiveness testing", 
-    url: "/audit/controls-risk", 
-    icon: ShieldCheck, 
-    domain: "audit_workspace", 
-    cluster: "controls_risk", 
-    keywords: ["controls", "risk", "register", "testing", "soc2", "iso", "gdpr"] 
+  {
+    id: "controls_risk",
+    title: "Controls & Risk Engine",
+    shortTitle: "Risk/Controls",
+    description: "Unified controls library, risk register, and automated effectiveness testing",
+    url: "/audit/risk-controls",
+    icon: ShieldCheck,
+    domain: "audit_workspace",
+    cluster: "controls_risk",
+    roleKey: "controls_library",
+    keywords: ["controls", "risk", "register", "testing", "soc2", "iso", "gdpr"]
   },
-  { 
-    id: "cert_journeys", 
-    title: "Certification Journeys", 
-    shortTitle: "Journeys", 
-    description: "Guided paths for ISO 27001/27701, SOC 2, HIPAA, and industry certifications", 
-    url: "/audit/cert-journeys", 
-    icon: Route, 
-    domain: "audit_workspace", 
-    cluster: "cert_journeys", 
-    keywords: ["iso", "soc2", "hipaa", "certification", "readiness", "journey"], 
-    premium: true 
+  {
+    id: "cert_journeys",
+    title: "Certification Journeys",
+    shortTitle: "Journeys",
+    description: "Guided paths for ISO 27001/27701, SOC 2, HIPAA, and industry certifications",
+    url: "/audit/journeys",
+    icon: Route,
+    domain: "audit_workspace",
+    cluster: "cert_journeys",
+    roleKey: "certifications",
+    keywords: ["iso", "soc2", "hipaa", "certification", "readiness", "journey"],
+    premium: true
   },
-  { 
-    id: "iso_artifacts", 
-    title: "ISO Artifacts Center", 
-    shortTitle: "ISO", 
-    description: "Statement of Applicability (SOA), Management Review, and Clause Mapping", 
-    url: "/audit/iso-artifacts", 
-    icon: ClipboardList, 
-    domain: "audit_workspace", 
-    cluster: "iso_artifacts", 
-    keywords: ["soa", "iso", "27001", "clause", "mapping", "review"], 
-    new: true 
+  {
+    id: "iso_artifacts",
+    title: "ISO Artifacts Center",
+    shortTitle: "ISO",
+    description: "Statement of Applicability (SOA), Management Review, and Clause Mapping",
+    url: "/audit/iso",
+    icon: ClipboardList,
+    domain: "audit_workspace",
+    cluster: "iso_artifacts",
+    roleKey: "iso27001_gateway",
+    keywords: ["soa", "iso", "27001", "clause", "mapping", "review"],
+    new: true
   },
-  { 
-    id: "remediation_hub", 
-    title: "Remediation Hub", 
-    shortTitle: "Remediation", 
-    description: "CAPA tracking, root cause analysis, and automated remediation triggers", 
-    url: "/audit/remediation", 
-    icon: AlertTriangle, 
-    domain: "audit_workspace", 
-    cluster: "remediation", 
-    keywords: ["remediation", "capa", "root-cause", "tasks", "fixing"] 
+  {
+    id: "remediation_hub",
+    title: "Remediation Hub",
+    shortTitle: "Remediation",
+    description: "CAPA tracking, root cause analysis, and automated remediation triggers",
+    url: "/audit/remediation",
+    icon: AlertTriangle,
+    domain: "audit_workspace",
+    cluster: "remediation",
+    roleKey: "gap_analysis",
+    keywords: ["remediation", "capa", "root-cause", "tasks", "fixing"]
   },
 
   // ═══════════════════════════════════════════════════════════════════════════
   // MARKET ACCESS INTELLIGENCE
   // ═══════════════════════════════════════════════════════════════════════════
-  { 
-    id: "regulatory_mesh", 
-    title: "Regulatory Mesh", 
-    shortTitle: "Mesh", 
-    description: "Unified jurisdictional rule-base for global licensing and regional compliance", 
-    url: "/market/regulatory-mesh", 
-    icon: Globe, 
-    domain: "market_intelligence", 
-    cluster: "regulatory_mesh", 
-    keywords: ["mesh", "global", "jurisdiction", "regulatory", "licensing", "filings"], 
-    new: true 
+  {
+    id: "regulatory_mesh",
+    title: "Regulatory Mesh",
+    shortTitle: "Mesh",
+    description: "Unified jurisdictional rule-base for global licensing and regional compliance",
+    url: "/market/mesh",
+    icon: Globe,
+    domain: "market_intelligence",
+    cluster: "regulatory_mesh",
+    roleKey: "regulatory_intel",
+    keywords: ["mesh", "global", "jurisdiction", "regulatory", "licensing", "filings"],
+    new: true
   },
-  { 
-    id: "mica_dora_hub", 
-    title: "MiCA & DORA Hub", 
-    shortTitle: "MiCA/DORA", 
-    description: "EU digital asset and operational resilience compliance management", 
-    url: "/market/mica-dora", 
-    icon: Landmark, 
-    domain: "market_intelligence", 
-    cluster: "mica_dora", 
-    keywords: ["mica", "dora", "eu", "casp", "whitepapers", "resilience"] 
+  {
+    id: "mica_dora_hub",
+    title: "MiCA & DORA Hub",
+    shortTitle: "MiCA/DORA",
+    description: "EU digital asset and operational resilience compliance management",
+    url: "/market/mica-dora",
+    icon: Landmark,
+    domain: "market_intelligence",
+    cluster: "mica_dora",
+    roleKey: "mica_dora",
+    keywords: ["mica", "dora", "eu", "casp", "whitepapers", "resilience"]
   },
-  { 
-    id: "blockchain_compliance", 
-    title: "Blockchain Compliance", 
-    shortTitle: "Blockchain", 
-    description: "Travel Rule, VASP operations, and chain-native compliance primitives", 
-    url: "/market/blockchain", 
-    icon: Blocks, 
-    domain: "market_intelligence", 
-    cluster: "blockchain_compliance", 
-    keywords: ["blockchain", "vasp", "travel-rule", "shredding", "zk", "l2"] 
+  {
+    id: "blockchain_compliance",
+    title: "Blockchain Compliance",
+    shortTitle: "Blockchain",
+    description: "Travel Rule, VASP operations, and chain-native compliance primitives",
+    url: "/market/blockchain",
+    icon: Blocks,
+    domain: "market_intelligence",
+    cluster: "blockchain_compliance",
+    roleKey: "blockchain_compliance",
+    keywords: ["blockchain", "vasp", "travel-rule", "shredding", "zk", "l2"]
   },
 
   // ═══════════════════════════════════════════════════════════════════════════
   // THIRD-PARTY RISK HUB
   // ═══════════════════════════════════════════════════════════════════════════
-  { 
-    id: "vendor_ops", 
-    title: "Vendor Operations", 
-    shortTitle: "Vendors", 
-    description: "Third-party inventory, due diligence, and contract obligation tracking", 
-    url: "/tprm/vendors", 
-    icon: Building2, 
-    domain: "tprm_hub", 
-    cluster: "vendor_ops", 
-    keywords: ["vendor", "supplier", "third-party", "contract", "baa", "outsourcing"] 
+  {
+    id: "vendor_ops",
+    title: "Vendor Operations",
+    shortTitle: "Vendors",
+    description: "Third-party inventory, due diligence, and contract obligation tracking",
+    url: "/tprm/vendors",
+    icon: Building2,
+    domain: "tprm_hub",
+    cluster: "vendor_ops",
+    roleKey: "vendor_management",
+    keywords: ["vendor", "supplier", "third-party", "contract", "baa", "outsourcing"]
   },
-  { 
-    id: "partner_health", 
-    title: "Partner Health Score", 
-    shortTitle: "Health", 
-    description: "Live vulnerability scanning and security rating synchronization for partners", 
-    url: "/tprm/partner-health", 
-    icon: Activity, 
-    domain: "tprm_hub", 
-    cluster: "partner_health", 
-    keywords: ["partner", "health", "vulnerability", "risk", "security", "rating"], 
-    new: true 
+  {
+    id: "partner_health",
+    title: "Partner Health Score",
+    shortTitle: "Health",
+    description: "Live vulnerability scanning and security rating synchronization for partners",
+    url: "/tprm/partners",
+    icon: Activity,
+    domain: "tprm_hub",
+    cluster: "partner_health",
+    keywords: ["partner", "health", "vulnerability", "risk", "security", "rating"],
+    new: true
   },
 
   // ═══════════════════════════════════════════════════════════════════════════
   // OPERATIONS & INTELLIGENCE
   // ═══════════════════════════════════════════════════════════════════════════
-  { 
-    id: "ops_center", 
-    title: "Operations Command Center", 
-    shortTitle: "Ops Center", 
-    description: "Unified AI orchestrator, event bus, and automation command center", 
-    url: "/ops/center", 
-    icon: Cpu, 
-    domain: "ops_intel", 
-    cluster: "ops_center", 
-    keywords: ["operations", "command", "center", "action", "dispatcher", "automation"], 
-    new: true 
+  {
+    id: "ops_center",
+    title: "Operations Command Center",
+    shortTitle: "Ops Center",
+    description: "Unified AI orchestrator, event bus, and automation command center",
+    url: "/ops/center",
+    icon: Cpu,
+    domain: "ops_intel",
+    cluster: "ops_center",
+    keywords: ["operations", "command", "center", "action", "dispatcher", "automation"],
+    new: true
   },
-  { 
-    id: "griot_ai", 
-    title: "Griot: The Living Archive", 
-    shortTitle: "Griot", 
-    description: "Sovereign AI memory and context-aware conversational assistant for compliance automation", 
-    url: "/ops/griot-ai", 
-    icon: Bot, 
-    domain: "ops_intel", 
-    cluster: "griot_ai", 
-    keywords: ["assistant", "chat", "griot", "ai", "copilot", "memory", "archive"] 
+  {
+    id: "griot_ai",
+    title: "Griot: The Living Archive",
+    shortTitle: "Griot",
+    description: "Sovereign AI memory and context-aware conversational assistant for compliance automation",
+    url: "/ops/griot",
+    icon: Bot,
+    domain: "ops_intel",
+    cluster: "griot_ai",
+    keywords: ["assistant", "chat", "griot", "ai", "copilot", "memory", "archive"]
   },
-  { 
-    id: "ai_governance", 
-    title: "AI Governance Hub", 
-    shortTitle: "AI Gov", 
-    description: "EU AI Act compliance, verification architecture, and risk auditing", 
-    url: "/ops/ai-governance", 
-    icon: Brain, 
-    domain: "ops_intel", 
-    cluster: "ai_gov", 
-    keywords: ["ai", "act", "governance", "verification", "risk"] 
+  {
+    id: "ai_governance",
+    title: "AI Governance Hub",
+    shortTitle: "AI Gov",
+    description: "EU AI Act compliance, verification architecture, and risk auditing",
+    url: "/ops/ai-gov",
+    icon: Brain,
+    domain: "ops_intel",
+    cluster: "ai_gov",
+    roleKey: "compliance_frameworks",
+    keywords: ["ai", "act", "governance", "verification", "risk"]
   },
-  { 
-    id: "reg_intel", 
-    title: "Regulatory Intelligence", 
-    shortTitle: "Reg Intel", 
-    description: "Monitoring, predictions, and automated knowledge graph synchronization", 
-    url: "/ops/regulatory-intel", 
-    icon: Radio, 
-    domain: "ops_intel", 
-    cluster: "reg_intel", 
-    keywords: ["intel", "monitoring", "regulatory", "updates", "predictions"] 
+  {
+    id: "reg_intel",
+    title: "Regulatory Intelligence",
+    shortTitle: "Reg Intel",
+    description: "Monitoring, predictions, and automated knowledge graph synchronization",
+    url: "/ops/intel",
+    icon: Radio,
+    domain: "ops_intel",
+    cluster: "reg_intel",
+    roleKey: "regulatory_intel",
+    keywords: ["intel", "monitoring", "regulatory", "updates", "predictions"]
   },
 
   // ═══════════════════════════════════════════════════════════════════════════
   // SYSTEM & ENTERPRISE
   // ═══════════════════════════════════════════════════════════════════════════
-  { 
-    id: "enterprise_security", 
-    title: "Enterprise Security Hub", 
-    shortTitle: "Security Hub", 
-    description: "SOX compliance, BCDR testing, Change Management, and Physical Security", 
-    url: "/system/security", 
-    icon: Building, 
-    domain: "system_enterprise", 
-    cluster: "enterprise_sec", 
-    keywords: ["enterprise", "sox", "bcdr", "change", "physical", "security"] 
+  {
+    id: "enterprise_security",
+    title: "Enterprise Security Hub",
+    shortTitle: "Security Hub",
+    description: "SOX compliance, BCDR testing, Change Management, and Physical Security",
+    url: "/system/security",
+    icon: Building,
+    domain: "system_enterprise",
+    cluster: "enterprise_sec",
+    roleKey: "technical_security",
+    keywords: ["enterprise", "sox", "bcdr", "change", "physical", "security"]
   },
-  { 
-    id: "system_admin", 
-    title: "System Administration", 
-    shortTitle: "System", 
-    description: "IAM, Roles, Permissions, Billing, and global configuration", 
-    url: "/system/admin", 
-    icon: Settings, 
-    domain: "system_enterprise", 
-    cluster: "system_admin", 
-    keywords: ["iam", "billing", "settings", "admin", "roles"] 
+  {
+    id: "system_admin",
+    title: "System Administration",
+    shortTitle: "System",
+    description: "IAM, Roles, Permissions, Billing, and global configuration",
+    url: "/system/admin",
+    icon: Settings,
+    domain: "system_enterprise",
+    cluster: "system_admin",
+    roleKey: "system_settings",
+    keywords: ["iam", "billing", "settings", "admin", "roles"]
   },
-  { 
-    id: "incident_hub", 
-    title: "Incident Hub", 
-    shortTitle: "Incidents", 
-    description: "Unified incident and breach management with automated response", 
-    url: "/system/incidents", 
-    icon: Siren, 
-    domain: "system_enterprise", 
-    cluster: "enterprise_sec", 
-    keywords: ["incident", "breach", "response", "siren"] 
+  {
+    id: "incident_hub",
+    title: "Incident Hub",
+    shortTitle: "Incidents",
+    description: "Unified incident and breach management with automated response",
+    url: "/system/incidents",
+    icon: Siren,
+    domain: "system_enterprise",
+    cluster: "enterprise_sec",
+    roleKey: "incident_management",
+    keywords: ["incident", "breach", "response", "siren"]
   }
 ];
 

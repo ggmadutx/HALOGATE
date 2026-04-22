@@ -2,6 +2,7 @@ import type { Express, Request, Response } from "express";
 import { db } from "../db";
 import { eq, and, desc, sql, count } from "drizzle-orm";
 import crypto from "crypto";
+import { logger } from "../logger";
 import {
   controlTestSchedules,
   blockchainAttestations,
@@ -256,7 +257,7 @@ export function registerAuditPhase2Routes(app: Express): void {
         .where(eq(blockchainAttestations.id, attestationId))
         .returning();
 
-      console.log(`[BlockchainAttestation] ID=${attestationId} anchored — hash=${attestationHash.slice(0, 16)}… root=${treeResult.root.slice(0, 16)}… txHash=${txHash.slice(0, 16)}…`);
+      logger.info(`[BlockchainAttestation] ID=${attestationId} anchored — hash=${attestationHash.slice(0, 16)}… root=${treeResult.root.slice(0, 16)}… txHash=${txHash.slice(0, 16)}…`);
 
       res.json({ ...updated, merkleRoot: treeResult.root, treeHeight: treeResult.height, algorithm: "sha256" });
     } catch (error) {

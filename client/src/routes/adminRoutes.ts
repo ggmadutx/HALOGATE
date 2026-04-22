@@ -11,6 +11,8 @@ const GriotAdminPartnerAnalytics = lazy(() => import("@/pages/halogate-admin/Hal
 const GriotAdminCommissions = lazy(() => import("@/pages/halogate-admin/HalogateAdminCommissions"));
 const GriotAdminPartnerApplications = lazy(() => import("@/pages/halogate-admin/HalogateAdminPartnerApplications"));
 const GriotAdminPartners = lazy(() => import("@/pages/halogate-admin/HalogateAdminPartners"));
+const HalogateAdminPartnerSubmissions = lazy(() => import("@/pages/halogate-admin/HalogateAdminPartnerSubmissions"));
+const HalogateAdminResellers = lazy(() => import("@/pages/halogate-admin/HalogateAdminResellers"));
 const GriotAdminHelpdesk = lazy(() => import("@/pages/halogate-admin/HalogateAdminHelpdesk"));
 const GriotAdminOperationsCenter = lazy(() => import("@/pages/halogate-admin/HalogateAdminOperationsCenter"));
 const OperationsCommandCenter = lazy(() => import("@/pages/halogate-admin/OperationsCommandCenter"));
@@ -80,6 +82,8 @@ export const adminRoutes: AdminRouteConfig[] = [
   { path: "/halogate-admin/organizations", component: OrganizationsManagement, category: "admin", requiresAuth: true, requiredPermission: { sectionId: "operations.clients", access: "full" } },
   { path: "/halogate-admin/partners", component: GriotAdminPartners, category: "admin", requiresAuth: true, requiredPermission: { sectionId: "partners.manage", access: "read" } },
   { path: "/halogate-admin/partner-applications", component: GriotAdminPartnerApplications, category: "admin", requiresAuth: true, requiredPermission: { sectionId: "partners.manage", access: "full" } },
+  { path: "/halogate-admin/partner-submissions", component: HalogateAdminPartnerSubmissions, category: "admin", requiresAuth: true, requiredPermission: { sectionId: "partners.manage", access: "read" } },
+  { path: "/halogate-admin/resellers", component: HalogateAdminResellers, category: "admin", requiresAuth: true, requiredPermission: { sectionId: "partners.manage", access: "read" } },
   { path: "/halogate-admin/partner-analytics", component: GriotAdminPartnerAnalytics, category: "admin", requiresAuth: true, requiredPermission: { sectionId: "partners.commissions", access: "read" } },
   { path: "/halogate-admin/commissions", component: GriotAdminCommissions, category: "admin", requiresAuth: true, requiredPermission: { sectionId: "partners.commissions", access: "full" } },
   { path: "/halogate-admin/helpdesk", component: GriotAdminHelpdesk, category: "admin", requiresAuth: true, requiredPermission: { sectionId: "operations.support", access: "full" } },

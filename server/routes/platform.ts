@@ -947,7 +947,7 @@ export function registerPlatformRoutes(app: Express): void {
   app.get("/api/platform/events/stream", isAuthenticated, requirePlatformRole(), async (req: Request, res: Response) => {
     try {
       const { audience, orgProfileId } = req.query;
-      const clientId = `sse-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+      const clientId = `sse-${Date.now()}-${crypto.randomBytes(4).toString("hex")}`;
       
       res.setHeader("Content-Type", "text/event-stream");
       res.setHeader("Cache-Control", "no-cache");

@@ -131,7 +131,10 @@ export function ZKComplianceAttestationsCard() {
               <Fingerprint className="h-5 w-5 text-violet-500" />
             </div>
             <div>
-              <CardTitle className="text-lg">Zero-Knowledge Compliance Attestations</CardTitle>
+              <div className="flex items-center gap-2">
+                <CardTitle className="text-lg">Zero-Knowledge Compliance Attestations</CardTitle>
+                <Badge variant="secondary" className="text-[10px] font-normal opacity-60">Demo Data</Badge>
+              </div>
               <p className="text-sm text-muted-foreground mt-0.5">
                 Privacy-preserving proofs — verify compliance with 100% certainty, zero exposure of trade secrets
               </p>

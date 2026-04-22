@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import { Request, Response, NextFunction, RequestHandler } from "express";
 import { logger } from "../logger";
 import { hashIp } from "../utils/logSanitizer";
@@ -41,7 +42,7 @@ export function clearBlockedIps(): void {
 }
 
 function generateAlertId(): string {
-  return `alert_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`;
+  return `alert_${Date.now()}_${crypto.randomBytes(3).toString("hex")}`;
 }
 
 function getClientIp(req: Request): string {

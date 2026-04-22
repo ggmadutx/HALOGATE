@@ -379,7 +379,7 @@ export default function HalogateTrust() {
  data-testid={`link-explorer-${anchor.type.toLowerCase().replace(/\s+/g, '-')}`}
  > <ExternalLink className="h-3 w-3" /> View on Explorer
  </a> </div> ))}
- </div> <p className="text-xs text-muted-foreground flex items-center gap-2"> <Shield className="h-3 w-3 text-primary flex-shrink-0" /> All governance documents, controls, and compliance evidence are cryptographically hashed and anchored on public blockchain testnets. Verify any transaction on the block explorer.
+ </div> <p className="text-xs text-muted-foreground flex items-center gap-2"> <Shield className="h-3 w-3 text-primary flex-shrink-0" /> Testnet demonstration — These records illustrate our anchoring capability on public Sepolia testnets. Transaction IDs are illustrative; production anchoring will use mainnet transactions with verifiable hashes.
  </p> </CardContent> </Card> {/* Blockchain Anchoring Roadmap */}
  <Card className="bg-card border-border"> <CardHeader className="pb-3"> <CardTitle className="text-foreground text-lg flex items-center gap-2"> <Link2 className="h-5 w-5 text-primary" /> Blockchain Anchoring Roadmap
  </CardTitle> </CardHeader> <CardContent> <p className="text-sm text-muted-foreground mb-4"> Our integrity manifest is designed for optional blockchain anchoring, immutable 

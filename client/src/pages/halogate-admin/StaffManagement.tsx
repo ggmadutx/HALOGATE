@@ -214,6 +214,15 @@ export default function StaffManagement() {
 
  const canManageStaff = currentUser?.permissions?.canManageStaff ?? false;
 
+ const { data: auditLog, isLoading: auditLogLoading } = useQuery<any[]>({
+ queryKey: ["/api/admin/platform-staff", selectedStaff?.id, "audit-log"],
+ queryFn: async () => {
+   const res = await apiRequest("GET", `/api/admin/platform-staff/${selectedStaff!.id}/audit-log`);
+   return res.json();
+ },
+ enabled: isEditDialogOpen && !!selectedStaff?.id,
+ staleTime: 0});
+
  const orgChart = useMemo(() => getOrgChart(), []);
 
  const staffCountByRole = useMemo(() => {
@@ -435,6 +444,41 @@ export default function StaffManagement() {
  onValueChange={(value) => setSelectedStaff({ ...selectedStaff, role: value as PlatformStaffRole })}
  disabled={currentUser?.role !== "owner" && selectedStaff.role === "owner"}
  > <SelectTrigger data-testid="select-edit-role"> <SelectValue /> </SelectTrigger> <SelectContent className="max-h-80"> <RoleSelectItems currentUserRole={currentUser?.role || ""} /> </SelectContent> </Select> </div> </div> )}
+ {selectedStaff && (
+ <div className="border-t pt-4" data-testid="audit-log-section">
+   <h4 className="text-sm font-medium mb-2 flex items-center gap-1.5">
+     <FileSearch className="h-4 w-4 text-muted-foreground" />
+     Audit History
+   </h4>
+   {auditLogLoading ? (
+     <div className="space-y-2">
+       <Skeleton className="h-8 w-full" />
+       <Skeleton className="h-8 w-full" />
+     </div>
+   ) : !auditLog || auditLog.length === 0 ? (
+     <p className="text-xs text-muted-foreground py-2" data-testid="audit-log-empty">No audit history for this staff member.</p>
+   ) : (
+     <div className="max-h-40 overflow-y-auto space-y-1" data-testid="audit-log-list">
+       {auditLog.map((entry: any) => (
+         <div key={entry.id} className="flex items-start justify-between gap-2 text-xs rounded border px-2 py-1.5" data-testid={`audit-entry-${entry.id}`}>
+           <div className="min-w-0">
+             <span className="font-medium capitalize">{entry.action?.replace(/_/g, " ")}</span>
+             {entry.previousValue && entry.newValue && (
+               <span className="text-muted-foreground ml-1">
+                 <span className="line-through">{entry.previousValue}</span>
+                 {" → "}
+                 <span>{entry.newValue}</span>
+               </span>
+             )}
+             <span className="block text-muted-foreground mt-0.5">by {entry.performedByEmail}</span>
+           </div>
+           <span className="text-muted-foreground shrink-0">{new Date(entry.createdAt).toLocaleDateString()}</span>
+         </div>
+       ))}
+     </div>
+   )}
+ </div>
+ )}
  <DialogFooter> <Button
  variant="outline"
  onClick={() => {

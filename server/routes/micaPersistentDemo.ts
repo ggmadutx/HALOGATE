@@ -266,7 +266,7 @@ export function registerMicaPersistentDemoRoutes(app: Express): void {
   app.post("/api/travel-rule-demo/configure-transfer", asyncHandler(async (req: Request, res: Response) => {
     try {
       const { amount, currency, originatorName, originatorWallet, beneficiaryName, beneficiaryWallet, counterpartyVasp } = req.body;
-      const sessionId = `tr-demo-\${Date.now()}-\${Math.random().toString(36).slice(2, 8)}`;
+      const sessionId = `tr-demo-\${Date.now()}-\${crypto.randomBytes(3).toString(\"hex\")}`;
       const vasp = SAMPLE_VASPS.find(v => v.id === counterpartyVasp);
       res.json({
         success: true,
@@ -305,7 +305,7 @@ export function registerMicaPersistentDemoRoutes(app: Express): void {
       const lastName = nameParts[1] || "Johnson";
 
       // Generate pseudo-random but deterministic demo identifiers
-      const randomSuffix = Math.random().toString(36).slice(2, 6).toUpperCase();
+      const randomSuffix = crypto.randomBytes(2).toString("hex").toUpperCase();
       const demoNationalId = `DEMO-${randomSuffix}-${Date.now().toString().slice(-4)}`;
 
       const originatorData = {
@@ -336,7 +336,7 @@ export function registerMicaPersistentDemoRoutes(app: Express): void {
           }
         },
         accountNumber: [transferConfig?.originatorWallet || "0x742d35Cc6634C0532925a3b844Bc9e7595f3a8Bc"],
-        customerIdentification: `CID-${Math.random().toString(36).slice(2, 10).toUpperCase()}`,
+        customerIdentification: `CID-${crypto.randomBytes(4).toString("hex").toUpperCase()}`,
         kycVerificationStatus: "VERIFIED",
         kycVerificationDate: new Date().toISOString(),
         riskScore: "LOW",
@@ -354,7 +354,7 @@ export function registerMicaPersistentDemoRoutes(app: Express): void {
       const vasp = SAMPLE_VASPS.find(v => v.id === counterpartyVasp);
       await new Promise(resolve => setTimeout(resolve, 1500));
       const beneficiaryData = {
-        naturalPerson: { name: { nameIdentifier: [{ primaryIdentifier: "Smith", secondaryIdentifier: "Bob" }] }, geographicAddress: [{ addressType: "BIZZ", streetName: "456 Crypto Lane", buildingNumber: "Floor 5", townName: "New York", countrySubDivision: "NY", postCode: "10001", country: "US" }], customerIdentification: `CID-\${Math.random().toString(36).slice(2, 10).toUpperCase()}` },
+        naturalPerson: { name: { nameIdentifier: [{ primaryIdentifier: "Smith", secondaryIdentifier: "Bob" }] }, geographicAddress: [{ addressType: "BIZZ", streetName: "456 Crypto Lane", buildingNumber: "Floor 5", townName: "New York", countrySubDivision: "NY", postCode: "10001", country: "US" }], customerIdentification: `CID-\${crypto.randomBytes(4).toString("hex").toUpperCase()}` },
         accountNumber: ["0x8ba1f109551bD432803012645Ac136ddd64DBA72"],
         vaspVerification: { vaspName: vasp?.name || "Coinbase Custody", vaspLEI: vasp?.lei || "549300TXWQZ6Y4MKSP55", verificationStatus: "CONFIRMED", responseProtocol: protocol },
       };
@@ -388,12 +388,12 @@ export function registerMicaPersistentDemoRoutes(app: Express): void {
     try {
       const { sessionId, protocol, originatorData, beneficiaryData } = req.body;
       await new Promise(resolve => setTimeout(resolve, 2000));
-      const messageId = `MSG-\${Date.now()}-\${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
-      const transactionId = `TXN-\${Math.random().toString(36).slice(2, 12).toUpperCase()}`;
-      const sig = () => `0x\${Array.from({ length: 128 }, () => Math.floor(Math.random() * 16).toString(16)).join("")}`;
+      const messageId = `MSG-\${Date.now()}-\${crypto.randomBytes(3).toString(\"hex\").toUpperCase()}`;
+      const transactionId = `TXN-\${crypto.randomBytes(5).toString("hex").toUpperCase()}`;
+      const sig = () => `0x\${crypto.randomBytes(64).toString("hex")}`;
       const messageExchange = {
         messageId, transactionId, protocol,
-        outboundMessage: { type: "TRAVEL_RULE_REQUEST", version: "1.0", timestamp: new Date().toISOString(), sender: { vaspId: "HALOGATE-VASP-001", lei: "549300HALOGATE12345", name: "Halogate Demo VASP" }, payload: { originator: originatorData?.naturalPerson?.name || {}, originatorAccount: originatorData?.accountNumber?.[0] || "", beneficiary: beneficiaryData?.naturalPerson?.name || {}, beneficiaryAccount: beneficiaryData?.accountNumber?.[0] || "" }, signature: { algorithm: "ECDSA-secp256k1", value: sig(), publicKey: "0x04" + Array.from({ length: 128 }, () => Math.floor(Math.random() * 16).toString(16)).join("") } },
+        outboundMessage: { type: "TRAVEL_RULE_REQUEST", version: "1.0", timestamp: new Date().toISOString(), sender: { vaspId: "HALOGATE-VASP-001", lei: "549300HALOGATE12345", name: "Halogate Demo VASP" }, payload: { originator: originatorData?.naturalPerson?.name || {}, originatorAccount: originatorData?.accountNumber?.[0] || "", beneficiary: beneficiaryData?.naturalPerson?.name || {}, beneficiaryAccount: beneficiaryData?.accountNumber?.[0] || "" }, signature: { algorithm: "ECDSA-secp256k1", value: sig(), publicKey: "0x04" + crypto.randomBytes(64).toString("hex") } },
         inboundResponse: { type: "TRAVEL_RULE_RESPONSE", status: "ACCEPTED", timestamp: new Date(Date.now() + 1500).toISOString(), respondingVasp: beneficiaryData?.vaspVerification?.vaspName || "Counterparty VASP", acknowledgement: { messageReceived: true, dataValidated: true, beneficiaryConfirmed: true }, signature: { algorithm: "ECDSA-secp256k1", value: sig() } },
         exchangeStatus: "COMPLETED", roundTripTime: "1.8s",
       };
@@ -407,7 +407,7 @@ export function registerMicaPersistentDemoRoutes(app: Express): void {
   app.post("/api/travel-rule-demo/generate-compliance-record", asyncHandler(async (req: Request, res: Response) => {
     try {
       const { sessionId, transferConfig, protocol, originatorData, beneficiaryData, thresholdResult, messageExchange } = req.body;
-      const recordId = `TR-RECORD-\${Date.now()}-\${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
+      const recordId = `TR-RECORD-\${Date.now()}-\${crypto.randomBytes(2).toString("hex").toUpperCase()}`;
       const complianceRecord = {
         recordId, sessionId, createdAt: new Date().toISOString(),
         transfer: { amount: transferConfig?.amount, currency: transferConfig?.currency, originatorWallet: transferConfig?.originatorWallet, beneficiaryWallet: transferConfig?.beneficiaryWallet },
@@ -422,7 +422,7 @@ export function registerMicaPersistentDemoRoutes(app: Express): void {
           { timestamp: new Date(Date.now() - 2000).toISOString(), action: "MESSAGE_EXCHANGE_COMPLETED", actor: protocol },
           { timestamp: new Date().toISOString(), action: "COMPLIANCE_RECORD_GENERATED", actor: "audit_service" },
         ],
-        cryptographicProof: { algorithm: "SHA-256", hash: Array.from({ length: 64 }, () => Math.floor(Math.random() * 16).toString(16)).join(""), timestamp: new Date().toISOString() },
+        cryptographicProof: { algorithm: "SHA-256", hash: crypto.randomBytes(32).toString("hex"), timestamp: new Date().toISOString() },
         retentionPolicy: { requiredYears: 5, expiresAt: new Date(Date.now() + 5 * 365 * 24 * 60 * 60 * 1000).toISOString() },
       };
       res.json({ success: true, complianceRecord });
@@ -1276,7 +1276,7 @@ QUIZ TOPICS:
       }
 
       // Generate unique certificate ID
-      const certificateId = `CERT-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
+      const certificateId = `CERT-${Date.now().toString(36).toUpperCase()}-${crypto.randomBytes(3).toString("hex").toUpperCase()}`;
       const completionDate = moduleProgress.completedAt 
         ? new Date(moduleProgress.completedAt).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
         : new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });

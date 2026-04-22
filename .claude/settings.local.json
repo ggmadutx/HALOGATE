@@ -303,7 +303,20 @@
       "Bash(awk -F: '{print $2}')",
       "Bash(bc)",
       "Bash(/home/runner/workspace/.cache/.bun/install/cache/typescript@5.6.3@@@1/bin/tsc --noEmit)",
-      "Bash(/home/runner/workspace/.cache/.bun/install/cache/typescript@5.6.3@@@1/bin/tsc --noEmit --project /home/runner/workspace/tsconfig.json)"
+      "Bash(/home/runner/workspace/.cache/.bun/install/cache/typescript@5.6.3@@@1/bin/tsc --noEmit --project /home/runner/workspace/tsconfig.json)",
+      "Bash(awk '$1 > 1 {print $0}')",
+      "Bash(s/['\\\\\"]$//\" | sort -u)",
+      "Bash(/tmp/extract_routes.sh)",
+      "Bash(/tmp/detailed_analysis.sh)",
+      "Bash(/tmp/final_audit.sh)",
+      "Bash(sed -n '7,13p' /home/runner/workspace/server/documents/document-version-control.ts)",
+      "Bash(sed -n '1,5p' /home/runner/workspace/server/documents/legalDocuments.ts)",
+      "Bash(sed -n '1,5p' /home/runner/workspace/server/operations/day2Operations.ts)",
+      "Bash(sed -n '1,5p' /home/runner/workspace/server/operations/featureSync.ts)",
+      "Bash(sed -n '1,5p' /home/runner/workspace/server/resilience/autoThrottle.ts)",
+      "Bash(sed -n '254,258p' /home/runner/workspace/server/operations/day2Operations.ts)",
+      "Bash(sed -n '30,35p' /home/runner/workspace/server/operations/featureSync.ts)",
+      "Bash(sed -n '275,280p' /home/runner/workspace/server/resilience/autoThrottle.ts)"
     ]
   }
 }

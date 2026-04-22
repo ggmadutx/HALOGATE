@@ -132,7 +132,7 @@ export const COMMAND_ACTIONS: CommandActionDef[] = [
     roles: ["customer", "platform-staff"],
     iconName: "FileText",
     kind: "create",
-    navigateTo: "/reports?action=create",
+    navigateTo: "/reporting?action=create",
   },
   {
     id: "training.start",

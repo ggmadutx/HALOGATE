@@ -2,6 +2,7 @@ import crypto from "crypto";
 import fs from "fs";
 import path from "path";
 import { logger } from "../logger";
+import { isProduction } from "./aiModelConfig";
 
 interface SignNowTokenResponse {
   access_token: string;
@@ -125,6 +126,9 @@ class SignNowService {
       if (!response.ok) {
         const errorText = await response.text();
         logger.error(`[SignNow] OAuth token request failed: ${response.status} ${errorText}`);
+        if (isProduction()) {
+          throw new Error(`SignNow authentication failed: ${response.status} — check SIGNNOW credentials`);
+        }
         this.isMockMode = true;
         logger.warn("[SignNow] Falling back to MOCK/SANDBOX mode due to authentication failure.");
         return "mock_access_token_sandbox";
@@ -136,6 +140,9 @@ class SignNowService {
       return data.access_token;
     } catch (error) {
       logger.error("[SignNow] Error acquiring access token:", error);
+      if (isProduction()) {
+        throw error;
+      }
       this.isMockMode = true;
       logger.warn("[SignNow] Falling back to MOCK/SANDBOX mode due to connection error.");
       return "mock_access_token_sandbox";

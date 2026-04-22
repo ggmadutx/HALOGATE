@@ -19,8 +19,9 @@ import { KeyboardShortcuts } from "@/components/ui/KeyboardShortcuts";
 import { getPageByPath } from "@/lib/pageIndex";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { Button } from "@/components/ui/button";
-import { Search, ChevronRight } from "lucide-react";
+import { Search, ChevronRight, ShieldOff } from "lucide-react";
 import AdminCommandCenter from "@/components/admin/AdminCommandCenter";
+import { useQuery } from "@tanstack/react-query";
 
 import { useAuth, isReseller, isPlatformStaff } from "@/hooks/use-auth";
 
@@ -33,7 +34,9 @@ import {
   NotFound,
 } from "./index";
 import type { RouteConfig } from "./index";
-import type { PremiumFeature } from "@shared/schema";
+import type { AdminRouteConfig } from "./adminRoutes";
+import type { PremiumFeature, PlatformStaff, PlatformPermissionSection, PlatformStaffRole } from "@shared/schema";
+import { hasPermissionSection } from "@shared/schema";
 
 function PageLoader() {
   return (
@@ -198,12 +201,75 @@ export function AuthenticatedRouter() {
   );
 }
 
+function AdminPermissionGuard({
+  requiredPermission,
+  children,
+}: {
+  requiredPermission: { sectionId: string; access: "read" | "full" };
+  children: React.ReactNode;
+}) {
+  const { data: staffProfile, isLoading } = useQuery<PlatformStaff>({
+    queryKey: ["/api/admin/platform-staff/me"],
+    retry: false,
+    staleTime: 1000 * 60 * 5,
+  });
+
+  if (isLoading) return <PageLoader />;
+
+  const staffRole = staffProfile?.role as PlatformStaffRole | undefined;
+  const allowed =
+    staffRole &&
+    hasPermissionSection(
+      staffRole,
+      requiredPermission.sectionId as PlatformPermissionSection,
+      requiredPermission.access,
+    );
+
+  if (!allowed) {
+    return (
+      <div className="flex flex-col items-center justify-center h-64 gap-3 text-muted-foreground">
+        <ShieldOff className="h-10 w-10" />
+        <p className="text-sm font-medium">You don't have permission to access this section.</p>
+        <p className="text-xs">Required: {requiredPermission.sectionId} ({requiredPermission.access})</p>
+      </div>
+    );
+  }
+
+  return <>{children}</>;
+}
+
+function renderAdminRoute(route: AdminRouteConfig) {
+  if (route.redirectTo) {
+    return (
+      <Route key={route.path} path={route.path}>
+        {() => <Redirect to={route.redirectTo!} />}
+      </Route>
+    );
+  }
+
+  const Component = route.component;
+
+  if (route.requiredPermission) {
+    return (
+      <Route key={route.path} path={route.path}>
+        {() => (
+          <AdminPermissionGuard requiredPermission={route.requiredPermission!}>
+            <Component />
+          </AdminPermissionGuard>
+        )}
+      </Route>
+    );
+  }
+
+  return <Route key={route.path} path={route.path} component={Component} />;
+}
+
 export function PlatformAdminRouter() {
   return (
     <PlatformAdminLayout>
       <Suspense fallback={<PageLoader />}>
         <Switch>
-          {adminRoutes.map(renderRoute)}
+          {adminRoutes.map(renderAdminRoute)}
           <Route path="/halogate-admin" component={adminRoutes.find(r => r.path === "/halogate-admin")?.component || adminRoutes[0].component} />
           <Route><Redirect to="/halogate-admin" /></Route>
         </Switch>

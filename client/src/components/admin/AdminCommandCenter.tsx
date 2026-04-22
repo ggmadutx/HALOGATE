@@ -74,6 +74,8 @@ interface IntentGroup {
   id: string;
   label: string;
   items: NavItem[];
+  /** When true, hidden for read-only staff (halogate_support) */
+  requiresFullAccess?: boolean;
 }
 
 const intentGroups: IntentGroup[] = [
@@ -130,6 +132,7 @@ const intentGroups: IntentGroup[] = [
   {
     id: "customers",
     label: "Customers",
+    requiresFullAccess: true,
     items: [
       { title: "Organizations", url: "/halogate-admin/organizations", icon: Building2 },
       { title: "Client Onboarding", url: "/halogate-admin/onboarding", icon: UserPlus },
@@ -145,6 +148,8 @@ const intentGroups: IntentGroup[] = [
     items: [
       { title: "Partners", url: "/halogate-admin/partners", icon: Handshake },
       { title: "Partner Applications", url: "/halogate-admin/partner-applications", icon: UserPlus },
+      { title: "Partner Submissions", url: "/halogate-admin/partner-submissions", icon: ClipboardList },
+      { title: "Resellers", url: "/halogate-admin/resellers", icon: Building2 },
       { title: "Partner Analytics", url: "/halogate-admin/partner-analytics", icon: TrendingUp },
       { title: "Commissions", url: "/halogate-admin/commissions", icon: DollarSign },
       { title: "Billing", url: "/halogate-admin/billing", icon: DollarSign },
@@ -162,6 +167,7 @@ const intentGroups: IntentGroup[] = [
   {
     id: "platform",
     label: "Platform",
+    requiresFullAccess: true,
     items: [
       { title: "Staff & IAM", url: "/halogate-admin/staff", icon: Users },
       { title: "Training Admin", url: "/halogate-admin/training-admin", icon: GraduationCap },
@@ -204,11 +210,14 @@ export default function AdminCommandCenter({ children }: AdminCommandCenterProps
     { label: "MDF Claims", count: criticalItems?.pendingMdfRequests ?? 0, href: "/halogate-admin/partners", urgency: "blue" },
   ].filter(item => item.count > 0);
 
-  const filteredIntentGroups = intentGroups.filter((group) =>
-    showAllFeatures || !selectedArchetype
+  const isReadOnlyStaff = user?.role === "halogate_support";
+
+  const filteredIntentGroups = intentGroups.filter((group) => {
+    if (isReadOnlyStaff && group.requiresFullAccess) return false;
+    return showAllFeatures || !selectedArchetype
       ? true
-      : isAdminSidebarGroupRelevant(group.id, selectedArchetype)
-  );
+      : isAdminSidebarGroupRelevant(group.id, selectedArchetype);
+  });
 
   useEffect(() => {
     if (activeGroup && !filteredIntentGroups.some((g) => g.id === activeGroup)) {

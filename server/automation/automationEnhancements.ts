@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import { EventEmitter } from 'events';
 import { logger } from "../logger";
 
@@ -351,7 +352,7 @@ const notificationRulesStore: Map<string, StakeholderNotification[]> = new Map()
 const chainOfCustodyStore: Map<string, EvidenceChainOfCustody[]> = new Map();
 
 function generateId(): string {
-  return `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+  return `${Date.now()}-${crypto.randomBytes(4).toString("hex")}`;
 }
 
 export function getEvidenceFreshness(orgId: string): EvidenceFreshnessRecord[] {

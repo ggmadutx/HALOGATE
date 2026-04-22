@@ -148,6 +148,7 @@ export function ShadowAuditorCard() {
             <Eye className="w-5 h-5 text-violet-600 dark:text-violet-400" />
             Shadow Auditor
             <Badge variant="outline" className="text-[10px] font-normal ml-1">CCM</Badge>
+            <Badge variant="secondary" className="text-[10px] font-normal ml-1 opacity-60">Demo Data</Badge>
           </CardTitle>
           <Tooltip>
             <TooltipTrigger asChild>

@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import { platformEvents, emitPlatformEvent, PLATFORM_EVENTS } from '../events/events';
 import { logger } from "../logger";
 
@@ -30,7 +31,7 @@ export function syncScannerToCategories(orgId: string, scanResults: any) {
 
 export function syncDiscoveryToInventory(orgId: string, findings: any[]) {
   const inventoryItems = findings.map(finding => ({
-    id: `inv-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+    id: `inv-${Date.now()}-${crypto.randomBytes(4).toString("hex")}`,
     orgId,
     name: finding.dataSourceName || finding.name,
     classification: finding.classification,

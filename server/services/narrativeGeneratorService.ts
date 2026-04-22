@@ -134,8 +134,8 @@ Jurisdictional Impact Logic: ${JSON.stringify(request.impactData ?? {})}`;
       }
       return {
         requirementReference: request.regulationReference,
-        narrativeText: "[DEV STUB — narrative generator unavailable]",
-        chainOfProof: ["DEV_STUB"],
+        narrativeText: "Narrative generation unavailable — LLM service offline.",
+        chainOfProof: ["Service unavailable — no evidence chain generated"],
         evidenceVerification: "UNVERIFIED",
         conclusion: "PARTIAL",
         confidence: 0,

@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import type { Express, Request, Response } from "express";
 import { doraResilienceService } from "../services/doraResilienceService";
 import { vaspLicensingService } from "../services/vaspLicensingService";
@@ -366,7 +367,7 @@ export function registerDoraResilienceDemoRoutes(app: Express): void {
   app.post("/api/stablecoin-reserve-demo/configure-token", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
       const { tokenType, symbol, supply } = req.body;
-      const sessionId = `stablecoin-demo-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+      const sessionId = `stablecoin-demo-${Date.now()}-${crypto.randomBytes(3).toString("hex")}`;
 
       const tokenConfig = {
         sessionId,
@@ -374,7 +375,7 @@ export function registerDoraResilienceDemoRoutes(app: Express): void {
         symbol: symbol || "EURH",
         totalSupply: supply || 50000000,
         decimals: 18,
-        contractAddress: `0x${Array.from({length: 40}, () => Math.floor(Math.random() * 16).toString(16)).join('')}`,
+        contractAddress: `0x${crypto.randomBytes(20).toString("hex")}`,
         chain: "Ethereum",
         issuer: "Demo Stablecoin Issuer",
         regulatoryStatus: tokenType === "ART" ? "Asset-Referenced Token (MiCA Art. 16)" : "E-Money Token (MiCA Art. 48)",
@@ -432,7 +433,7 @@ export function registerDoraResilienceDemoRoutes(app: Express): void {
       const onChainData = {
         verifiedAt: new Date().toISOString(),
         blockNumber: 19234567 + Math.floor(Math.random() * 10000),
-        blockHash: `0x${Array.from({length: 64}, () => Math.floor(Math.random() * 16).toString(16)).join('')}`,
+        blockHash: `0x${crypto.randomBytes(32).toString("hex")}`,
         onChainSupply: totalSupply,
         statedReserves: totalReserves,
         reserveRatio: ((totalReserves / totalSupply) * 100).toFixed(4),
@@ -557,18 +558,18 @@ export function registerDoraResilienceDemoRoutes(app: Express): void {
     try {
       const { sessionId, tokenConfig, reserves, verification, composition, stressTest } = req.body;
 
-      const attestationId = `ATT-${Date.now().toString(36).toUpperCase()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
-      const dataHash = `0x${Array.from({length: 64}, () => Math.floor(Math.random() * 16).toString(16)).join('')}`;
+      const attestationId = `ATT-${Date.now().toString(36).toUpperCase()}-${crypto.randomBytes(2).toString("hex").toUpperCase()}`;
+      const dataHash = `0x${crypto.randomBytes(32).toString("hex")}`;
 
       const leafHashes = [
-        { field: "totalSupply", hash: `0x${Array.from({length: 64}, () => Math.floor(Math.random() * 16).toString(16)).join('')}` },
-        { field: "totalReserves", hash: `0x${Array.from({length: 64}, () => Math.floor(Math.random() * 16).toString(16)).join('')}` },
-        { field: "reserveRatio", hash: `0x${Array.from({length: 64}, () => Math.floor(Math.random() * 16).toString(16)).join('')}` },
-        { field: "composition", hash: `0x${Array.from({length: 64}, () => Math.floor(Math.random() * 16).toString(16)).join('')}` },
-        { field: "stressTest", hash: `0x${Array.from({length: 64}, () => Math.floor(Math.random() * 16).toString(16)).join('')}` },
+        { field: "totalSupply", hash: `0x${crypto.randomBytes(32).toString("hex")}` },
+        { field: "totalReserves", hash: `0x${crypto.randomBytes(32).toString("hex")}` },
+        { field: "reserveRatio", hash: `0x${crypto.randomBytes(32).toString("hex")}` },
+        { field: "composition", hash: `0x${crypto.randomBytes(32).toString("hex")}` },
+        { field: "stressTest", hash: `0x${crypto.randomBytes(32).toString("hex")}` },
       ];
 
-      const merkleRoot = `0x${Array.from({length: 64}, () => Math.floor(Math.random() * 16).toString(16)).join('')}`;
+      const merkleRoot = `0x${crypto.randomBytes(32).toString("hex")}`;
 
       const attestation = {
         attestationId,
@@ -596,7 +597,7 @@ export function registerDoraResilienceDemoRoutes(app: Express): void {
         },
         cryptographicProof: {
           dataHash,
-          signature: `0x${Array.from({length: 130}, () => Math.floor(Math.random() * 16).toString(16)).join('')}`,
+          signature: `0x${crypto.randomBytes(65).toString("hex")}`,
           signingKey: "Halogate Attestation Authority",
           algorithm: "ECDSA-secp256k1",
         },
@@ -621,9 +622,9 @@ export function registerDoraResilienceDemoRoutes(app: Express): void {
     try {
       const { attestation, tokenConfig } = req.body;
 
-      const txHash = `0x${Array.from({length: 64}, () => Math.floor(Math.random() * 16).toString(16)).join('')}`;
+      const txHash = `0x${crypto.randomBytes(32).toString("hex")}`;
       const blockNumber = 19234567 + Math.floor(Math.random() * 10000);
-      const blockHash = `0x${Array.from({length: 64}, () => Math.floor(Math.random() * 16).toString(16)).join('')}`;
+      const blockHash = `0x${crypto.randomBytes(32).toString("hex")}`;
 
       await new Promise(resolve => setTimeout(resolve, 1500));
 

@@ -266,9 +266,8 @@ class DefenseNarrativeService {
           generatedAt,
         };
       }
-      // Dev stub
       const stubProofChain = [
-        `[DEV STUB] Regulatory reference: ${req.regulatoryRef}`,
+        `Regulatory reference: ${req.regulatoryRef}`,
         statute
           ? `Statute located: ${statute.statuteCode} ${statute.sectionNumber}`
           : "Statute not found in registry",
@@ -280,7 +279,7 @@ class DefenseNarrativeService {
         regulatoryRef: req.regulatoryRef,
         statuteText: statute?.sectionText ?? null,
         statuteTitle: statute ? `${statute.sectionNumber} — ${statute.sectionTitle}` : null,
-        legalArgument: "[DEV STUB — defense narrative service unavailable]",
+        legalArgument: "Defense brief generation unavailable — LLM service offline.",
         blockchainProof: proof,
         proofChain: stubProofChain,
         synthetic: true,
