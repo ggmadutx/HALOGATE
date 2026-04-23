@@ -1071,11 +1071,11 @@ export interface IStorage {
   createRopaRecord(record: InsertRopaRecord): Promise<RopaRecord>;
   updateRopaRecord(id: string, data: Partial<RopaRecord>): Promise<RopaRecord | undefined>;
 
-  // Transfer Impact Assessments
-  getTias(): Promise<TransferImpactAssessment[]>;
-  getTia(id: string): Promise<TransferImpactAssessment | undefined>;
-  createTia(tia: InsertTransferImpactAssessment): Promise<TransferImpactAssessment>;
-  updateTia(id: string, data: Partial<TransferImpactAssessment>): Promise<TransferImpactAssessment | undefined>;
+  // Transfer Impact Assessments — orgProfileId required for tenant isolation (Rule 6)
+  getTias(orgProfileId?: string): Promise<TransferImpactAssessment[]>;
+  getTia(id: string, orgProfileId?: string): Promise<TransferImpactAssessment | undefined>;
+  createTia(orgProfileId: string, tia: InsertTransferImpactAssessment): Promise<TransferImpactAssessment>;
+  updateTia(id: string, orgProfileId: string, data: Partial<TransferImpactAssessment>): Promise<TransferImpactAssessment | undefined>;
 
   // Privacy Risk Register
   getPrivacyRisks(): Promise<PrivacyRiskRegisterEntry[]>;
@@ -1510,7 +1510,8 @@ export interface IStorage {
   // Consent Preferences
   getConsentPreferences(orgProfileId: string): Promise<ConsentPreference[]>;
   getConsentPreferenceByDataSubject(orgProfileId: string, dataSubjectId: string): Promise<ConsentPreference | undefined>;
-  createConsentPreference(data: InsertConsentPreference): Promise<ConsentPreference>;
+  getConsentPreferenceById(id: string, orgProfileId?: string): Promise<ConsentPreference | undefined>;
+  createConsentPreference(orgProfileId: string, data: InsertConsentPreference): Promise<ConsentPreference>;
   updateConsentPreference(id: string, orgProfileId: string, data: Partial<InsertConsentPreference>): Promise<ConsentPreference>;
 
   // Cookie Scans
@@ -2494,6 +2495,7 @@ import {
   seedBreachNotificationRequirements,
   getConsentPreferences,
   getConsentPreferenceByDataSubject,
+  getConsentPreferenceById,
   createConsentPreference,
   updateConsentPreference,
   getCookieScans,
@@ -3498,6 +3500,7 @@ export class DatabaseStorage implements IStorage {
   async seedBreachNotificationRequirements(...args: Parameters<IStorage["seedBreachNotificationRequirements"]>) { return seedBreachNotificationRequirements(...args); }
   async getConsentPreferences(...args: Parameters<IStorage["getConsentPreferences"]>) { return getConsentPreferences(...args); }
   async getConsentPreferenceByDataSubject(...args: Parameters<IStorage["getConsentPreferenceByDataSubject"]>) { return getConsentPreferenceByDataSubject(...args); }
+  async getConsentPreferenceById(...args: Parameters<IStorage["getConsentPreferenceById"]>) { return getConsentPreferenceById(...args); }
   async createConsentPreference(...args: Parameters<IStorage["createConsentPreference"]>) { return createConsentPreference(...args); }
   async updateConsentPreference(...args: Parameters<IStorage["updateConsentPreference"]>) { return updateConsentPreference(...args); }
   async getCookieScans(...args: Parameters<IStorage["getCookieScans"]>) { return getCookieScans(...args); }

@@ -39,7 +39,15 @@ function requireExportRole(req: Request, res: Response, next: NextFunction) {
 }
 
 // Derive a signing key from SESSION_SECRET so tokens survive restarts.
-const TOKEN_SECRET = process.env.SESSION_SECRET || process.env.DATABASE_URL || "halogate-auditor-token-secret";
+// SESSION_SECRET strength is enforced at startup by validateEnvironment().
+// No fallback chain — falling back to DATABASE_URL or a literal would let
+// an attacker forge auditor export tokens. Boot must fail loudly instead.
+if (!process.env.SESSION_SECRET || process.env.SESSION_SECRET.length < 32) {
+  throw new Error(
+    "SESSION_SECRET is missing or weak — refusing to derive auditor token signing key from a fallback. Set a >=32 char secret."
+  );
+}
+const TOKEN_SECRET = process.env.SESSION_SECRET;
 
 function signAuditorToken(payload: object): string {
   const data = Buffer.from(JSON.stringify(payload)).toString("base64url");

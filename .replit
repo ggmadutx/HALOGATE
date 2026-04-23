@@ -100,6 +100,7 @@ APP_URL = "https://www.halogate.io"
 NODE_ENV = "production"
 HALOGATE_ORG_ID = "db48dd9f-cc7d-4e65-85cd-88d7935589c5"
 FILE_ENCRYPTION_KEY = "7ee767606dccb131788374cbef455818fb5d9ac9817288981509cebaacadfa2b"
+RIP_SECRET = "fccbafc064dfe37016420559b60eb7035c56e8c8ed5a0d8c4a935a8b94f832b084f578a03cfe51a8c5d5a077bda4ed9b"
 
 [userenv.development]
 DEV_AUTH_BYPASS = "true"

@@ -2014,6 +2014,17 @@ export async function getConsentPreferenceByDataSubject(orgProfileId: string, da
   return preference;
 }
 
+export async function getConsentPreferenceById(id: string, orgProfileId?: string): Promise<ConsentPreference | undefined> {
+  const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
+  if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
+  const [preference] = await db.select().from(consentPreferences)
+    .where(and(
+      eq(consentPreferences.id, id),
+      eq(consentPreferences.orgProfileId, resolvedOrgId)
+    ));
+  return preference;
+}
+
 export async function createConsentPreference(orgProfileId: string, data: InsertConsentPreference): Promise<ConsentPreference> {
   const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
   if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");

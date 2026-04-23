@@ -66,8 +66,15 @@ export function getSession() {
     ttl: absoluteTtlMs,
     tableName: "sessions",
   });
+  // SESSION_SECRET is enforced at startup by validateEnvironment().
+  // No fallback — boot must fail loudly rather than sign sessions with a known constant.
+  if (!process.env.SESSION_SECRET || process.env.SESSION_SECRET.length < 32) {
+    throw new Error(
+      "SESSION_SECRET is missing or weak. validateEnvironment() should have caught this — refusing to construct a session with a fallback secret."
+    );
+  }
   return session({
-    secret: process.env.SESSION_SECRET || "halogate-fallback-secret-for-dev-only",
+    secret: process.env.SESSION_SECRET,
     store: sessionStore,
     resave: false,
     saveUninitialized: false,

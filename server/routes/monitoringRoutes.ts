@@ -264,9 +264,19 @@ app.patch("/api/ropa/:id", isAuthenticated, requireRole("admin", "halogate_admin
 }));
 
 // Transfer Impact Assessments
+async function getTiaCallerOrgId(req: Request): Promise<string | null> {
+  const user = req.user as any;
+  const sub = user?.claims?.sub;
+  if (!sub) return getTenantContext()?.organizationId ?? null;
+  const dbUser = await storage.getUser(sub);
+  return dbUser?.orgProfileId || getTenantContext()?.organizationId || null;
+}
+
 app.get("/api/transfer-impact-assessments", isAuthenticated, async (req: Request, res: Response) => {
   try {
-    const tias = await storage.getTias();
+    const orgId = await getTiaCallerOrgId(req);
+    if (!orgId) return res.status(403).json({ error: "Organization context required" });
+    const tias = await storage.getTias(orgId);
     res.json(tias);
   } catch (error) {
     logger.error("Error fetching TIAs:", error);
@@ -276,7 +286,9 @@ app.get("/api/transfer-impact-assessments", isAuthenticated, async (req: Request
 
 app.get("/api/transfer-impact-assessments/:id", isAuthenticated, async (req: Request, res: Response) => {
   try {
-    const tia = await storage.getTia(req.params.id);
+    const orgId = await getTiaCallerOrgId(req);
+    if (!orgId) return res.status(403).json({ error: "Organization context required" });
+    const tia = await storage.getTia(req.params.id, orgId);
     if (!tia) {
       return res.status(404).json({ error: "TIA not found" });
     }
@@ -289,7 +301,10 @@ app.get("/api/transfer-impact-assessments/:id", isAuthenticated, async (req: Req
 
 app.post("/api/transfer-impact-assessments", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(insertTransferImpactAssessmentSchema), asyncHandler(async (req: Request, res: Response) => {
   try {
-    const tia = await storage.createTia(req.body);
+    const orgId = await getTiaCallerOrgId(req);
+    if (!orgId) return res.status(403).json({ error: "Organization context required" });
+    const { orgProfileId: _ignored, ...safeBody } = req.body || {};
+    const tia = await storage.createTia(orgId, safeBody);
     res.status(201).json(tia);
   } catch (error) {
     logger.error("Error creating TIA:", error);
@@ -303,9 +318,14 @@ app.patch("/api/transfer-impact-assessments/:id", isAuthenticated, requireRole("
     const updateData = req.body;
 
     // CRITICAL FIX: Block approval of unacceptable risk transfers (GDPR Chapter V, Schrems II)
+    const orgId = await getTiaCallerOrgId(req);
+    if (!orgId) return res.status(403).json({ error: "Organization context required" });
+    // Strip client-supplied orgProfileId to prevent re-tenanting attacks
+    delete (updateData as any).orgProfileId;
+
     if (updateData.transferApproved === true || updateData.status === "approved") {
       // Get existing TIA to check risk level
-      const existingTia = await storage.getTia(req.params.id);
+      const existingTia = await storage.getTia(req.params.id, orgId);
 
       if (!existingTia) {
         return res.status(404).json({ error: "TIA not found" });
@@ -360,7 +380,7 @@ app.patch("/api/transfer-impact-assessments/:id", isAuthenticated, requireRole("
       logger.info(`[TIA] Approved ${existingTia.overallRisk || "unknown"} risk transfer to ${existingTia.targetCountry} by ${user?.claims?.email}`);
     }
 
-    const tia = await storage.updateTia(req.params.id, updateData);
+    const tia = await storage.updateTia(req.params.id, orgId, updateData);
     if (!tia) {
       return res.status(404).json({ error: "TIA not found" });
     }

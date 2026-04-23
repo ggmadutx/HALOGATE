@@ -49,6 +49,52 @@ async function logAuditEvent(
   // Import auditLogs from schema if needed for actual audit logging
 }
 
+/**
+ * Tenant isolation helper — resolves the authenticated user's orgProfileId.
+ * Returns null if the request has no resolvable org context.
+ */
+async function getRequestOrgId(req: Request): Promise<string | null> {
+  const user = req.user as any;
+  const sub = user?.claims?.sub;
+  if (!sub) return null;
+  const dbUser = await storage.getUser(sub);
+  return dbUser?.orgProfileId || null;
+}
+
+/**
+ * Tenant isolation guard for `:id`-style enterprise routes.
+ *
+ * Loads a record via `fetcher`, verifies it belongs to the caller's org,
+ * and writes a 404 response (NOT 403 — avoids existence leak via id enumeration)
+ * if either: no org context, record absent, or cross-tenant access attempted.
+ *
+ * Usage:
+ *   const owned = await loadOwnedRecord(req, res, () => storage.getXById(id), "X");
+ *   if (!owned) return;          // response already sent
+ *   // owned.record  -> the record (typed)
+ *   // owned.orgProfileId -> caller's org id
+ *
+ * SOC 2 controls: CC6.1, CC6.6, CC6.8 | GDPR Art. 5(1)(f), 32 | NDPR Sec 2.6
+ */
+async function loadOwnedRecord<T extends { orgProfileId?: string | null }>(
+  req: Request,
+  res: Response,
+  fetcher: () => Promise<T | undefined | null>,
+  notFoundLabel: string,
+): Promise<{ record: T; orgProfileId: string } | null> {
+  const orgProfileId = await getRequestOrgId(req);
+  if (!orgProfileId) {
+    res.status(403).json({ error: "Organization context required" });
+    return null;
+  }
+  const record = await fetcher();
+  if (!record || record.orgProfileId !== orgProfileId) {
+    res.status(404).json({ error: `${notFoundLabel} not found` });
+    return null;
+  }
+  return { record, orgProfileId };
+}
+
 export function registerEnterpriseRoutes(app: Express): void {
   logger.info("[Routes] Registering enterprise routes");
 
@@ -144,11 +190,11 @@ export function registerEnterpriseRoutes(app: Express): void {
 
   app.get("/api/enterprise/legal-basis-justifications/:id", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const justification = await storage.getLegalBasisJustificationById(req.params.id);
-      if (!justification) {
-        return res.status(404).json({ error: "Legal basis justification not found" });
-      }
-      res.json(justification);
+      const owned = await loadOwnedRecord(req, res,
+        () => storage.getLegalBasisJustificationById(req.params.id),
+        "Legal basis justification");
+      if (!owned) return;
+      res.json(owned.record);
     } catch (error) {
       logger.error("Error fetching legal basis justification:", error);
       res.status(500).json({ error: "Failed to fetch legal basis justification" });
@@ -157,7 +203,13 @@ export function registerEnterpriseRoutes(app: Express): void {
 
   app.patch("/api/enterprise/legal-basis-justifications/:id", isAuthenticated, requireRole("admin", "compliance_officer", "halogate_admin"), async (req: Request, res: Response) => {
     try {
-      const justification = await storage.updateLegalBasisJustification(req.params.id, req.body);
+      const owned = await loadOwnedRecord(req, res,
+        () => storage.getLegalBasisJustificationById(req.params.id),
+        "Legal basis justification");
+      if (!owned) return;
+      // Strip orgProfileId from body to prevent re-assignment to another tenant
+      const { orgProfileId: _ignored, ...safeBody } = req.body || {};
+      const justification = await storage.updateLegalBasisJustification(req.params.id, safeBody);
       await logAuditEvent(req, "UPDATE", "legal_basis_justification", justification.id, justification.processingActivityName);
       res.json(justification);
     } catch (error) {
@@ -193,11 +245,11 @@ export function registerEnterpriseRoutes(app: Express): void {
 
   app.get("/api/enterprise/lia/:id", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const assessment = await storage.getLegitimateInterestAssessmentById(req.params.id);
-      if (!assessment) {
-        return res.status(404).json({ error: "Legitimate interest assessment not found" });
-      }
-      res.json(assessment);
+      const owned = await loadOwnedRecord(req, res,
+        () => storage.getLegitimateInterestAssessmentById(req.params.id),
+        "Legitimate interest assessment");
+      if (!owned) return;
+      res.json(owned.record);
     } catch (error) {
       logger.error("Error fetching LIA:", error);
       res.status(500).json({ error: "Failed to fetch legitimate interest assessment" });
@@ -206,7 +258,12 @@ export function registerEnterpriseRoutes(app: Express): void {
 
   app.patch("/api/enterprise/lia/:id", isAuthenticated, requireRole("admin", "compliance_officer", "halogate_admin"), async (req: Request, res: Response) => {
     try {
-      const assessment = await storage.updateLegitimateInterestAssessment(req.params.id, req.body);
+      const owned = await loadOwnedRecord(req, res,
+        () => storage.getLegitimateInterestAssessmentById(req.params.id),
+        "Legitimate interest assessment");
+      if (!owned) return;
+      const { orgProfileId: _ignored, ...safeBody } = req.body || {};
+      const assessment = await storage.updateLegitimateInterestAssessment(req.params.id, safeBody);
       await logAuditEvent(req, "UPDATE", "legitimate_interest_assessment", assessment.id, assessment.processingActivityName);
       res.json(assessment);
     } catch (error) {
@@ -312,11 +369,11 @@ export function registerEnterpriseRoutes(app: Express): void {
 
   app.get("/api/enterprise/controls/:id", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const control = await storage.getEnterpriseControlById(req.params.id);
-      if (!control) {
-        return res.status(404).json({ error: "Enterprise control not found" });
-      }
-      res.json(control);
+      const owned = await loadOwnedRecord(req, res,
+        () => storage.getEnterpriseControlById(req.params.id),
+        "Enterprise control");
+      if (!owned) return;
+      res.json(owned.record);
     } catch (error) {
       logger.error("Error fetching enterprise control:", error);
       res.status(500).json({ error: "Failed to fetch enterprise control" });
@@ -325,15 +382,17 @@ export function registerEnterpriseRoutes(app: Express): void {
 
   app.patch("/api/enterprise/controls/:id", isAuthenticated, requireRole("admin", "compliance_officer", "halogate_admin"), async (req: Request, res: Response) => {
     try {
-      const user = req.user as any;
-      const dbUser = await storage.getUser(user?.claims?.sub);
-      const orgProfileId = dbUser?.orgProfileId || "";
+      const owned = await loadOwnedRecord(req, res,
+        () => storage.getEnterpriseControlById(req.params.id),
+        "Enterprise control");
+      if (!owned) return;
 
       // Sovereign Affirmation Lock - Phase 7.5
       // This prevents manual toggling of compliance modules during the 48-hour burn-in.
-      await burnInTelemetryService.enforceLock(orgProfileId, "Compliance Power Module Toggle");
+      await burnInTelemetryService.enforceLock(owned.orgProfileId, "Compliance Power Module Toggle");
 
-      const control = await storage.updateEnterpriseControl(req.params.id, req.body);
+      const { orgProfileId: _ignored, ...safeBody } = req.body || {};
+      const control = await storage.updateEnterpriseControl(req.params.id, safeBody);
       await logAuditEvent(req, "UPDATE", "enterprise_control", control.id, control.controlName);
       res.json(control);
     } catch (error) {
@@ -375,11 +434,11 @@ export function registerEnterpriseRoutes(app: Express): void {
 
   app.get("/api/enterprise/breach-incidents/:id", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const incident = await storage.getBreachIncidentById(req.params.id);
-      if (!incident) {
-        return res.status(404).json({ error: "Breach incident not found" });
-      }
-      res.json(incident);
+      const owned = await loadOwnedRecord(req, res,
+        () => storage.getBreachIncidentById(req.params.id),
+        "Breach incident");
+      if (!owned) return;
+      res.json(owned.record);
     } catch (error) {
       logger.error("Error fetching breach incident:", error);
       res.status(500).json({ error: "Failed to fetch breach incident" });
@@ -388,14 +447,17 @@ export function registerEnterpriseRoutes(app: Express): void {
 
   app.patch("/api/enterprise/breach-incidents/:id", isAuthenticated, requireRole("admin", "compliance_officer", "halogate_admin"), async (req: Request, res: Response) => {
     try {
-      const updateData = { ...req.body };
+      // Tenant ownership check FIRST (before any state mutation logic).
+      const owned = await loadOwnedRecord(req, res,
+        () => storage.getBreachIncidentById(req.params.id),
+        "Breach incident");
+      if (!owned) return;
+      const existingIncident = owned.record;
+
+      // Strip orgProfileId from body to prevent re-tenanting.
+      const { orgProfileId: _ignored, ...updateData } = req.body || {};
 
       // HIGH FIX #6: Data Subject Count Validation for Breach Notifications
-      const existingIncident = await storage.getBreachIncidentById(req.params.id);
-      if (!existingIncident) {
-        return res.status(404).json({ error: "Breach incident not found" });
-      }
-
       const finalData = { ...existingIncident, ...updateData };
       const validationErrors: string[] = [];
 
@@ -461,6 +523,12 @@ export function registerEnterpriseRoutes(app: Express): void {
   // --- Breach SLA Monitoring (HIPAA Breach Notification Rule — §164.404(b) 60-day deadline) ---
   app.get("/api/enterprise/breach-incidents/:id/sla-status", isAuthenticated, async (req: Request, res: Response) => {
     try {
+      // Tenant ownership gate via parent breach record before delegating to monitor service.
+      const owned = await loadOwnedRecord(req, res,
+        () => storage.getBreachIncidentById(req.params.id),
+        "Breach incident");
+      if (!owned) return;
+
       const { BreachSlaMonitorService } = await import("../services/breachSlaMonitorService");
       const slaStatus = await BreachSlaMonitorService.getBreachSlaStatus(req.params.id);
 
@@ -513,6 +581,12 @@ export function registerEnterpriseRoutes(app: Express): void {
   // --- Consent Expiry Monitoring (HIGH FIX #7: GDPR Article 7 Compliance) ---
   app.get("/api/enterprise/consent-records/:id/expiry-status", isAuthenticated, async (req: Request, res: Response) => {
     try {
+      // Tenant ownership gate via parent consent record before delegating to monitor service.
+      const owned = await loadOwnedRecord(req, res,
+        () => storage.getConsentRecord(req.params.id),
+        "Consent record");
+      if (!owned) return;
+
       const { ConsentExpiryMonitorService } = await import("../services/consentExpiryMonitorService");
       const expiryStatus = await ConsentExpiryMonitorService.getConsentExpiryStatus(req.params.id);
 
@@ -610,7 +684,10 @@ export function registerEnterpriseRoutes(app: Express): void {
 
   app.post("/api/enterprise/consent-preferences", isAuthenticated, requireRole("admin", "compliance_officer", "halogate_admin"), validateBody(insertConsentPreferenceSchema), async (req: Request, res: Response) => {
     try {
-      const preference = await storage.createConsentPreference(req.body);
+      const callerOrgId = await getRequestOrgId(req);
+      if (!callerOrgId) return res.status(403).json({ error: "Organization context required" });
+      const { orgProfileId: _ignored, ...safeBody } = req.body || {};
+      const preference = await storage.createConsentPreference(callerOrgId, safeBody);
       await logAuditEvent(req, "CREATE", "consent_preference", preference.id, preference.dataSubjectId);
       res.status(201).json(preference);
     } catch (error) {
@@ -638,14 +715,20 @@ export function registerEnterpriseRoutes(app: Express): void {
   app.patch("/api/enterprise/consent-preferences/:id", isAuthenticated, requireRole("admin", "compliance_officer", "halogate_admin"), async (req: Request, res: Response) => {
     try {
       // MEDIUM FIX #3: Consent Change History Enforcement
-      // Get existing preference to track changes
-      const existingPreference = await storage.getConsentPreference(req.params.id);
-      if (!existingPreference) {
-        return res.status(404).json({ error: "Consent preference not found" });
+      // Get existing preference to track changes — with tenant ownership check.
+      const callerOrgId = await getRequestOrgId(req);
+      if (!callerOrgId) {
+        res.status(403).json({ error: "Organization context required" });
+        return;
       }
+      const owned = await loadOwnedRecord(req, res,
+        () => storage.getConsentPreferenceById(req.params.id, callerOrgId),
+        "Consent preference");
+      if (!owned) return;
+      const existingPreference: any = owned.record;
 
       const user = req.user as any;
-      const updateData = { ...req.body };
+      const { orgProfileId: _ignored, ...updateData } = req.body || {};
 
       // Build change history entry
       const changeEntry = {
@@ -691,7 +774,7 @@ export function registerEnterpriseRoutes(app: Express): void {
       // Update lastUpdatedAt
       updateData.lastUpdatedAt = new Date();
 
-      const preference = await storage.updateConsentPreference(req.params.id, updateData);
+      const preference = await storage.updateConsentPreference(req.params.id, callerOrgId, updateData);
       await logAuditEvent(req, "UPDATE", "consent_preference", preference.id, preference.dataSubjectId);
       res.json(preference);
     } catch (error) {
@@ -703,7 +786,9 @@ export function registerEnterpriseRoutes(app: Express): void {
   // --- Transfer Impact Assessments (Enterprise) ---
   app.get("/api/enterprise/transfer-impact-assessments", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const tias = await storage.getTias();
+      const callerOrgId = await getRequestOrgId(req);
+      if (!callerOrgId) return res.status(403).json({ error: "Organization context required" });
+      const tias = await storage.getTias(callerOrgId);
       res.json(tias);
     } catch (error) {
       logger.error("Error fetching transfer impact assessments:", error);
@@ -713,11 +798,13 @@ export function registerEnterpriseRoutes(app: Express): void {
 
   app.get("/api/enterprise/transfer-impact-assessments/:id", isAuthenticated, async (req: Request, res: Response) => {
     try {
-      const tia = await storage.getTia(req.params.id);
-      if (!tia) {
-        return res.status(404).json({ error: "Transfer impact assessment not found" });
-      }
-      res.json(tia);
+      const callerOrgId = await getRequestOrgId(req);
+      if (!callerOrgId) return res.status(403).json({ error: "Organization context required" });
+      const owned = await loadOwnedRecord(req, res,
+        () => storage.getTia(req.params.id, callerOrgId),
+        "Transfer impact assessment");
+      if (!owned) return;
+      res.json(owned.record);
     } catch (error) {
       logger.error("Error fetching transfer impact assessment:", error);
       res.status(500).json({ error: "Failed to fetch transfer impact assessment" });
@@ -726,7 +813,10 @@ export function registerEnterpriseRoutes(app: Express): void {
 
   app.post("/api/enterprise/transfer-impact-assessments", isAuthenticated, requireRole("admin", "compliance_officer", "halogate_admin"), validateBody(insertTransferImpactAssessmentSchema), async (req: Request, res: Response) => {
     try {
-      const tia = await storage.createTia(req.body);
+      const callerOrgId = await getRequestOrgId(req);
+      if (!callerOrgId) return res.status(403).json({ error: "Organization context required" });
+      const { orgProfileId: _ignored, ...safeBody } = req.body || {};
+      const tia = await storage.createTia(callerOrgId, safeBody);
       await logAuditEvent(req, "CREATE", "transfer_impact_assessment", tia.id, tia.transferName);
       res.status(201).json(tia);
     } catch (error) {
@@ -737,7 +827,14 @@ export function registerEnterpriseRoutes(app: Express): void {
 
   app.patch("/api/enterprise/transfer-impact-assessments/:id", isAuthenticated, requireRole("admin", "compliance_officer", "halogate_admin"), async (req: Request, res: Response) => {
     try {
-      const tia = await storage.updateTia(req.params.id, req.body);
+      const callerOrgId = await getRequestOrgId(req);
+      if (!callerOrgId) return res.status(403).json({ error: "Organization context required" });
+      const owned = await loadOwnedRecord(req, res,
+        () => storage.getTia(req.params.id, callerOrgId),
+        "Transfer impact assessment");
+      if (!owned) return;
+      const { orgProfileId: _ignored, ...safeBody } = req.body || {};
+      const tia = await storage.updateTia(req.params.id, callerOrgId, safeBody);
       if (!tia) {
         return res.status(404).json({ error: "Transfer impact assessment not found" });
       }
@@ -751,10 +848,13 @@ export function registerEnterpriseRoutes(app: Express): void {
 
   app.delete("/api/enterprise/transfer-impact-assessments/:id", isAuthenticated, requireRole("admin", "compliance_officer", "halogate_admin"), async (req: Request, res: Response) => {
     try {
-      const tia = await storage.getTia(req.params.id);
-      if (!tia) {
-        return res.status(404).json({ error: "Transfer impact assessment not found" });
-      }
+      const callerOrgId = await getRequestOrgId(req);
+      if (!callerOrgId) return res.status(403).json({ error: "Organization context required" });
+      const owned = await loadOwnedRecord(req, res,
+        () => storage.getTia(req.params.id, callerOrgId),
+        "Transfer impact assessment");
+      if (!owned) return;
+      const tia = owned.record;
       await logAuditEvent(req, "DELETE", "transfer_impact_assessment", req.params.id, tia.transferName);
       res.json({ success: true, message: "Transfer impact assessment deleted" });
     } catch (error) {

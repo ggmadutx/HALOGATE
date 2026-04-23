@@ -44,8 +44,8 @@ const ENV_VARS: EnvVar[] = [
 
   // Security
   { name: "FILE_ENCRYPTION_KEY", required: true, description: "HMAC key for governance signoff signatures and file-at-rest encryption (>=32 chars, NOT 'default-signing-key')" },
-  { name: "SESSION_SECRET", required: false, description: "Session signing secret" },
-  { name: "RIP_SECRET", required: true, description: "Regulatory Ingestion Pipeline server-to-server secret" },
+  { name: "SESSION_SECRET", required: true, description: "Session signing secret (>=32 chars)" },
+  { name: "RIP_SECRET", required: true, description: "Regulatory Ingestion Pipeline server-to-server secret (>=32 chars)" },
 
   // Blockchain — Bitcoin
   { name: "BTC_WALLET_WIF", required: false, description: "Bitcoin wallet WIF private key for anchoring (high-value secret)" },
@@ -105,13 +105,37 @@ export function validateEnvironment(): { valid: boolean; missing: string[]; warn
     }
   }
   
-  // Custom strength check: FILE_ENCRYPTION_KEY must not be the literal fallback
-  // and must meet minimum entropy. This protects the integrity of the
-  // governance_signoffs HMAC chain.
-  const fek = process.env.FILE_ENCRYPTION_KEY;
-  if (fek && (fek === "default-signing-key" || fek.length < 32)) {
+  // Custom strength checks for HIGH-VALUE security secrets.
+  // These protect: governance_signoffs HMAC chain, session integrity,
+  // and server-to-server pipeline auth (regulatory ingestion).
+  const KNOWN_DEFAULTS = new Set([
+    "default-signing-key",
+    "halogate-fallback-secret-for-dev-only",
+    "halogate-auditor-token-secret",
+    "change-me",
+    "secret",
+    "dev-secret",
+  ]);
+  const checkSecretStrength = (name: string, minLen = 32) => {
+    const v = process.env[name];
+    if (!v) return; // missing-required already handled above
+    const isDefault = KNOWN_DEFAULTS.has(v);
+    if (isDefault || v.length < minLen) {
+      missing.push(
+        `${name} - present but weak (length=${v.length}, default=${isDefault}). Must be >=${minLen} chars and not a known fallback. Rotate via Replit Secrets.`
+      );
+    }
+  };
+  checkSecretStrength("FILE_ENCRYPTION_KEY");
+  checkSecretStrength("SESSION_SECRET");
+  checkSecretStrength("RIP_SECRET");
+
+  // Hard guard: DEV_AUTH_BYPASS may only be enabled in development.
+  // Setting it in staging/production is a critical misconfiguration —
+  // it would let any request impersonate any user.
+  if (process.env.DEV_AUTH_BYPASS === "true" && process.env.NODE_ENV !== "development") {
     missing.push(
-      `FILE_ENCRYPTION_KEY - present but weak (length=${fek.length}, default=${fek === "default-signing-key"}). Must be >=32 chars and not the literal fallback. Rotate via Replit Secrets and re-anchor signoffs.`
+      `DEV_AUTH_BYPASS - enabled in NODE_ENV=${process.env.NODE_ENV || "(unset)"}. This flag may ONLY be set when NODE_ENV='development'. Unset it immediately.`
     );
   }
 

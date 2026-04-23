@@ -362,7 +362,9 @@ const BLOCK_EXEMPT_PATHS = [
 
 export function blockSuspiciousRequests(): RequestHandler {
   return (req: Request, res: Response, next: NextFunction) => {
-    if (process.env.NODE_ENV !== "production" && process.env.DEV_AUTH_BYPASS === "true") {
+    // Tightened: development-ONLY bypass (was NODE_ENV !== "production",
+    // which silently allowed staging to skip suspicious-request blocking).
+    if (process.env.NODE_ENV === "development" && process.env.DEV_AUTH_BYPASS === "true") {
       return next();
     }
 
