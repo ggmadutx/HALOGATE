@@ -2055,3 +2055,47 @@ export const insertTenantLockRegistrySchema = createInsertSchema(tenantLockRegis
 export type InsertTenantLockRegistry = z.infer<typeof insertTenantLockRegistrySchema>;
 export type TenantLockRegistry = typeof tenantLockRegistry.$inferSelect;
 
+/**
+ * Sub-Processor Registry: Subscribers & Objections
+ *
+ * Backs /api/legal/subprocessors/{subscribe,object}. Previously bootstrapped via
+ * inline CREATE TABLE IF NOT EXISTS on each request; moved to Drizzle to align
+ * with CC8.1 change-management expectations for SOC 2.
+ */
+export const subprocessorSubscriptions = pgTable("subprocessor_subscriptions", {
+  id: serial("id").primaryKey(),
+  email: varchar("email", { length: 255 }).notNull(),
+  organizationId: varchar("organization_id", { length: 255 }),
+  createdAt: timestamp("created_at").defaultNow(),
+}, (table) => ({
+  emailIdx: index("subprocessor_subscriptions_email_idx").on(table.email),
+  orgIdx: index("subprocessor_subscriptions_org_idx").on(table.organizationId),
+}));
+
+export const subprocessorObjections = pgTable("subprocessor_objections", {
+  id: serial("id").primaryKey(),
+  organizationId: varchar("organization_id", { length: 255 }).notNull(),
+  subProcessorId: varchar("sub_processor_id", { length: 255 }).notNull(),
+  objectionReason: text("objection_reason").notNull(),
+  contactEmail: varchar("contact_email", { length: 255 }).notNull(),
+  objectionRef: varchar("objection_ref", { length: 50 }).notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+}, (table) => ({
+  orgIdx: index("subprocessor_objections_org_idx").on(table.organizationId),
+  refIdx: index("subprocessor_objections_ref_idx").on(table.objectionRef),
+}));
+
+export const insertSubprocessorSubscriptionSchema = createInsertSchema(subprocessorSubscriptions).omit({
+  id: true,
+  createdAt: true,
+});
+export type InsertSubprocessorSubscription = z.infer<typeof insertSubprocessorSubscriptionSchema>;
+export type SubprocessorSubscription = typeof subprocessorSubscriptions.$inferSelect;
+
+export const insertSubprocessorObjectionSchema = createInsertSchema(subprocessorObjections).omit({
+  id: true,
+  createdAt: true,
+});
+export type InsertSubprocessorObjection = z.infer<typeof insertSubprocessorObjectionSchema>;
+export type SubprocessorObjection = typeof subprocessorObjections.$inferSelect;
+

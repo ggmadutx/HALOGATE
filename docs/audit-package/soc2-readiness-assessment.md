@@ -45,6 +45,11 @@ Halogate has completed a comprehensive self-assessment of our security posture a
 ### Gaps Closed (March 10, 2026):
 4. ✅ **Full governance sign-off** - CLOSED: All 44 GOV documents signed by Geoffrey Madu Jr. (CEO/Founder/DPO)
 
+### Gaps Closed (April 23, 2026):
+5. ✅ **Role-specific contact routing (CC2.2)** - CLOSED: Swept legal, privacy, security, partner, compliance, and policy surfaces (pages, SOPs, contract templates, policies 01–15) from generic `support@` to role aliases (`security@`, `privacy@`, `dpo@`, `legal@`, `billing@`, `sales@`, `partners@`, `compliance@`). SLA.tsx intentionally retains `support@` as the generic channel. Evidence: grep of `support@halogate` across `client/src/pages/`, `policies/`, and `docs/legal/contracts/`.
+6. ✅ **Subprocessor registry schema persistence (CC8.1)** - CLOSED: Migrated `subprocessor_subscriptions` and `subprocessor_objections` from inline `CREATE TABLE IF NOT EXISTS` bootstrap in `server/routes/subprocessor-routes.ts` to declarative Drizzle schema (`shared/schema/privacy.ts`) with formal migration `db/migrations/009_add_subprocessor_registry_tables.sql`. Change management audit trail now matches the rest of the platform.
+7. ✅ **PII / secret logging regression test (CC7.2)** - CLOSED: Added `server/tests/log-sanitizer.test.ts` (12 tests, all passing) covering email, SSN, credit card, JWT, AWS key, ETH address, bearer token, and DB URL masking, plus sensitive-field redaction and MAX_DEPTH protection for `sanitizeObject`. Provides auditor evidence that `server/logging/logSanitizer.ts` cannot regress silently.
+
 ### Scanning Activity Evidence (February 5, 2026):
 - ✅ First security scan executed - `security-reports/security-scan-20260205_101240.md`
 - ✅ Dependency audit: **PASS** - No vulnerabilities found

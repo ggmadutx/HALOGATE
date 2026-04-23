@@ -4,7 +4,6 @@
  */
 
 import { Router } from "express";
-import { sql } from "drizzle-orm";
 import { logger } from "../logger";
 import { db } from "../db";
 import {
@@ -16,35 +15,14 @@ import {
   type SubProcessor,
   type SubProcessorChange
 } from "../compliance-data/subprocessor-registry";
+import {
+  subprocessorSubscriptions,
+  subprocessorObjections,
+} from "@shared/schema";
 import { asyncHandler } from "../asyncHandler";
 import { isAuthenticated } from "../replit_integrations/auth";
 
 const router = Router();
-
-let subprocessorTablesBootstrapped = false;
-async function ensureSubprocessorTables(): Promise<void> {
-  if (subprocessorTablesBootstrapped) return;
-  await db.execute(`
-    CREATE TABLE IF NOT EXISTS subprocessor_subscriptions (
-      id BIGSERIAL PRIMARY KEY,
-      email VARCHAR(255) NOT NULL,
-      organization_id VARCHAR(255),
-      created_at TIMESTAMP DEFAULT NOW()
-    )
-  `);
-  await db.execute(`
-    CREATE TABLE IF NOT EXISTS subprocessor_objections (
-      id BIGSERIAL PRIMARY KEY,
-      organization_id VARCHAR(255) NOT NULL,
-      sub_processor_id VARCHAR(255) NOT NULL,
-      objection_reason TEXT NOT NULL,
-      contact_email VARCHAR(255) NOT NULL,
-      objection_ref VARCHAR(50) NOT NULL,
-      created_at TIMESTAMP DEFAULT NOW()
-    )
-  `);
-  subprocessorTablesBootstrapped = true;
-}
 
 /**
  * GET /api/legal/subprocessors
@@ -130,8 +108,7 @@ router.post("/subprocessors/subscribe", isAuthenticated, asyncHandler(async (req
       return res.status(400).json({ error: "Valid email address required" });
     }
 
-    await ensureSubprocessorTables();
-    await db.execute(sql`INSERT INTO subprocessor_subscriptions (email, organization_id) VALUES (${email}, ${orgId})`);
+    await db.insert(subprocessorSubscriptions).values({ email, organizationId: orgId });
     logger.info(`[Sub-Processor Registry] New subscription: ${email} (org: ${orgId})`);
 
     res.json({
@@ -165,9 +142,14 @@ router.post("/subprocessors/object", isAuthenticated, asyncHandler(async (req, r
       });
     }
 
-    await ensureSubprocessorTables();
     const objectionRef = `OBJ-${Date.now()}`;
-    await db.execute(sql`INSERT INTO subprocessor_objections (organization_id, sub_processor_id, objection_reason, contact_email, objection_ref) VALUES (${organizationId}, ${subProcessorId}, ${objectionReason}, ${contactEmail}, ${objectionRef})`);
+    await db.insert(subprocessorObjections).values({
+      organizationId,
+      subProcessorId,
+      objectionReason,
+      contactEmail,
+      objectionRef,
+    });
     logger.info(`[Sub-Processor Registry] Objection received from org ${organizationId} for ${subProcessorId}`);
 
     res.json({
