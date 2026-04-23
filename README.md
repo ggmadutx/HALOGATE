@@ -26,8 +26,12 @@ Regulatory Vault with pgvector RAG — semantic search over primary legal text (
 Three Portals
 
 Customer Portal — compliance autopilot, evidence library, DSAR/incident workflows, framework readiness dashboards
+
 Admin Portal — multi-tenant operations, customer health, platform-wide observability
+
 Partner Portal — reseller management with tier-gating, MDF, QBR cadence, commissions, and partner legal hub
+
+
 AI & Automation
 
 Griot AI — multi-provider LLM orchestration with automatic fallback (OpenAI, Anthropic, AWS Bedrock)
