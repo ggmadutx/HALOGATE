@@ -440,7 +440,7 @@ Building a compliance program? **Let's learn together:**
 - Exchange lessons learned
 - Collaborate on industry best practices
 
-**Contact:** support@halogate.io
+**Contact:** compliance@halogate.io
 
 ---
 
@@ -473,7 +473,7 @@ Halogate is a unified compliance platform helping crypto exchanges, traditional 
 
 **Contact:**
 - Website: https://halogate.io
-- Email: support@halogate.io
+- Email: compliance@halogate.io
 - Location: Dallas, Texas 75228
 
 **Follow Our Journey:**

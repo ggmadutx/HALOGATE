@@ -387,7 +387,7 @@ Halogate processes the data your organisation uploads or enters into the platfor
 
 SERVICE SCOPE DISPUTES
 ----------------------
-If there is any ambiguity about whether a Halogate feature constitutes regulatory advice, compliance certification, or regulatory filing, the answer is: it does not. Please contact support@halogate.io with questions about specific workflows.
+If there is any ambiguity about whether a Halogate feature constitutes regulatory advice, compliance certification, or regulatory filing, the answer is: it does not. Please contact compliance@halogate.io with questions about specific workflows.
 
 © 2026 Halogate Inc. All rights reserved.
 `;

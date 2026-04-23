@@ -108,7 +108,7 @@ export default function AttestationMarketplace() {
  </div> <div className="flex items-center justify-between"> <div className="flex items-center gap-4 text-sm"> <span className="flex items-center gap-1 font-medium"> <DollarSign className="h-4 w-4" /> {service.pricing.currency} {service.pricing.basePrice.toLocaleString()}
  <span className="text-muted-foreground font-normal"> ({pricingModelLabels[service.pricing.pricingModel]})
  </span> </span> <span className="flex items-center gap-1 text-muted-foreground"> <Clock className="h-4 w-4" /> {service.turnaroundDays} days
- </span> </div> <Button size="sm" data-testid={`button-request-${service.id}`} onClick={() => window.open(`mailto:support@halogate.io?subject=Attestation%20Quote%20Request%20—%20${encodeURIComponent(service.name)}`, "_blank")}> Request Quote
+ </span> </div> <Button size="sm" data-testid={`button-request-${service.id}`} onClick={() => window.open(`mailto:sales@halogate.io?subject=Attestation%20Quote%20Request%20—%20${encodeURIComponent(service.name)}`, "_blank")}> Request Quote
  </Button> </div> </div> ))}
  </div> </ScrollArea> )}
  </CardContent> </Card> </TabsContent> <TabsContent value="providers" className="mt-4"> <Card> <CardHeader> <CardTitle className="flex items-center gap-2"> <Building2 className="h-5 w-5" /> Service Providers

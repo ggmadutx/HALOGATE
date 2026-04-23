@@ -137,7 +137,7 @@ I have read and understand this Acceptable Use Policy and agree to comply with i
 
 For questions about this policy:
 - **Policy Owner:** Founder/CEO
-- **Email:** support@halogate.io
+- **Email:** security@halogate.io
 - **Location:** Dallas, Texas 75228
 - **Governing Law:** State of Texas, USA
 

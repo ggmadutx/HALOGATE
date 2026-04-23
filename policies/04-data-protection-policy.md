@@ -172,7 +172,7 @@ Maintained at: https://halogate.io/trust-center/subprocessors
 
 For questions about this policy:
 - **Policy Owner:** Founder/CEO
-- **Email:** support@halogate.io
+- **Email:** privacy@halogate.io
 - **Location:** Dallas, Texas 75228
 - **Governing Law:** State of Texas, USA
 

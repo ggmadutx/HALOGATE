@@ -73,6 +73,6 @@ export default function CookiePolicy() {
  </p> </CardContent> </Card> <Card className="bg-[#1A2332] border-[#2D3F54]"> <CardContent className="p-4"> <h4 className="font-medium text-[#64FFDA] mb-2">Platform Settings</h4> <p className="text-sm text-[#A0B1C0]"> Logged-in users can manage preferences in Settings &gt; Privacy.
  </p> </CardContent> </Card> </div> <div className="bg-amber-500/10 border border-amber-500/30 rounded-lg p-4 mb-12"> <p className="text-amber-300 text-sm"> Note: Disabling essential cookies may prevent you from using certain platform features.
  </p> </div> <div className="text-center"> <p className="text-[#A0B1C0] mb-4"> Questions about our cookie practices? Contact our privacy team at{" "}
- <a href="mailto:support@halogate.io" className="text-[#64FFDA] hover:underline" data-testid="link-email-support-cookies"> support@halogate.io
+ <a href="mailto:privacy@halogate.io" className="text-[#64FFDA] hover:underline" data-testid="link-email-privacy-cookies"> privacy@halogate.io
  </a> </p> </div> </div> </section> </div> </PublicLayout> );
 }

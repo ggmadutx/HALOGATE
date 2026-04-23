@@ -100,7 +100,7 @@ This policy is reviewed annually or when significant changes occur to:
 
 For questions about this policy:
 - **Policy Owner:** Founder/CEO
-- **Email:** support@halogate.io
+- **Email:** security@halogate.io
 - **Location:** Dallas, Texas 75228
 - **Governing Law:** State of Texas, USA
 

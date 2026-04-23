@@ -344,7 +344,7 @@ export default function PartnerMDF({ partnerInfo, isLoadingPartner }: { partnerI
  <Button
  variant="outline"
  size="sm"
- onClick={() => window.open(`mailto:support@halogate.io?subject=MDF%20Receipts%20—%20${request.id.toUpperCase()}`, "_blank")}
+ onClick={() => window.open(`mailto:partners@halogate.io?subject=MDF%20Receipts%20—%20${request.id.toUpperCase()}`, "_blank")}
  data-testid={`button-submit-receipts-${request.id}`}
  > <Receipt className="h-3 w-3 mr-1" /> Submit
  </Button> ) : (

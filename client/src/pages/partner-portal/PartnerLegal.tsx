@@ -432,10 +432,10 @@ export default function PartnerLegal() {
  Please review all documents carefully. For questions regarding any agreement, contact your
  Partner Success Manager or email{" "}
  <a
- href="mailto:support@halogate.io"
+ href="mailto:legal@halogate.io"
  className="text-primary hover:underline"
  data-testid="link-legal-email"
- > support@halogate.io
+ > legal@halogate.io
  </a>.
  </p> </CardContent> </Card> {selectedDoc && (
  <ESignModal

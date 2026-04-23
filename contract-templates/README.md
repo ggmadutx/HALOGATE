@@ -219,9 +219,9 @@ Export invoice data as CSV or integrate via API.
 
 ## Questions?
 
-- **Sales:** support@halogate.io
-- **Legal:** support@halogate.io
-- **Billing:** support@halogate.io
+- **Sales:** sales@halogate.io
+- **Legal:** legal@halogate.io
+- **Billing:** billing@halogate.io
 - **Web3 Support:** support@halogate.io
 
 ---

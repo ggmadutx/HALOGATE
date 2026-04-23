@@ -11,7 +11,7 @@
 **Provider:**
 Halogate
 Dallas, TX 75228, United States
-Email: support@halogate.io
+Email: legal@halogate.io
 
 **Customer:**
 [COMPANY LEGAL NAME]
@@ -278,7 +278,7 @@ If uptime falls below committed level in a calendar month:
 
 ### 8.1 Support Channels
 Customer receives **[SUPPORT LEVEL]** support via:
-- Email: support@halogate.io
+- Email: legal@halogate.io
 - Platform ticketing system
 - **Dedicated Slack/Teams channel** (Web3 Enterprise+ tiers)
 - **Direct phone support** (Web3 Ultimate)
@@ -535,7 +535,7 @@ Halogate may terminate immediately if Customer violates sanctions.
 
 ### 15.9 Notices
 Notices must be sent to:
-- **Halogate:** support@halogate.io
+- **Halogate:** legal@halogate.io
 - **Customer:** [CUSTOMER EMAIL]
 
 ### 15.10 Severability
@@ -579,8 +579,8 @@ Date: _______________
 ---
 
 **FOR QUESTIONS CONTACT:**
-Email: support@halogate.io
-Blockchain Compliance: web3-support@halogate.io
+Email: legal@halogate.io
+Blockchain Compliance: web3-legal@halogate.io
 Website: www.halogate.io
 
 **Document Version:** 1.0 (Web3 Track)

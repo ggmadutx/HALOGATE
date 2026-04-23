@@ -267,7 +267,7 @@ Team members should report:
 
 **Reporting Methods:**
 - Direct to Founder/CEO
-- Email: support@halogate.io
+- Email: security@halogate.io
 - Anonymous reporting (if available)
 
 No retaliation for good-faith reporting.
@@ -291,7 +291,7 @@ No retaliation for good-faith reporting.
 
 For questions about this policy:
 - **Policy Owner:** Founder/CEO
-- **Email:** support@halogate.io
+- **Email:** security@halogate.io
 - **Location:** Dallas, Texas 75228
 - **Governing Law:** State of Texas, USA
 

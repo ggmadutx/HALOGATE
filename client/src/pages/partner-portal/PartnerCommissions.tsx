@@ -163,7 +163,7 @@ export default function PartnerCommissions() {
  </p> </div> <div className="space-y-2 text-sm"> <div className="flex items-center justify-between"> <span className="text-muted-foreground">Payment Method</span> <span className="font-medium">ACH Transfer</span> </div> <div className="flex items-center justify-between"> <span className="text-muted-foreground">Payment Frequency</span> <span className="font-medium">Monthly</span> </div> <div className="flex items-center justify-between"> <span className="text-muted-foreground">Minimum Payout</span> <span className="font-medium">$100</span> </div> </div> <Button
  variant="outline"
  className="w-full"
- onClick={() => window.open("mailto:support@halogate.io?subject=Update%20Partner%20Payment%20Information", "_blank")}
+ onClick={() => window.open("mailto:billing@halogate.io?subject=Update%20Partner%20Payment%20Information", "_blank")}
  data-testid="button-update-payment"
  > <Wallet className="h-4 w-4 mr-2" /> Update Payment Info
  </Button> </CardContent> </Card> </div> <Card data-testid="card-commission-history"> <CardHeader className="flex flex-row items-center justify-between gap-4 flex-wrap"> <div> <CardTitle className="flex items-center gap-2"> <FileText className="h-5 w-5 text-primary" /> Commission History

@@ -96,7 +96,7 @@ To request a policy exception:
 
 For policy questions or clarifications:
 - **Policy Owner:** Founder/CEO
-- **Email:** support@halogate.io
+- **Email:** compliance@halogate.io
 
 ---
 

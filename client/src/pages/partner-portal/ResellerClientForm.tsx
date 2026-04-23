@@ -579,9 +579,9 @@ export default function ResellerClientForm() {
  </CardTitle> </CardHeader> <CardContent className="space-y-4 text-sm"> <div className="flex items-start gap-3"> <div className="h-6 w-6 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0"> <Shield className="h-3 w-3 text-primary" /> </div> <div> <p className="font-medium">Client Discounts</p> <p className="text-muted-foreground text-xs">Up to 45% discount</p> </div> </div> <div className="flex items-start gap-3"> <div className="h-6 w-6 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0"> <Users className="h-3 w-3 text-primary" /> </div> <div> <p className="font-medium">Referral Commission</p> <p className="text-muted-foreground text-xs">Earn ongoing commissions on client subscriptions.</p> </div> </div> <div className="flex items-start gap-3"> <div className="h-6 w-6 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0"> <FileText className="h-3 w-3 text-primary" /> </div> <div> <p className="font-medium">Co-Marketing</p> <p className="text-muted-foreground text-xs">Access to case studies and marketing materials.</p> </div> </div> </CardContent> </Card> <Card data-testid="card-support"> <CardHeader> <CardTitle className="text-base flex items-center gap-2"> <Mail className="h-4 w-4" /> Need Help?
  </CardTitle> </CardHeader> <CardContent className="text-sm text-muted-foreground"> <p className="mb-3"> Contact the partner team for assistance with submissions or questions about the partner program.
  </p> <a 
- href="mailto:support@halogate.io" 
+ href="mailto:partners@halogate.io" 
  className="text-primary hover:underline"
  data-testid="link-partner-email"
- > support@halogate.io
+ > partners@halogate.io
  </a> </CardContent> </Card> </div> </div> </div> </main> </div> );
 }

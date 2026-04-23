@@ -11,7 +11,7 @@
 **Provider:**
 Halogate
 Dallas, TX 75228, United States
-Email: support@halogate.io
+Email: legal@halogate.io
 
 **Customer:**
 [COMPANY LEGAL NAME]
@@ -175,7 +175,7 @@ If uptime falls below 99.5% in a calendar month:
 
 ### 8.1 Support Channels
 Customer receives **[SUPPORT LEVEL]** support via:
-- Email: support@halogate.io
+- Email: legal@halogate.io
 - Platform ticketing system
 - [If applicable] Dedicated Slack/Teams channel
 
@@ -310,7 +310,7 @@ Neither party is liable for delays or failures due to causes beyond reasonable c
 
 ### 14.7 Notices
 Notices must be sent to:
-- **Halogate:** support@halogate.io
+- **Halogate:** legal@halogate.io
 - **Customer:** [CUSTOMER EMAIL]
 
 ### 14.8 Severability
@@ -351,7 +351,7 @@ Date: _______________
 ---
 
 **FOR QUESTIONS CONTACT:**
-Email: support@halogate.io
+Email: legal@halogate.io
 Website: www.halogate.io
 
 **Document Version:** 1.0

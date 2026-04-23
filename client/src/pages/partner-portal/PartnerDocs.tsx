@@ -256,11 +256,11 @@ PHASE 5 — HANDOVER & ONGOING
 
 □ Implementation summary report delivered to client
 □ Recurring QBR cadence established (quarterly recommended)
-□ Escalation path documented (Tier 1: you → Tier 2: support@halogate.io)
+□ Escalation path documented (Tier 1: you → Tier 2: partners@halogate.io)
 □ Client added to renewal tracking in your partner portal
 □ Health monitoring dashboard shared with client stakeholders
 
-Questions? Contact your Halogate account manager at support@halogate.io`},
+Questions? Contact your Halogate account manager at partners@halogate.io`},
  {
  id: "bp-002",
  title: "Security Configuration Best Practices",
@@ -331,7 +331,7 @@ INCIDENT RESPONSE
 ONGOING
 ─────────────────────────────────────
 
-16. Subscribe to Halogate security advisories: support@halogate.io (request to be added)
+16. Subscribe to Halogate security advisories: partners@halogate.io (request to be added)
 17. Review security findings in the risk register monthly
 18. Run the platform's security health check before each QBR`},
  {
@@ -397,14 +397,14 @@ SCALING THRESHOLDS (by tier)
 Essentials: 1 framework, 1 entity — no scaling concerns
 Professional: Up to 3 frameworks — schedule evidence automation weekly
 Business: Up to 10 frameworks — use dedicated evidence automation scheduler
-Enterprise: Unlimited — dedicated infrastructure, contact support@halogate.io for tuning
+Enterprise: Unlimited — dedicated infrastructure, contact partners@halogate.io for tuning
 
 ─────────────────────────────────────
 WHEN TO ESCALATE
 ─────────────────────────────────────
 
 If client experiences persistent latency > 10 seconds on any dashboard:
-→ Escalate to support@halogate.io with tenant ID and browser HAR file`},
+→ Escalate to partners@halogate.io with tenant ID and browser HAR file`},
  {
  id: "bp-004",
  title: "Compliance Workflow Design",
@@ -504,7 +504,7 @@ COMMON MISTAKES TO AVOID
 QUESTIONS?
 ─────────────────────────────────────
 
-Contact support@halogate.io for workflow design consultations.
+Contact partners@halogate.io for workflow design consultations.
 Enterprise clients can request a dedicated compliance architect session.`},
  {
  id: "bp-005",
@@ -607,7 +607,7 @@ INTEGRATION CHECKLIST
 □ Data flow diagram updated with each new connector
 □ DPA confirmed for each new vendor/data source
 
-Questions? Contact support@halogate.io`},
+Questions? Contact partners@halogate.io`},
  {
  id: "bp-006",
  title: "Health Monitoring Setup Guide",
@@ -693,7 +693,7 @@ Use the health dashboard as a QBR agenda:
 ESCALATION TRIGGERS
 ─────────────────────────────────────
 
-Escalate to support@halogate.io when:
+Escalate to partners@halogate.io when:
 • Critical finding cannot be remediated within 24 hours
 • Connector sync failure persists > 48 hours after troubleshooting
 • Client reports data accuracy issues in their inventory

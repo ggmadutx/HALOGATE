@@ -286,7 +286,7 @@ For security vulnerabilities discovered:
 ### 11.2 Responsible Disclosure
 
 External researchers who find vulnerabilities:
-- Report to support@halogate.io
+- Report to security@halogate.io
 - Reasonable time to fix before disclosure
 - Acknowledgment provided
 - Coordinated disclosure process
@@ -319,7 +319,7 @@ This policy supports:
 
 For questions about this policy:
 - **Policy Owner:** Founder/CEO
-- **Email:** support@halogate.io
+- **Email:** security@halogate.io
 - **Location:** Dallas, Texas 75228
 - **Governing Law:** State of Texas, USA
 

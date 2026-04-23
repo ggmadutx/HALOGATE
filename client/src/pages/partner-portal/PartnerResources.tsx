@@ -115,7 +115,7 @@ DATA SUBJECT RIGHTS
 CONTACT
 ─────────────────────────────────────
 
-Partner inquiries: support@halogate.io
+Partner inquiries: partners@halogate.io
 Website: halogate.io`},
  {
  id: "sales-deck",
@@ -237,7 +237,7 @@ UNIVERSAL DIFFERENTIATORS
 5. AI embedded at every tier — Griot compliance co-pilot, not a bolt-on
 6. Flat annual pricing — no billing surprises, no consulting markup
 
-Contact: support@halogate.io`},
+Contact: partners@halogate.io`},
 ];
 
 const salesTools: ResourceItem[] = [
@@ -317,7 +317,7 @@ OBJECTION: "Can we see it first?"
 ─────────────────────────────────────
 Response: "Absolutely. I can set up a live demo or a sandbox environment so you can explore the platform hands-on. What's your primary compliance challenge right now — DSARs, a specific regulation, or an upcoming audit?"
 
-Contact: support@halogate.io`},
+Contact: partners@halogate.io`},
  {
  id: "technical-requirements",
  title: "Technical Requirements Doc",
@@ -400,7 +400,7 @@ SECURITY & COMPLIANCE
 
 • SOC 2 Type II certified
 • ISO 27001 certified
-• GDPR DPA available (contact support@halogate.io)
+• GDPR DPA available (contact partners@halogate.io)
 • HIPAA BAA available for Business and Enterprise tiers
 • Encryption at rest: AES-256
 • Encryption in transit: TLS 1.3
@@ -420,7 +420,7 @@ Enterprise: Unlimited (dedicated infrastructure)
 SUPPORT
 ─────────────────────────────────────
 
-Technical questions: support@halogate.io
+Technical questions: partners@halogate.io
 SLA: Business hours Mon–Fri 9am–6pm CST
 Enterprise/Global: after-hours critical support line included`},
  {
@@ -505,7 +505,7 @@ PRICING OBJECTION RESPONSES
 CONTACT
 ─────────────────────────────────────
 
-Support & partner inquiries: support@halogate.io`},
+Support & partner inquiries: partners@halogate.io`},
  {
  id: "enterprise-integration-sheet",
  title: "Enterprise Integration Datasheet",
@@ -621,7 +621,7 @@ CUSTOM INTEGRATIONS
 • SIEM log forwarding
 • Custom connector development available (Enterprise tier)
 
-Contact: support@halogate.io`},
+Contact: partners@halogate.io`},
 ];
 
 const technicalDocs: ResourceItem[] = [
@@ -760,7 +760,7 @@ DONE — WHAT NEXT?
 • Set up health monitoring alerts
 • Schedule first QBR at 90 days
 
-Support: support@halogate.io`},
+Support: partners@halogate.io`},
  {
  id: "deployment-playbook",
  title: "Deployment Playbook",
@@ -829,10 +829,10 @@ ROLLBACK PLAN
 
 • No data migration required — Halogate is non-destructive
 • All connector credentials stored encrypted — remove in Settings if needed
-• Org can be paused (data retained) — contact support@halogate.io
+• Org can be paused (data retained) — contact partners@halogate.io
 • Data export available at any time in Settings → Data Export
 
-Contact for enterprise deployments: support@halogate.io`},
+Contact for enterprise deployments: partners@halogate.io`},
  {
  id: "day2-operations-guide",
  title: "Day 2 Operations Guide",
@@ -891,7 +891,7 @@ RENEWAL STRATEGY
 
 30 days before renewal:
 • Follow up — confirm decision maker is engaged
-• Escalate to support@halogate.io if you need help with commercial terms
+• Escalate to partners@halogate.io if you need help with commercial terms
 
 ─────────────────────────────────────
 UPSELL TRIGGERS
@@ -922,7 +922,7 @@ You handle (Tier 1):
 • Report generation and navigation
 • Billing questions
 
-Escalate to support@halogate.io (Tier 2):
+Escalate to partners@halogate.io (Tier 2):
 • Connector sync failures persisting > 48 hours
 • Accuracy questions about data inventory
 • API integration issues
@@ -1045,7 +1045,7 @@ Can we find 30 minutes in the next two weeks?
 CONTACT
 ─────────────────────────────────────
 
-For co-marketing campaign support: support@halogate.io`},
+For co-marketing campaign support: partners@halogate.io`},
  {
  id: "social-media",
  title: "Social Media Posts",
@@ -1138,7 +1138,7 @@ CTA: [Your company] specializes in blockchain compliance. [Contact / book demo]
 CONTACT
 ─────────────────────────────────────
 
-For co-marketing support and content review: support@halogate.io`},
+For co-marketing support and content review: partners@halogate.io`},
  {
  id: "webinar-deck",
  title: "Webinar Presentation Deck",
@@ -1221,7 +1221,7 @@ function ResourceCard({ item }: { item: ResourceItem }) {
  <Button
  size="sm"
  variant="secondary"
- onClick={() => window.open("mailto:support@halogate.io?subject=Partner%20Demo%20Environment%20Request", "_blank")}
+ onClick={() => window.open("mailto:partners@halogate.io?subject=Partner%20Demo%20Environment%20Request", "_blank")}
  data-testid={`button-request-${item.id}`}
  > {item.actionLabel}
  <ArrowRight className="ml-1 h-3 w-3" /> </Button> );
@@ -1231,7 +1231,7 @@ function ResourceCard({ item }: { item: ResourceItem }) {
  return (
  <Button
  size="sm"
- onClick={() => window.open(`mailto:support@halogate.io?subject=Co-Marketing%20Application%20—%20${encodeURIComponent(item.title)}`, "_blank")}
+ onClick={() => window.open(`mailto:partners@halogate.io?subject=Co-Marketing%20Application%20—%20${encodeURIComponent(item.title)}`, "_blank")}
  data-testid={`button-apply-${item.id}`}
  > {item.actionLabel}
  <ArrowRight className="ml-1 h-3 w-3" /> </Button> );
