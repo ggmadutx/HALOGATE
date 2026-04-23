@@ -85,9 +85,9 @@ export default function LicensingFAQ() {
  ><a href="/request-demo" data-testid="button-request-demo"> <FileText className="h-4 w-4 mr-2" /> Request Demo
  </a></Button> </div> </CardContent> </Card> </div> <div className="max-w-4xl mx-auto mt-8"> <Card className="bg-[#1A2332] border-[#2D3F54]"> <CardContent className="p-6"> <div className="flex items-center gap-3 mb-4"> <Mail className="h-5 w-5 text-[#64FFDA]" /> <h3 className="font-semibold text-[#E8EEF2]">Contact Us</h3> </div> <p className="text-[#A0B1C0] text-sm"> For licensing inquiries, please contact us at{" "}
  <a 
- href="mailto:support@halogate.io" 
+ href="mailto:sales@halogate.io" 
  className="text-[#64FFDA] hover:underline"
  data-testid="link-email-support"
- > support@halogate.io
+> sales@halogate.io
  </a> </p> </CardContent> </Card> </div> </div> </section> </div> </PublicLayout> );
 }
