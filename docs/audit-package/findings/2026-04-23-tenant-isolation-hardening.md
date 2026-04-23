@@ -51,7 +51,8 @@ Cross-tenant isolation test at `.local/scripts/test-tenant-isolation.mjs`:
 - Simulates the exact `loadOwnedRecord` semantic against real database rows
 - Verifies: same-tenant=200, cross-tenant=404 (no existence leak), no-context=403
 - **Initial result (2026-04-23 morning):** 1 pass, 0 fail, 6 skip
-- **Final result (2026-04-23 afternoon, after pre-existing data-model fixes below):** 3 pass, 0 fail, 4 skip — remaining skips are empty test fixtures (no rows for the two test orgs), not isolation gaps.
+- **After data-model fixes (afternoon):** 3 pass, 0 fail, 4 skip
+- **After fixture seeding (evening):** **7 pass, 0 fail, 0 skip** — full coverage of every tenant-scoped enterprise table.
 
 ## Pre-existing data-model gaps — RESOLVED
 
@@ -103,6 +104,21 @@ Code review surfaced that `IStorage.createConsentPreference(data)` was declared 
 ### Hardening: TIA `org_profile_id` made `NOT NULL`
 
 After verifying 0 rows in the table, applied `ALTER TABLE transfer_impact_assessments ALTER COLUMN org_profile_id SET NOT NULL` to make tenant-orphaned inserts impossible at the database layer.
+
+### Data hygiene: fixture rows seeded for 4 empty tenant tables
+
+Four tables previously had zero rows with non-NULL `org_profile_id` for the two test orgs, so the cross-tenant assertion couldn't be exercised end-to-end. Minimal-valid fixture rows were inserted under the Halogate platform org for: `transfer_impact_assessments`, `legal_basis_justifications`, `legitimate_interest_assessments`, `consent_preferences`. The isolation test now validates **every** tenant table (7 pass / 0 fail / 0 skip).
+
+## Governance & supply-chain (Tier 2)
+
+- `CODEOWNERS` — declares mandatory review paths for security-critical surfaces (auth, env validation, tenant isolation guards, shared schema, evidence pipeline). Becomes enforceable when additional engineers are onboarded; remains documentation-of-intent in solo phase.
+- `SECURITY.md` — published vulnerability disclosure policy with response SLAs (Critical ≤ 7d, High ≤ 30d), scope/out-of-scope, safe-harbour clause, and known-controls summary.
+- `.github/workflows/ci.yml` — runs on every PR + push to main: TypeScript type-check, lint (if configured), npm audit (fails on high+ in production deps), and the cross-tenant isolation test against an ephemeral Postgres seeded with two orgs and one fixture row each.
+- `.local/scripts/ci-seed-tenant-fixtures.mjs` — idempotent CI fixture seeder for the isolation test.
+
+**Outstanding (manual GitHub config, cannot be done from code):**
+- Branch protection on `main` (require PR review, status checks pass, signed commits).
+- GPG/SSH commit signing enforcement.
 
 ## Files changed
 

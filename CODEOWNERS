@@ -1,0 +1,39 @@
+# CODEOWNERS — Halogate
+# Reviews are required from listed owners before merge to `main`.
+# While Halogate is a team-of-1, this file documents intended ownership
+# and will become enforceable when additional engineers are onboarded.
+# Format: <path-pattern>  <owner1> <owner2> ...
+
+# Default owner for everything not otherwise matched.
+*                                       @geoffrey
+
+# --- Security-critical surfaces (mandatory review) ---
+/server/config/envValidation.ts         @geoffrey
+/server/replit_integrations/auth/       @geoffrey
+/server/monitoring/securityMonitoring.ts @geoffrey
+/server/routes/auditorExportRoutes.ts   @geoffrey
+/server/security/                       @geoffrey
+/server/middleware/                     @geoffrey
+
+# --- Tenant isolation guards ---
+/server/routes/enterprise.ts            @geoffrey
+/server/routes/monitoringRoutes.ts      @geoffrey
+/server/storage.ts                      @geoffrey
+/server/storage/                        @geoffrey
+
+# --- Shared schema (database is the boundary; changes affect all tenants) ---
+/shared/schema.ts                       @geoffrey
+/shared/schema/                         @geoffrey
+/drizzle.config.ts                      @geoffrey
+
+# --- Compliance evidence pipeline ---
+/server/services/operationalEvidenceCaptureService.ts @geoffrey
+/server/services/dpaExpiryMonitorService.ts @geoffrey
+/docs/audit-package/                    @geoffrey
+
+# --- Governance / supply chain ---
+/CODEOWNERS                             @geoffrey
+/SECURITY.md                            @geoffrey
+/.github/                               @geoffrey
+/package.json                           @geoffrey
+/package-lock.json                      @geoffrey
