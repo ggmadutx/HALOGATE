@@ -577,14 +577,14 @@ function QBRSchedulingCard({ partner }: { partner: ResellerPartner | undefined }
 
  return (
  <Card data-testid="card-qbr-scheduling"> <CardHeader> <CardTitle>Quarterly Business Review</CardTitle> </CardHeader> <CardContent className="space-y-6"> {upcomingQbr ? (
- <div className="p-4 rounded-lg border border-primary/30 bg-primary/5"> <div className="flex items-center justify-between mb-3"> <Badge className="bg-primary/20 text-primary">Upcoming QBR</Badge> <Button size="sm" variant="outline" data-testid="button-reschedule-qbr" onClick={() => window.open("mailto:support@halogate.io?subject=Reschedule%20QBR", "_blank")}> <Clock className="h-4 w-4 mr-2" /> Reschedule
+<div className="p-4 rounded-lg border border-primary/30 bg-primary/5"> <div className="flex items-center justify-between mb-3"> <Badge className="bg-primary/20 text-primary">Upcoming QBR</Badge> <Button size="sm" variant="outline" data-testid="button-reschedule-qbr" onClick={() => window.open("mailto:partners@halogate.io?subject=Reschedule%20QBR", "_blank")}> <Clock className="h-4 w-4 mr-2" /> Reschedule
  </Button> </div> <div className="grid grid-cols-1 md:grid-cols-2 gap-4"> <div> <p className="text-sm text-muted-foreground">Date & Time</p> <p className="font-semibold" data-testid="text-qbr-date"> {format(new Date(upcomingQbr.scheduledDate), "MMMM d, yyyy")} at {formatTimeFromDate(upcomingQbr.scheduledDate)}
  </p> </div> <div> <p className="text-sm text-muted-foreground">Partner Success Manager</p> <p className="font-semibold" data-testid="text-qbr-manager">{upcomingQbr.assignedManager}</p> </div> </div> {upcomingQbr.agenda && upcomingQbr.agenda.length > 0 && (
  <div className="mt-4"> <p className="text-sm text-muted-foreground mb-2">Agenda Topics</p> <div className="flex flex-wrap gap-2"> {upcomingQbr.agenda.map((item, i) => (
  <Badge key={i} variant="outline">{item}</Badge> ))}
  </div> </div> )}
  </div> ) : (
- <div className="p-4 rounded-lg border border-muted bg-muted/30 text-center"> <p className="text-muted-foreground text-sm">No upcoming QBR scheduled</p> <Button size="sm" variant="outline" className="mt-3" data-testid="button-schedule-qbr" onClick={() => window.open("mailto:support@halogate.io?subject=Schedule%20Quarterly%20Business%20Review", "_blank")}> <Clock className="h-4 w-4 mr-2" /> Schedule QBR
+<div className="p-4 rounded-lg border border-muted bg-muted/30 text-center"> <p className="text-muted-foreground text-sm">No upcoming QBR scheduled</p> <Button size="sm" variant="outline" className="mt-3" data-testid="button-schedule-qbr" onClick={() => window.open("mailto:partners@halogate.io?subject=Schedule%20Quarterly%20Business%20Review", "_blank")}> <Clock className="h-4 w-4 mr-2" /> Schedule QBR
  </Button> </div> )}
 
  <Separator /> <div className="space-y-3"> <h4 className="font-medium">Previous QBRs</h4> {pastSessions.length === 0 ? (
@@ -964,7 +964,7 @@ function PartnerTrainingAcademy({ partner }: { partner: ResellerPartner | undefi
  size="sm" 
  variant="outline" 
  data-testid="button-schedule-onboarding"
- onClick={() => window.open("mailto:support@halogate.io?subject=Partner%20Live%20Onboarding%20Session%20Request", "_blank")}
+onClick={() => window.open("mailto:partners@halogate.io?subject=Partner%20Live%20Onboarding%20Session%20Request", "_blank")}
  > Schedule Session
  </Button> </div> <div className="p-4 rounded-lg bg-muted/50 border"> <span className="text-sm font-medium mb-2 block">Quarterly Updates</span> <Button 
  size="sm" 
