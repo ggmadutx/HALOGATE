@@ -1,134 +1,187 @@
 # Halogate
 
-**Enterprise Privacy Compliance Platform for Web3 & Blockchain Companies**
+Compliance Operating System for Digital Asset Service Providers
 
-Halogate automates global regulatory compliance (GDPR, HIPAA, SOC 2, ISO 27001) and blockchain-specific requirements (MiCA, DORA, VASP, Travel Rule). Built for crypto exchanges, DeFi protocols, stablecoin issuers, NFT marketplaces, DAOs, and custodians.
+Halogate is the cross-border compliance OS for digital-asset businesses operating across Africa, the EU, and the United States. One platform maps regulatory obligations across MiCA, DORA, FSCA, NDPA, FATF Travel Rule, US federal/state regimes (CIRCIA, SEC Reg S-K Item 1.05, SEC Reg S-P 2024, GLBA, NY DFS Part 500), HIPAA, SOC 2, ISO 27001, and 100+ other frameworks — with cryptographic evidence, blockchain anchoring, and AI-driven automation built in.
 
-## Features
+Built for crypto exchanges, custodians, stablecoin issuers, payment service providers, fintech-adjacent banks, and the auditors and partners who serve them.
 
-### Core Privacy Compliance
-- **Automated Privacy Program Generation** - Express Mode onboarding with smart defaults
-- **Policy Management** - 270+ templates with 5-level document hierarchy
-- **DSAR Automation** - Streamlined data subject access request handling
-- **Consent Management** - Advanced cookie consent and preference tracking
-- **Data Discovery** - PII pattern detection across data sources
-- **Privacy Impact Assessments** - Automated PIA workflows
+WHY HALOGATE
 
-### Blockchain-Specific Compliance
-- **MiCA Authorization Readiness** - EU crypto licensing workflows
-- **Crypto-Shredding** - AES-256-GCM encryption with HSM destruction stubs
-- **Travel Rule Compliance** - IVMS101 message generation with multi-protocol support
-- **Stablecoin Reserve Attestation** - SHA-256 Merkle trees with on-chain publishing
-- **DORA Resilience Assessment** - ICT risk register and incident response testing
-- **VASP Licensing Readiness** - Multi-jurisdiction tracking with AML maturity scoring
-- **Smart Contract Audit Prep** - Security vulnerability detection and privacy impact scanning
-- **DAO Governance Compliance** - Token holder rights mapping and voting assessment
+Digital-asset businesses operating across multiple jurisdictions typically need $50–200K consulting engagements just to reach licensing readiness. Halogate replaces that with a single, multi-tenant platform that:
 
-### Enterprise Features
-- **Controls Library** - 1,390 controls across 18 frameworks
-- **Real-Time Compliance Scoring** - Dynamic scoring for 8 frameworks
-- **Integration Hub** - 153 connectors including 20 blockchain-specific integrations
-- **AI-Powered Monitoring Agents** - Automated compliance detection and alerting (Breach Sentinel, Risk Assessment Engine, Control Drift Monitor)
-- **Natural Language Command Interface** - Cmd+K powered navigation and actions
-- **Third-Party Risk Management** - Vendor assessment and monitoring
-- **AI Risk Assessment** - EU AI Act compliance
+Maps once, complies everywhere — overlapping controls across MiCA, DORA, SOC 2, HIPAA, NDPA, etc. are deduplicated and tracked as a single piece of evidence.
 
-### Admin & Partner Portals
-- **Customer Health Dashboard** - Multi-tenant monitoring
-- **Halogate Admin Portal** - Platform operations management
-- **Partner Portal** - Reseller management with MDF, QBR, and tier-gating
+Generates auditor-ready evidence packages with SHA-256 content hashes, signed governance reports, and Bitcoin-anchored attestations.
 
-## Tech Stack
+Runs continuously, not annually — five autonomous AI agents (Breach Sentinel, Risk Assessment Engine, Control Drift Monitor, Policy Monitor, Vendor Risk Analyzer) monitor posture and surface gaps in real time.
 
-- **Frontend**: React 18, TypeScript, Tailwind CSS, shadcn/ui, TanStack Query
-- **Backend**: Node.js, Express, TypeScript (ESM)
-- **Database**: PostgreSQL with Drizzle ORM
-- **Authentication**: OpenID Connect (Replit Auth)
-- **AI**: OpenAI GPT-4o integration
+PLATFORM HIGHLIGHTS
 
-## Getting Started
+Compliance Coverage
 
-### Prerequisites
-- Node.js 20+
-- PostgreSQL database
-- OpenAI API key (for AI features)
+112 active regulatory frameworks, 2,800+ controls — auto-seeded and kept current
+Africa-EU-US cross-border mapping as a first-class concept (not bolted on)
+Regulatory Vault with pgvector RAG — semantic search over primary legal text (MiCA, DORA, GDPR) with source citations on every AI-generated remediation
+Three Portals
 
-### Installation
+Customer Portal — compliance autopilot, evidence library, DSAR/incident workflows, framework readiness dashboards
+Admin Portal — multi-tenant operations, customer health, platform-wide observability
+Partner Portal — reseller management with tier-gating, MDF, QBR cadence, commissions, and partner legal hub
+AI & Automation
 
-```bash
-# Install dependencies
+Griot AI — multi-provider LLM orchestration with automatic fallback (OpenAI, Anthropic, AWS Bedrock)
+Five autonomous compliance agents running on schedule + event triggers
+Neural Compliance Network — anonymized cross-tenant pattern aggregation, morning briefings, and resolution-history learning
+Monthly Governance Automation — first of every month, all non-demo orgs receive a signed governance report (16 mandatory rules + audit readiness + evidence summary), persisted as evidence with SHA-256 content hashes
+Cryptographic & Blockchain Layer
+
+Bitcoin-only anchoring — daily batched OP_RETURN transactions for tamper-proof evidence chains
+Crypto-shredding — AES-256-GCM with envelope encryption and KMS-backed key destruction
+Hash-chain integrity verification — daily integrity jobs detect tampered evidence
+Digital Signature Hub — signNow integration for policy approvals and audit attestations
+Blockchain-Native Compliance
+
+MiCA authorization readiness workflows
+Travel Rule (IVMS101) message generation, multi-protocol
+Stablecoin reserve attestation (Merkle proofs + on-chain publishing)
+DORA ICT risk register and resilience drills
+VASP licensing tracker with AML maturity scoring
+Smart contract audit prep + DAO governance compliance
+AUDIT READINESS
+
+Halogate is preparing for SOC 2 Type I (target Q3 2026, Halogate's own platform). Current internal readiness self-assessment: 95% ready.
+
+Audit posture lives in docs/audit-package/ and includes:
+
+44 GOV documents + 15 signed policies
+Signed governance reports (Jan/Feb/Mar 2026 backfilled)
+12-test PII/secret log-sanitizer regression suite (CC7.2)
+Formal Drizzle migrations for every persistent table (no inline CREATE TABLE bootstrap)
+Tenant isolation enforced via PostgreSQL RLS (migration 007_enforce_tenant_rls.sql)
+TECH STACK
+
+Frontend: React 18, TypeScript, Vite, Tailwind, shadcn/ui, TanStack Query v5, wouter
+Backend: Node.js 20, Express, TypeScript (ESM)
+Database: PostgreSQL with Drizzle ORM (Neon-compatible)
+Auth: Replit Auth (OpenID Connect) + SAML federation
+AI: OpenAI GPT-4o, Anthropic Claude, AWS Bedrock, AWS Textract, AWS Comprehend
+Email: AWS SES (with Resend integration)
+Storage: AWS S3 + Replit Object Storage
+Security: AWS KMS, Secrets Manager, WAF, Macie, GuardDuty, Security Hub, Config, Inspector
+Blockchain: Bitcoin Core (OP_RETURN anchoring)
+Antivirus: ClamAV (real-time file scanning)
+Monitoring: Sentry, PagerDuty
+Payments: Stripe (schema ready, integration in progress)
+
+GETTING STARTED
+
+Prerequisites
+
+Node.js 20+
+PostgreSQL 14+ (or a Neon / Replit-managed Postgres URL)
+ClamAV (optional in dev — scripts/start-with-clamav.sh handles setup)
+Installation
+
+Install dependencies:
 npm install
 
-# Set up environment variables
+Configure environment:
 cp .env.example .env
-# Configure DATABASE_URL and other required variables
+Set DATABASE_URL, SESSION_SECRET, ENCRYPTION_KEY, EVENT_BUS_SECRET, GEMINI_API_KEY, etc.
 
-# Push database schema
+Sync Drizzle schema to the database:
 npm run db:push
 
-# Start development server
+Start the dev server (Express + Vite on the same port, with ClamAV):
 npm run dev
-```
 
-The application will be available at `http://localhost:5000`.
+The application runs on http://localhost:5000
 
-### Environment Variables
+Required Environment Variables
 
-| Variable | Description |
-|----------|-------------|
-| `DATABASE_URL` | PostgreSQL connection string |
-| `SESSION_SECRET` | Express session secret |
-| `OPENAI_API_KEY` | OpenAI API key for AI features |
+DATABASE_URL — PostgreSQL connection string
+SESSION_SECRET — Express session secret (≥32 chars)
+ENCRYPTION_KEY — Stable key for sealed-secret crypto (≥32 chars)
+EVENT_BUS_SECRET — Webhook signature secret (≥32 chars)
+GEMINI_API_KEY / OPENAI_API_KEY / ANTHROPIC_API_KEY — at least one LLM provider
+AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY — for SES, S3, KMS, Bedrock
+HALOGATE_ORG_ID — Internal org ID (for Halogate's own compliance posture)
+PROJECT STRUCTURE
 
-## Project Structure
+client/ React frontend
+src/{components,pages,hooks,lib}/
 
-```
-├── client/                 # React frontend
-│   ├── src/
-│   │   ├── components/     # Reusable UI components
-│   │   ├── hooks/          # Custom React hooks
-│   │   ├── pages/          # Page components
-│   │   └── lib/            # Utilities and helpers
-├── server/                 # Express backend
-│   ├── routes.ts           # API routes
-│   ├── storage.ts          # Data access layer
-│   └── vite.ts             # Vite integration
-├── shared/                 # Shared types and schemas
-│   └── schema.ts           # Drizzle schema definitions
-└── docs/                   # Documentation
-    ├── partner-portal-guide.md
-    └── operations-manual-v1.0.md
-```
+server/ Express backend (ESM TypeScript)
+routes.ts API surface
+routes/ Per-domain route modules
+services/ Domain services (Burn-in, Griot, Neural, RTA, …)
+compliance-controls/ Authoritative control libraries (US, Africa, EU)
+seeds/ Seed orchestrator + per-domain seeders
+cron/ Monthly governance, epistemic resilience, etc.
+logging/ Audit + PII sanitizer
+lib/piiMasking.ts Centralized PII/secret masking (CC7.2)
 
-## API Overview
+shared/schema/ Drizzle schema (split by domain)
+db/migrations/ Hand-written SQL migrations
 
-### Authentication
-- `GET /api/auth/user` - Get current user
-- `GET /api/login` - Initiate login flow
-- `GET /api/logout` - Logout current user
+docs/
+audit-package/ SOC 2 readiness assessment + evidence
+legal/contracts/ MSA, DPA, SLA templates
+operations-manual-v1.0.md
 
-### User Preferences
-- `GET /api/user/preferences` - Get user preferences
-- `PATCH /api/user/preferences` - Update user preferences
+policies/ 15 signed compliance policies
+scripts/ start-with-clamav, security-scan, ssl-check, …
 
-### Compliance
-- `GET /api/controls` - List compliance controls
-- `GET /api/policies` - List policies
-- `GET /api/dsars` - List DSARs
-- `GET /api/incidents` - List incidents
+API OVERVIEW
 
-## Security
+Authentication
 
-- Role-Based Access Control (RBAC) with 10 compliance roles
-- Tier-based seat limits and feature gating
-- Four-level data classification system
-- Crypto-shredding for secure data erasure
-- Circuit breaker patterns for service resilience
+GET /api/auth/user — current user
+GET /api/login / GET /api/logout — OIDC flow
+SAML SSO endpoints under /api/saml/*
+Compliance Core
 
-## License
+GET /api/controls — control library (filtered by org + framework)
+GET /api/policies — policy registry
+GET /api/dsars — data subject access requests
+GET /api/incidents — security/privacy incidents
+GET /api/evidence — evidence library
+Remediation Lifecycle
 
-Proprietary - All rights reserved.
+GET|POST|PATCH /api/remediation-plans — full CRUD with approval workflow
+GET|POST|PATCH /api/remediation-tasks — task-level tracking
+AI-generated plans include regulatoryCitations from the regulatory vault
+Subprocessor Registry
 
-## Support
+POST /api/subprocessor-registry/subscribe — subscribe to change notices
+POST /api/subprocessor-registry/object — file an objection
+Backed by Drizzle schema (no inline DDL); migration 009_add_subprocessor_registry_tables.sql
+SECURITY & COMPLIANCE POSTURE
 
-For support inquiries, please contact the Halogate team directly. Support is prioritized by impact and handled within business hours.
+Multi-tenant isolation is a mandatory rule across every route, query, cache, and background job. Enforced by PostgreSQL RLS + application-layer orgProfileId scoping.
+Role-based access control with 10 compliance-aware roles.
+Four-level data classification (Public / Internal / Confidential / Restricted).
+Crypto-shredding for secure data erasure.
+Circuit breaker patterns across 86+ external integrations with auto-recovery.
+Role-specific contact routing: security@, privacy@, dpo@, legal@, billing@, sales@, partners@, compliance@. Generic support@ reserved for the SLA support channel.
+Vulnerability disclosure: see SECURITY.md for our coordinated disclosure policy. Report security issues to security@halogate.io.
+AUTHENTICITY POLICY
+
+We do not fabricate metrics, customer logos, testimonials, or claims. Demo data and sample reports are clearly labeled. Certifications and audits are displayed only when actually achieved.
+
+LICENSE
+
+Proprietary — All rights reserved. © Halogate.
+
+CONTACT
+
+Sales & demos — sales@halogate.io
+Partner program — partners@halogate.io
+Security disclosures — security@halogate.io
+Privacy / DSAR — privacy@halogate.io
+Data Protection Officer — dpo@halogate.io
+Legal & contracts — legal@halogate.io
+Compliance & audit — compliance@halogate.io
+Billing — billing@halogate.io
+General support — support@halogate.io
