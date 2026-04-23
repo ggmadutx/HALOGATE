@@ -140,7 +140,12 @@ function preprocessContent(
 }
 
 function computeHmacSignature(payload: Record<string, unknown>): string {
-  const key = process.env.FILE_ENCRYPTION_KEY || "default-signing-key";
+  const key = process.env.FILE_ENCRYPTION_KEY;
+  if (!key || key === "default-signing-key" || key.length < 32) {
+    throw new Error(
+      "[GovernanceSignoff] Refusing to compute HMAC: FILE_ENCRYPTION_KEY missing, weak, or set to the default fallback. Set a >=32-char random key via Replit Secrets and re-anchor existing signoffs."
+    );
+  }
   const canonical = JSON.stringify(payload);
   return crypto.createHmac("sha256", key).update(canonical).digest("hex");
 }

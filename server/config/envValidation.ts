@@ -43,7 +43,7 @@ const ENV_VARS: EnvVar[] = [
   { name: "AI_INTEGRATIONS_OPENAI_API_KEY", required: false, description: "OpenAI key for integration AI calls" },
 
   // Security
-  { name: "FILE_ENCRYPTION_KEY", required: false, description: "AES key for file-at-rest encryption" },
+  { name: "FILE_ENCRYPTION_KEY", required: true, description: "HMAC key for governance signoff signatures and file-at-rest encryption (>=32 chars, NOT 'default-signing-key')" },
   { name: "SESSION_SECRET", required: false, description: "Session signing secret" },
   { name: "RIP_SECRET", required: true, description: "Regulatory Ingestion Pipeline server-to-server secret" },
 
@@ -105,6 +105,16 @@ export function validateEnvironment(): { valid: boolean; missing: string[]; warn
     }
   }
   
+  // Custom strength check: FILE_ENCRYPTION_KEY must not be the literal fallback
+  // and must meet minimum entropy. This protects the integrity of the
+  // governance_signoffs HMAC chain.
+  const fek = process.env.FILE_ENCRYPTION_KEY;
+  if (fek && (fek === "default-signing-key" || fek.length < 32)) {
+    missing.push(
+      `FILE_ENCRYPTION_KEY - present but weak (length=${fek.length}, default=${fek === "default-signing-key"}). Must be >=32 chars and not the literal fallback. Rotate via Replit Secrets and re-anchor signoffs.`
+    );
+  }
+
   if (missing.length > 0) {
     logger.error("Missing required environment variables", { missing });
   }

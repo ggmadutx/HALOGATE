@@ -99,7 +99,13 @@ if (process.env.LIGHT_MODE !== 'true') {
 // Validate environment variables at startup
 const envValidation = validateEnvironment();
 if (!envValidation.valid) {
-  logger.error('[STARTUP] Environment validation failed - missing required variables');
+  logger.error('[STARTUP] Environment validation failed - missing required variables', { missing: envValidation.missing });
+  // Fatal in production/staging — refuse to boot with weak/missing security-critical env.
+  // In development, log loudly but allow boot for local iteration.
+  if (process.env.NODE_ENV === 'production' || process.env.NODE_ENV === 'staging') {
+    console.error('\n[STARTUP] FATAL: Refusing to start with invalid environment. Missing/weak vars:\n  - ' + envValidation.missing.join('\n  - ') + '\n');
+    process.exit(1);
+  }
 }
 
 // Log status of critical AI/Regulatory variables
