@@ -535,10 +535,13 @@ router.post(
   "/:id/export",
   isAuthenticated,
   requirePermission("dsar_engine"),
+  validateBody(z.object({
+    format: z.enum(["json", "csv"]).optional().default("json"),
+  })),
   async (req: Request, res: Response) => {
     try {
       const { id } = req.params;
-      const { format = "json" } = req.body;
+      const { format } = req.body;
 
       // SECURITY FIX: Validate tenant access
       const user = req.user as any;
@@ -741,6 +744,7 @@ router.post(
   "/templates",
   isAuthenticated,
   requirePermission("dsar_engine"),
+  validateBody(insertDsarResponseTemplateSchema),
   async (req: Request, res: Response) => {
     try {
       const template = await storage.createDsarResponseTemplate(req.body);
@@ -769,6 +773,7 @@ router.patch(
   "/templates/:id",
   isAuthenticated,
   requirePermission("dsar_engine"),
+  validateBody(insertDsarResponseTemplateSchema.partial()),
   async (req: Request, res: Response) => {
     try {
       const updated = await storage.updateDsarResponseTemplate(req.params.id, req.body);

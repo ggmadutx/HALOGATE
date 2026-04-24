@@ -53,57 +53,68 @@ export class AuditLogService {
       const orgProfileId = resolvedOrgId || null;
 
       let previousHash: string | null = null;
-      if (orgProfileId != null) {
-        const [lastEntry] = await db
-          .select({ integrityHash: auditLogs.integrityHash })
-          .from(auditLogs)
-          .where(eq(auditLogs.orgProfileId, orgProfileId))
-          .orderBy(desc(auditLogs.createdAt))
-          .limit(1);
-        if (lastEntry?.integrityHash) {
-          previousHash = lastEntry.integrityHash;
+      let insertedId: string | number;
+
+      await db.transaction(async (tx) => {
+        if (orgProfileId != null) {
+          // Rule 3: Advisory locking around hash-chain writes. 
+          // Use orgProfileId to scope the lock to prevent cross-tenant lock contention.
+          // We hash the string orgProfileId to a 64-bit integer for the lock.
+          const lockId = crypto.createHash('sha256')
+            .update(`audit_lock_${orgProfileId}`)
+            .digest()
+            .readBigInt64BE();
+          
+          await tx.execute(sql`SELECT pg_advisory_xact_lock(${lockId})`);
+
+          const [lastEntry] = await tx
+            .select({ integrityHash: auditLogs.integrityHash })
+            .from(auditLogs)
+            .where(eq(auditLogs.orgProfileId, orgProfileId))
+            .orderBy(desc(auditLogs.createdAt))
+            .limit(1);
+          if (lastEntry?.integrityHash) {
+            previousHash = lastEntry.integrityHash;
+          }
         }
-      }
 
-      const hashInput = {
-        action: entry.action,
-        resourceType: entry.resourceType,
-        resourceId: entry.resourceId,
-        userId: entry.userId,
-        timestamp: now.toISOString(),
-        details: entry.details,
-        previousHash,
-        beforeState: entry.beforeState,
-        afterState: entry.afterState,
-        orgProfileId,
-      };
-      const integrityHash = AuditLogService.computeHash(hashInput);
-
-      if (entry.severity === 'critical') {
-        logger.warn(`[AuditLog] Critical event: ${entry.action} on ${entry.resourceType}${entry.resourceId ? ` (${entry.resourceId})` : ''}`, {
+        const hashInput = {
+          action: entry.action,
+          resourceType: entry.resourceType,
+          resourceId: entry.resourceId,
           userId: entry.userId,
+          timestamp: now.toISOString(),
+          details: entry.details,
+          previousHash,
+          beforeState: entry.beforeState,
+          afterState: entry.afterState,
           orgProfileId,
-        });
-      }
+        };
+        const integrityHash = AuditLogService.computeHash(hashInput);
 
-      const [inserted] = await db.insert(auditLogs).values({
-        orgProfileId,
-        userId: entry.userId || null,
-        userName: entry.userName || null,
-        action: entry.action,
-        resourceType: entry.resourceType,
-        resourceId: entry.resourceId || null,
-        resourceName: entry.resourceName || null,
-        details: entry.details || null,
-        ipAddress: entry.ipAddress || null,
-        userAgent: entry.userAgent || null,
-        beforeState: entry.beforeState || null,
-        afterState: entry.afterState || null,
-        severity: entry.severity || 'info',
-        integrityHash,
-        previousHash,
-        retentionExpiresAt,
-      }).returning({ id: auditLogs.id });
+        const [inserted] = await tx.insert(auditLogs).values({
+          orgProfileId,
+          userId: entry.userId || null,
+          userName: entry.userName || null,
+          action: entry.action,
+          resourceType: entry.resourceType,
+          resourceId: entry.resourceId || null,
+          resourceName: entry.resourceName || null,
+          details: entry.details || null,
+          ipAddress: entry.ipAddress || null,
+          userAgent: entry.userAgent || null,
+          beforeState: entry.beforeState || null,
+          afterState: entry.afterState || null,
+          severity: entry.severity || 'info',
+          integrityHash,
+          previousHash,
+          retentionExpiresAt,
+        }).returning({ id: auditLogs.id });
+        
+        insertedId = inserted.id;
+      });
+
+      return String(insertedId!);
 
       // Asynchronously offload to BigQuery if configured
       if (orgProfileId) {

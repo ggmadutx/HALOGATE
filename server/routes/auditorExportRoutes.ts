@@ -16,6 +16,7 @@ import {
 } from "../services/auditorExportService";
 import { asyncHandler } from "../asyncHandler";
 import { auditLogger } from "../logging/auditLogger";
+import { requireStepUpAuth } from "./shared/middleware";
 
 const router = express.Router();
 
@@ -156,7 +157,7 @@ router.get("/auditors/:auditorId/requirements", asyncHandler(async (req: Request
   }
 }));
 
-router.post("/package", requireExportRole, asyncHandler(async (req: Request, res: Response) => {
+router.post("/package", requireExportRole, requireStepUpAuth(15), asyncHandler(async (req: Request, res: Response) => {
   try {
     const user = req.user as any;
     const orgId = user?.orgId || user?.orgProfileId;
@@ -240,7 +241,7 @@ router.get("/package/:id/status", asyncHandler(async (req: Request, res: Respons
   }
 }));
 
-router.get("/package/:id/download", requireExportRole, asyncHandler(async (req: Request, res: Response) => {
+router.get("/package/:id/download", requireExportRole, requireStepUpAuth(15), asyncHandler(async (req: Request, res: Response) => {
   try {
     const user = req.user as any;
     const jobId = req.params.id;

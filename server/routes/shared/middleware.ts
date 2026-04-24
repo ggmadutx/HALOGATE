@@ -1,5 +1,9 @@
 import type { Request, Response, NextFunction, RequestHandler } from "express";
 import { hasPermissionSection, PlatformPermissionSection, PlatformStaffRole, platformStaff } from "@shared/schema";
+import { db } from "../../db";
+import { eq, and } from "drizzle-orm";
+import { logger } from "../../logger";
+import { AuditLogService } from "../../services/auditLogService";
 
 export interface AuthenticatedUser {
   id: string;
@@ -7,6 +11,7 @@ export interface AuthenticatedUser {
   role?: string;
   orgProfileId?: string;
   platformStaffRole?: string;
+  lastAuthenticatedAt?: number;
   claims?: {
     sub: string;
     email: string;
@@ -23,10 +28,6 @@ export interface AuthenticatedRequest extends Request {
   isAuthenticated(): this is AuthenticatedRequest;
 }
 
-import { db } from "../../db";
-import { eq, and } from "drizzle-orm";
-import { logger } from "../../logger";
-
 export { isAuthenticated } from "../../replit_integrations/auth";
 
 // Platform staff roles that always satisfy a requireRole check. Super admins
@@ -36,7 +37,81 @@ export { isAuthenticated } from "../../replit_integrations/auth";
 const PLATFORM_STAFF_ROLES = new Set([
   "halogate_admin",
   "halogate_support",
+  "halogate_staff"
 ]);
+
+/**
+ * Step-up authentication middleware.
+ * Ensures the user has performed a fresh authentication within the specified window.
+ * Primarily used for sensitive exports and high-risk data access.
+ */
+export function requireStepUpAuth(maxAgeMinutes: number = 15): RequestHandler {
+  return (req: Request, res: Response, next: NextFunction) => {
+    const authed = typeof req.isAuthenticated === "function" ? req.isAuthenticated() : Boolean((req as any).user);
+    if (!authed) {
+      return res.status(401).json({ message: "Authentication required" });
+    }
+
+    const user = req.user as AuthenticatedUser;
+    const lastAuth = user.lastAuthenticatedAt;
+    const maxAgeMs = maxAgeMinutes * 60 * 1000;
+
+    if (!lastAuth || Date.now() - lastAuth > maxAgeMs) {
+      logger.warn("[Auth] Step-up required - session too old", {
+        userId: user.id,
+        lastAuth: lastAuth ? new Date(lastAuth).toISOString() : "never",
+      });
+      return res.status(403).json({
+        message: "Step-up authentication required",
+        stepUpRequired: true,
+        reauthUrl: "/api/login?force=true",
+      });
+    }
+
+    next();
+  };
+}
+
+/**
+ * Read-side audit logging middleware factory.
+ * Logs access to sensitive resources (PII, Vault, etc.) to the central audit log.
+ */
+export function auditReadSide(resourceType: string, action: string = "SENSITIVE_READ"): RequestHandler {
+  return async (req: Request, res: Response, next: NextFunction) => {
+    // Only log successful reads (status < 400)
+    res.on("finish", async () => {
+      if (res.statusCode < 400) {
+        try {
+          const user = req.user as AuthenticatedUser | undefined;
+          const orgProfileId = user?.orgProfileId;
+          
+          await AuditLogService.log({
+            orgProfileId,
+            userId: user?.id || user?.claims?.sub,
+            userName: user?.email,
+            action,
+            resourceType,
+            resourceId: req.params.id || req.query.id as string || null,
+            details: {
+              path: req.path,
+              method: req.method,
+              query: req.query,
+            },
+            severity: "info",
+            ipAddress: req.ip,
+            userAgent: req.get("user-agent"),
+          });
+        } catch (error) {
+          logger.error("[AuditLog] Failed to log read-side event", {
+            error: error instanceof Error ? error.message : String(error),
+            resourceType,
+          });
+        }
+      }
+    });
+    next();
+  };
+}
 
 export function requireRole(...roles: string[]): RequestHandler {
   return (req: Request, res: Response, next: NextFunction) => {
@@ -68,11 +143,12 @@ export function requireRole(...roles: string[]): RequestHandler {
 
 export function requirePlatformRole(requiredRole?: string): RequestHandler {
   return (req: Request, res: Response, next: NextFunction) => {
-    if (!req.isAuthenticated()) {
+    const authed = typeof req.isAuthenticated === "function" ? req.isAuthenticated() : Boolean((req as any).user);
+    if (!authed) {
       return res.status(401).json({ message: "Authentication required" });
     }
-    const user = req.user;
-    const platformRoles = ["halogate_admin", "halogate_support"];
+    const user = req.user as AuthenticatedUser;
+    const platformRoles = ["halogate_admin", "halogate_support", "halogate_staff"];
     
     if (!user?.role || !platformRoles.includes(user.role)) {
       return res.status(403).json({ message: "Platform role required" });
@@ -92,11 +168,12 @@ export function requirePlatformPermission(
 ): RequestHandler {
   return async (req: Request, res: Response, next: NextFunction) => {
     try {
-      if (!req.isAuthenticated()) {
+      const authed = typeof req.isAuthenticated === "function" ? req.isAuthenticated() : Boolean((req as any).user);
+      if (!authed) {
         return res.status(401).json({ message: "Authentication required" });
       }
 
-      const user = req.user;
+      const user = req.user as AuthenticatedUser;
 
       // Get the user's platform staff role
       let role = user?.platformStaffRole as PlatformStaffRole | undefined;
@@ -166,11 +243,12 @@ export function requirePlatformPermissions(
 ): RequestHandler {
   return async (req: Request, res: Response, next: NextFunction) => {
     try {
-      if (!req.isAuthenticated()) {
+      const authed = typeof req.isAuthenticated === "function" ? req.isAuthenticated() : Boolean((req as any).user);
+      if (!authed) {
         return res.status(401).json({ message: "Authentication required" });
       }
 
-      const user = req.user;
+      const user = req.user as AuthenticatedUser;
 
       // Get the user's platform staff role
       let role = user?.platformStaffRole as PlatformStaffRole | undefined;

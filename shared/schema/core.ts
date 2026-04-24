@@ -39,6 +39,7 @@ export const userRoleEnum = pgEnum("user_role", [
   // Platform roles (Halogate internal)
   "halogate_admin",
   "halogate_support",
+  "halogate_staff",
   "reseller",           // Partner/reseller role for reseller portal access
 ]);
 

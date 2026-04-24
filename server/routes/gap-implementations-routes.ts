@@ -23,10 +23,12 @@ import {
   evidenceCollectionJobs,
   frameworkAssessments,
 } from "@shared/schema";
+import { cisaKevSyncService } from "../services/cisaKevSyncService";
 import { eq, and, gte, lte, desc, sql, isNull } from "drizzle-orm";
 import { isAuthenticated } from "../replit_integrations/auth";
 import { logger } from "../logger";
 import { asyncHandler } from "../asyncHandler";
+import { unifiedJobScheduler } from "../services/unifiedJobScheduler";
 
 export function registerGapImplementationRoutes(app: Express) {
 
@@ -319,14 +321,52 @@ export function registerGapImplementationRoutes(app: Express) {
       const dueDate = new Date();
       dueDate.setDate(dueDate.getDate() + daysToRemediate);
 
+      // Check against CISA KEV
+      const kevMatch = req.body.cve ? await cisaKevSyncService.checkVuln(req.body.cve) : null;
+      const kevListedDate = kevMatch ? kevMatch.dateAdded : null;
+      const kevDueDate = kevMatch ? kevMatch.dueDate : null;
+      const exploitedInWild = !!kevMatch;
+
       const [vuln] = await db
         .insert(vulnerabilities)
-        .values({ ...req.body, orgProfileId, dueDate })
+        .values({ 
+          ...req.body, 
+          orgProfileId, 
+          dueDate, 
+          kevListedDate, 
+          kevDueDate, 
+          exploitedInWild 
+        })
         .returning();
 
       res.json(vuln);
     } catch (error) {
       res.status(500).json({ error: "Failed to create vulnerability" });
+    }
+  }));
+
+  // Trigger Compliance Job
+  app.post("/api/compliance/jobs/trigger", isAuthenticated, asyncHandler(async (req, res) => {
+    try {
+      const { jobName } = req.body;
+      if (!jobName) return res.status(400).json({ error: "jobName is required" });
+
+      const job = unifiedJobScheduler.getJobByName(jobName);
+      if (!job) return res.status(404).json({ error: `Job not found: ${jobName}` });
+
+      // Run in background - explicitly don't await to return quickly to UI
+      unifiedJobScheduler.runJobImmediately(job.id).catch(err => {
+        logger.error(`[JobTrigger] Manual trigger for ${jobName} failed:`, err);
+      });
+
+      res.json({ 
+        success: true, 
+        message: `Job '${jobName}' initialization sequence started in background.`,
+        timestamp: new Date().toISOString()
+      });
+    } catch (error) {
+      logger.error(`[JobTrigger] Error triggering job:`, error);
+      res.status(500).json({ error: "Failed to trigger job" });
     }
   }));
 

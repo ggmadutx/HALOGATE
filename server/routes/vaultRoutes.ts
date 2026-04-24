@@ -1,7 +1,7 @@
 
 import { Request, Response, Express } from "express";
 import { regulatoryRAGService } from "../services/regulatoryRAGService";
-import { isAuthenticated } from "./shared/middleware";
+import { isAuthenticated, auditReadSide } from "./shared/middleware";
 import { requirePermission } from "../middleware/rbacMiddleware";
 import { logger } from "../logger";
 
@@ -20,6 +20,7 @@ export function registerVaultRoutes(app: Express): void {
   app.post(
     "/api/vault/query",
     isAuthenticated,
+    auditReadSide("REGULATORY_VAULT"),
     requirePermission("evidence_vault"),
     async (req: Request, res: Response) => {
       try {

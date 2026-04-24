@@ -1,6 +1,6 @@
 import type { Express, Request, Response } from "express";
-import { isAuthenticated } from "../replit_integrations/auth";
-import { requireRole, validateBody, logAuditEvent } from "./helpers";
+import { isAuthenticated, auditReadSide, requireRole, validateBody } from "./shared/middleware";
+import { logAuditEvent } from "./helpers";
 import { storage } from "../storage";
 import { logger } from "../logger";
 import { db } from "../db";
@@ -85,7 +85,7 @@ app.delete("/api/data-sources/:id", isAuthenticated, requireRole("admin", "halog
 // =====================================================
 
 // GET /api/data-discovery/sources - List data sources
-app.get("/api/data-discovery/sources", isAuthenticated, async (req: Request, res: Response) => {
+app.get("/api/data-discovery/sources", isAuthenticated, auditReadSide("PII_DATA_SOURCES"), async (req: Request, res: Response) => {
   try {
     const user = req.user as any;
     const dbUser = await storage.getUser(user?.claims?.sub);
@@ -208,7 +208,7 @@ app.post("/api/data-discovery/sources/:id/scan", isAuthenticated, requireRole("a
 // =====================================================
 
 // GET /api/data-discovery/scans - List scans
-app.get("/api/data-discovery/scans", isAuthenticated, async (req: Request, res: Response) => {
+app.get("/api/data-discovery/scans", isAuthenticated, auditReadSide("PII_DISCOVERY_SCANS"), async (req: Request, res: Response) => {
   try {
     const user = req.user as any;
     const dbUser = await storage.getUser(user?.claims?.sub);
@@ -262,7 +262,7 @@ app.patch("/api/data-discovery/scans/:id", isAuthenticated, requireRole("admin",
 }));
 
 // GET /api/data-discovery/findings - List findings with filters
-app.get("/api/data-discovery/findings", isAuthenticated, async (req: Request, res: Response) => {
+app.get("/api/data-discovery/findings", isAuthenticated, auditReadSide("PII_DISCOVERY_FINDINGS"), async (req: Request, res: Response) => {
   try {
     const { scanId, severity, status, dataType } = req.query;
     const user = req.user as any;

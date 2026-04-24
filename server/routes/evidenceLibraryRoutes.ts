@@ -1,6 +1,6 @@
 import type { Express, Request, Response } from "express";
-import { isAuthenticated } from "../replit_integrations/auth";
-import { requireRole, requirePlatformRole, validateBody, logAuditEvent, createRegulatoryAlertNotifications } from "./helpers";
+import { isAuthenticated, auditReadSide, requireRole, requirePlatformRole, validateBody } from "./shared/middleware";
+import { logAuditEvent, createRegulatoryAlertNotifications } from "./helpers";
 import { storage } from "../storage";
 import { logger } from "../logger";
 import { getSecureOrgProfileId } from "../lib/secureOrgProfile";
@@ -36,7 +36,7 @@ export function registerEvidenceLibraryRoutes(app: Express) {
 // ===== Evidence Library Routes =====
 
 // GET /api/evidence-library/items - Get all evidence items
-app.get("/api/evidence-library/items", isAuthenticated, async (req: Request, res: Response) => {
+app.get("/api/evidence-library/items", isAuthenticated, auditReadSide("EVIDENCE_LIBRARY"), async (req: Request, res: Response) => {
   try {
     const user = req.user as any;
     const dbUser = await storage.getUser(user?.claims?.sub);

@@ -13,6 +13,7 @@ const IncidentHub = lazy(() => import("@/pages/incidents/IncidentHub"));
 const AuditLogs = lazy(() => import("@/pages/audit/AuditLog"));
 const EnterpriseAdmin = lazy(() => import("@/pages/compliance/EnterpriseControls"));
 const PlatformStatus = lazy(() => import("@/pages/PlatformStatus"));
+const VulnerabilityManagement = lazy(() => import("@/pages/security/VulnerabilityManagement"));
 
 export default function SystemEnterprise() {
   const [, setLocation] = useLocation();
@@ -70,6 +71,10 @@ export default function SystemEnterprise() {
                 <Building className="h-4 w-4" />
                 Enterprise Admin
               </TabsTrigger>
+              <TabsTrigger value="vulnerabilities" className="gap-2 h-10 px-6 data-[state=active]:bg-background data-[state=active]:shadow-sm">
+                <AlertTriangle className="h-4 w-4" />
+                Vulnerabilities
+              </TabsTrigger>
               <TabsTrigger value="status" className="gap-2 h-10 px-6 data-[state=active]:bg-background data-[state=active]:shadow-sm">
                 <Activity className="h-4 w-4" />
                 Status
@@ -97,6 +102,9 @@ export default function SystemEnterprise() {
             </TabsContent>
             <TabsContent value="admin" className="mt-0 ring-offset-background focus-visible:outline-none">
               <EnterpriseAdmin />
+            </TabsContent>
+            <TabsContent value="vulnerabilities" className="mt-0 ring-offset-background focus-visible:outline-none">
+              <VulnerabilityManagement />
             </TabsContent>
             <TabsContent value="status" className="mt-0 ring-offset-background focus-visible:outline-none">
               <PlatformStatus />

@@ -4802,6 +4802,35 @@ export const cabMeetings = pgTable("cab_meetings", {
 export type CabMeeting = typeof cabMeetings.$inferSelect;
 
 // ============================================
+// HALOGATE INTERNAL VENDOR REGISTRY
+// ============================================
+
+export const internalVendorRegistry = pgTable("internal_vendor_registry", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: varchar("name").notNull(),
+  description: text("description"),
+  dataTouched: text("data_touched").array(),
+  hasDpa: boolean("has_dpa").default(false),
+  hasSocReport: boolean("has_soc_report").default(false),
+  lastReviewDate: timestamp("last_review_date"),
+  nextReviewDate: timestamp("next_review_date"),
+  ownerId: varchar("owner_id").references(() => users.id),
+  status: varchar("status").default("active"),
+  criticality: varchar("criticality").default("high"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertInternalVendorRegistrySchema = createInsertSchema(internalVendorRegistry).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type InternalVendorRegistry = typeof internalVendorRegistry.$inferSelect;
+export type InsertInternalVendorRegistry = z.infer<typeof insertInternalVendorRegistrySchema>;
+
+// ============================================
 // GAP 9: PENETRATION TESTING & VULNERABILITY MANAGEMENT
 // ============================================
 
@@ -4905,6 +4934,8 @@ export const vulnerabilities = pgTable("vulnerabilities", {
   // Risk
   exploitAvailable: boolean("exploit_available").default(false),
   exploitedInWild: boolean("exploited_in_wild").default(false),
+  kevListedDate: timestamp("kev_listed_date"),
+  kevDueDate: timestamp("kev_due_date"),
   businessImpact: text("business_impact"),
 
   // Tracking
@@ -4932,6 +4963,45 @@ export const vulnerabilities = pgTable("vulnerabilities", {
 export const insertVulnerabilitySchema = createInsertSchema(vulnerabilities).omit({ id: true, createdAt: true, updatedAt: true });
 export type InsertVulnerability = z.infer<typeof insertVulnerabilitySchema>;
 export type Vulnerability = typeof vulnerabilities.$inferSelect;
+
+// ============================================
+// CISA KEV CATALOG & ENRICHMENT
+// ============================================
+
+export const cisaKevCatalog = pgTable("cisa_kev_catalog", {
+  cveId: varchar("cve_id").primaryKey(), // e.g., CVE-2021-44228
+  vendorProject: varchar("vendor_project"),
+  product: varchar("product"),
+  vulnerabilityName: varchar("vulnerability_name"),
+  dateAdded: timestamp("date_added"),
+  shortDescription: text("short_description"),
+  requiredAction: text("required_action"),
+  dueDate: timestamp("due_date"),
+  knownRansomwareUse: boolean("known_ransomware_use").default(false),
+  notes: text("notes"),
+  syncedAt: timestamp("synced_at").defaultNow(),
+});
+
+export const kevTransitionEvents = pgTable("kev_transition_events", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  orgProfileId: varchar("org_profile_id").references(() => orgProfiles.id),
+  vulnerabilityId: varchar("vulnerability_id").references(() => vulnerabilities.id),
+  cveId: varchar("cve_id").references(() => cisaKevCatalog.cveId),
+  transitionType: varchar("transition_type").notNull(), // 'added_to_kev' | 'removed_from_kev'
+  createdAt: timestamp("created_at").defaultNow(),
+}, (table) => ({
+  orgProfileIdIdx: index("kev_events_org_profile_id_idx").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`),
+  vulnIdx: index("kev_events_vuln_idx").on(table.vulnerabilityId),
+  cveIdx: index("kev_events_cve_idx").on(table.cveId),
+}));
+
+export const insertCisaKevCatalogSchema = createInsertSchema(cisaKevCatalog);
+export type InsertCisaKevCatalog = z.infer<typeof insertCisaKevCatalogSchema>;
+export type CisaKevCatalog = typeof cisaKevCatalog.$inferSelect;
+
+export const insertKevTransitionEventSchema = createInsertSchema(kevTransitionEvents).omit({ id: true, createdAt: true });
+export type InsertKevTransitionEvent = z.infer<typeof insertKevTransitionEventSchema>;
+export type KevTransitionEvent = typeof kevTransitionEvents.$inferSelect;
 
 // ============================================
 // GAP 11: BUSINESS CONTINUITY & DISASTER RECOVERY

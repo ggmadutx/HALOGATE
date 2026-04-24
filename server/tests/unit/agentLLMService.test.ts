@@ -65,6 +65,7 @@ describe('AgentLLMService Refactor Verification', () => {
   });
 
   it('should use Vertex AI as primary when GOOGLE_PROJECT_ID is set', async () => {
+    process.env.GOOGLE_PROJECT_ID = 'test-project';
     // Note: The service is initialized at module load. 
     // In a real test we might need to reset modules, but we'll check the logic flow.
     // Since we can't easily re-initialize the singleton, we'll verify it calls the mock.

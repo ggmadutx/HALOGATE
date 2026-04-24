@@ -310,10 +310,10 @@ import integrationConnectorsRoutes from "./routes/integrationConnectorsRoutes";
 import { calendarSyncService } from "./services/calendarSyncService";
 import { initializeChainConnector } from "./services/chainConnector";
 import { registerDevScenarios } from "./operations/devScenarios";
-import { 
-  tenantContextMiddleware, 
+import {
+  tenantContextMiddleware,
   requireTenantContext,
-  requireOrgMembership, 
+  requireOrgMembership,
   requireOrgOwnership,
   validateOrgAccess,
   filterResultsByTenant,
@@ -387,9 +387,9 @@ export { WEBHOOK_EVENTS };
 import OpenAI from "openai";
 import { z } from "zod";
 import { COMPREHENSIVE_PRIVACY_CONTROLS, getControlStats } from "./compliance-data/privacyControlsData";
-import { 
-  dataInventorySeedData, 
-  dsarResponseTemplatesSeedData, 
+import {
+  dataInventorySeedData,
+  dsarResponseTemplatesSeedData,
   trainingModulesSeedData,
   regulatoryUpdatesSeedData,
   complianceArtifactsSeedData,
@@ -522,16 +522,16 @@ const RATE_LIMIT_MAX_REQUESTS = 5; // Max 5 requests per IP per hour
 function checkRateLimit(ip: string): { allowed: boolean; remaining: number; resetIn: number } {
   const now = Date.now();
   const record = rateLimitMap.get(ip);
-  
+
   if (!record || now > record.resetAt) {
     rateLimitMap.set(ip, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
     return { allowed: true, remaining: RATE_LIMIT_MAX_REQUESTS - 1, resetIn: RATE_LIMIT_WINDOW_MS };
   }
-  
+
   if (record.count >= RATE_LIMIT_MAX_REQUESTS) {
     return { allowed: false, remaining: 0, resetIn: record.resetAt - now };
   }
-  
+
   record.count++;
   return { allowed: true, remaining: RATE_LIMIT_MAX_REQUESTS - record.count, resetIn: record.resetAt - now };
 }
@@ -550,17 +550,17 @@ setInterval(() => {
 async function createRegulatoryAlertNotifications(update: { affectedIndustries?: string[]; jurisdictions?: string[]; id?: number; title?: string; severity?: string; description?: string }) {
   try {
     const orgProfiles = await storage.getOrgProfiles();
-    
+
     for (const org of orgProfiles) {
       const orgIndustry = org.industry?.toLowerCase() || "";
       const affectedIndustries = update.affectedIndustries || [];
-      
-      const isAffected = affectedIndustries.some((ind: string) => 
-        ind.toLowerCase() === "all industries" || 
+
+      const isAffected = affectedIndustries.some((ind: string) =>
+        ind.toLowerCase() === "all industries" ||
         orgIndustry.includes(ind.toLowerCase()) ||
         ind.toLowerCase().includes(orgIndustry)
       );
-      
+
       if (isAffected && org.id) {
         await storage.createNotification({
           orgProfileId: org.id,
@@ -568,8 +568,8 @@ async function createRegulatoryAlertNotifications(update: { affectedIndustries?:
           type: "regulatory_alert",
           title: `Regulatory Update: ${update.title}`,
           message: update.summary || `New ${update.regulation} update that may affect your organization.`,
-          priority: update.impactLevel === "critical" ? "urgent" : 
-                   update.impactLevel === "high" ? "high" : "normal",
+          priority: update.impactLevel === "critical" ? "urgent" :
+            update.impactLevel === "high" ? "high" : "normal",
           link: "/regulatory-intelligence",
         });
       }
@@ -653,27 +653,27 @@ function validateBody<T>(schema: z.ZodSchema<T>): RequestHandler {
 // API Key authentication middleware
 const authenticateApiKey = async (req: Request, res: Response, next: NextFunction) => {
   const apiKey = req.headers['x-api-key'] as string;
-  
+
   if (!apiKey) {
     return next(); // Continue to session auth if no API key
   }
-  
+
   try {
     const keyHash = crypto.createHash('sha256').update(apiKey).digest('hex');
     const key = await storage.getApiKeyByHash(keyHash);
-    
+
     if (!key) {
       return res.status(401).json({ error: 'Invalid API key' });
     }
-    
+
     if (key.status !== 'active') {
       return res.status(401).json({ error: 'API key is ' + key.status });
     }
-    
+
     if (key.expiresAt && new Date(key.expiresAt) < new Date()) {
       return res.status(401).json({ error: 'API key has expired' });
     }
-    
+
     // Log usage
     const usageLog = await storage.createApiUsageLog({
       apiKeyId: key.id,
@@ -683,7 +683,7 @@ const authenticateApiKey = async (req: Request, res: Response, next: NextFunctio
       ipAddress: req.ip || null,
       userAgent: req.headers['user-agent'] || null,
     });
-    
+
     // Capture log ID to update status code after response
     const logId = usageLog.id;
     res.on('finish', async () => {
@@ -693,7 +693,7 @@ const authenticateApiKey = async (req: Request, res: Response, next: NextFunctio
         logger.error('Failed to update API usage log:', e);
       }
     });
-    
+
     // Attach key info to request
     (req as any).apiKey = key;
     next();
@@ -741,7 +741,7 @@ async function logAuditEvent(
     const userId = user?.claims?.sub;
     const orgProfileId = user?.claims?.metadata?.orgProfileId || user?.orgProfileId;
     let userName: string | null = null;
-    
+
     if (userId) {
       const dbUser = await storage.getUser(userId);
       userName = dbUser ? `${dbUser.firstName || ''} ${dbUser.lastName || ''}`.trim() || dbUser.email || null : null;
@@ -770,14 +770,14 @@ export async function registerRoutes(
   // Public routes (before auth)
   app.use("/api/partner/revenue", partnerRevenueRoutes);
 
-  if (process.env.NODE_ENV === "development" && process.env.DEV_AUTH_BYPASS === "true") {
+  if (process.env.NODE_ENV === "development" && process.env.DEV_AUTH_BYPASS === "true" && !process.env.REPLIT_DEPLOYMENT) {
     logger.warn("[Auth] DEV_AUTH_BYPASS enabled — standard authentication disabled");
-    
+
     // Global bypass middleware for /api routes
     app.use("/api", (req, res, next) => {
       // Allow explicit logout
       if (req.cookies?.dev_logged_out === "1" && !req.query.role) return next();
-      
+
       // Clear logout on explicit role switch
       if (req.query.role) {
         res.clearCookie("dev_logged_out");
@@ -786,7 +786,7 @@ export async function registerRoutes(
 
       const forcedRole = (req.query.role as string) || (req.cookies?.dev_role as string) || (req.headers["x-dev-role"] as string) || "halogate_admin";
       const isAuditor = forcedRole === "auditor";
-      
+
       const mockUser = {
         id: isAuditor ? "dev-auditor-1" : "dev-admin-1",
         email: isAuditor ? "test-auditor@halogate.io" : "admin@halogate.io",
@@ -800,7 +800,7 @@ export async function registerRoutes(
 
       // Populate req.user for express-session/passport compatibility
       (req as any).user = mockUser;
-      
+
       // Explicitly set tenant context for security middleware
       (req as any).tenantContext = {
         userId: mockUser.id,
@@ -817,19 +817,19 @@ export async function registerRoutes(
       res.clearCookie("dev_role");
       res.redirect("/");
     });
-    
+
     app.get("/login", (req, res) => {
       res.clearCookie("dev_logged_out");
       res.redirect("/dashboard");
     });
-    
+
     app.get("/api/auth/user", (req, res) => {
       if (req.cookies?.dev_logged_out === "1" && !req.query.role) {
         return res.status(401).json({ message: "Unauthorized" });
       }
       res.json((req as any).user);
     });
-    
+
     app.post("/api/dev-login", (req, res) => {
       if (process.env.NODE_ENV === "production") {
         return res.status(404).json({ error: "Not found" });
@@ -877,8 +877,8 @@ export async function registerRoutes(
         "/partner/",
       ];
       if (demoBlockedPrefixes.some(prefix => req.path.startsWith(prefix))) {
-        return res.status(403).json({ 
-          error: "Demo mode is read-only. This action is not available in demo mode." 
+        return res.status(403).json({
+          error: "Demo mode is read-only. This action is not available in demo mode."
         });
       }
     }
@@ -1414,14 +1414,14 @@ export async function registerRoutes(
 
   // Tenant context middleware - extracts user's org context for authorization
   app.use(tenantContextMiddleware);
-  
+
   // Rate limiting for sensitive public endpoints
   const publicRateLimit = createRateLimit({ windowMs: 60 * 60 * 1000, max: 10 });
   const apiRateLimit = createRateLimit({ windowMs: 60 * 1000, max: 100 });
-  
+
   // Block IPs with too many failed auth attempts
   app.use(blockSuspiciousRequests());
-  
+
   // Track auth failures for security monitoring
   app.use(trackAuthFailure());
 
@@ -1457,7 +1457,7 @@ export async function registerRoutes(
   app.post("/api/audit/logs", isAuthenticated, async (req: Request, res: Response) => {
     try {
       const { action, details, severity, resourceType, resourceId } = req.body;
-      
+
       const logId = await AuditLogService.logMutation({
         req,
         action: action || "MANUAL_LOG",
@@ -1647,13 +1647,13 @@ export async function registerRoutes(
   registerIsoEvidenceCompletionRoutes(app);
   registerIsoCompletionRoutes(app);
   registerOccAuditEvidenceRoutes(app);
-  
+
   logger.info("[Routes] Registering CASP/ESMA module");
   registerCaspEsmaRoutes(app);
-  
+
   logger.info("[Routes] Registering Mandatory Rules module");
   registerMandatoryRulesRoutes(app);
-  
+
   registerClientOnboardingRoutes(app);
   registerRegulatoryIntelligenceRoutes(app);
   registerCustomerGuidanceRoutes(app);
@@ -1697,10 +1697,10 @@ export async function registerRoutes(
   registerWorkItemsRoutes(app);
   registerGriotActionRoutes(app);
   registerCommandPaletteRoutes(app);
-  
+
   logger.info("[Routes] Registering Public API routes (async)");
   await registerPublicApiRoutes(app);
-  
+
   logger.info("[Routes] Registering Interconnectedness routes");
   registerInterconnectednessRoutes(app);
   app.use('/api/compliance', isAuthenticated, complianceIntelligenceRoutes);
@@ -2264,7 +2264,7 @@ export async function registerRoutes(
 
   // Seed Merkle trees and proofs from existing blockchain anchors
   import('./services/merkleTreeService.js').then(({ merkleTreeService }) => {
-    merkleTreeService.seedFromExistingAnchors().catch(err => 
+    merkleTreeService.seedFromExistingAnchors().catch(err =>
       logger.warn("Error seeding Merkle trees from anchors:", err)
     );
   }).catch(err => logger.warn("Error loading MerkleTreeService (optional):", err));
@@ -2284,7 +2284,7 @@ export async function registerRoutes(
     const conditions = [eq(crossFrameworkMappings.isActive, true)];
     if (sourceFramework) conditions.push(eq(crossFrameworkMappings.sourceFramework, sourceFramework));
     if (targetFramework) conditions.push(eq(crossFrameworkMappings.targetFramework, targetFramework));
-    if (strength)        conditions.push(eq(crossFrameworkMappings.mappingStrength, strength as any));
+    if (strength) conditions.push(eq(crossFrameworkMappings.mappingStrength, strength as any));
     if (sourceControlId) conditions.push(eq(crossFrameworkMappings.sourceControlId, sourceControlId));
 
     const rows = await db.select().from(crossFrameworkMappings).where(and(...conditions));
@@ -2351,9 +2351,9 @@ export async function registerRoutes(
   app.get("/api/compliance/calendar-feed", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     const user = req.user as any;
     const orgId = user?.claims?.metadata?.orgProfileId || user?.orgProfileId || 1;
-    
+
     const feed = await calendarSyncService(Number(orgId)).generateComplianceFeed();
-    
+
     res.setHeader("Content-Type", "text/calendar");
     res.setHeader("Content-Disposition", 'attachment; filename="compliance.ics"');
     res.send(feed);
@@ -2400,7 +2400,7 @@ export async function registerRoutes(
     try {
       let lastKeyRotation = null;
       let cmkStatus = "unavailable";
-      
+
       if (req.user?.organizationId) {
         const key = await kmsManagementService.getKeyByTenantId(req.user.organizationId);
         if (key) {

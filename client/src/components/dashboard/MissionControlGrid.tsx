@@ -802,13 +802,13 @@ function AuditEvidenceCards() {
 function SecurityOpsCards() {
   const { data: incidentData } = useQuery<{ incidents: any[]; summary?: any }>({ queryKey: ["/api/incident-response/incidents"] });
   const { data: reviewData } = useQuery<{ stats?: any; totalPending?: number }>({ queryKey: ["/api/access-reviews/stats"] });
-  const { data: vulnData } = useQuery<{ vulnerabilities: any[] }>({ queryKey: ["/api/vulnerabilities"] });
+  const { data: vulnData } = useQuery<any[]>({ queryKey: ["/api/vulnerabilities"] });
 
   const openIncidents = incidentData?.incidents?.filter((i: any) => i.status === "open" || i.status === "investigating" || i.status === "active")?.length ?? 0;
   const criticalIncidents = incidentData?.incidents?.filter((i: any) => i.severity === "critical" || i.severity === "P1")?.length ?? 0;
   const pendingReviews = reviewData?.totalPending ?? reviewData?.stats?.pending ?? 0;
-  const totalVulns = vulnData?.vulnerabilities?.length ?? 0;
-  const criticalVulns = vulnData?.vulnerabilities?.filter((v: any) => v.severity === "critical")?.length ?? 0;
+  const totalVulns = Array.isArray(vulnData) ? vulnData.length : 0;
+  const criticalVulns = Array.isArray(vulnData) ? vulnData.filter((v: any) => v.status === "open" && v.severity === "critical").length : 0;
 
   return (
     <div className="space-y-4">

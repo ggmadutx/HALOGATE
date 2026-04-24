@@ -1,5 +1,5 @@
 import type { Express, Request, Response } from "express";
-import { isAuthenticated, requirePlatformRole } from "./shared/middleware";
+import { isAuthenticated, requirePlatformRole, auditReadSide } from "./shared/middleware";
 import { kmsManagementService } from "../crypto/kmsManagement";
 import { awsSecurityService } from "../services/awsSecurityService";
 import { awsS3Service } from "../services/awsS3Service";
@@ -190,7 +190,7 @@ export function registerAwsServiceRoutes(app: Express): void {
       res.status(500).json({ error: "Failed to create invalidation" });
     }
   }));
-  app.get("/api/platform/kms/keys", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
+  app.get("/api/platform/kms/keys", isAuthenticated, requirePlatformRole(), auditReadSide("BYOK_KMS_KEYS"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const keys = await kmsManagementService.getAllTenantKeys();
       res.json(keys);
@@ -201,7 +201,7 @@ export function registerAwsServiceRoutes(app: Express): void {
   }));
 
   // Get single tenant key
-  app.get("/api/platform/kms/keys/:id", isAuthenticated, requirePlatformRole(), asyncHandler(async (req: Request, res: Response) => {
+  app.get("/api/platform/kms/keys/:id", isAuthenticated, requirePlatformRole(), auditReadSide("BYOK_KMS_KEY_DETAIL"), asyncHandler(async (req: Request, res: Response) => {
     try {
       const key = await kmsManagementService.getTenantKey(req.params.id);
       if (!key) {
@@ -553,7 +553,7 @@ export function registerAwsServiceRoutes(app: Express): void {
   }));
 
   // AWS KMS: List keys
-  app.get("/api/platform/aws-security/kms/keys", isAuthenticated, requirePlatformRole("halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
+  app.get("/api/platform/aws-security/kms/keys", isAuthenticated, requirePlatformRole("halogate_admin"), auditReadSide("AWS_KMS_KEYS"), asyncHandler(async (req: Request, res: Response) => {
     try {
       if (!awsSecurityService.isInitialized()) {
         return res.status(400).json({ error: "AWS Security Service not initialized" });
@@ -588,7 +588,7 @@ export function registerAwsServiceRoutes(app: Express): void {
   }));
 
   // AWS KMS: Describe key
-  app.get("/api/platform/aws-security/kms/keys/:keyId", isAuthenticated, requirePlatformRole("halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
+  app.get("/api/platform/aws-security/kms/keys/:keyId", isAuthenticated, requirePlatformRole("halogate_admin"), auditReadSide("AWS_KMS_KEY_DETAIL"), asyncHandler(async (req: Request, res: Response) => {
     try {
       if (!awsSecurityService.isInitialized()) {
         return res.status(400).json({ error: "AWS Security Service not initialized" });
@@ -684,7 +684,7 @@ export function registerAwsServiceRoutes(app: Express): void {
   }));
 
   // AWS Secrets Manager: List secrets
-  app.get("/api/platform/aws-security/secrets", isAuthenticated, requirePlatformRole("halogate_admin"), asyncHandler(async (req: Request, res: Response) => {
+  app.get("/api/platform/aws-security/secrets", isAuthenticated, requirePlatformRole("halogate_admin"), auditReadSide("AWS_SECRETS_LIST"), asyncHandler(async (req: Request, res: Response) => {
     try {
       if (!awsSecurityService.isInitialized()) {
         return res.status(400).json({ error: "AWS Security Service not initialized" });

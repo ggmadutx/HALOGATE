@@ -178,6 +178,7 @@ export async function setupAuth(app: Express) {
     user.orgProfile = dbUser.orgProfile;
     user.status = dbUser.status;
     user.hasSeenGriotOnboarding = dbUser.hasSeenGriotOnboarding;
+    user.lastAuthenticatedAt = Date.now();
     
     verified(null, user);
   };

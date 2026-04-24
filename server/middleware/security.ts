@@ -432,7 +432,9 @@ export const detectSQLInjection = (req: Request, res: Response, next: NextFuncti
   // Path-based bypass is intentionally omitted — the specific ingest path is in exemptRoutes below.
   const ripSecret = req.header("x-rip-secret");
   const pathToCheck = req.originalUrl || req.path;
-  if (process.env.RIP_SECRET && ripSecret === process.env.RIP_SECRET) {
+  const isDev = process.env.NODE_ENV !== 'production' && !process.env.REPLIT_DEPLOYMENT;
+
+  if (isDev && process.env.RIP_SECRET && ripSecret === process.env.RIP_SECRET) {
     return next();
   }
 
@@ -452,14 +454,14 @@ export const detectSQLInjection = (req: Request, res: Response, next: NextFuncti
     '/api/stablecoin-reserve-demo',
     '/api/regulatory-ingestion/ingest',
   ];
-  
+
   // Check both req.path (relative) and req.originalUrl (full) to handle both mount scenarios
   const isExempt = exemptRoutes.some(route => pathToCheck === route || pathToCheck.startsWith(route));
-  
+
   if (isExempt) {
     return next();
   }
-  
+
   const sqlPatterns = [
     /(\b(SELECT|INSERT|UPDATE|DELETE|DROP|CREATE|ALTER|EXEC|EXECUTE)\b)/i,
     /(;|\-\-|\/\*|\*\/|xp_|sp_)/i,

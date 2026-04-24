@@ -40,6 +40,7 @@ import {
 } from '../services/phase2AutomationService';
 import { notifyOrg } from '../services/complianceNotificationService';
 import { sovereignResilienceService } from '../services/sovereignResilienceService';
+import { cisaKevSyncService } from '../services/cisaKevSyncService';
 
 async function checkPolicyExpiration(): Promise<void> {
   const startTime = Date.now();
@@ -785,6 +786,23 @@ async function checkEpistemicResilience(): Promise<void> {
 
 export function registerComplianceJobs(): void {
   logger.info('[ComplianceJobs] Registering compliance monitoring jobs with unified scheduler...');
+
+  registerScheduledJob(
+    'cisa-kev-sync',
+    '0 1 * * *', // Run at 1:00 AM daily before other compliance jobs
+    async () => {
+      await cisaKevSyncService.syncBatch();
+    },
+    {
+      id: 'cisa-kev-sync',
+      description: 'Synchronizes the CISA Known Exploited Vulnerabilities catalog and updates active findings',
+      priority: 'high',
+      category: 'security',
+      timeoutMs: 300000,
+      retryOnFailure: true,
+      maxRetries: 3,
+    }
+  );
 
   registerScheduledJob(
     'policy-expiration-check',

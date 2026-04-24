@@ -78,6 +78,7 @@ const DestructionCertificates = lazy(() => import("@/pages/privacy/DestructionCe
 const BreachManagement = lazy(() => import("@/pages/incidents/BreachManagement"));
 const CyberInsurance = lazy(() => import("@/pages/security/CyberInsurance"));
 const WhistleblowerPortal = lazy(() => import("@/pages/security/WhistleblowerPortal"));
+const VulnerabilityManagement = lazy(() => import("@/pages/security/VulnerabilityManagement"));
 
 // --- TRAINING & ANALYTICS ---
 const Achievements = lazy(() => import("@/pages/training/Achievements"));
@@ -186,6 +187,7 @@ export const authenticatedRoutes: RouteConfig[] = [
   { path: "/breach-management", component: BreachManagement, category: "authenticated", requiresAuth: true },
   { path: "/cyber-insurance", component: CyberInsurance, category: "authenticated", requiresAuth: true },
   { path: "/whistleblower", component: WhistleblowerPortal, category: "authenticated", requiresAuth: true },
+  { path: "/vulnerability-management", component: VulnerabilityManagement, category: "authenticated", requiresAuth: true },
 
   // --- 9. TRAINING & ANALYTICS ---
   { path: "/achievements", component: Achievements, category: "authenticated", requiresAuth: true },

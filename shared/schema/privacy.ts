@@ -70,6 +70,11 @@ export const dsarRequests = pgTable("dsar_requests", {
   slaStatus: slaStatusEnum("sla_status").default("on_track"),
   responseTime: integer("response_time"),
   appliedTemplateId: varchar("applied_template_id"),
+  
+  // Residency Enforcement
+  jurisdictionId: varchar("jurisdiction_id"), // e.g., "us-east-1", "eu-west-1", "af-south-1"
+  sovereignRegion: varchar("sovereign_region"), // e.g., "US", "EU", "AU", "ZA"
+  
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => [
@@ -80,6 +85,8 @@ export const dsarRequests = pgTable("dsar_requests", {
   index("dsar_requests_status_created_idx").on(table.status, table.createdAt),
   index("dsar_requests_sla_status_idx").on(table.slaStatus),
   index("dsar_requests_org_status_idx").on(table.orgProfileId, table.status), // Composite for tenant+status queries
+  index("dsar_requests_jurisdiction_idx").on(table.jurisdictionId),
+  index("dsar_requests_region_idx").on(table.sovereignRegion),
 ]);
 
 // DSAR Response Templates
@@ -456,6 +463,10 @@ export const privacyImpactAssessments = pgTable("privacy_impact_assessments", {
   lastMaterialChange: timestamp("last_material_change"),
   materialChangeDescription: text("material_change_description"),
   
+  // Residency Enforcement
+  jurisdictionId: varchar("jurisdiction_id"),
+  sovereignRegion: varchar("sovereign_region"),
+  
   // Metadata
   status: piaStatusEnum("status").default("draft"),
   createdBy: varchar("created_by").references(() => users.id),
@@ -480,6 +491,8 @@ export const privacyImpactAssessments = pgTable("privacy_impact_assessments", {
   createdAtIdx: index("pia_created_at_idx").on(table.createdAt),
   statusCreatedIdx: index("pia_status_created_idx").on(table.status, table.createdAt),
   orgStatusIdx: index("pia_org_status_idx").on(table.orgProfileId, table.status), // Composite for tenant+status queries
+  jurisdictionIdx: index("pia_jurisdiction_idx").on(table.jurisdictionId),
+  regionIdx: index("pia_region_idx").on(table.sovereignRegion),
 }));
 
 // Data Protection Impact Assessment (DPIA) - GDPR Article 35 Compliant
@@ -593,10 +606,15 @@ export const dataProtectionImpactAssessments = pgTable("data_protection_impact_a
   materialChangeDescription: text("material_change_description"),
   recertificationRequired: boolean("recertification_required").default(false),
   recertificationReason: text("recertification_reason"),
-  
+
   // Ownership & Workflow
   projectOwner: varchar("project_owner"),
   dataController: varchar("data_controller"),
+
+  // Residency Enforcement
+  jurisdictionId: varchar("jurisdiction_id"),
+  sovereignRegion: varchar("sovereign_region"),
+
   status: dpiaStatusEnum("status").default("draft"),
   createdBy: varchar("created_by").references(() => users.id),
   approvedBy: varchar("approved_by").references(() => users.id),
@@ -618,10 +636,12 @@ export const dataProtectionImpactAssessments = pgTable("data_protection_impact_a
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => ({
-  orgProfileIdIdx: index("data_protection_impact_assessments_org_profile_id_idx").on(table.orgProfileId), // Multi-tenant isolation
-  orgStatusIdx: index("data_protection_impact_assessments_org_status_idx").on(table.orgProfileId, table.status), // Composite for common queries
+  orgProfileIdIdx: index("data_protection_impact_assessments_org_profile_id_idx").on(table.orgProfileId),
+  orgStatusIdx: index("data_protection_impact_assessments_org_status_idx").on(table.orgProfileId, table.status),
   statusIdx: index("data_protection_impact_assessments_status_idx").on(table.status),
   createdAtIdx: index("data_protection_impact_assessments_created_at_idx").on(table.createdAt),
+  jurisdictionIdx: index("dpia_jurisdiction_idx").on(table.jurisdictionId),
+  regionIdx: index("dpia_region_idx").on(table.sovereignRegion),
 }));
 
 export const aiImpactAssessments = pgTable("ai_impact_assessments", {
@@ -716,8 +736,11 @@ export const destructionCertificates = pgTable("destruction_certificates", {
   dpoSignature: varchar("dpo_signature"),
   verificationHash: varchar("verification_hash"), // SHA-256 hash for audit trail
   
-  // Linked DSAR
   dsarRequestId: varchar("dsar_request_id").references(() => dsarRequests.id),
+
+  // Residency Enforcement
+  jurisdictionId: varchar("jurisdiction_id"),
+  sovereignRegion: varchar("sovereign_region"),
 
   // Metadata
   createdAt: timestamp("created_at").defaultNow(),
@@ -725,6 +748,8 @@ export const destructionCertificates = pgTable("destruction_certificates", {
 }, (table) => ({
   orgProfileIdIdx: index("destruction_certificates_org_profile_id_idx").on(table.orgProfileId), // Multi-tenant isolation
   orgTransactionIdx: index("destruction_certificates_org_transaction_idx").on(table.orgProfileId, table.transactionId), // Composite for common queries
+  jurisdictionIdx: index("destruction_certs_jurisdiction_idx").on(table.jurisdictionId),
+  regionIdx: index("destruction_certs_region_idx").on(table.sovereignRegion),
 }));
 
 // Roadmap Tasks
@@ -753,10 +778,17 @@ export const lawEnforcementRequests = pgTable("law_enforcement_requests", {
   reviewedBy: varchar("reviewed_by").references(() => users.id),
   fulfilledAt: timestamp("fulfilled_at"),
   expiresAt: timestamp("expires_at"),
+
+  // Residency Enforcement
+  jurisdictionId: varchar("jurisdiction_id"),
+  sovereignRegion: varchar("sovereign_region"),
+
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => ({
   orgProfileIdIdx: index("law_enforcement_org_profile_id_idx").on(table.orgProfileId),
+  jurisdictionIdx: index("law_enforcement_jurisdiction_idx").on(table.jurisdictionId),
+  regionIdx: index("law_enforcement_region_idx").on(table.sovereignRegion),
 }));
 
 // Level 2 Compliance: Biometric Consents (BIPA)

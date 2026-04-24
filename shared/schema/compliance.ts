@@ -115,6 +115,11 @@ export const auditLogs = pgTable("audit_logs", {
   previousHash: varchar("previous_hash", { length: 64 }),
   severity: varchar("severity", { length: 20 }).default("info"),
   retentionExpiresAt: timestamp("retention_expires_at"),
+
+  // Residency Enforcement
+  jurisdictionId: varchar("jurisdiction_id"),
+  sovereignRegion: varchar("sovereign_region"),
+
   createdAt: timestamp("created_at").defaultNow(),
 }, (table) => [
   index("audit_logs_org_profile_idx").on(table.orgProfileId).where(sql`org_profile_id IS NOT NULL`),
@@ -123,6 +128,8 @@ export const auditLogs = pgTable("audit_logs", {
   index("audit_logs_resource_type_idx").on(table.resourceType),
   index("audit_logs_created_at_idx").on(table.createdAt),
   index("audit_logs_org_created_idx").on(table.orgProfileId, table.createdAt).where(sql`org_profile_id IS NOT NULL`),
+  index("audit_logs_jurisdiction_idx").on(table.jurisdictionId),
+  index("audit_logs_region_idx").on(table.sovereignRegion),
 ]);
 
 // Compliance Justifications - Auditor-ready narratives for evidence
@@ -772,6 +779,10 @@ export const ropaRecords = pgTable("ropa_records", {
   // MEDIUM FIX #4: ROPA-DPIA Linking - Proper foreign key relationship
   dpiaId: varchar("dpia_id").references(() => dataProtectionImpactAssessments.id),
 
+  // Residency Enforcement
+  jurisdictionId: varchar("jurisdiction_id"),
+  sovereignRegion: varchar("sovereign_region"),
+
   lastReviewedAt: timestamp("last_reviewed_at"),
   lastReviewedBy: varchar("last_reviewed_by").references(() => users.id),
   nextReviewDate: timestamp("next_review_date"),
@@ -785,6 +796,8 @@ export const ropaRecords = pgTable("ropa_records", {
   dpiaRequiredIdx: index("ropa_records_dpia_required_idx").on(table.dpiaRequired),
   statusRiskIdx: index("ropa_records_status_risk_idx").on(table.status, table.riskLevel),
   orgStatusIdx: index("ropa_records_org_status_idx").on(table.orgProfileId, table.status).where(sql`org_profile_id IS NOT NULL`), // Composite for tenant+status queries
+  jurisdictionIdx: index("ropa_records_jurisdiction_idx").on(table.jurisdictionId),
+  regionIdx: index("ropa_records_region_idx").on(table.sovereignRegion),
 }));
 
 // Transfer Impact Assessment (TIA) - For cross-border data transfers
