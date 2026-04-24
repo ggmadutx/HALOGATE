@@ -232,8 +232,7 @@ export default function PrivacyNoticeManagement() {
      setAutoDraftAttempted(true);
      autoDraftMutation.mutate();
    }
-   // eslint-disable-line
- }, [notices, noticesLoading, noticesError, autoDraftAttempted]);
+ }, [notices, noticesLoading, noticesError, autoDraftAttempted, autoDraftMutation]);
 
  const addPropertyMutation = useMutation({
  mutationFn: async (url: string) => {

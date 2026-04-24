@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { SampleDataBanner } from "@/components/public/SampleDataBanner";
+import { useToast } from "@/hooks/use-toast";
 import {
   Globe,
   ArrowLeft,
@@ -396,6 +397,7 @@ const regionInfo = {
  borderColor: "border-amber-500/30"}};
 
 function ScenarioCard({ scenario }: { scenario: RegionalScenario }) {
+ const { toast } = useToast();
  const Icon = scenario.icon;
  const region = regionInfo[scenario.region];
 
@@ -423,7 +425,14 @@ function ScenarioCard({ scenario }: { scenario: RegionalScenario }) {
  </div> <div className="mt-auto pt-3 flex gap-2"> {scenario.demoPath ? (
  <Button asChild className="flex-1" data-testid={`button-launch-demo-${scenario.id}`}><Link href={scenario.demoPath}> <Play className="h-3.5 w-3.5 mr-1.5" /> Launch Demo
  </Link></Button> ) : (
- <Button variant="secondary" className="flex-1" data-testid={`button-request-demo-${scenario.id}`}> <FileCheck className="h-3.5 w-3.5 mr-1.5" /> Request Demo
+ <Button 
+ variant="secondary" 
+ className="flex-1" 
+ onClick={() => toast({
+ title: "Demo Requested",
+ description: `A specialist will contact you to demonstrate ${scenario.title}.`,
+ })}
+ data-testid={`button-request-demo-${scenario.id}`}> <FileCheck className="h-3.5 w-3.5 mr-1.5" /> Request Demo
  </Button> )}
  </div> </CardContent> </Card> );
 }

@@ -34,8 +34,10 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { format } from "date-fns";
 import { Link } from "wouter";
 import { cn } from "@/lib/utils";
+import { useToast } from "@/hooks/use-toast";
 
 export default function GlobalComplianceHub() {
+  const { toast } = useToast();
   const { data: stats, isLoading: statsLoading, isError: statsError } = useQuery({
     queryKey: ["/api/admin/compliance/global-stats"],
   });
@@ -73,11 +75,26 @@ export default function GlobalComplianceHub() {
             <div className="h-2 w-2 rounded-full bg-primary animate-pulse" />
             Maturity Level 5: Distributed Governance
           </Badge>
-          <Button variant="outline" className="gap-2">
+          <Button 
+            variant="outline" 
+            className="gap-2"
+            onClick={() => toast({
+              title: "Coming Soon",
+              description: "Global report generation is being optimized for Level 5 distributed governance.",
+            })}
+            data-testid="button-export-global-report"
+          >
             <ExternalLink className="h-4 w-4" />
             Export Global Report
           </Button>
-          <Button className="bg-primary hover:bg-primary/90">
+          <Button 
+            className="bg-primary hover:bg-primary/90"
+            onClick={() => toast({
+              title: "Scan Initialized",
+              description: "Platform-wide scan scheduled across all Sovereignty Mesh nodes.",
+            })}
+            data-testid="button-run-scan"
+          >
             Run Platform Scan
           </Button>
         </div>

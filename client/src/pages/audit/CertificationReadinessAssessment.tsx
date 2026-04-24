@@ -1,9 +1,10 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useLocation } from "wouter";
 import { useMutation } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { apiRequest } from "@/lib/queryClient";
 import { Progress } from "@/components/ui/progress";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
@@ -256,85 +257,84 @@ function CertificationReadinessInner({ showHeader = true }: { showHeader?: boole
  const [showResults, setShowResults] = useState(false);
 
  const saveResultsMutation = useMutation({
-   mutationFn: async (overallScore: number) => {
-     const res = await fetch("/api/benchmarks/calculate", {
-       method: "POST",
-       headers: { "Content-Type": "application/json" },
-       credentials: "include",
-       body: JSON.stringify({ industry: "certification_readiness", overallScore }),
-     });
-     if (!res.ok) throw new Error("Failed to save results");
-     return res.json();
-   },
+    mutationFn: async (overallScore: number) => {
+      const res = await apiRequest("POST", "/api/benchmarks/calculate", { 
+        industry: "certification_readiness", 
+        overallScore 
+      });
+      return res.json();
+    },
  });
 
- // Auto-save results whenever assessment is completed
- const savedRef = useState(false);
- useEffect(() => {
-   if (showResults && !savedRef[0]) {
-     savedRef[1](true);
-     const results = calculateResults();
-     saveResultsMutation.mutate(results.overall);
-   }
- }, [showResults]); // eslint-disable-line
+  const calculateResults = useCallback((): { overall: number; categories: CategoryScore[] } => {
+    const categories = [...new Set(assessmentQuestions.map((q) => q.category))];
+    const categoryScores: CategoryScore[] = [];
 
- const handleAnswer = (questionId: string, value: string) => {
- setAnswers((prev) => ({ ...prev, [questionId]: value }));
- };
+    let totalScore = 0;
+    let totalMaxScore = 0;
 
- const handleNext = () => {
- if (currentQuestion < assessmentQuestions.length - 1) {
- setCurrentQuestion((prev) => prev + 1);
- } else {
- setShowResults(true);
- }
- };
+    categories.forEach((category) => {
+      const categoryQuestions = assessmentQuestions.filter((q) => q.category === category);
+      let categoryScore = 0;
+      let categoryMaxScore = 0;
 
- const handlePrevious = () => {
- if (currentQuestion > 0) {
- setCurrentQuestion((prev) => prev - 1);
- }
- };
+      categoryQuestions.forEach((q) => {
+        const answer = answers[q.id];
+        const option = q.options.find((o) => o.value === answer);
+        categoryScore += option?.score || 0;
+        categoryMaxScore += 3;
+      });
 
- const handleReset = () => {
- setCurrentQuestion(0);
- setAnswers({});
- setShowResults(false);
- };
+      totalScore += categoryScore;
+      totalMaxScore += categoryMaxScore;
 
- const calculateResults = (): { overall: number; categories: CategoryScore[] } => {
- const categories = [...new Set(assessmentQuestions.map((q) => q.category))];
- const categoryScores: CategoryScore[] = [];
+      categoryScores.push({
+        category,
+        score: categoryScore,
+        maxScore: categoryMaxScore,
+        percentage: Math.round((categoryScore / categoryMaxScore) * 100)
+      });
+    });
 
- let totalScore = 0;
- let totalMaxScore = 0;
+    return {
+      overall: Math.round((totalScore / totalMaxScore) * 100),
+      categories: categoryScores
+    };
+  }, [answers]);
 
- categories.forEach((category) => {
- const categoryQuestions = assessmentQuestions.filter((q) => q.category === category);
- let categoryScore = 0;
- let categoryMaxScore = 0;
+  const [isSaved, setIsSaved] = useState(false);
+  useEffect(() => {
+    if (showResults && !isSaved) {
+      setIsSaved(true);
+      const results = calculateResults();
+      saveResultsMutation.mutate(results.overall);
+    }
+  }, [showResults, isSaved, calculateResults, saveResultsMutation]);
 
- categoryQuestions.forEach((q) => {
- const answer = answers[q.id];
- const option = q.options.find((o) => o.value === answer);
- categoryScore += option?.score || 0;
- categoryMaxScore += 3;
- });
+  const handleAnswer = (questionId: string, value: string) => {
+    setAnswers((prev) => ({ ...prev, [questionId]: value }));
+  };
 
- totalScore += categoryScore;
- totalMaxScore += categoryMaxScore;
+  const handleNext = () => {
+    if (currentQuestion < assessmentQuestions.length - 1) {
+      setCurrentQuestion((prev) => prev + 1);
+    } else {
+      setShowResults(true);
+    }
+  };
 
- categoryScores.push({
- category,
- score: categoryScore,
- maxScore: categoryMaxScore,
- percentage: Math.round((categoryScore / categoryMaxScore) * 100)});
- });
+  const handlePrevious = () => {
+    if (currentQuestion > 0) {
+      setCurrentQuestion((prev) => prev - 1);
+    }
+  };
 
- return {
- overall: Math.round((totalScore / totalMaxScore) * 100),
- categories: categoryScores};
- };
+  const handleReset = () => {
+    setCurrentQuestion(0);
+    setAnswers({});
+    setShowResults(false);
+    setIsSaved(false);
+  };
 
  const currentQ = assessmentQuestions[currentQuestion];
  const progress = ((currentQuestion + 1) / assessmentQuestions.length) * 100;
