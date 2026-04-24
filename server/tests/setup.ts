@@ -5,6 +5,7 @@ process.env.DATABASE_URL = process.env.DATABASE_URL || process.env.TEST_DATABASE
 process.env.NODE_ENV = "test";
 process.env.GITHUB_TOKEN = process.env.GITHUB_TOKEN || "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";
 process.env.SESSION_SECRET = process.env.SESSION_SECRET || "test-secret-long-enough-to-pass-security-checks-1234567890";
+process.env.FILE_ENCRYPTION_KEY = process.env.FILE_ENCRYPTION_KEY || "7f3c7641a4e225f45e7653a770db07c8594c1d84ce35241ff34e0a9b54ad79e3";
 
 // Add any global server mocks here
 beforeAll(() => {
