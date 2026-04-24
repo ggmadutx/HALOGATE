@@ -34,3 +34,4 @@ logs/
 
 # Operational Artifacts
 docs/ops/
+scripts/*.tgz
