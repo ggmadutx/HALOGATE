@@ -15,6 +15,39 @@ async function run() {
     await client.query("BEGIN");
 
     // ════════════════════════════════════════════════════════════════════════
+    // PHASE 0 — Jurisdiction / sovereign-region columns
+    // (mirrors prior apply_schema_fixes.ts so ForensicLedger / SovereigntyPulse
+    // audit_logs inserts succeed)
+    // ════════════════════════════════════════════════════════════════════════
+    console.log("[Phase 0] jurisdiction_id / sovereign_region columns...");
+    const jurisdictionTables: { table: string; idxPrefix: string }[] = [
+      { table: "audit_logs",                         idxPrefix: "audit_logs" },
+      { table: "ropa_records",                       idxPrefix: "ropa_records" },
+      { table: "evidence_vault",                     idxPrefix: "evidence_vault" },
+      { table: "platform_audit_trails",              idxPrefix: "audit_trails" },
+      { table: "dsar_requests",                      idxPrefix: "dsar_requests" },
+      { table: "privacy_impact_assessments",         idxPrefix: "pia" },
+      { table: "data_protection_impact_assessments", idxPrefix: "dpia" },
+      { table: "destruction_certificates",           idxPrefix: "destruction_certs" },
+      { table: "law_enforcement_requests",           idxPrefix: "law_enforcement" },
+    ];
+    for (const { table, idxPrefix } of jurisdictionTables) {
+      const exists = await client.query(
+        `SELECT 1 FROM information_schema.tables WHERE table_schema='public' AND table_name=$1`,
+        [table]
+      );
+      if (exists.rows.length === 0) {
+        console.log(`  – ${table} (table missing — skipped)`);
+        continue;
+      }
+      await client.query(`ALTER TABLE ${table} ADD COLUMN IF NOT EXISTS jurisdiction_id  VARCHAR`);
+      await client.query(`ALTER TABLE ${table} ADD COLUMN IF NOT EXISTS sovereign_region VARCHAR`);
+      await client.query(`CREATE INDEX IF NOT EXISTS ${idxPrefix}_jurisdiction_idx ON ${table} (jurisdiction_id)`);
+      await client.query(`CREATE INDEX IF NOT EXISTS ${idxPrefix}_region_idx       ON ${table} (sovereign_region)`);
+      console.log(`  ✓ ${table}.jurisdiction_id + sovereign_region`);
+    }
+
+    // ════════════════════════════════════════════════════════════════════════
     // PHASE 1 — Baseline tables, org_profile_id patches, approval_date
     // ════════════════════════════════════════════════════════════════════════
 
