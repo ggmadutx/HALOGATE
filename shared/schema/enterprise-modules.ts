@@ -21,7 +21,7 @@ import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 import { nanoid } from "nanoid";
 
-import { aiAssessmentStatusEnum, aiDeploymentStatusEnum, aiPolicyStatusEnum, aiPolicyTypeEnum, aiRiskCategoryEnum, aiSystemStatusEnum, aiTypeEnum, cmsConsentStatusEnum, demoRequestStatusEnum, gdprLegalBasisTypeEnum, integrationStatusEnum, integrationTypeEnum, legalHierarchyLevelEnum, moduleVendorStatusEnum, policyStatusEnum, questionnaireStatusEnum, regulationTypeEnum, reportFormatEnum, reportScheduleEnum, scheduledReportTypeEnum, users, vendorRiskLevelEnum } from './core';
+import { aiAssessmentStatusEnum, aiDeploymentStatusEnum, aiPolicyStatusEnum, aiPolicyTypeEnum, aiRiskCategoryEnum, aiSystemStatusEnum, aiTypeEnum, cmsConsentStatusEnum, demoRequestStatusEnum, gdprLegalBasisTypeEnum, integrationStatusEnum, integrationTypeEnum, legalHierarchyLevelEnum, liaStatusEnum, moduleVendorStatusEnum, policyStatusEnum, questionnaireStatusEnum, regulationTypeEnum, reportFormatEnum, reportScheduleEnum, scheduledReportTypeEnum, users, vendorRiskLevelEnum } from './core';
 import { orgProfiles } from './enterprise-org';
 
 
@@ -1078,7 +1078,7 @@ export const legitimateInterestAssessments = pgTable("legitimate_interest_assess
   reviewTriggers: jsonb("review_triggers").$type<string[]>().default([]),
   nextReviewDate: timestamp("next_review_date"),
 
-  status: varchar("status").default("draft"),
+  status: liaStatusEnum("status").default("draft"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => ({

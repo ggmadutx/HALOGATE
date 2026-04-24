@@ -22,7 +22,7 @@ import { z } from "zod";
 import { nanoid } from "nanoid";
 
 
-import { actionItemPriorityEnum, complianceCalendarStatusEnum, controlMappingAuditActionEnum, controlMappingReviewDecisionEnum, controlMappingStatusEnum, controlledSubstanceScheduleEnum, dpaStatusEnum, evidenceStatusEnum, idpTypeEnum, incidentSeverityEnum, licenseStatusEnum, licenseTypeEnum, playbookStatusEnum, policyWorkspaceStatusEnum, programStatusEnum, riskCategoryEnum, riskStatusEnum, roadmapPhaseEnum, seedStatusEnum, substanceContainerStatusEnum, users, vendorRiskLevelEnum, vendorStatusEnum, wasteMethodEnum } from './core';
+import { actionItemPriorityEnum, complianceCalendarStatusEnum, controlMappingAuditActionEnum, controlMappingReviewDecisionEnum, controlMappingStatusEnum, controlledSubstanceScheduleEnum, dpaStatusEnum, evidenceStatusEnum, idpTypeEnum, incidentSeverityEnum, licenseStatusEnum, licenseTypeEnum, playbookStatusEnum, policyWorkspaceStatusEnum, programStatusEnum, riskCategoryEnum, riskStatusEnum, roadmapPhaseEnum, seedStatusEnum, substanceContainerStatusEnum, tiaStatusEnum, users, vendorRiskLevelEnum, vendorStatusEnum, wasteMethodEnum } from './core';
 import { orgProfiles } from './enterprise';
 import { dataProtectionImpactAssessments } from './privacy';
 
@@ -838,7 +838,7 @@ export const transferImpactAssessments = pgTable("transfer_impact_assessments", 
   
   // Decision
   transferApproved: boolean("transfer_approved"),
-  status: varchar("status").default("draft"), // draft, in_review, pending_approval, approved, approved_with_conditions, rejected, archived
+  status: tiaStatusEnum("status").default("draft"), // draft, in_review, pending_approval, approved, approved_with_conditions, rejected, archived
   approvedBy: varchar("approved_by").references(() => users.id),
   approvedAt: timestamp("approved_at"),
   approverRoleSnapshot: varchar("approver_role_snapshot"),

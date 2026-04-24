@@ -660,6 +660,7 @@ export const aiImpactAssessments = pgTable("ai_impact_assessments", {
   assessedBy: varchar("assessed_by").references(() => users.id),
   approvedBy: varchar("approved_by").references(() => users.id),
   approvedAt: timestamp("approved_at"),
+  approvalDate: timestamp("approval_date"),
   approverRoleSnapshot: varchar("approver_role_snapshot"),
   lastAssessmentDate: timestamp("last_assessment_date").defaultNow(),
   nextReviewDate: timestamp("next_review_date"),
