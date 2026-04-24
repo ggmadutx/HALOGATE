@@ -1,0 +1,18 @@
+#!/usr/bin/expect -f
+set timeout -1
+spawn node --env-file=.env --stack-size=10000 ./node_modules/drizzle-kit/bin.cjs push
+expect {
+    -re "Is .* created or renamed from another table" {
+        send "\r"
+        exp_continue
+    }
+    -re "Is .* created or renamed from another enum" {
+        send "\r"
+        exp_continue
+    }
+    -re "Is .* created or renamed from another column" {
+        send "\r"
+        exp_continue
+    }
+    eof
+}
