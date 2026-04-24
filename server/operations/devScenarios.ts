@@ -619,7 +619,7 @@ export function registerDevScenarios(app: Express) {
         const resellerInfo = resellerNames[r];
         const partnerCode = `HP-DEMO-${String(r + 1).padStart(3, "0")}`;
         
-        let existingPartner = await db.select().from(resellerPartners)
+        const existingPartner = await db.select().from(resellerPartners)
           .where(eq(resellerPartners.partnerCode, partnerCode)).limit(1);
         
         let partnerId: string;

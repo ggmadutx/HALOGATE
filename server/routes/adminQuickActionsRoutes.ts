@@ -35,7 +35,7 @@ export function registerAdminQuickActionsRoutes(app: Express): void {
         pendingCommissions = 0;
       }
 
-      let pendingEscalations = 0;
+      const pendingEscalations = 0;
 
       let pendingMdfRequests = 0;
       try {
@@ -45,7 +45,7 @@ export function registerAdminQuickActionsRoutes(app: Express): void {
         pendingMdfRequests = 0;
       }
 
-      let criticalAlerts = 0;
+      const criticalAlerts = 0;
 
       let pendingDemoRequests = 0;
       try {
@@ -190,7 +190,7 @@ export function registerAdminQuickActionsRoutes(app: Express): void {
     try {
       let totalPartners = 0;
       let activePartners = 0;
-      let partnersByTier = { registered: 0, silver: 0, gold: 0, platinum: 0 };
+      const partnersByTier = { registered: 0, silver: 0, gold: 0, platinum: 0 };
 
       try {
         const allPartners = await db.select().from(resellerPartners);

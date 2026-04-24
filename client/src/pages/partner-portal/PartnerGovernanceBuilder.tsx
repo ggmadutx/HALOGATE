@@ -373,7 +373,7 @@ export default function PartnerGovernanceBuilder() {
 
  const calculateEntityScopeProgress = () => {
  let completed = 0;
- let total = 4;
+ const total = 4;
  if (legalEntityName) completed++;
  if (entityType) completed++;
  if (jurisdiction) completed++;
@@ -383,7 +383,7 @@ export default function PartnerGovernanceBuilder() {
 
  const calculateRiskProfileProgress = () => {
  let completed = 0;
- let total = 3;
+ const total = 3;
  if (selectedFrameworks.length > 0) completed++;
  if (riskAppetite) completed++;
  if (industryVertical) completed++;

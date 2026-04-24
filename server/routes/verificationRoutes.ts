@@ -295,7 +295,7 @@ router.get('/trees', asyncHandler(async (req: Request, res: Response) => {
   try {
     const typeFilter = req.query.type as string | undefined;
 
-    let query = db
+    const query = db
       .select({
         id: merkleTrees.id,
         orgProfileId: merkleTrees.orgProfileId,

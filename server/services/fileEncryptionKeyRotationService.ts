@@ -516,7 +516,7 @@ export class FileEncryptionKeyRotationService {
     orgProfileId: string;
     keyVersion: number;
   }>> {
-    let query = db
+    const query = db
       .select({
         id: fileUploads.id,
         filename: fileUploads.filename,

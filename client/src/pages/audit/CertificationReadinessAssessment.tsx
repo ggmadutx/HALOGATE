@@ -276,7 +276,7 @@ function CertificationReadinessInner({ showHeader = true }: { showHeader?: boole
      const results = calculateResults();
      saveResultsMutation.mutate(results.overall);
    }
- }, [showResults]); // eslint-disable-line react-hooks/exhaustive-deps
+ }, [showResults]); // eslint-disable-line
 
  const handleAnswer = (questionId: string, value: string) => {
  setAnswers((prev) => ({ ...prev, [questionId]: value }));

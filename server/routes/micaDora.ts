@@ -512,7 +512,7 @@ export function registerMicaDoraRoutes(app: Express): void {
     }
     
     // Recalculate NCA notification due if classification changed to major
-    let updateData = { ...req.body };
+    const updateData = { ...req.body };
     if (req.body.classification && MAJOR_CLASSIFICATIONS.includes(req.body.classification) && !existingIncident.ncaNotificationDue) {
       const detectedAt = existingIncident.detectedAt || new Date();
       updateData.ncaNotificationDue = new Date(new Date(detectedAt).getTime() + 24 * 60 * 60 * 1000);

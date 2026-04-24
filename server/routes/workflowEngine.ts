@@ -82,7 +82,7 @@ export function registerWorkflowEngineRoutes(app: Express): void {
       const orgId = user?.orgProfileId;
       const { is_active, category } = req.query;
       
-      let conditions: any[] = [];
+      const conditions: any[] = [];
       
       // Include org's definitions OR system templates (orgProfileId is null and isTemplate true)
       if (orgId) {
@@ -291,7 +291,7 @@ export function registerWorkflowEngineRoutes(app: Express): void {
         return res.status(403).json({ error: "Organization context required" });
       }
 
-      let conditions: any[] = [eq(workflowInstances.orgProfileId, orgId)];
+      const conditions: any[] = [eq(workflowInstances.orgProfileId, orgId)];
 
       if (status && typeof status === 'string') {
         conditions.push(eq(workflowInstances.status, status as any));
@@ -663,7 +663,7 @@ export function registerWorkflowEngineRoutes(app: Express): void {
       }
       
       // Get all instances for the org
-      let instanceConditions: any[] = [eq(workflowInstances.orgProfileId, orgId)];
+      const instanceConditions: any[] = [eq(workflowInstances.orgProfileId, orgId)];
       
       if (workflowDefinitionId && typeof workflowDefinitionId === 'string') {
         const defId = parseInt(workflowDefinitionId, 10);

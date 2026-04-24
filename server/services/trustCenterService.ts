@@ -68,7 +68,7 @@ function generateSlug(name: string): string {
 }
 
 async function generateUniqueSlug(baseName: string): Promise<string> {
-  let slug = generateSlug(baseName);
+  const slug = generateSlug(baseName);
   let counter = 0;
   
   while (true) {
@@ -113,7 +113,7 @@ export const trustCenterService = {
     // Sanitize customSlug if provided, with uniqueness retry for concurrent requests
     let finalSlug: string | undefined;
     if (updates.customSlug) {
-      let sanitizedSlug = sanitizeSlug(updates.customSlug);
+      const sanitizedSlug = sanitizeSlug(updates.customSlug);
       // If sanitization results in empty or too short slug, regenerate from company name
       if (sanitizedSlug.length < 3) {
         const orgProfile = await storage.getOrgProfile(orgProfileId);

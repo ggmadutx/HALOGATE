@@ -2174,7 +2174,7 @@ export async function createBlockchainConnectionAuditEntry(orgProfileId: string,
 export async function getMicaDoraIncidents(orgProfileId?: string, filters?: { phase?: string; classification?: string; priority?: string }): Promise<MicaDoraIncident[]> {
   const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
   if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
-  let query = db.select().from(micaDoraIncidents);
+  const query = db.select().from(micaDoraIncidents);
   const conditions: any[] = [eq(micaDoraIncidents.orgProfileId, resolvedOrgId)];
   
   if (filters?.phase) {

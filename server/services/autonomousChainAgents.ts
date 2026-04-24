@@ -868,7 +868,7 @@ class AutonomousChainAgentsService {
           } | null;
           
           let evidenceId = evidenceMetadata?.evidenceId;
-          let network = evidenceMetadata?.network || "multi-chain";
+          const network = evidenceMetadata?.network || "multi-chain";
           let recommendedAction = "Review and assess";
           
           // Fall back to parsing recommendedActions for legacy alerts

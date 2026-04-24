@@ -404,7 +404,7 @@ export default function VendorManagement() {
   const filteredAndSortedVendors = useMemo(() => {
     if (!vendors) return [];
     
-    let result = vendors.filter(vendor => {
+    const result = vendors.filter(vendor => {
       const matchesSearch = 
         vendor.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
         (vendor.vendorType || "").toLowerCase().includes(searchQuery.toLowerCase());

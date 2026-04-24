@@ -981,7 +981,7 @@ Each evidence item includes a SHA-256 hash, Merkle proof, and on-chain anchor re
         .where(eq(merkleTrees.orgId, orgIdStr));
 
       const treeIds = trees.map(t => t.id);
-      let proofs: any[] = [];
+      const proofs: any[] = [];
       if (treeIds.length > 0) {
         for (const treeId of treeIds) {
           const treeProofs = await db

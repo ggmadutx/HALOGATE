@@ -30,9 +30,9 @@ const AUTH_HEADER = { 'x-test-auth': 'enabled', 'x-csrf-token': 'test-csrf-token
 
 describe('Phase 4 Audit Certification - Integration Tests', () => {
   let app: Express;
-  let createdEntryIds: number[] = [];
-  let createdRollupIds: string[] = [];
-  let createdRequestIds: string[] = [];
+  const createdEntryIds: number[] = [];
+  const createdRollupIds: string[] = [];
+  const createdRequestIds: string[] = [];
 
   beforeAll(async () => {
     process.env.NODE_ENV = 'test';

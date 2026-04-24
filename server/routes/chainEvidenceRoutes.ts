@@ -644,7 +644,7 @@ export function registerChainEvidenceRoutes(app: Express) {
       );
 
       // Filter to requested evidence or all if none specified
-      let selectedEvidence = evidenceIds?.length > 0
+      const selectedEvidence = evidenceIds?.length > 0
         ? allEvidence.filter((e: any) => evidenceIds.includes(e.id))
         : allEvidence;
 

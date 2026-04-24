@@ -298,7 +298,7 @@ export class PreFlightAuditChecker {
     const blockers: CheckItem[] = [];
     const warnings: CheckItem[] = [];
     let passed = 0;
-    let total = 3;
+    const total = 3;
 
     try {
       // Get evidence items for organization
@@ -393,7 +393,7 @@ export class PreFlightAuditChecker {
   }> {
     const warnings: CheckItem[] = [];
     let passed = 0;
-    let total = 2;
+    const total = 2;
 
     try {
       // Get audit findings for organization
@@ -472,7 +472,7 @@ export class PreFlightAuditChecker {
   }> {
     const warnings: CheckItem[] = [];
     let passed = 0;
-    let total = 2;
+    const total = 2;
 
     try {
       const vendors = await storage.getVendors(orgProfileId);
@@ -551,7 +551,7 @@ export class PreFlightAuditChecker {
   }> {
     const blockers: CheckItem[] = [];
     let passed = 0;
-    let total = 2;
+    const total = 2;
 
     try {
       // Get policies for organization
@@ -626,7 +626,7 @@ export class PreFlightAuditChecker {
     const blockers: CheckItem[] = [];
     const warnings: CheckItem[] = [];
     let passed = 0;
-    let total = 3;
+    const total = 3;
 
     try {
       const allCapas = await db.select().from(capaRegister).where(eq(capaRegister.orgProfileId, orgProfileId));
@@ -729,7 +729,7 @@ export class PreFlightAuditChecker {
     const blockers: CheckItem[] = [];
     const warnings: CheckItem[] = [];
     let passed = 0;
-    let total = 3;
+    const total = 3;
 
     try {
       const plans = await db.select().from(bcdrPlans).where(eq(bcdrPlans.orgProfileId, orgProfileId));
@@ -835,7 +835,7 @@ export class PreFlightAuditChecker {
   }> {
     const warnings: CheckItem[] = [];
     let passed = 0;
-    let total = 2;
+    const total = 2;
 
     try {
       const orgUsers = await db.select({ id: users.id }).from(users).where(eq(users.orgProfileId, orgProfileId));
@@ -934,7 +934,7 @@ export class PreFlightAuditChecker {
     const blockers: CheckItem[] = [];
     const warnings: CheckItem[] = [];
     let passed = 0;
-    let total = 3;
+    const total = 3;
 
     try {
       const entries = await db.select().from(evidenceChainEntries).where(eq(evidenceChainEntries.orgProfileId, orgProfileId));
@@ -1049,7 +1049,7 @@ export class PreFlightAuditChecker {
     const blockers: CheckItem[] = [];
     const warnings: CheckItem[] = [];
     let passed = 0;
-    let total = 4;
+    const total = 4;
 
     try {
       const rollups = await db.select().from(controlEffectivenessRollups).where(eq(controlEffectivenessRollups.orgProfileId, orgProfileId));
@@ -1157,7 +1157,7 @@ export class PreFlightAuditChecker {
     const blockers: CheckItem[] = [];
     const warnings: CheckItem[] = [];
     let passed = 0;
-    let total = 3;
+    const total = 3;
 
     try {
       const requests = await db.select().from(auditorEvidenceRequests).where(eq(auditorEvidenceRequests.orgProfileId, orgProfileId));
@@ -1293,7 +1293,7 @@ export class PreFlightAuditChecker {
     const blockers: CheckItem[] = [];
     const warnings: CheckItem[] = [];
     let passed = 0;
-    let total = 4;
+    const total = 4;
 
     try {
       const whitepapers = await db.select().from(micaWhitepaperRecords).where(eq(micaWhitepaperRecords.orgProfileId, orgProfileId));
@@ -1409,7 +1409,7 @@ export class PreFlightAuditChecker {
     const blockers: CheckItem[] = [];
     const warnings: CheckItem[] = [];
     let passed = 0;
-    let total = 4;
+    const total = 4;
 
     try {
       const providers = await db.select().from(doraIctThirdPartyRegister).where(eq(doraIctThirdPartyRegister.orgProfileId, orgProfileId));
@@ -1545,7 +1545,7 @@ export class PreFlightAuditChecker {
     const blockers: CheckItem[] = [];
     const warnings: CheckItem[] = [];
     let passed = 0;
-    let total = 3;
+    const total = 3;
 
     try {
       const auditEvidence = await db.select().from(isoInternalAuditEvidence).where(eq(isoInternalAuditEvidence.orgProfileId, orgProfileId));
@@ -1675,7 +1675,7 @@ export class PreFlightAuditChecker {
     const blockers: CheckItem[] = [];
     const warnings: CheckItem[] = [];
     let passed = 0;
-    let total = 3;
+    const total = 3;
 
     try {
       const consumerProtections = await db.select().from(micaConsumerProtection).where(eq(micaConsumerProtection.orgProfileId, orgProfileId));
@@ -1789,7 +1789,7 @@ export class PreFlightAuditChecker {
     const blockers: CheckItem[] = [];
     const warnings: CheckItem[] = [];
     let passed = 0;
-    let total = 4;
+    const total = 4;
 
     try {
       const examinations = await db.select().from(occExaminationEvidence).where(eq(occExaminationEvidence.orgProfileId, orgId));
@@ -1990,7 +1990,7 @@ export class PreFlightAuditChecker {
   }> {
     const warnings: CheckItem[] = [];
     let passed = 0;
-    let total = 3;
+    const total = 3;
 
     try {
       const objectives = await db.select().from(isoSecurityObjectives).where(eq(isoSecurityObjectives.orgProfileId, orgProfileId));
@@ -2107,7 +2107,7 @@ export class PreFlightAuditChecker {
     const blockers: CheckItem[] = [];
     const warnings: CheckItem[] = [];
     let passed = 0;
-    let total = 4;
+    const total = 4;
 
     try {
       const programs = await db.select().from(doraResilienceTestingProgram).where(eq(doraResilienceTestingProgram.orgProfileId, orgProfileId));
@@ -2230,7 +2230,7 @@ export class PreFlightAuditChecker {
     const blockers: CheckItem[] = [];
     const warnings: CheckItem[] = [];
     let passed = 0;
-    let total = 4;
+    const total = 4;
 
     try {
       const complaints = await db.select().from(micaComplaintsHandling).where(eq(micaComplaintsHandling.orgProfileId, orgProfileId));
@@ -2352,7 +2352,7 @@ export class PreFlightAuditChecker {
     const blockers: CheckItem[] = [];
     const warnings: CheckItem[] = [];
     let passed = 0;
-    let total = 4;
+    const total = 4;
 
     try {
       const ictRiskRecords = await db.select({ count: sql<number>`count(*)` }).from(doraIctRiskManagement)
@@ -2466,7 +2466,7 @@ export class PreFlightAuditChecker {
     const blockers: CheckItem[] = [];
     const warnings: CheckItem[] = [];
     let passed = 0;
-    let total = 4;
+    const total = 4;
 
     try {
       const utilityTokenRecords = await db.select({ count: sql<number>`count(*)` }).from(micaUtilityTokenRequirements)

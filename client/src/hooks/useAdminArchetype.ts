@@ -11,9 +11,9 @@ const ARCHETYPE_KEY = "halogate_admin_archetype";
 const SHOW_ALL_KEY = "halogate_admin_show_all";
 const VISITED_KEY = "halogate_admin_visited_paths";
 
-let archetypeListeners = new Set<() => void>();
-let showAllListeners = new Set<() => void>();
-let visitedListeners = new Set<() => void>();
+const archetypeListeners = new Set<() => void>();
+const showAllListeners = new Set<() => void>();
+const visitedListeners = new Set<() => void>();
 
 function notifyArchetype() {
   archetypeListeners.forEach((l) => l());

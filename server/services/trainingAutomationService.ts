@@ -20,7 +20,7 @@ export class TrainingAutomationService {
         return { assignmentsCreated: 0 };
       }
 
-      let policyReviewModule = await db.select().from(trainingModules)
+      const policyReviewModule = await db.select().from(trainingModules)
         .where(eq(trainingModules.title, "Policy Review Training"))
         .limit(1);
 
@@ -111,7 +111,7 @@ export class TrainingAutomationService {
       dueDate.setDate(dueDate.getDate() + 30);
 
       for (const trainingTitle of requiredTrainings) {
-        let modules = await db.select().from(trainingModules)
+        const modules = await db.select().from(trainingModules)
           .where(eq(trainingModules.title, trainingTitle))
           .limit(1);
 

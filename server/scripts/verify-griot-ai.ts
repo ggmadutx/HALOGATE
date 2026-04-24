@@ -11,8 +11,8 @@ async function verify() {
   const googleProject = process.env.GOOGLE_PROJECT_ID;
   const googleLocation = process.env.GOOGLE_LOCATION || "us-central1";
 
-  console.log(`Anthropic Configured: ${!!anthropicKey ? "YES" : "NO"}`);
-  console.log(`Vertex AI Configured: ${!!googleProject ? "YES" : "NO"}`);
+  console.log(`Anthropic Configured: ${anthropicKey ? "YES" : "NO"}`);
+  console.log(`Vertex AI Configured: ${googleProject ? "YES" : "NO"}`);
   if (googleProject) {
     console.log(`Vertex Project: ${googleProject}`);
     console.log(`Vertex Location: ${googleLocation}`);

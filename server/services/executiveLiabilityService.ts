@@ -67,7 +67,7 @@ export const executiveLiabilityService = {
     const obligations = await db.select().from(executiveObligations).where(eq(executiveObligations.executiveId, executiveId));
     const incidents = await db.select().from(liabilityIncidents).where(eq(liabilityIncidents.executiveId, executiveId));
 
-    let baseScore = 100;
+    const baseScore = 100;
     const factors: string[] = [];
 
     let obligationPenalty = 0;
@@ -486,7 +486,7 @@ export const executiveLiabilityService = {
     const events = await db.select().from(executiveLiabilityEvents)
       .where(eq(executiveLiabilityEvents.profileId, profileId));
 
-    let baseScore = 100;
+    const baseScore = 100;
     const factors: string[] = [];
 
     const obligationPenalties: Record<string, number> = {

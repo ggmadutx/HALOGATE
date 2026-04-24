@@ -719,7 +719,7 @@ export function registerAdminPlatformRoutes(app: Express): void {
         if (invoice) {
           const newAmountPaid = Number(invoice.amountPaid) + Number(paymentData.amount);
           const newAmountDue = Number(invoice.totalAmount) - newAmountPaid;
-          let newStatus: "paid" | "partially_paid" = newAmountDue <= 0 ? "paid" : "partially_paid";
+          const newStatus: "paid" | "partially_paid" = newAmountDue <= 0 ? "paid" : "partially_paid";
           
           await db.update(invoices).set({
             amountPaid: newAmountPaid.toString(),

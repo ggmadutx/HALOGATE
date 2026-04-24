@@ -108,7 +108,7 @@ export async function upsertUserPreferences(userId: string, orgProfileId?: strin
 
   const existing = await getUserPreferences(userId, resolvedOrgId);
   
-  let mergedPrefs = { ...prefs };
+  const mergedPrefs = { ...prefs };
   
   if (existing) {
     if (prefs.completedTours !== undefined) {

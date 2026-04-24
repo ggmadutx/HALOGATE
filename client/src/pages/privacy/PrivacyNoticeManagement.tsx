@@ -232,7 +232,7 @@ export default function PrivacyNoticeManagement() {
      setAutoDraftAttempted(true);
      autoDraftMutation.mutate();
    }
-   // eslint-disable-next-line react-hooks/exhaustive-deps
+   // eslint-disable-line
  }, [notices, noticesLoading, noticesError, autoDraftAttempted]);
 
  const addPropertyMutation = useMutation({

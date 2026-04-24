@@ -325,7 +325,7 @@ class KMSManagementService {
   }
 
   async getAuditEvents(filters?: { keyId?: string; tenantId?: string; eventType?: string; status?: "success" | "failure"; limit?: number }): Promise<KMSAuditEvent[]> {
-    let q = db.select().from(kmsAuditEvents).orderBy(desc(kmsAuditEvents.timestamp));
+    const q = db.select().from(kmsAuditEvents).orderBy(desc(kmsAuditEvents.timestamp));
     const events = await q;
     let filtered = events.map(e => ({...e, tenantId: e.organizationId})) as any;
     if (filters?.keyId) filtered = filtered.filter((e: any) => e.keyId === filters.keyId);

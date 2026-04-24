@@ -1083,8 +1083,8 @@ export class MandatoryRulesChecker {
       "mandatoryRulesChecker.ts",
     ]);
 
-    let largeFiles: string[] = [];
-    let knownLargeFilesFound: string[] = [];
+    const largeFiles: string[] = [];
+    const knownLargeFilesFound: string[] = [];
 
     const dirsToScan = ["server", "shared", "client/src"];
     for (const dir of dirsToScan) {

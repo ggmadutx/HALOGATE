@@ -13,8 +13,8 @@ const SHOW_ALL_KEY = "halogate_show_all_features";
 const ARCHETYPE_CHANGE_EVENT = "halogate:archetype-changed";
 const SHOW_ALL_CHANGE_EVENT = "halogate:show-all-changed";
 
-let archetypeListeners = new Set<() => void>();
-let showAllListeners = new Set<() => void>();
+const archetypeListeners = new Set<() => void>();
+const showAllListeners = new Set<() => void>();
 
 function notifyArchetypeListeners() {
   archetypeListeners.forEach((l) => l());

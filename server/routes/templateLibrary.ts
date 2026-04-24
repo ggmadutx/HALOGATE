@@ -933,7 +933,7 @@ export function registerTemplateLibraryRoutes(app: Express): void {
       const category = req.query.category as string | undefined;
 
       // Get templates based on type filter
-      let templates: any[] = [];
+      const templates: any[] = [];
       
       if (type === 'all' || type === 'policies') {
         const policies = category 

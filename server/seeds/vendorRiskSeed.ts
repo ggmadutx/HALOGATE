@@ -1218,7 +1218,7 @@ export async function seedVendorRiskData() {
   logger.info("🏢 Seeding vendor risk management data...");
   
   try {
-    let vendorIdMap = new Map<number, string>();
+    const vendorIdMap = new Map<number, string>();
     let insertedVendorsCount = 0;
     let updatedVendorsCount = 0;
 

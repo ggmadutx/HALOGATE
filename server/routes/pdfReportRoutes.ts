@@ -310,7 +310,7 @@ app.post("/api/reports/scheduled", isAuthenticated, requireRole("admin", "compli
     
     // Calculate next run based on schedule
     const now = new Date();
-    let nextRun = new Date(now);
+    const nextRun = new Date(now);
     switch (req.body.schedule) {
       case "daily":
         nextRun.setDate(nextRun.getDate() + 1);
@@ -375,7 +375,7 @@ app.patch("/api/reports/scheduled/:id", isAuthenticated, requireRole("admin", "h
     // Recalculate next run if schedule changed
     if (req.body.schedule) {
       const now = new Date();
-      let nextRun = new Date(now);
+      const nextRun = new Date(now);
       switch (req.body.schedule) {
         case "daily":
           nextRun.setDate(nextRun.getDate() + 1);

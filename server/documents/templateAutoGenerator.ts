@@ -154,7 +154,7 @@ Today's date: ${new Date().toISOString().split('T')[0]}`;
 export async function appendTemplatesToFile(templates: GeneratedTemplate[]): Promise<boolean> {
   try {
     const filePath = path.join(process.cwd(), "server/templateLibrary/policyTemplates.ts");
-    let content = fs.readFileSync(filePath, "utf-8");
+    const content = fs.readFileSync(filePath, "utf-8");
     
     const lastTemplateClosingBracket = content.lastIndexOf("  },");
     if (lastTemplateClosingBracket === -1) {

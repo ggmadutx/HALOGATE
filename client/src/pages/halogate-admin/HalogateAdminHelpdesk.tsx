@@ -219,7 +219,7 @@ export default function HalogateAdminHelpdesk() {
  const filteredAndSortedTickets = useMemo(() => {
  if (!tickets) return [];
  
- let filtered = tickets.filter((ticket) => {
+ const filtered = tickets.filter((ticket) => {
  if (statusFilter !== "all" && ticket.status !== statusFilter) return false;
  if (priorityFilter !== "all" && ticket.priority !== priorityFilter) return false;
  if (categoryFilter !== "all" && ticket.category !== categoryFilter) return false;

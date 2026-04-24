@@ -225,7 +225,7 @@ router.get(
       const l = parseInt(String(limit));
       const offset = (p - 1) * l;
 
-      let conditions = [eq(organizationRcsaControls.orgProfileId, orgProfileId)];
+      const conditions = [eq(organizationRcsaControls.orgProfileId, orgProfileId)];
 
       if (status) {
         conditions.push(

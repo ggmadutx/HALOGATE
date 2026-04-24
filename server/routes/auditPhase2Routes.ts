@@ -109,7 +109,7 @@ export function registerAuditPhase2Routes(app: Express): void {
       if (!schedule) return res.status(404).json({ error: "Control test schedule not found" });
 
       const now = new Date();
-      let nextRun = new Date(now);
+      const nextRun = new Date(now);
       switch (schedule.frequency) {
         case "daily": nextRun.setDate(nextRun.getDate() + 1); break;
         case "weekly": nextRun.setDate(nextRun.getDate() + 7); break;

@@ -299,7 +299,7 @@ export function registerBlockchainComplianceRoutes(app: Express): void {
 
       const paths = await db.select().from(readinessPaths).where(eq(readinessPaths.isActive, true));
 
-      let progressMap = new Map<number, number>();
+      const progressMap = new Map<number, number>();
       if (orgId) {
         const progressRows = await db.select().from(orgPathProgress)
           .where(eq(orgPathProgress.orgId, orgId));
@@ -401,7 +401,7 @@ export function registerBlockchainComplianceRoutes(app: Express): void {
 
       const allPlaybooks = await db.select().from(playbooks);
 
-      let runMap = new Map<number, string>();
+      const runMap = new Map<number, string>();
       if (orgId) {
         const runs = await db.select().from(orgPlaybookRuns)
           .where(eq(orgPlaybookRuns.orgId, orgId));
@@ -507,7 +507,7 @@ export function registerBlockchainComplianceRoutes(app: Express): void {
       const processes = await db.select().from(complianceProcesses)
         .where(eq(complianceProcesses.isActive, true));
 
-      let lastCompletedMap = new Map<number, Date | null>();
+      const lastCompletedMap = new Map<number, Date | null>();
       if (orgId) {
         const instances = await db.select().from(orgProcessInstances)
           .where(and(eq(orgProcessInstances.orgId, orgId), sql`status = 'completed'`))

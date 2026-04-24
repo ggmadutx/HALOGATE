@@ -1102,7 +1102,7 @@ export async function processRefund(
     const totalAmount = parseFloat(invoice.totalAmount || "0");
     const newAmountDue = totalAmount - newPaid;
 
-    let newStatus: "draft" | "pending" | "paid" | "partially_paid" | "overdue" | "cancelled" | "refunded" =
+    const newStatus: "draft" | "pending" | "paid" | "partially_paid" | "overdue" | "cancelled" | "refunded" =
       newPaid <= 0 ? "refunded" : newPaid < totalAmount ? "partially_paid" : "paid";
 
     const [updatedInvoice] = await db

@@ -785,7 +785,7 @@ export function registerCustomerOperationsRoutes(app: Express): void {
     try {
       const { invoiceId, limit = 50 } = req.query;
       
-      let conditions: any[] = [];
+      const conditions: any[] = [];
       if (invoiceId && typeof invoiceId === "string") {
         conditions.push(eq(invoiceReminders.invoiceId, invoiceId));
       }

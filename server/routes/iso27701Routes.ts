@@ -139,7 +139,7 @@ async function fetchDynamicControls(orgProfileId: string | null): Promise<ISOCon
 
   const controlIds = ISO_27701_CONTROLS.map(c => c.id);
 
-  let evidenceCountMap = new Map<string, number>();
+  const evidenceCountMap = new Map<string, number>();
   try {
     const evidenceQuery = orgProfileId
       ? db

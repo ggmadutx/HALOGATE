@@ -66,7 +66,7 @@ export function registerAuditStage2Routes(app: Express): void {
 
       const evidenceIds = orgEvidence.map(e => e.id);
 
-      let linkCounts: Record<string, number> = {};
+      const linkCounts: Record<string, number> = {};
       if (evidenceIds.length > 0) {
         const links = await db.select({
           controlId: evidenceControlLinks.controlId,

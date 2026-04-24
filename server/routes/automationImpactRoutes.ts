@@ -162,7 +162,7 @@ export function registerAutomationImpactRoutes(app: Express): void {
         create_task: "Created compliance task",
       };
 
-      let matchingRule = await db.select().from(automationRules)
+      const matchingRule = await db.select().from(automationRules)
         .where(eq(automationRules.isActive, true))
         .limit(1);
 

@@ -1715,7 +1715,7 @@ export async function getReports(orgProfileId?: string, limit?: number, offset?:
   const resolvedOrgId = orgProfileId || getTenantContext()?.organizationId;
   if (!resolvedOrgId) throw new Error("orgProfileId is required for Rule 6 compliance");
 
-  let query = db.select().from(reports).where(eq(reports.orgProfileId, resolvedOrgId)).orderBy(desc(reports.createdAt));
+  const query = db.select().from(reports).where(eq(reports.orgProfileId, resolvedOrgId)).orderBy(desc(reports.createdAt));
 
   if (limit !== undefined) {
     query.limit(limit);

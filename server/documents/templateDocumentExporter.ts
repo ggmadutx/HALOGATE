@@ -133,7 +133,7 @@ function contentToParagraphs(content: string): Paragraph[] {
   const paragraphs: Paragraph[] = [];
   const lines = content.split('\n');
   let inList = false;
-  let listLevel = 0;
+  const listLevel = 0;
 
   for (const line of lines) {
     const trimmedLine = line.trim();

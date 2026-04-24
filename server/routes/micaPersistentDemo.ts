@@ -2096,7 +2096,7 @@ QUIZ TOPICS:
 
           // Regular paragraph - handle bold/italic markdown
           const textRuns: TextRun[] = [];
-          let remainingText = line;
+          const remainingText = line;
           
           // Parse bold (**text**) and italic (*text*) markers
           const boldItalicRegex = /(\*\*\*(.+?)\*\*\*|\*\*(.+?)\*\*|\*(.+?)\*|([^*]+))/g;
@@ -2647,7 +2647,7 @@ QUIZ TOPICS:
       const regulations = ["GDPR", "CCPA", "SOC2", "ISO 27001"];
 
       let updated = 0;
-      let errors: string[] = [];
+      const errors: string[] = [];
 
       for (const policy of placeholderPolicies) {
         try {

@@ -7,7 +7,7 @@ import { logger } from "../lib/logger";
 async function runSimulation() {
   console.log("🚀 Starting Phase 2 Hardening Verification (RTA Chaos Simulation)...");
   let score = 0;
-  let totalTests = 4;
+  const totalTests = 4;
 
   // Test 1: Auditor Mutation Block - ComplianceContentService
   try {

@@ -7,7 +7,7 @@ import { eq, sql } from "drizzle-orm";
 
 describe("Sovereign Tier API Integration", () => {
   let app: any;
-  let testOrgId = "sovereign-test-org-" + Math.random().toString(36).substring(7);
+  const testOrgId = "sovereign-test-org-" + Math.random().toString(36).substring(7);
   const testCsrfToken = "test-csrf-token-for-integration-tests";
 
   beforeEach(async () => {

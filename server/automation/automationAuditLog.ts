@@ -121,7 +121,7 @@ const throttledEventTypes = new Set<AutomationEventType>([
   'evidence_capture' as AutomationEventType,
 ]);
 
-let throttleCounters: Map<AutomationEventType, number> = new Map();
+const throttleCounters: Map<AutomationEventType, number> = new Map();
 let logBuffer: AutomationAuditEntry[] = [];
 let autoFlushTimer: NodeJS.Timeout | null = null;
 let pruneTimer: NodeJS.Timeout | null = null;

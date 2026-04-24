@@ -671,7 +671,7 @@ export class VaspLicensingService {
         { id: "approval", name: "Final Approval", duration: "1 month" },
       ];
 
-      let currentDate = new Date(today);
+      const currentDate = new Date(today);
       const calculatedPhases = phases.map((phase, index) => {
         const durationMonths = parseInt(phase.duration) || 1;
         const startDate = new Date(currentDate);

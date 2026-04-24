@@ -22,7 +22,7 @@ router.post("/connect", isAuthenticated, asyncHandler(async (req, res) => {
   }
 
   try {
-    let [partner] = await db
+    const [partner] = await db
       .select()
       .from(resellerPartners)
       .where(eq(resellerPartners.id, partnerId))

@@ -387,7 +387,7 @@ export class ResellerPipelineService {
       escalation: ResellerEscalation;
     }>
   > {
-    let query = db
+    const query = db
       .select()
       .from(escalationAssignments)
       .innerJoin(
@@ -433,7 +433,7 @@ export class ResellerPipelineService {
     orgProfileId?: string,
     limit: number = 50
   ): Promise<PlatformEvent[]> {
-    let query = db.select().from(platformEvents);
+    const query = db.select().from(platformEvents);
 
     if (topic && orgProfileId) {
       return db

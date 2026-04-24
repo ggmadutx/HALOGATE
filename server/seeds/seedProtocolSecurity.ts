@@ -1465,8 +1465,8 @@ export const auditControlMappings: AuditControlMapping[] = [
 // In-memory storage for dynamic data (org-specific)
 let chainConnectors: ChainConnector[] = [];
 let walletRiskScores: WalletRiskScore[] = [];
-let monitoredTransactions: MonitoredTransaction[] = [];
-let evidencePackages: EvidencePackage[] = [];
+const monitoredTransactions: MonitoredTransaction[] = [];
+const evidencePackages: EvidencePackage[] = [];
 let regulatoryAlerts: RegulatoryAlert[] = [];
 let controlRecommendations: ControlRecommendation[] = [];
 

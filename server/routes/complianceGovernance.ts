@@ -304,7 +304,7 @@ export function registerComplianceGovernanceRoutes(app: Express): void {
         .where(eq(businessContinuityTargets.orgProfileId, orgProfileId));
 
       const now = new Date();
-      let totalTargets = targets.length;
+      const totalTargets = targets.length;
       let activeTargets = 0;
       let atRiskItems = 0;
       let overdueDrills = 0;
