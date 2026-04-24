@@ -10,7 +10,7 @@ import {
   US_CONSUMER_COMPLIANCE_CONTROLS,
   OCC_SAFETY_SOUNDNESS_DA_CONTROLS,
   OCC_BANKING_CONTROL_SUMMARY,
-} from "../compliance-controls/occ-banking-frameworks";
+} from "../compliance-controls/us/occ-banking-frameworks";
 
 /**
  * OCC Banking Framework Definitions

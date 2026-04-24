@@ -4,7 +4,7 @@ import { logger } from "../logger";
 import {
   MIFID_II_CONTROLS,
   MIFID_II_CONTROL_SUMMARY,
-} from "../compliance-controls/mifid-ii";
+} from "../compliance-controls/eu/mifid-ii";
 
 /**
  * MiFID II Framework Definition

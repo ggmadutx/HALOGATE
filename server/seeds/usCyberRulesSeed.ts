@@ -7,7 +7,7 @@ import {
   CIRCIA_CONTROLS,
   SEC_REGSK_ITEM_105_CONTROLS,
   SEC_REG_SP_2024_CONTROLS,
-} from "../compliance-controls/us-cyber-rules";
+} from "../compliance-controls/us/us-cyber-rules";
 
 /**
  * US federal cyber-incident & safeguards rules.

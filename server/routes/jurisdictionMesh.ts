@@ -28,7 +28,7 @@ import {
   CROSS_BORDER_DATA_BRIDGE_CONTROLS,
   AFRICA_EU_BRIDGE_SUMMARY,
   getCriticalEUAccessControls,
-} from "../compliance-controls/africa-eu-bridge";
+} from "../compliance-controls/africa/africa-eu-bridge";
 import { getMeshFrameworks, getAfricanBridgeFrameworks } from "../../shared/regulatoryData";
 import { TaxonomyService, type Jurisdiction } from "../services/taxonomyService";
 import { burnInTelemetryService } from "../services/burnInTelemetryService";

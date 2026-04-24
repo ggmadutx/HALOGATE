@@ -7,7 +7,7 @@ import {
   MALABO_CONVENTION_CONTROLS,
   ECOWAS_DATA_PROTECTION_CONTROLS,
   SADC_MODEL_LAW_CONTROLS,
-} from "../compliance-controls/africa-regional";
+} from "../compliance-controls/africa/africa-regional";
 
 /**
  * African Union & Regional Economic Community baseline frameworks.

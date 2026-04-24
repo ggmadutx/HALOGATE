@@ -9,7 +9,7 @@ import {
   BITLICENSE_CONTROLS,
   STATE_MTL_CONTROLS,
   US_REGULATORY_CONTROL_SUMMARY,
-} from "../compliance-controls/us-regulatory-frameworks";
+} from "../compliance-controls/us/us-regulatory-frameworks";
 
 /**
  * US Regulatory Framework Definitions

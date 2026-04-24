@@ -1,7 +1,7 @@
 import crypto from "crypto";
 import { db } from "../db";
 import { auditLogs } from "@shared/schema";
-import { eq, desc } from "drizzle-orm";
+import { eq, desc, sql } from "drizzle-orm";
 import { BigQueryOffloadService } from "./bigQueryOffloadService";
 import { getTenantContext } from "../lib/asyncTenantContext";
 

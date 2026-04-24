@@ -1385,8 +1385,8 @@ export class MandatoryRulesChecker {
         SELECT COUNT(*) as count
         FROM pg_indexes
         WHERE schemaname = 'public'
-          AND indexdef LIKE '%org_profile_id%'
-          AND indexdef LIKE '%WHERE%org_profile_id%IS NOT NULL%';
+          AND indexdef ILIKE '%org_profile_id%'
+          AND indexdef ILIKE '%WHERE%org_profile_id%IS NOT NULL%';
       `);
       const compliantRows = Array.isArray(compliantResult) ? compliantResult : (compliantResult as any).rows || [];
       compliantIndexes = compliantRows.length > 0 ? parseInt(String(compliantRows[0].count), 10) : 0;
@@ -1396,8 +1396,8 @@ export class MandatoryRulesChecker {
         SELECT tablename, indexname, indexdef
         FROM pg_indexes
         WHERE schemaname = 'public'
-          AND indexdef LIKE '%org_profile_id%'
-          AND indexdef NOT LIKE '%WHERE%org_profile_id%IS NOT NULL%';
+          AND indexdef ILIKE '%org_profile_id%'
+          AND indexdef NOT ILIKE '%WHERE%org_profile_id%IS NOT NULL%';
       `);
 
       const rows = Array.isArray(result) ? result : (result as any).rows || [];

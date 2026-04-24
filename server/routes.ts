@@ -12,7 +12,7 @@ import {
   securityHeaders,
   securityLogger,
   auditLog,
-  validateInput,
+  validate,
   corsConfig,
   sanitizeRequest,
   detectSQLInjection,
@@ -636,20 +636,6 @@ function requirePlatformRole(...allowedRoles: string[]): RequestHandler {
 function isPlatformUser(role: string | null | undefined): boolean {
   return PLATFORM_ROLES.includes(role || "");
 }
-// Validation middleware factory
-function validateBody<T>(schema: z.ZodSchema<T>): RequestHandler {
-  return (req: Request, res: Response, next: NextFunction) => {
-    const result = schema.safeParse(req.body);
-    if (!result.success) {
-      return res.status(400).json({
-        error: "Validation failed",
-        details: result.error.issues,
-      });
-    }
-    req.body = result.data;
-    next();
-  };
-}
 // API Key authentication middleware
 const authenticateApiKey = async (req: Request, res: Response, next: NextFunction) => {
   const apiKey = req.headers['x-api-key'] as string;
@@ -1167,7 +1153,7 @@ export async function registerRoutes(
 
   app.get("/api/healthcare-governance/dashboard", isAuthenticated, asyncHandler(async (req: Request, res: Response) => {
     try {
-      const { HIPAA_CONTROLS } = await import("./compliance-controls/hipaa");
+      const { HIPAA_CONTROLS } = await import("./compliance-controls/us/hipaa");
       const { CROSS_MAPPINGS: CROSS_FRAMEWORK_MAPPINGS } = await import("./compliance-controls/crossMappings");
 
       let breachRules: any[] = [];
@@ -1303,7 +1289,7 @@ export async function registerRoutes(
     title: z.string().max(500).optional(),
   });
 
-  app.patch("/api/user/preferences", isAuthenticated, validateBody(userPreferencesUpdateSchema), asyncHandler(async (req: Request, res: Response) => {
+  app.patch("/api/user/preferences", isAuthenticated, validate({ body: userPreferencesUpdateSchema }), asyncHandler(async (req: Request, res: Response) => {
     try {
       const user = req.user as any;
       const userId = user?.claims?.sub;

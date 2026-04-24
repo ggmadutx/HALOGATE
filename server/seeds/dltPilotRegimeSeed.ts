@@ -4,7 +4,7 @@ import { logger } from "../logger";
 import {
   DLT_PILOT_CONTROLS,
   DLT_PILOT_CONTROL_SUMMARY,
-} from "../compliance-controls/dlt-pilot-regime";
+} from "../compliance-controls/eu/dlt-pilot-regime";
 
 /**
  * DLT Pilot Regime Framework Definition

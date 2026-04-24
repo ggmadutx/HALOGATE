@@ -1,6 +1,6 @@
 import { db } from "../db";
 import { frameworkAssessments, complianceControls } from "../../shared/schema";
-import { fedrampControls } from "../compliance-controls/fedramp-nist";
+import { fedrampControls } from "../compliance-controls/us/fedramp-nist";
 import { logger } from "../logger";
 
 export async function seedFedrampControls() {

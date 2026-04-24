@@ -41,6 +41,7 @@ import {
 import { notifyOrg } from '../services/complianceNotificationService';
 import { sovereignResilienceService } from '../services/sovereignResilienceService';
 import { cisaKevSyncService } from '../services/cisaKevSyncService';
+import { runIntegrityDrills } from './integrityDrills';
 
 async function checkPolicyExpiration(): Promise<void> {
   const startTime = Date.now();
@@ -968,6 +969,21 @@ export function registerComplianceJobs(): void {
     }
   );
 
+  registerScheduledJob(
+    'integrity-drills',
+    '0 2 * * *',
+    runIntegrityDrills,
+    {
+      id: 'integrity-drills',
+      description: 'Daily cryptographic verification of audit log hash chains',
+      priority: 'critical',
+      category: 'security',
+      timeoutMs: 300000,
+      retryOnFailure: true,
+      maxRetries: 3,
+    }
+  );
+
   logger.info('[ComplianceJobs] Compliance monitoring jobs registered:');
   logger.info('  - Policy Expiration Check: daily at 2:00 AM');
   logger.info('  - Training Overdue Check: daily at 2:15 AM (now with 7d+ escalation)');
@@ -980,4 +996,5 @@ export function registerComplianceJobs(): void {
   logger.info('  - Stalled Incidents Check: daily at 4:45 AM [NEW]');
   logger.info('  - Evidence Expiry Warning: daily at 3:00 AM [NEW]');
   logger.info('  - Epistemic Resilience Scan: Hourly [NEW]');
+  logger.info('  - Integrity Drills: daily at 2:00 AM [NEW]');
 }

@@ -2,7 +2,7 @@ import { Router, Request, Response } from "express";
 import { db } from "../db";
 import { ephiSystems, ocrAuditFindings, coveredEntityOnboarding, breachIncidents, phiTokenVault } from "@shared/schema";
 import { eq, and, desc } from "drizzle-orm";
-import { HIPAA_CONTROLS } from "../compliance-controls/hipaa";
+import { HIPAA_CONTROLS } from "../compliance-controls/us/hipaa";
 import { PhiTokenizationService } from "../services/phiTokenizationService";
 import { nanoid } from "nanoid";
 import { getSecureOrgProfileId } from "../lib/secureOrgProfile";

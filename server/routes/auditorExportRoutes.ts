@@ -316,7 +316,7 @@ router.get("/package/:id/download", requireExportRole, requireStepUpAuth(15), as
 // Generate a time-limited, signed token for external auditor access to a specific package.
 // Owner/compliance_officer creates the token; the external auditor uses it to download
 // without needing a Halogate account.
-router.post("/package/:id/access-token", requireExportRole, asyncHandler(async (req: Request, res: Response) => {
+router.post("/package/:id/access-token", requireExportRole, requireStepUpAuth(15), asyncHandler(async (req: Request, res: Response) => {
   const user = req.user as any;
   const jobId = req.params.id;
   const job = auditorExportService.getJobStatus(jobId);

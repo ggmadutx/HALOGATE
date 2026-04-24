@@ -1,6 +1,6 @@
 import { db } from "../db";
 import { soxControls, complianceControls } from "../../shared/schema";
-import { sox404Controls } from "../compliance-controls/sox-404";
+import { sox404Controls } from "../compliance-controls/us/sox-404";
 import { logger } from "../logger";
 
 export async function seedSoxControls() {

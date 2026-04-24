@@ -1,14 +1,14 @@
 import { ControlDefinition, FRAMEWORKS, FrameworkDefinition } from "./types";
-import { SOC2_CONTROLS } from "./soc2";
-import { ISO27001_CONTROLS } from "./iso27001";
-import { GDPR_CONTROLS } from "./gdpr";
-import { HIPAA_CONTROLS } from "./hipaa";
-import { MICA_CONTROLS } from "./mica";
-import { DORA_CONTROLS } from "./dora";
+import { SOC2_CONTROLS } from "./us/soc2";
+import { ISO27001_CONTROLS } from "./eu/iso27001";
+import { GDPR_CONTROLS } from "./eu/gdpr";
+import { HIPAA_CONTROLS } from "./us/hipaa";
+import { MICA_CONTROLS } from "./eu/mica";
+import { DORA_CONTROLS } from "./eu/dora";
 import { PCI_DSS_CONTROLS } from "./pci-dss";
-import { NIST_CSF_CONTROLS } from "./nist-csf";
-import { CCPA_CONTROLS } from "./ccpa";
-import { ISO27701_CONTROLS } from "./iso27701";
+import { NIST_CSF_CONTROLS } from "./us/nist-csf";
+import { CCPA_CONTROLS } from "./us/ccpa";
+import { ISO27701_CONTROLS } from "./eu/iso27701";
 import { VASP_CONTROLS } from "./vasp";
 import { TRAVEL_RULE_CONTROLS } from "./travel-rule";
 import { CRYPTO_SHRED_CONTROLS } from "./crypto-shred";
@@ -96,7 +96,7 @@ import {
   STATE_MTL_CONTROLS,
   ALL_US_REGULATORY_CONTROLS,
   US_REGULATORY_CONTROL_SUMMARY,
-} from "./us-regulatory-frameworks";
+} from "./us/us-regulatory-frameworks";
 import {
   NIGERIA_NDPA_CONTROLS,
   KENYA_DPA_CONTROLS,
@@ -108,7 +108,7 @@ import {
   NIGERIA_AI_COMMISSION_CONTROLS,
   ALL_AFRICA_CONTROLS,
   AFRICA_CONTROL_SUMMARY,
-} from "./africa-frameworks";
+} from "./africa/africa-frameworks";
 import {
   MAURITIUS_VAITOS_CONTROLS,
   MICA_THIRD_COUNTRY_CONTROLS,
@@ -117,7 +117,7 @@ import {
   AFRICA_EU_BRIDGE_SUMMARY,
   getBridgeControlsByJurisdiction,
   getCriticalEUAccessControls,
-} from "./africa-eu-bridge";
+} from "./africa/africa-eu-bridge";
 import {
   JURISDICTION_NODES,
   LICENSING_EDGES,
@@ -140,12 +140,12 @@ import {
   OCC_SAFETY_SOUNDNESS_DA_CONTROLS,
   ALL_OCC_BANKING_CONTROLS,
   OCC_BANKING_CONTROL_SUMMARY,
-} from "./occ-banking-frameworks";
+} from "./us/occ-banking-frameworks";
 import {
   US_TX_TCDPA_CONTROLS,
   US_GENIUS_CONTROLS,
   GLOBAL_MESH_CONTROLS,
-} from "./us-pending-frameworks";
+} from "./us/us-pending-frameworks";
 
 export * from "./types";
 

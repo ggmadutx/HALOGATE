@@ -14,6 +14,7 @@ import crypto from 'crypto';
 import { rateLimit } from 'express-rate-limit';
 import type { Request, Response, NextFunction } from 'express';
 import { logger } from "../logger";
+import { z } from 'zod';
 
 /**
  * Standard rate limiter for general API endpoints
@@ -247,97 +248,110 @@ export const auditLog = (action: string) => {
 };
 
 /**
- * Input validation helper - sanitizes and validates common inputs
+ * Zod-powered Request Validation Middleware
+ * Enforces schema validation for request body, query, or params
+ */
+export const validate = (schema: {
+  body?: z.ZodSchema<any>;
+  query?: z.ZodSchema<any>;
+  params?: z.ZodSchema<any>;
+}) => {
+  return async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      if (schema.params) {
+        req.params = await schema.params.parseAsync(req.params);
+      }
+      if (schema.query) {
+        req.query = await schema.query.parseAsync(req.query);
+      }
+      if (schema.body) {
+        req.body = await schema.body.parseAsync(req.body);
+      }
+      next();
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        securityLogger.warn('Validation failed', {
+          path: req.path,
+          errors: error.errors,
+          userId: (req as any).user?.id,
+        });
+        return res.status(400).json({
+          error: 'Validation failed',
+          details: error.errors.map(e => ({
+            path: e.path.join('.'),
+            message: e.message,
+          })),
+        });
+      }
+      next(error);
+    }
+  };
+};
+
+/**
+ * Legacy Input validation helper - being migrated to Zod
  */
 export const validateInput = {
   /**
    * Validate and sanitize string input
    */
   string: (value: any, maxLength: number = 1000): string | null => {
-    if (typeof value !== 'string') return null;
-
-    // Remove any null bytes
-    let sanitized = value.replace(/\0/g, '');
-
-    // Trim whitespace
-    sanitized = sanitized.trim();
-
-    // Enforce max length
-    if (sanitized.length > maxLength) {
-      sanitized = sanitized.substring(0, maxLength);
-    }
-
-    return sanitized;
+    const schema = z.string().max(maxLength).transform(s => s.replace(/\0/g, '').trim());
+    const result = schema.safeParse(value);
+    return result.success ? result.data : null;
   },
 
   /**
    * Validate UUID format
    */
   uuid: (value: any): string | null => {
-    if (typeof value !== 'string') return null;
-
-    const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-    if (!uuidRegex.test(value)) {
+    const result = z.string().uuid().safeParse(value);
+    if (!result.success) {
       securityLogger.warn('Invalid UUID format detected', { value });
       return null;
     }
-
-    return value.toLowerCase();
+    return result.data.toLowerCase();
   },
 
   /**
    * Validate email format
    */
   email: (value: any): string | null => {
-    if (typeof value !== 'string') return null;
-
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-    if (!emailRegex.test(value)) {
+    const result = z.string().email().safeParse(value);
+    if (!result.success) {
       securityLogger.warn('Invalid email format detected', { value });
       return null;
     }
-
-    return value.toLowerCase().trim();
+    return result.data.toLowerCase().trim();
   },
 
   /**
    * Validate and sanitize array of strings
    */
   stringArray: (value: any, maxLength: number = 100): string[] | null => {
-    if (!Array.isArray(value)) return null;
-
-    const sanitized = value
-      .filter(item => typeof item === 'string')
-      .map(item => validateInput.string(item, maxLength))
-      .filter((item): item is string => item !== null);
-
-    return sanitized.length > 0 ? sanitized : null;
+    const result = z.array(z.string().max(maxLength)).safeParse(value);
+    if (!result.success) return null;
+    return result.data.map(s => s.replace(/\0/g, '').trim());
   },
 
   /**
    * Validate integer
    */
   integer: (value: any, min?: number, max?: number): number | null => {
-    const num = parseInt(value, 10);
-
-    if (isNaN(num)) return null;
-
-    if (min !== undefined && num < min) return null;
-    if (max !== undefined && num > max) return null;
-
-    return num;
+    let schema = z.coerce.number().int();
+    if (min !== undefined) schema = (schema as any).min(min);
+    if (max !== undefined) schema = (schema as any).max(max);
+    
+    const result = schema.safeParse(value);
+    return result.success ? result.data : null;
   },
 
   /**
    * Validate boolean
    */
   boolean: (value: any): boolean | null => {
-    if (typeof value === 'boolean') return value;
-    if (value === 'true') return true;
-    if (value === 'false') return false;
-    return null;
+    const result = z.coerce.boolean().safeParse(value);
+    return result.success ? result.data : null;
   },
 };
 
