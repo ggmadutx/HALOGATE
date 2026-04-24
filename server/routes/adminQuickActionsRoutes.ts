@@ -24,6 +24,7 @@ export function registerAdminQuickActionsRoutes(app: Express): void {
         const result = await db.select({ value: count() }).from(resellerPartners).where(eq(resellerPartners.isActive, false));
         pendingPartnerApplications = result[0]?.value || 0;
       } catch (e) {
+        logger.warn("[QuickActions] Failed to fetch pending partner applications", { error: e });
         pendingPartnerApplications = 0;
       }
 
@@ -32,6 +33,7 @@ export function registerAdminQuickActionsRoutes(app: Express): void {
         const result = await db.select({ value: count() }).from(partnerCommissions).where(eq(partnerCommissions.status, "pending"));
         pendingCommissions = result[0]?.value || 0;
       } catch (e) {
+        logger.warn("[QuickActions] Failed to fetch pending commissions", { error: e });
         pendingCommissions = 0;
       }
 
@@ -42,6 +44,7 @@ export function registerAdminQuickActionsRoutes(app: Express): void {
         const result = await db.select({ value: count() }).from(mdfRequests).where(eq(mdfRequests.status, "pending"));
         pendingMdfRequests = result[0]?.value || 0;
       } catch (e) {
+        logger.warn("[QuickActions] Failed to fetch pending MDF requests", { error: e });
         pendingMdfRequests = 0;
       }
 
@@ -52,6 +55,7 @@ export function registerAdminQuickActionsRoutes(app: Express): void {
         const result = await db.select({ value: count() }).from(demoRequests).where(eq(demoRequests.status, "new"));
         pendingDemoRequests = result[0]?.value || 0;
       } catch (e) {
+        logger.warn("[QuickActions] Failed to fetch pending demo requests", { error: e });
         pendingDemoRequests = 0;
       }
 
@@ -61,6 +65,7 @@ export function registerAdminQuickActionsRoutes(app: Express): void {
         const result = await db.select({ value: count() }).from(auditLogs).where(gte(auditLogs.createdAt, twentyFourHoursAgo));
         recentAuditEvents = result[0]?.value || 0;
       } catch (e) {
+        logger.warn("[QuickActions] Failed to fetch recent audit events", { error: e });
         recentAuditEvents = 0;
       }
 
@@ -113,6 +118,7 @@ export function registerAdminQuickActionsRoutes(app: Express): void {
             }
             message = `Partner application ${targetId} approved`;
           } catch (e) {
+            logger.warn(`[QuickActions] Failed to approve partner application ${targetId}`, { error: e });
             message = `Partner application approval attempted for ${targetId}`;
           }
           break;
@@ -126,6 +132,7 @@ export function registerAdminQuickActionsRoutes(app: Express): void {
             }
             message = `Partner application ${targetId} rejected`;
           } catch (e) {
+            logger.warn(`[QuickActions] Failed to reject partner application ${targetId}`, { error: e });
             message = `Partner application rejection attempted for ${targetId}`;
           }
           break;
@@ -139,6 +146,7 @@ export function registerAdminQuickActionsRoutes(app: Express): void {
             }
             message = `Commission ${targetId} approved`;
           } catch (e) {
+            logger.warn(`[QuickActions] Failed to approve commission ${targetId}`, { error: e });
             message = `Commission approval attempted for ${targetId}`;
           }
           break;
@@ -157,6 +165,7 @@ export function registerAdminQuickActionsRoutes(app: Express): void {
             }
             message = `MDF request ${targetId} approved`;
           } catch (e) {
+            logger.warn(`[QuickActions] Failed to approve MDF request ${targetId}`, { error: e });
             message = `MDF request approval attempted for ${targetId}`;
           }
           break;
@@ -171,6 +180,7 @@ export function registerAdminQuickActionsRoutes(app: Express): void {
             await warmCriticalCaches({ includeGlobal: true });
             message = "Cache warming completed successfully";
           } catch (e) {
+            logger.warn("[QuickActions] Failed to warm cache", { error: e });
             message = "Cache warming triggered (may complete asynchronously)";
           }
           break;
@@ -234,7 +244,9 @@ export function registerAdminQuickActionsRoutes(app: Express): void {
           for (const p of partners) {
             partnerMap.set(p.id, p.name);
           }
-        } catch (e) {}
+        } catch (e) {
+          logger.warn("[QuickActions] Failed to fetch partner map for recent deals", { error: e });
+        }
 
         recentDeals = allDeals.slice(0, 5).map(d => ({
           id: d.id,

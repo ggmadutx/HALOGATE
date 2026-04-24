@@ -1,4 +1,5 @@
 import fetch from 'node-fetch';
+import { logger } from "../logger";
 
 // In-memory cache for chain statuses to prevent abuse of public endpoints
 interface CacheEntry {
@@ -312,6 +313,7 @@ async function fetchEVMStatus(config: ChainConfig): Promise<ChainStatus> {
       const blockInfo = await blockRes.json() as any;
       blockHash = blockInfo.result?.hash || null;
     } catch (e) {
+      logger.warn(`[MultiChainNetwork] Failed to fetch block hash for ${config.id}`, { error: e });
       // Block hash is optional
     }
 
@@ -508,7 +510,9 @@ async function fetchAleoStatus(config: ChainConfig): Promise<ChainStatus> {
       if (hashRes.ok) {
         blockHash = await hashRes.text();
       }
-    } catch (e) {}
+    } catch (e) {
+      logger.warn(`[MultiChainNetwork] Failed to fetch block hash for ${config.id}`, { error: e });
+    }
 
     const latency = Date.now() - startTime;
 

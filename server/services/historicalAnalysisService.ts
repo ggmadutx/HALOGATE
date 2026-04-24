@@ -117,7 +117,7 @@ export class HistoricalAnalysisService {
       await db.update(frameworkAssessments)
         .set({ analysisStatus: "failed" })
         .where(eq(frameworkAssessments.id, assessmentId))
-        .catch(() => {});
+        .catch(err => logger.warn("[HistoricalAnalysis] Failed to update assessment status to failed:", err));
         
       throw error;
     }

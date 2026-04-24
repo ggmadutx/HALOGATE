@@ -67,7 +67,7 @@ export function registerAuditReportOrchestratorRoutes(app: Express): void {
           resourceId: frameworkId,
           severity: "warning",
           details: { frameworkId, error: err?.message },
-        }).catch(() => {});
+        }).catch(err => logger.warn("[AuditOrchestrator] Audit log failed:", err));
         return res.status(500).json({ error: "report_generation_failed", message: err?.message });
       }
 
@@ -85,7 +85,7 @@ export function registerAuditReportOrchestratorRoutes(app: Express): void {
           creditedCount: report.creditedCount,
           existingFrameworks,
         },
-      }).catch(() => {});
+      }).catch(err => logger.warn("[AuditOrchestrator] Audit log failed:", err));
 
       return res.json({ success: true, report });
     }),

@@ -345,7 +345,11 @@ router.get("/verify/:id", isAuthenticated, asyncHandler(async (req: Request, res
 
     let storedPayload: Record<string, unknown> | null = null;
     if (signoff.canonicalPayload) {
-      try { storedPayload = JSON.parse(signoff.canonicalPayload); } catch {}
+      try { 
+        storedPayload = JSON.parse(signoff.canonicalPayload); 
+      } catch (err) {
+        logger.warn("[GovernanceSignoff] Failed to parse signoff payload:", err);
+      }
     }
 
     const recomputedHash = storedPayload

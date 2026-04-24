@@ -2,6 +2,7 @@ import * as crypto from "crypto";
 import { db } from "../db";
 import { stablecoinReserveSessions } from "@shared/schema";
 import { eq, and } from "drizzle-orm";
+import { logger } from "../logger";
 
 export interface ReserveAsset {
   id: string;
@@ -471,7 +472,8 @@ export const stablecoinReserveService = {
       );
       if (!dbSession) return undefined;
       return dbSessionToSession(dbSession);
-    } catch {
+    } catch (err: any) {
+      logger.error(`[StablecoinReserve] Failed to fetch session ${sessionId}: ${err.message}`);
       return undefined;
     }
   },
@@ -493,7 +495,8 @@ export const stablecoinReserveService = {
         }
         totalSupply = parseFloat(dbSession.totalSupply);
         tokenType = dbSession.tokenType as "EMT" | "ART";
-      } catch {
+      } catch (err: any) {
+        logger.error(`[StablecoinReserve] Failed to fetch session ${sessionId} for snapshot: ${err.message}`);
         throw new Error("Session not found");
       }
     }
@@ -539,7 +542,9 @@ export const stablecoinReserveService = {
             updatedAt: now,
           })
           .where(eq(stablecoinReserveSessions.id, sessionId));
-      } catch {}
+      } catch (err: any) {
+        logger.error(`[StablecoinReserve] Failed to update reserve snapshot for session ${sessionId}: ${err.message}`);
+      }
     }
 
     return snapshot;
@@ -577,7 +582,8 @@ export const stablecoinReserveService = {
         totalSupply = parseFloat(dbSession.totalSupply);
         backingRatio = parseFloat(dbSession.backingRatio || "100");
         timestamp = dbSession.snapshotTimestamp?.toISOString() || new Date().toISOString();
-      } catch {
+      } catch (err: any) {
+        logger.error(`[StablecoinReserve] Failed to fetch session ${sessionId} for Merkle tree: ${err.message}`);
         throw new Error("Session not found");
       }
     }
@@ -618,7 +624,9 @@ export const stablecoinReserveService = {
             updatedAt: now,
           })
           .where(eq(stablecoinReserveSessions.id, sessionId));
-      } catch {}
+      } catch (err: any) {
+        logger.error(`[StablecoinReserve] Failed to update Merkle root for session ${sessionId}: ${err.message}`);
+      }
     }
 
     return merkleTree;
@@ -649,7 +657,8 @@ export const stablecoinReserveService = {
           levels: (dbSession.merkleLevels || []) as string[][],
           totalNodes: (dbSession.merkleLeaves as MerkleTree["leaves"]).length,
         };
-      } catch {
+      } catch (err: any) {
+        logger.error(`[StablecoinReserve] Failed to fetch session ${sessionId} for Merkle proof: ${err.message}`);
         throw new Error("Session not found");
       }
     }
@@ -677,7 +686,8 @@ export const stablecoinReserveService = {
           throw new Error("Merkle tree required before publishing");
         }
         merkleRoot = dbSession.merkleRoot;
-      } catch {
+      } catch (err: any) {
+        logger.error(`[StablecoinReserve] Failed to fetch session ${sessionId} for on-chain publication: ${err.message}`);
         throw new Error("Session not found");
       }
     }
@@ -703,7 +713,9 @@ export const stablecoinReserveService = {
             updatedAt: now,
           })
           .where(eq(stablecoinReserveSessions.id, sessionId));
-      } catch {}
+      } catch (err: any) {
+        logger.error(`[StablecoinReserve] Failed to update on-chain publication for session ${sessionId}: ${err.message}`);
+      }
     }
 
     return publication;
@@ -735,7 +747,8 @@ export const stablecoinReserveService = {
         merkleRoot = dbSession.merkleRoot;
         totalReserves = dbSession.totalReserves || "0";
         backingRatio = dbSession.backingRatio || "100";
-      } catch {
+      } catch (err: any) {
+        logger.error(`[StablecoinReserve] Failed to fetch session ${sessionId} for auditor signature: ${err.message}`);
         throw new Error("Session not found");
       }
     }
@@ -764,7 +777,9 @@ export const stablecoinReserveService = {
             updatedAt: now,
           })
           .where(eq(stablecoinReserveSessions.id, sessionId));
-      } catch {}
+      } catch (err: any) {
+        logger.error(`[StablecoinReserve] Failed to update auditor signature for session ${sessionId}: ${err.message}`);
+      }
     }
 
     return signature;
@@ -794,7 +809,9 @@ export const stablecoinReserveService = {
             updatedAt: now,
           })
           .where(eq(stablecoinReserveSessions.id, sessionId));
-      } catch {}
+      } catch (err: any) {
+        logger.error(`[StablecoinReserve] Failed to update session status to completed for ${sessionId}: ${err.message}`);
+      }
     }
 
     return report;

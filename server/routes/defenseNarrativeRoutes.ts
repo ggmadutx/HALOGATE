@@ -70,7 +70,7 @@ export function registerDefenseNarrativeRoutes(app: Express): void {
           resourceId: regulatoryRef,
           severity: "warning",
           details: { regulatoryRef, frameworkId, error: err?.message },
-        }).catch(() => {});
+        }).catch(err => logger.warn("[DefenseNarrative] Audit log failed:", err));
         return res.status(500).json({ error: "brief_generation_failed", message: err?.message });
       }
 
@@ -87,7 +87,7 @@ export function registerDefenseNarrativeRoutes(app: Express): void {
           hasBlockchainProof: !!brief.blockchainProof,
           synthetic: brief.synthetic,
         },
-      }).catch(() => {});
+      }).catch(err => logger.warn("[DefenseNarrative] Audit log failed:", err));
 
       return res.json({ success: true, brief });
     }),

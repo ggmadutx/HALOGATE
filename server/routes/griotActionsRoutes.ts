@@ -382,7 +382,7 @@ export function registerGriotActionRoutes(app: Express): void {
           latencyMs: Date.now() - startedAt,
           contextHash,
         },
-      }).catch(() => {});
+      }).catch(err => logger.warn("[GriotActions] Audit log failed:", err));
 
       res.json({
         actionId: action.id,
@@ -451,7 +451,7 @@ export function registerGriotActionRoutes(app: Express): void {
           saveStatus: decision.saveStatus,
           saveError: decision.saveError,
         },
-      }).catch(() => {});
+      }).catch(err => logger.warn("[GriotActions] Audit log failed:", err));
 
       // Best-effort write into aiContentFeedback so the existing analytics work.
       // Map Griot actions onto the closest existing aiServiceType bucket; the

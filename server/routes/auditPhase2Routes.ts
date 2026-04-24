@@ -132,6 +132,7 @@ export function registerAuditPhase2Routes(app: Express): void {
           notes: `Automated test run triggered from schedule ${scheduleId}`,
         });
       } catch (_e) {
+        logger.warn(`[ControlTestSchedule] Failed to insert effectiveness test for schedule ${scheduleId}`, { error: _e });
       }
 
       const [updated] = await db.update(controlTestSchedules)
@@ -527,7 +528,9 @@ export function registerAuditPhase2Routes(app: Express): void {
               fileSize: 1048576,
             })
             .where(eq(auditorExportJobs.id, created.id));
-        } catch (_e) {}
+        } catch (_e) {
+          logger.warn(`[AuditorExportJob] Failed to update status for job ${created.id}`, { error: _e });
+        }
       }, 3000);
 
       res.status(201).json(created);

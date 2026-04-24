@@ -239,7 +239,8 @@ export class MandatoryRulesChecker {
       for (const pattern of patterns) {
         result[pattern] = content.includes(pattern);
       }
-    } catch {
+    } catch (err: any) {
+      logger.warn(`[MandatoryRulesChecker] Error caught: ${err.message || String(err)}`);
       for (const pattern of patterns) {
         result[pattern] = false;
       }
@@ -252,7 +253,8 @@ export class MandatoryRulesChecker {
       const result = await db.execute(sql.raw(`SELECT COUNT(*) as count FROM "${tableName}"`));
       const rows = Array.isArray(result) ? result : (result as any).rows || [];
       return rows.length > 0 ? parseInt(String(rows[0].count), 10) : 0;
-    } catch {
+    } catch (err: any) {
+      logger.warn(`[MandatoryRulesChecker] Error caught: ${err.message || String(err)}`);
       return -1;
     }
   }
@@ -394,7 +396,8 @@ export class MandatoryRulesChecker {
       } else {
         evidence.push("auditLogger module not functional");
       }
-    } catch {
+    } catch (err: any) {
+      logger.warn(`[MandatoryRulesChecker] Error caught: ${err.message || String(err)}`);
       evidence.push("auditLogger module failed to import");
     }
 
@@ -410,7 +413,8 @@ export class MandatoryRulesChecker {
       } else {
         evidence.push("No audit log entries in last 24 hours");
       }
-    } catch {
+    } catch (err: any) {
+      logger.warn(`[MandatoryRulesChecker] Error caught: ${err.message || String(err)}`);
       evidence.push("audit_logs table not accessible (may not exist)");
     }
 
@@ -509,7 +513,8 @@ export class MandatoryRulesChecker {
         } else {
           evidence.push("piiMasking is NOT imported by any server files");
         }
-      } catch {
+      } catch (err: any) {
+      logger.warn(`[MandatoryRulesChecker] Error caught: ${err.message || String(err)}`);
         evidence.push("Unable to scan server/ for piiMasking imports");
       }
     }
@@ -714,7 +719,8 @@ export class MandatoryRulesChecker {
         evidence.push("No BCDR plans found in database");
         passed = false;
       }
-    } catch {
+    } catch (err: any) {
+      logger.warn(`[MandatoryRulesChecker] Error caught: ${err.message || String(err)}`);
       evidence.push("bcdr_plans table not accessible");
       passed = false;
     }
@@ -824,7 +830,8 @@ export class MandatoryRulesChecker {
         evidence.push("No vendor assessments found");
         passed = false;
       }
-    } catch {
+    } catch (err: any) {
+      logger.warn(`[MandatoryRulesChecker] Error caught: ${err.message || String(err)}`);
       evidence.push("vendor_assessments table not accessible");
       passed = false;
     }
@@ -978,7 +985,8 @@ export class MandatoryRulesChecker {
           todoCount += count;
           evidence.push(`${dir}: ${count} TODO/FIXME/HACK/XXX comments found`);
         }
-      } catch {
+      } catch (err: any) {
+      logger.warn(`[MandatoryRulesChecker] Error caught: ${err.message || String(err)}`);
         evidence.push(`Unable to scan ${dir} directory`);
       }
     }
@@ -1095,7 +1103,8 @@ export class MandatoryRulesChecker {
           largeFiles.push(...unknown);
           knownLargeFilesFound.push(...known);
         }
-      } catch {
+      } catch (err: any) {
+      logger.warn(`[MandatoryRulesChecker] Error caught: ${err.message || String(err)}`);
         evidence.push(`Unable to scan ${dir}`);
       }
     }
@@ -1124,7 +1133,9 @@ export class MandatoryRulesChecker {
         if (fs.existsSync(dirPath)) {
           consoleLogCount += this.countPatternInDir(dirPath, /console\.log\(/);
         }
-      } catch {}
+      } catch (err) {
+        logger.warn("[MandatoryRules] Failed to scan dir for codebase cleanliness:", err);
+      }
     }
     const CONSOLE_LOG_THRESHOLD = 30;
     const consoleLogWarning = consoleLogCount > CONSOLE_LOG_THRESHOLD;
@@ -1149,7 +1160,9 @@ export class MandatoryRulesChecker {
             evidence.push(`CRITICAL: ${secretCount} potential hardcoded secret(s) found in ${dir}/`);
           }
         }
-      } catch {}
+      } catch (err) {
+        logger.warn("[MandatoryRules] Failed to scan dir for secrets:", err);
+      }
     }
     if (!hardcodedSecretsFound) {
       evidence.push("No hardcoded secrets patterns detected in server/ or shared/");
@@ -1214,10 +1227,13 @@ export class MandatoryRulesChecker {
                 stubCount += matches.length;
                 evidence.push(`${dir}/${file}: ${matches.length} empty onClick handler(s)`);
               }
-            } catch {}
+            } catch (err: any) {
+              logger.warn(`[MandatoryRulesChecker] Failed to read ${file}: ${err.message}`);
+            }
           }
         }
-      } catch {
+      } catch (err: any) {
+      logger.warn(`[MandatoryRulesChecker] Error caught: ${err.message || String(err)}`);
         evidence.push(`Unable to scan ${dir}`);
       }
     }
@@ -1263,7 +1279,8 @@ export class MandatoryRulesChecker {
           evidence.push(`${table}: NO records (empty)`);
           allHaveData = false;
         }
-      } catch {
+      } catch (err: any) {
+      logger.warn(`[MandatoryRulesChecker] Error caught: ${err.message || String(err)}`);
         evidence.push(`${table}: table does not exist or query failed`);
         allHaveData = false;
       }
@@ -1458,11 +1475,13 @@ export class MandatoryRulesChecker {
             const content = fs.readFileSync(fullPath, "utf-8");
             const matches = content.match(new RegExp(pattern.source, "g"));
             if (matches) count += matches.length;
-          } catch {
+          } catch (err: any) {
+            logger.warn(`[MandatoryRulesChecker] Failed to read ${fullPath}: ${err.message}`);
           }
         }
       }
-    } catch {
+    } catch (err: any) {
+      logger.warn(`[MandatoryRulesChecker] Failed to scan directory ${dirPath}: ${err.message}`);
     }
     return count;
   }
@@ -1506,11 +1525,13 @@ export class MandatoryRulesChecker {
                 unknownAccumulator.push(fileInfo);
               }
             }
-          } catch {
+          } catch (err: any) {
+            logger.warn(`[MandatoryRulesChecker] Failed to read file ${fullPath}: ${err.message}`);
           }
         }
       }
-    } catch {
+    } catch (err: any) {
+      logger.warn(`[MandatoryRulesChecker] Failed to scan directory recursive ${dirPath}: ${err.message}`);
     }
   }
   /**

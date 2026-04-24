@@ -3,6 +3,7 @@ import { db } from "../db";
 import { oamSubmissions } from "@shared/schema";
 import type { OamSubmission, InsertOamSubmission, SovereignReport } from "@shared/schema";
 import { eq, desc, and } from "drizzle-orm";
+import { logger } from "../logger";
 
 interface OamConfig {
   code: string;
@@ -723,9 +724,17 @@ class OamSubmissionService {
       );
 
       for (const file of filesToUpload) {
-        try { await fs.promises.unlink(file.localPath); } catch (e) {}
+        try { 
+          await fs.promises.unlink(file.localPath); 
+        } catch (e) {
+          logger.warn(`[OamSubmissionService] Failed to unlink temporary file: ${file.localPath}`, { error: e });
+        }
       }
-      try { await fs.promises.rmdir(tempDir); } catch (e) {}
+      try { 
+        await fs.promises.rmdir(tempDir); 
+      } catch (e) {
+        logger.warn(`[OamSubmissionService] Failed to remove temporary directory: ${tempDir}`, { error: e });
+      }
 
       if (batchResult.success) {
         await this.updateSubmissionStatus(

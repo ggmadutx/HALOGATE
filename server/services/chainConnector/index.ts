@@ -244,6 +244,7 @@ class ChainConnectorService {
 
         this.stats.set(network, currentStats);
       } catch (error: any) {
+        logger.warn(`[ChainConnector] Health check failed for ${network}:`, error);
       }
     });
 
@@ -451,7 +452,9 @@ class ChainConnectorService {
           stats.lastSyncAt = new Date();
         }
       }
-    } catch {}
+    } catch (err) {
+      logger.debug(`[ChainConnector] Failed to update stats for ${network}:`, err);
+    }
 
     return stats;
   }
@@ -510,7 +513,8 @@ class ChainConnectorService {
             latency: health.latency,
             lastBlock,
           };
-        } catch {
+        } catch (err) {
+          logger.debug(`[ChainConnector] Health check error for ${network}:`, err);
           return { network, family: config.family, status: 'offline' as const };
         }
       })

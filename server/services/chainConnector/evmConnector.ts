@@ -313,9 +313,9 @@ export class EVMConnector {
 
     const [balanceHex, nameResult, symbolResult, decimalsResult] = await Promise.all([
       this.rpcCall<string>('eth_call', [{ to: tokenAddress, data }, 'latest']),
-      this.rpcCall<string>('eth_call', [{ to: tokenAddress, data: '0x06fdde03' }, 'latest']).catch(() => '0x'),
-      this.rpcCall<string>('eth_call', [{ to: tokenAddress, data: '0x95d89b41' }, 'latest']).catch(() => '0x'),
-      this.rpcCall<string>('eth_call', [{ to: tokenAddress, data: '0x313ce567' }, 'latest']).catch(() => '0x12'),
+      this.rpcCall<string>('eth_call', [{ to: tokenAddress, data: '0x06fdde03' }, 'latest']).catch(err => { logger.debug("[EVMConnector] Failed to fetch token name:", err); return '0x'; }),
+      this.rpcCall<string>('eth_call', [{ to: tokenAddress, data: '0x95d89b41' }, 'latest']).catch(err => { logger.debug("[EVMConnector] Failed to fetch token symbol:", err); return '0x'; }),
+      this.rpcCall<string>('eth_call', [{ to: tokenAddress, data: '0x313ce567' }, 'latest']).catch(err => { logger.debug("[EVMConnector] Failed to fetch token decimals:", err); return '0x12'; }),
     ]);
 
     const balance = BigInt(balanceHex || '0');
@@ -331,7 +331,9 @@ export class EVMConnector {
         const nameHex = nameResult.slice(130, 130 + nameLength * 2);
         tokenName = Buffer.from(nameHex, 'hex').toString('utf8').replace(/\0/g, '');
       }
-    } catch {}
+    } catch (err) {
+      logger.debug("[EVMConnector] Failed to parse token name:", err);
+    }
 
     try {
       if (symbolResult && symbolResult !== '0x' && symbolResult.length > 66) {
@@ -339,7 +341,9 @@ export class EVMConnector {
         const symbolHex = symbolResult.slice(130, 130 + symbolLength * 2);
         tokenSymbol = Buffer.from(symbolHex, 'hex').toString('utf8').replace(/\0/g, '');
       }
-    } catch {}
+    } catch (err) {
+      logger.debug("[EVMConnector] Failed to parse token symbol:", err);
+    }
 
     const tokenBalance: TokenBalance = {
       address: walletAddress,

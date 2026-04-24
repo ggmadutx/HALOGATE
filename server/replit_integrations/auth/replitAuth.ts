@@ -26,8 +26,9 @@ function applyTenantContextFromUser(req: any): void {
       userId: u?.id || u?.claims?.sub,
       sessionId: req?.sessionID,
     }));
-  } catch {
+  } catch (err) {
     // enterWith is supported on Node 14+; fail open if not available
+    logger.warn("[Auth] Failed to apply tenant context context via enterWith", { error: err });
   }
 }
 
@@ -293,7 +294,9 @@ export const isAuthenticated: RequestHandler = async (req, res, next) => {
         firstName: identity.firstName,
         lastName: identity.lastName,
       });
-    } catch (_e) {}
+    } catch (e) {
+      logger.warn("[Auth] Dev bypass user upsert failed", { error: e });
+    }
     (req as any).user = {
       id: "dev-user-1",
       email: identity.email,
@@ -360,6 +363,7 @@ export const isAuthenticated: RequestHandler = async (req, res, next) => {
       }
     } catch (_mfaErr) {
       // Non-blocking: MFA check is for audit logging only
+      logger.warn(`[Auth/MFA] Failed to check MFA status for user ${user.claims?.sub}`, { error: _mfaErr });
     }
   }
 
