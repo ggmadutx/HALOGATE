@@ -18,6 +18,21 @@ async function run() {
     // PHASE 1 — Baseline tables, org_profile_id patches, approval_date
     // ════════════════════════════════════════════════════════════════════════
 
+<<<<<<< HEAD
+=======
+    // ── 0. assessment_type ENUM (prerequisite for assessment_status_transitions) ──
+    console.log("[Phase 1] assessment_type ENUM...");
+    {
+      const { rows } = await client.query(`SELECT 1 FROM pg_type WHERE typname = 'assessment_type'`);
+      if (rows.length === 0) {
+        await client.query(`CREATE TYPE assessment_type AS ENUM ('pia','dpia','lia','tia','aiia')`);
+        console.log("  ✓ Created assessment_type enum");
+      } else {
+        console.log("  – assessment_type enum already exists");
+      }
+    }
+
+>>>>>>> da225953 (Sync local database with production schema for assessment workflows)
     // ── 1. assessment_status_transitions ────────────────────────────────────
     console.log("[Phase 1] assessment_status_transitions...");
     await client.query(`
@@ -38,6 +53,7 @@ async function run() {
         created_at     TIMESTAMP DEFAULT NOW()
       )
     `);
+<<<<<<< HEAD
     await client.query(
       `CREATE INDEX IF NOT EXISTS assessment_status_transitions_org_idx        ON assessment_status_transitions (org_profile_id)`,
     );
@@ -50,6 +66,12 @@ async function run() {
     await client.query(
       `CREATE INDEX IF NOT EXISTS assessment_status_transitions_created_at_idx ON assessment_status_transitions (created_at)`,
     );
+=======
+    await client.query(`CREATE INDEX IF NOT EXISTS assessment_status_transitions_org_idx        ON assessment_status_transitions (org_profile_id)`);
+    await client.query(`CREATE INDEX IF NOT EXISTS assessment_status_transitions_type_idx       ON assessment_status_transitions (assessment_type, assessment_id)`);
+    await client.query(`CREATE INDEX IF NOT EXISTS assessment_status_transitions_org_type_idx   ON assessment_status_transitions (org_profile_id, assessment_type)`);
+    await client.query(`CREATE INDEX IF NOT EXISTS assessment_status_transitions_created_at_idx ON assessment_status_transitions (created_at)`);
+>>>>>>> da225953 (Sync local database with production schema for assessment workflows)
     console.log("  ✓ assessment_status_transitions");
 
     // ── 2. us_state_licenses ─────────────────────────────────────────────────
@@ -68,12 +90,17 @@ async function run() {
         updated_at       TIMESTAMP DEFAULT NOW()
       )
     `);
+<<<<<<< HEAD
     await client.query(
       `CREATE INDEX        IF NOT EXISTS usl_org_idx       ON us_state_licenses (org_profile_id) WHERE org_profile_id IS NOT NULL`,
     );
     await client.query(
       `CREATE UNIQUE INDEX IF NOT EXISTS usl_org_state_idx ON us_state_licenses (org_profile_id, state_code) WHERE org_profile_id IS NOT NULL`,
     );
+=======
+    await client.query(`CREATE INDEX        IF NOT EXISTS usl_org_idx       ON us_state_licenses (org_profile_id) WHERE org_profile_id IS NOT NULL`);
+    await client.query(`CREATE UNIQUE INDEX IF NOT EXISTS usl_org_state_idx ON us_state_licenses (org_profile_id, state_code) WHERE org_profile_id IS NOT NULL`);
+>>>>>>> da225953 (Sync local database with production schema for assessment workflows)
     console.log("  ✓ us_state_licenses");
 
     // ── 3. us_aml_program_status ─────────────────────────────────────────────
@@ -90,12 +117,17 @@ async function run() {
         updated_at       TIMESTAMP DEFAULT NOW()
       )
     `);
+<<<<<<< HEAD
     await client.query(
       `CREATE INDEX        IF NOT EXISTS aml_org_idx      ON us_aml_program_status (org_profile_id) WHERE org_profile_id IS NOT NULL`,
     );
     await client.query(
       `CREATE UNIQUE INDEX IF NOT EXISTS aml_org_comp_idx ON us_aml_program_status (org_profile_id, component) WHERE org_profile_id IS NOT NULL`,
     );
+=======
+    await client.query(`CREATE INDEX        IF NOT EXISTS aml_org_idx      ON us_aml_program_status (org_profile_id) WHERE org_profile_id IS NOT NULL`);
+    await client.query(`CREATE UNIQUE INDEX IF NOT EXISTS aml_org_comp_idx ON us_aml_program_status (org_profile_id, component) WHERE org_profile_id IS NOT NULL`);
+>>>>>>> da225953 (Sync local database with production schema for assessment workflows)
     console.log("  ✓ us_aml_program_status");
 
     // ── 4. ofac_sanctions_audit ──────────────────────────────────────────────
@@ -111,12 +143,17 @@ async function run() {
         investigation_notes TEXT
       )
     `);
+<<<<<<< HEAD
     await client.query(
       `CREATE INDEX IF NOT EXISTS ofac_org_idx    ON ofac_sanctions_audit (org_profile_id) WHERE org_profile_id IS NOT NULL`,
     );
     await client.query(
       `CREATE INDEX IF NOT EXISTS ofac_wallet_idx ON ofac_sanctions_audit (wallet_address)`,
     );
+=======
+    await client.query(`CREATE INDEX IF NOT EXISTS ofac_org_idx    ON ofac_sanctions_audit (org_profile_id) WHERE org_profile_id IS NOT NULL`);
+    await client.query(`CREATE INDEX IF NOT EXISTS ofac_wallet_idx ON ofac_sanctions_audit (wallet_address)`);
+>>>>>>> da225953 (Sync local database with production schema for assessment workflows)
     console.log("  ✓ ofac_sanctions_audit");
 
     // ── 5. org_profile_id patches (idempotent) ────────────────────────────────
@@ -129,6 +166,7 @@ async function run() {
       "dismissed_recommendations",
     ];
     for (const table of orgPatches) {
+<<<<<<< HEAD
       const { rows } = await client.query(
         `
         SELECT 1 FROM information_schema.columns
@@ -136,6 +174,12 @@ async function run() {
       `,
         [table],
       );
+=======
+      const { rows } = await client.query(`
+        SELECT 1 FROM information_schema.columns
+        WHERE table_schema = 'public' AND table_name = $1 AND column_name = 'org_profile_id'
+      `, [table]);
+>>>>>>> da225953 (Sync local database with production schema for assessment workflows)
       if (rows.length === 0) {
         await client.query(`ALTER TABLE ${table} ADD COLUMN IF NOT EXISTS org_profile_id VARCHAR`);
         console.log(`  ✓ Added org_profile_id to ${table}`);
@@ -152,9 +196,13 @@ async function run() {
         WHERE table_schema = 'public' AND table_name = 'ai_impact_assessments' AND column_name = 'approval_date'
       `);
       if (rows.length === 0) {
+<<<<<<< HEAD
         await client.query(
           `ALTER TABLE ai_impact_assessments ADD COLUMN IF NOT EXISTS approval_date TIMESTAMP`,
         );
+=======
+        await client.query(`ALTER TABLE ai_impact_assessments ADD COLUMN IF NOT EXISTS approval_date TIMESTAMP`);
+>>>>>>> da225953 (Sync local database with production schema for assessment workflows)
         console.log("  ✓ Added approval_date to ai_impact_assessments");
       } else {
         console.log("  – approval_date already exists on ai_impact_assessments");
@@ -180,9 +228,13 @@ async function run() {
         WHERE t.typname = 'pia_status' AND e.enumlabel = 'pending_approval'
       `);
       if (rows.length === 0) {
+<<<<<<< HEAD
         await client.query(
           `ALTER TYPE pia_status ADD VALUE IF NOT EXISTS 'pending_approval' AFTER 'in_review'`,
         );
+=======
+        await client.query(`ALTER TYPE pia_status ADD VALUE IF NOT EXISTS 'pending_approval' AFTER 'in_review'`);
+>>>>>>> da225953 (Sync local database with production schema for assessment workflows)
         console.log("  ✓ Added pending_approval to pia_status");
       } else {
         console.log("  – pia_status already has pending_approval");
@@ -202,6 +254,7 @@ async function run() {
      *   hash_anchor_at         — blockchain confirmation timestamp
      */
     const workflowCols: [string, string][] = [
+<<<<<<< HEAD
       ["approved_at", "TIMESTAMP"],
       ["approver_role_snapshot", "VARCHAR(100)"],
       ["locked_at", "TIMESTAMP"],
@@ -209,6 +262,15 @@ async function run() {
       ["integrity_hash", "VARCHAR(64)"],
       ["hash_anchor_tx_id", "VARCHAR(128)"],
       ["hash_anchor_at", "TIMESTAMP"],
+=======
+      ["approved_at",            "TIMESTAMP"],
+      ["approver_role_snapshot", "VARCHAR(100)"],
+      ["locked_at",              "TIMESTAMP"],
+      ["previous_version_id",    "VARCHAR"],
+      ["integrity_hash",         "VARCHAR(64)"],
+      ["hash_anchor_tx_id",      "VARCHAR(128)"],
+      ["hash_anchor_at",         "TIMESTAMP"],
+>>>>>>> da225953 (Sync local database with production schema for assessment workflows)
     ];
 
     const assessmentTables: string[] = [
@@ -221,6 +283,7 @@ async function run() {
 
     for (const table of assessmentTables) {
       for (const [col, colType] of workflowCols) {
+<<<<<<< HEAD
         const { rows } = await client.query(
           `
           SELECT 1 FROM information_schema.columns
@@ -228,6 +291,12 @@ async function run() {
         `,
           [table, col],
         );
+=======
+        const { rows } = await client.query(`
+          SELECT 1 FROM information_schema.columns
+          WHERE table_schema = 'public' AND table_name = $1 AND column_name = $2
+        `, [table, col]);
+>>>>>>> da225953 (Sync local database with production schema for assessment workflows)
         if (rows.length === 0) {
           await client.query(`ALTER TABLE ${table} ADD COLUMN IF NOT EXISTS ${col} ${colType}`);
           console.log(`  ✓ ${table}.${col}`);
@@ -286,12 +355,7 @@ async function run() {
     console.log("  ✓ tenant_lock_registry");
 
     await client.query("COMMIT");
-    console.log(
-      "\n✅ Phase 1 + Phase 2 migration complete — all assessment workflow schema applied.",
-    );
-    console.log(
-      "   Gaps resolved: aiia_status, pia_status.pending_approval, 7 workflow cols × 5 tables,",
-    );
+
     console.log("   linked_tia_id on DPIA, tenant_lock_registry.");
   } catch (err) {
     await client.query("ROLLBACK");

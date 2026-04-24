@@ -113,9 +113,12 @@ Halogate uses a full-stack architecture designed for security, compliance automa
 - **`GET /api/assessments/inbox`** — approver inbox, returns `pending_approval` items across all 5 types with type/title/version/route/required-approver, scoped to caller org. Powers customer-portal "My Approvals" widget.
 - **Frontend wiring**: `LegitimateInterestAssessment.tsx` and `TransferImpactAssessment.tsx` create/update/delete mutations now call real `/api/enterprise/lia` and `/api/enterprise/transfer-impact-assessments` endpoints (replaced `setTimeout` stubs); cache invalidation + error toasts added.
 
-### Pending
 
-- **`npm run db:push --force`** is currently hanging on "Pulling schema from database" (likely contention with running Start workflow). Schema additions are wired in code; push must be re-attempted (e.g., stop Start workflow, then `npm run db:push -- --force`). Until pushed, the new columns/enum values/`assessment_status_transitions` table do not exist in DB and the new approval/lock paths will fail at runtime with "column does not exist".
+### Schema Sync (resolved)
+- Production Neon DB and local Replit dev DB (`heliumdb`) are now both in full parity with `shared/schema/*.ts` for the assessment workflow.
+- Sync mechanism: `scripts/migrate-direct.ts` (Phase 1 + Phase 2) — direct `pg` SQL applied transactionally; the canonical migration tool for this 660+ table DB since `drizzle-kit push` consistently times out on schema introspection in the Replit shell. Patched locally to add a `CREATE TYPE assessment_type` prerequisite (idempotent) so the script works against fresh databases.
+- Items applied locally: `assessment_status_transitions` table, `tenant_lock_registry` table, `assessment_type` enum (pia/dpia/lia/tia/aiia), `pia_status.pending_approval`, 7 workflow cols × 5 assessment tables (35 total: approved_at, approver_role_snapshot, locked_at, previous_version_id, integrity_hash, hash_anchor_tx_id, hash_anchor_at), `data_protection_impact_assessments.linked_tia_id` (FK + partial index), `ai_impact_assessments.approval_date`, `org_profile_id` patches on 5 governance tables.
+
 
 ## Recent Changes (2026-04-18)
 
