@@ -247,38 +247,59 @@ function TransferImpactAssessmentContent({ showHeader = true }: { showHeader?: b
  reviewFrequency: "annually"}});
 
  const createMutation = useMutation({
- mutationFn: async (_data: FormValues) => {
- await new Promise(resolve => setTimeout(resolve, 500));
- return { success: true };
+ mutationFn: async (data: FormValues) => {
+ const response = await apiRequest("POST", "/api/enterprise/transfer-impact-assessments", data);
+ return await response.json();
  },
  onSuccess: () => {
+ queryClient.invalidateQueries({ queryKey: ["/api/enterprise/transfer-impact-assessments"] });
  handleCloseDialog();
  toast({
  title: "TIA Created",
  description: "Transfer Impact Assessment created successfully"});
+ },
+ onError: (error: Error) => {
+ toast({
+ title: "Failed to Create TIA",
+ description: error.message || "Could not create assessment.",
+ variant: "destructive"});
  }});
 
  const updateMutation = useMutation({
- mutationFn: async ({ id: _id, data: _data }: { id: string; data: Partial<FormValues> }) => {
- await new Promise(resolve => setTimeout(resolve, 500));
- return { success: true };
+ mutationFn: async ({ id, data }: { id: string; data: Partial<FormValues> }) => {
+ const response = await apiRequest("PATCH", `/api/enterprise/transfer-impact-assessments/${id}`, data);
+ return await response.json();
  },
  onSuccess: () => {
+ queryClient.invalidateQueries({ queryKey: ["/api/enterprise/transfer-impact-assessments"] });
  handleCloseDialog();
  toast({
  title: "TIA Updated",
  description: "Transfer Impact Assessment updated successfully"});
+ },
+ onError: (error: Error) => {
+ toast({
+ title: "Failed to Update TIA",
+ description: error.message || "Could not update assessment.",
+ variant: "destructive"});
  }});
 
  const deleteMutation = useMutation({
- mutationFn: async (_id: string) => {
- await new Promise(resolve => setTimeout(resolve, 500));
- return { success: true };
+ mutationFn: async (id: string) => {
+ const response = await apiRequest("DELETE", `/api/enterprise/transfer-impact-assessments/${id}`);
+ return await response.json().catch(() => ({ success: true }));
  },
  onSuccess: () => {
+ queryClient.invalidateQueries({ queryKey: ["/api/enterprise/transfer-impact-assessments"] });
  toast({
  title: "TIA Deleted",
  description: "Transfer Impact Assessment deleted successfully"});
+ },
+ onError: (error: Error) => {
+ toast({
+ title: "Failed to Delete TIA",
+ description: error.message || "Could not delete assessment.",
+ variant: "destructive"});
  }});
 
   const anchorMutation = useMutation({

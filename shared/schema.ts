@@ -1,5 +1,6 @@
 export * from './schema/core';
 export * from './schema/privacy';
+export * from './schema/assessmentWorkflow';
 export * from './schema/training';
 export * from './schema/compliance';
 export * from './schema/regulatory';

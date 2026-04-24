@@ -22,6 +22,23 @@ import { isAuthenticated, requireRole, validateBody } from "../shared/middleware
 import { enforceUsageLimit, METERED_METRICS } from "../../middleware/usageLimits";
 import { logger } from "../../logger";
 import { asyncHandler } from "../../asyncHandler";
+import { AssessmentWorkflowService } from "../../services/assessmentWorkflowService";
+
+async function resolveActorPia(req: Request) {
+  const claims = (req.user as any)?.claims;
+  const sub = claims?.sub;
+  if (!sub) return null;
+  let dbUser: any = null;
+  try {
+    dbUser = await (storage as any).getUser?.(sub);
+  } catch {/* ignore */}
+  return {
+    id: sub,
+    role: dbUser?.role || claims.role,
+    email: dbUser?.email || claims.email,
+    name: dbUser?.fullName || dbUser?.email || claims.email,
+  };
+}
 
 function generatePiaNumber(): string {
   const prefix = "PIA";
@@ -99,64 +116,86 @@ app.post("/api/privacy-impact-assessments", isAuthenticated, requireRole("admin"
   }
 }));
 
-app.patch("/api/privacy-impact-assessments/:id", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst"), validateBody(piaCreateSchema.partial()), asyncHandler(async (req: Request, res: Response) => {
+app.patch("/api/privacy-impact-assessments/:id", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_manager", "privacy_analyst", "privacy_officer"), validateBody(piaCreateSchema.partial()), asyncHandler(async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
-    const user = req.user as any;
-    const updateData = { ...req.body };
+    const actor = await resolveActorPia(req);
+    if (!actor) return res.status(401).json({ error: "Unauthenticated" });
+    const existingPia = await storage.getPrivacyImpactAssessment(id);
+    if (!existingPia) {
+      return res.status(404).json({ error: "PIA not found" });
+    }
 
-    // CRITICAL FIX: Prevent self-approval (segregation of duties)
-    if (updateData.status === "approved" || updateData.status === "approved_with_conditions") {
-      // Get existing PIA to check creator
-      const existingPia = await storage.getPrivacyImpactAssessment(id);
+    const updateData: any = { ...req.body };
+    const fromStatus = (existingPia as any).status;
+    const targetStatus = updateData.status;
 
-      if (!existingPia) {
-        return res.status(404).json({ error: "PIA not found" });
+    const isApprovalTransition =
+      targetStatus === "approved" || targetStatus === "approved_with_conditions";
+    const isRejectionTransition = targetStatus === "rejected";
+    const isStatusChange = !!targetStatus && targetStatus !== fromStatus;
+
+    // Lock check – approved PIAs are immutable except for explicit re-open
+    if ((existingPia as any).lockedAt && targetStatus !== "archived") {
+      return res.status(409).json({
+        error: "PIA is locked after approval. Material-change re-open required to create a new version.",
+        code: "RECORD_LOCKED",
+      });
+    }
+
+    if (isApprovalTransition) {
+      try {
+        const { integrityHash } = AssessmentWorkflowService.enforceApprovalGate({
+          assessmentType: "pia",
+          record: existingPia,
+          user: actor,
+          toStatus: targetStatus,
+        });
+        const patch = AssessmentWorkflowService.buildApprovalPatch(actor, integrityHash!, targetStatus);
+        Object.assign(updateData, patch, {
+          dpoApprovalDate: patch.approvedAt, // legacy column kept in sync
+        });
+      } catch (gateErr: any) {
+        return res.status(gateErr.statusCode || 403).json({
+          error: gateErr.message,
+          code: gateErr.code,
+        });
       }
-
-      // Prevent self-approval (ISO 27001 A.9.2.3, SOC 2 requirement)
-      if (existingPia.createdBy === user?.claims?.sub) {
+    } else if (isRejectionTransition) {
+      if ((existingPia as any).createdBy === actor.id) {
         return res.status(403).json({
-          error: "Self-approval not permitted: PIA must be approved by different user (segregation of duties requirement)",
-          violatedControl: "ISO 27001 A.9.2.3, SOC 2 CC6.2"
+          error: "Creator cannot reject own PIA",
+          code: "SEGREGATION_OF_DUTIES",
         });
       }
-
-      // Validate approver role (only DPO, Compliance Officer, Privacy Officer can approve)
-      const approverRole = user?.claims?.role;
-      if (!["dpo", "compliance_officer", "privacy_officer", "admin"].includes(approverRole)) {
-        return res.status(403).json({
-          error: "Insufficient permissions: Only DPO, Compliance Officer, or Privacy Officer can approve PIAs",
-          currentRole: approverRole
+      const rejectionReason = updateData.rejectionReason || updateData.reason;
+      if (!rejectionReason || String(rejectionReason).trim().length < 5) {
+        return res.status(422).json({
+          error: "Rejection reason (min 5 chars) is required",
         });
       }
-
-      // Validate PIA completeness before approval
-      if (!existingPia.purpose || !existingPia.dataTypes || (existingPia.dataTypes as any[]).length === 0) {
-        return res.status(400).json({
-          error: "Cannot approve incomplete PIA: purpose and data types are required fields"
-        });
-      }
-
-      if (!existingPia.riskAssessment || (existingPia.riskAssessment as string).length < 100) {
-        return res.status(400).json({
-          error: "Cannot approve PIA: risk assessment is incomplete (minimum 100 characters required)"
-        });
-      }
-
-      // Set approval metadata
-      updateData.approvedBy = user?.claims?.sub;
-      updateData.dpoApprovalDate = new Date();
-
-      logger.info(`[PIA] Approved PIA ${id} by ${user?.claims?.email} (creator: ${existingPia.createdBy})`);
     }
 
     const updated = await storage.updatePrivacyImpactAssessment(id, updateData);
     if (!updated) {
       return res.status(404).json({ error: "PIA not found" });
     }
+
+    if (isStatusChange) {
+      await AssessmentWorkflowService.recordTransition({
+        orgProfileId: (existingPia as any).orgProfileId,
+        assessmentType: "pia",
+        assessmentId: id,
+        fromStatus,
+        toStatus: targetStatus,
+        user: actor,
+        reason: updateData.reason || updateData.rejectionReason,
+        req,
+      });
+    }
+
     res.json(updated);
-  } catch (error) {
+  } catch (error: any) {
     logger.error("Error updating PIA:", error);
     res.status(500).json({ error: "Failed to update privacy impact assessment" });
   }

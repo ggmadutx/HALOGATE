@@ -825,10 +825,23 @@ export const transferImpactAssessments = pgTable("transfer_impact_assessments", 
   
   // Decision
   transferApproved: boolean("transfer_approved"),
+  status: varchar("status").default("draft"), // draft, in_review, pending_approval, approved, approved_with_conditions, rejected, archived
   approvedBy: varchar("approved_by").references(() => users.id),
   approvedAt: timestamp("approved_at"),
+  approverRoleSnapshot: varchar("approver_role_snapshot"),
   conditions: text("conditions"), // Any conditions on approval
-  
+
+  // Approval lock & immutability
+  lockedAt: timestamp("locked_at"),
+  lockedBy: varchar("locked_by").references(() => users.id),
+  previousVersionId: varchar("previous_version_id"),
+  materialChangeTriggeredBy: varchar("material_change_triggered_by").references(() => users.id),
+  integrityHash: varchar("integrity_hash"),
+  hashAnchorTxId: varchar("hash_anchor_tx_id"),
+  hashAnchorAt: timestamp("hash_anchor_at"),
+  version: integer("version").default(1),
+  createdBy: varchar("created_by").references(() => users.id),
+
   // Review
   reviewFrequency: varchar("review_frequency").default("annually"),
   lastReviewedAt: timestamp("last_reviewed_at"),

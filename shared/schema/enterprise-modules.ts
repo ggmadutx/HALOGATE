@@ -1061,7 +1061,19 @@ export const legitimateInterestAssessments = pgTable("legitimate_interest_assess
   assessedAt: timestamp("assessed_at"),
   approvedBy: varchar("approved_by").references(() => users.id),
   approvalDate: timestamp("approval_date"),
-  
+  approverRoleSnapshot: varchar("approver_role_snapshot"),
+
+  // Approval lock & immutability
+  lockedAt: timestamp("locked_at"),
+  lockedBy: varchar("locked_by").references(() => users.id),
+  previousVersionId: varchar("previous_version_id"),
+  materialChangeTriggeredBy: varchar("material_change_triggered_by").references(() => users.id),
+  integrityHash: varchar("integrity_hash"),
+  hashAnchorTxId: varchar("hash_anchor_tx_id"),
+  hashAnchorAt: timestamp("hash_anchor_at"),
+  version: integer("version").default(1),
+  createdBy: varchar("created_by").references(() => users.id),
+
   // Re-assessment triggers
   reviewTriggers: jsonb("review_triggers").$type<string[]>().default([]),
   nextReviewDate: timestamp("next_review_date"),

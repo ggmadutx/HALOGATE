@@ -22,6 +22,7 @@ import { isAuthenticated, requireRole, validateBody } from "../shared/middleware
 import { enforceUsageLimit, METERED_METRICS } from "../../middleware/usageLimits";
 import { logger } from "../../logger";
 import { asyncHandler } from "../../asyncHandler";
+import { AssessmentWorkflowService } from "../../services/assessmentWorkflowService";
 
 function generateDpiaNumber(): string {
   const prefix = "DPIA";
@@ -221,74 +222,142 @@ app.patch("/api/data-protection-impact-assessments/:id", isAuthenticated, requir
       });
     }
 
-    // HIGH FIX #8: DPIA Risk Mitigation Validation
-    if (updateData.status === "approved" || updateData.status === "approved_with_conditions") {
-      // Get existing DPIA to check risk levels
-      const existing = await storage.getDataProtectionImpactAssessment(id);
-      if (!existing) {
-        return res.status(404).json({ error: "DPIA not found" });
+    // HIGH FIX #8 + workflow gate: SoD + lock + transition log
+    const existing = await storage.getDataProtectionImpactAssessment(id);
+    if (!existing) {
+      return res.status(404).json({ error: "DPIA not found" });
+    }
+    const fromStatus = (existing as any).status;
+    const targetStatus = updateData.status;
+    const isApprovalTransition = targetStatus === "approved" || targetStatus === "approved_with_conditions";
+    const isRejectionTransition = targetStatus === "rejected";
+    const isStatusChange = !!targetStatus && targetStatus !== fromStatus;
+
+    // Lock check
+    if ((existing as any).lockedAt && targetStatus !== "archived") {
+      return res.status(409).json({
+        error: "DPIA is locked after approval. Material-change re-open required.",
+        code: "RECORD_LOCKED",
+      });
+    }
+
+    // Resolve actor with DB-backed role
+    let dbUser: any = null;
+    try { dbUser = await (storage as any).getUser?.(user?.claims?.sub); } catch {/* ignore */}
+    const actor = {
+      id: user?.claims?.sub,
+      role: dbUser?.role || user?.claims?.role,
+      email: dbUser?.email || user?.claims?.email,
+      name: dbUser?.fullName || dbUser?.email || user?.claims?.email,
+    };
+
+    if (isApprovalTransition) {
+      try {
+        const { integrityHash } = AssessmentWorkflowService.enforceApprovalGate({
+          assessmentType: "dpia",
+          record: existing,
+          user: actor,
+          toStatus: targetStatus,
+        });
+        const patch = AssessmentWorkflowService.buildApprovalPatch(actor, integrityHash!, targetStatus);
+        Object.assign(updateData, patch, {
+          dpoApprovalDate: patch.approvedAt,
+        });
+      } catch (gateErr: any) {
+        return res.status(gateErr.statusCode || 403).json({
+          error: gateErr.message,
+          code: gateErr.code,
+        });
       }
 
+      // Preserve risk-mitigation completeness checks for high-risk DPIAs
       const finalData = { ...existing, ...updateData };
-
-      // High-risk DPIAs (residualRiskScore >= 15 or inherentRiskScore >= 20) require documented mitigations
-      const isHighRisk = (finalData.residualRiskScore && finalData.residualRiskScore >= 15) ||
-                        (finalData.inherentRiskScore && finalData.inherentRiskScore >= 20);
-
+      const isHighRisk =
+        (finalData.residualRiskScore && finalData.residualRiskScore >= 15) ||
+        (finalData.inherentRiskScore && finalData.inherentRiskScore >= 20);
       if (isHighRisk) {
         const validationErrors: string[] = [];
-
         if (!finalData.technicalMeasures || (Array.isArray(finalData.technicalMeasures) && finalData.technicalMeasures.length === 0)) {
           validationErrors.push("Technical security measures are required for high-risk DPIAs (GDPR Article 32)");
         }
-
         if (!finalData.organizationalMeasures || (Array.isArray(finalData.organizationalMeasures) && finalData.organizationalMeasures.length === 0)) {
           validationErrors.push("Organizational measures are required for high-risk DPIAs (GDPR Article 32)");
         }
-
-        if (!finalData.securityMeasures || finalData.securityMeasures.trim().length < 50) {
+        if (!finalData.securityMeasures || (finalData.securityMeasures as string).trim().length < 50) {
           validationErrors.push("Detailed security measures description required (minimum 50 characters) for high-risk DPIAs");
         }
-
-        // If risk is still high after mitigations, require DPO consultation
         if (finalData.residualRiskScore >= 15 && !finalData.dpoConsulted) {
           validationErrors.push("DPO consultation is required for high residual risk DPIAs (GDPR Article 35(2))");
         }
-
-        // Very high risk (>20) requires supervisory authority consultation consideration
-        if (finalData.residualRiskScore >= 20) {
-          if (!finalData.supervisoryConsultationRequired && !finalData.supervisoryConsultationReason) {
-            validationErrors.push("Must specify whether supervisory authority consultation is required for very high risk (GDPR Article 36)");
-          }
+        if (finalData.residualRiskScore >= 20 && !finalData.supervisoryConsultationRequired && !finalData.supervisoryConsultationReason) {
+          validationErrors.push("Must specify whether supervisory authority consultation is required for very high risk (GDPR Article 36)");
         }
-
         if (validationErrors.length > 0) {
           return res.status(400).json({
             error: "Cannot approve high-risk DPIA without adequate mitigations",
             validationErrors,
-            riskLevel: {
-              inherent: finalData.inherentRiskScore,
-              residual: finalData.residualRiskScore,
-            },
-            message: "High-risk DPIAs require comprehensive mitigation measures before approval"
+            riskLevel: { inherent: finalData.inherentRiskScore, residual: finalData.residualRiskScore },
           });
         }
       }
-
-      updateData.approvedBy = user?.claims?.sub;
-      updateData.dpoApprovalDate = new Date();
+    } else if (isRejectionTransition) {
+      if ((existing as any).createdBy === actor.id) {
+        return res.status(403).json({ error: "Creator cannot reject own DPIA", code: "SEGREGATION_OF_DUTIES" });
+      }
+      const reason = updateData.rejectionReason || updateData.reason;
+      if (!reason || String(reason).trim().length < 5) {
+        return res.status(422).json({ error: "Rejection reason (min 5 chars) is required" });
+      }
     }
 
     if (updateData.dpoConsulted && !req.body.dpoConsultationDate) {
       updateData.dpoConsultationDate = new Date();
     }
 
+    // Auto-link a TIA when crossBorderTransfer becomes true
+    let autoLinkedTiaId: string | undefined;
+    if (
+      (updateData.crossBorderTransfer === true || (existing as any).crossBorderTransfer === true) &&
+      !(existing as any).linkedTiaId &&
+      (existing as any).orgProfileId
+    ) {
+      try {
+        const tia = await (storage as any).createTia?.((existing as any).orgProfileId, {
+          transferName: `Auto-linked TIA for DPIA ${(existing as any).assessmentNumber || id}`,
+          status: "draft",
+          createdBy: actor.id,
+          dpiaId: id,
+        } as any);
+        if (tia?.id) {
+          autoLinkedTiaId = tia.id;
+          updateData.linkedTiaId = tia.id;
+        }
+      } catch (linkErr: any) {
+        logger.warn(`[DPIA] auto-link TIA failed: ${linkErr.message}`);
+      }
+    }
+
     const updated = await storage.updateDataProtectionImpactAssessment(id, updateData);
     if (!updated) {
       return res.status(404).json({ error: "DPIA not found" });
     }
+
+    if (isStatusChange) {
+      await AssessmentWorkflowService.recordTransition({
+        orgProfileId: (existing as any).orgProfileId,
+        assessmentType: "dpia",
+        assessmentId: id,
+        fromStatus,
+        toStatus: targetStatus,
+        user: actor,
+        reason: updateData.reason || updateData.rejectionReason,
+        metadata: autoLinkedTiaId ? { autoLinkedTiaId } : undefined,
+        req,
+      });
+    }
+
     res.json(updated);
-  } catch (error) {
+  } catch (error: any) {
     logger.error("Error updating DPIA:", error);
     res.status(500).json({ error: "Failed to update data protection impact assessment" });
   }

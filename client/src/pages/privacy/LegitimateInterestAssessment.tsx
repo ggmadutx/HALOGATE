@@ -171,27 +171,41 @@ function LegitimateInterestAssessmentContent({ showHeader = true }: { showHeader
  queryKey: ["/api/enterprise/lia"]});
 
  const createMutation = useMutation({
- mutationFn: async (_data: typeof formData) => {
- await new Promise(resolve => setTimeout(resolve, 500));
- return { success: true };
+ mutationFn: async (data: typeof formData) => {
+ const response = await apiRequest("POST", "/api/enterprise/lia", data);
+ return await response.json();
  },
  onSuccess: () => {
+ queryClient.invalidateQueries({ queryKey: ["/api/enterprise/lia"] });
  setIsCreateOpen(false);
  resetForm();
  toast({
  title: "LIA Created",
  description: "Legitimate Interest Assessment created successfully"});
+ },
+ onError: (error: Error) => {
+ toast({
+ title: "Failed to Create LIA",
+ description: error.message || "Could not create assessment.",
+ variant: "destructive"});
  }});
 
  const updateMutation = useMutation({
- mutationFn: async ({ id: _id, data: _data }: { id: string; data: Partial<typeof formData & { status: string }> }) => {
- await new Promise(resolve => setTimeout(resolve, 500));
- return { success: true };
+ mutationFn: async ({ id, data }: { id: string; data: Partial<typeof formData & { status: string }> }) => {
+ const response = await apiRequest("PATCH", `/api/enterprise/lia/${id}`, data);
+ return await response.json();
  },
  onSuccess: () => {
+ queryClient.invalidateQueries({ queryKey: ["/api/enterprise/lia"] });
  toast({
  title: "LIA Updated",
  description: "Legitimate Interest Assessment updated successfully"});
+ },
+ onError: (error: Error) => {
+ toast({
+ title: "Failed to Update LIA",
+ description: error.message || "Could not update assessment.",
+ variant: "destructive"});
  }});
 
  const resetForm = () => {

@@ -594,6 +594,27 @@ export const cryptoShreddingSessionStatusEnum = pgEnum("crypto_shredding_session
 export const piaStatusEnum = pgEnum("pia_status", [
   "draft",
   "in_review",
+  "pending_approval",
+  "approved",
+  "approved_with_conditions",
+  "rejected",
+  "archived",
+]);
+
+export const liaStatusEnum = pgEnum("lia_status", [
+  "draft",
+  "in_review",
+  "pending_approval",
+  "approved",
+  "approved_with_conditions",
+  "rejected",
+  "archived",
+]);
+
+export const tiaStatusEnum = pgEnum("tia_status", [
+  "draft",
+  "in_review",
+  "pending_approval",
   "approved",
   "approved_with_conditions",
   "rejected",
@@ -1040,8 +1061,19 @@ export const aiDeploymentStatusEnum = pgEnum("ai_deployment_status", [
 export const aiAssessmentStatusEnum = pgEnum("ai_assessment_status", [
   "draft",
   "in_review",
+  "pending_approval",
   "approved",
+  "approved_with_conditions",
   "rejected",
+  "archived",
+]);
+
+export const assessmentTypeEnum = pgEnum("assessment_type", [
+  "pia",
+  "dpia",
+  "lia",
+  "tia",
+  "aiia",
 ]);
 
 export const aiPolicyTypeEnum = pgEnum("ai_policy_type", [

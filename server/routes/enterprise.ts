@@ -37,16 +37,86 @@ import {
   supplementaryMeasuresTemplatesReferenceData,
   tiaAssessmentQuestionsReferenceData
 } from "../seeds/enterpriseSeedData";
+import { AuditLogService } from "../services/auditLogService";
+import { AssessmentWorkflowService, type AssessmentType } from "../services/assessmentWorkflowService";
+import { eq, and } from "drizzle-orm";
+import { aiImpactAssessments, dpias, privacyImpactAssessments, transferImpactAssessments } from "@shared/schema";
+import { legitimateInterestAssessments } from "@shared/schema/enterprise-modules";
 
+/**
+ * Real audit-log emitter.  Replaces the previous no-op stub so that every
+ * mutating enterprise route now emits a hash-chained audit event
+ * (SOC 2 CC7.2, ISO 27001 A.8.15, NDPR Sec 2.6).
+ */
 async function logAuditEvent(
   req: Request,
   action: string,
   resourceType: string,
   resourceId?: string | null,
   resourceName?: string | null,
-  details?: unknown
+  details?: unknown,
 ) {
-  // Import auditLogs from schema if needed for actual audit logging
+  try {
+    const user = req.user as any;
+    const sub = user?.claims?.sub;
+    let dbUser: any = null;
+    if (sub) {
+      try {
+        dbUser = await storage.getUser(sub);
+      } catch {
+        // ignore – audit log will record what we have
+      }
+    }
+    await AuditLogService.log({
+      orgProfileId: dbUser?.orgProfileId,
+      userId: sub,
+      userName: dbUser?.email || user?.claims?.email,
+      action,
+      resourceType,
+      resourceId: resourceId || undefined,
+      resourceName: resourceName || undefined,
+      details: details as any,
+      ipAddress: (req.headers["x-forwarded-for"] as string) || req.ip,
+      userAgent: req.headers["user-agent"],
+      severity: action.toLowerCase().includes("delete")
+        ? "warning"
+        : action.toLowerCase().includes("approve") ||
+          action.toLowerCase().includes("reject")
+        ? "warning"
+        : "info",
+    });
+  } catch (err: any) {
+    logger.error(`[enterprise.logAuditEvent] failed: ${err.message}`);
+  }
+}
+
+/**
+ * Resolve the authenticated user for workflow-service calls.  Pulls the
+ * org-scoped role from the user record so segregation-of-duties gates
+ * can compare against the live database role rather than a session claim
+ * (which may be stale).
+ */
+async function resolveActor(req: Request): Promise<{
+  id: string;
+  role?: string;
+  email?: string;
+  name?: string;
+} | null> {
+  const claims = (req.user as any)?.claims;
+  const sub = claims?.sub;
+  if (!sub) return null;
+  let dbUser: any = null;
+  try {
+    dbUser = await storage.getUser(sub);
+  } catch {
+    // fall back to claims
+  }
+  return {
+    id: sub,
+    role: dbUser?.role || claims.role,
+    email: dbUser?.email || claims.email,
+    name: dbUser?.fullName || dbUser?.email || claims.email,
+  };
 }
 
 /**
@@ -232,12 +302,32 @@ export function registerEnterpriseRoutes(app: Express): void {
     }
   });
 
-  app.post("/api/enterprise/lia", isAuthenticated, requireRole("admin", "compliance_officer", "halogate_admin"), validateBody(insertLegitimateInterestAssessmentSchema), async (req: Request, res: Response) => {
+  app.post("/api/enterprise/lia", isAuthenticated, requireRole("admin", "compliance_officer", "halogate_admin", "dpo", "privacy_officer"), validateBody(insertLegitimateInterestAssessmentSchema), async (req: Request, res: Response) => {
     try {
-      const assessment = await storage.createLegitimateInterestAssessment(req.body);
-      await logAuditEvent(req, "CREATE", "legitimate_interest_assessment", assessment.id, assessment.processingActivityName);
+      const actor = await resolveActor(req);
+      const orgProfileId = await getRequestOrgId(req);
+      if (!actor || !orgProfileId) {
+        return res.status(403).json({ error: "Organization context required" });
+      }
+      const assessment = await storage.createLegitimateInterestAssessment({
+        ...req.body,
+        orgProfileId,
+        createdBy: actor.id,
+        assessedBy: req.body.assessedBy || actor.id,
+        status: "draft",
+      });
+      await AssessmentWorkflowService.recordTransition({
+        orgProfileId,
+        assessmentType: "lia",
+        assessmentId: assessment.id,
+        fromStatus: null,
+        toStatus: "draft",
+        user: actor,
+        reason: "Created",
+        req,
+      });
       res.status(201).json(assessment);
-    } catch (error) {
+    } catch (error: any) {
       logger.error("Error creating LIA:", error);
       res.status(500).json({ error: "Failed to create legitimate interest assessment" });
     }
@@ -256,19 +346,152 @@ export function registerEnterpriseRoutes(app: Express): void {
     }
   });
 
-  app.patch("/api/enterprise/lia/:id", isAuthenticated, requireRole("admin", "compliance_officer", "halogate_admin"), async (req: Request, res: Response) => {
+  app.patch("/api/enterprise/lia/:id", isAuthenticated, requireRole("admin", "compliance_officer", "halogate_admin", "dpo", "privacy_officer"), async (req: Request, res: Response) => {
     try {
       const owned = await loadOwnedRecord(req, res,
         () => storage.getLegitimateInterestAssessmentById(req.params.id),
         "Legitimate interest assessment");
       if (!owned) return;
-      const { orgProfileId: _ignored, ...safeBody } = req.body || {};
+      AssessmentWorkflowService.requireUnlocked(owned.record);
+      // Strip protected workflow fields – they may only change via dedicated endpoints
+      const {
+        orgProfileId: _ignored,
+        status: _statusIgnored,
+        approvedBy: _ab,
+        approvedAt: _aa,
+        approverRoleSnapshot: _ars,
+        lockedAt: _la,
+        lockedBy: _lb,
+        integrityHash: _ih,
+        hashAnchorTxId: _ht,
+        hashAnchorAt: _hta,
+        previousVersionId: _pv,
+        ...safeBody
+      } = req.body || {};
       const assessment = await storage.updateLegitimateInterestAssessment(req.params.id, safeBody);
       await logAuditEvent(req, "UPDATE", "legitimate_interest_assessment", assessment.id, assessment.processingActivityName);
       res.json(assessment);
-    } catch (error) {
+    } catch (error: any) {
+      if (error?.statusCode) {
+        return res.status(error.statusCode).json({ error: error.message, code: error.code });
+      }
       logger.error("Error updating LIA:", error);
       res.status(500).json({ error: "Failed to update legitimate interest assessment" });
+    }
+  });
+
+  // Submit-for-approval moves status from draft → pending_approval (no role gate beyond auth)
+  app.post("/api/enterprise/lia/:id/submit", isAuthenticated, async (req: Request, res: Response) => {
+    try {
+      const owned = await loadOwnedRecord(req, res,
+        () => storage.getLegitimateInterestAssessmentById(req.params.id),
+        "Legitimate interest assessment");
+      if (!owned) return;
+      const actor = await resolveActor(req);
+      if (!actor) return res.status(401).json({ error: "Unauthenticated" });
+      AssessmentWorkflowService.requireUnlocked(owned.record);
+      const updated = await storage.updateLegitimateInterestAssessment(req.params.id, {
+        status: "pending_approval",
+      } as any);
+      await AssessmentWorkflowService.recordTransition({
+        orgProfileId: owned.orgProfileId,
+        assessmentType: "lia",
+        assessmentId: req.params.id,
+        fromStatus: owned.record.status,
+        toStatus: "pending_approval",
+        user: actor,
+        reason: req.body?.reason,
+        req,
+      });
+      res.json(updated);
+    } catch (error: any) {
+      if (error?.statusCode) {
+        return res.status(error.statusCode).json({ error: error.message, code: error.code });
+      }
+      logger.error("Error submitting LIA:", error);
+      res.status(500).json({ error: "Failed to submit LIA for approval" });
+    }
+  });
+
+  app.post("/api/enterprise/lia/:id/approve", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_officer"), async (req: Request, res: Response) => {
+    try {
+      const owned = await loadOwnedRecord(req, res,
+        () => storage.getLegitimateInterestAssessmentById(req.params.id),
+        "Legitimate interest assessment");
+      if (!owned) return;
+      const actor = await resolveActor(req);
+      if (!actor) return res.status(401).json({ error: "Unauthenticated" });
+      const targetStatus = req.body?.withConditions ? "approved_with_conditions" : "approved";
+      const { integrityHash } = AssessmentWorkflowService.enforceApprovalGate({
+        assessmentType: "lia",
+        record: owned.record,
+        user: actor,
+        toStatus: targetStatus as any,
+      });
+      const patch = AssessmentWorkflowService.buildApprovalPatch(actor, integrityHash!, targetStatus as any);
+      // LIA uses approvalDate (not approvedAt) – map it
+      const liaPatch: any = {
+        ...patch,
+        approvalDate: patch.approvedAt,
+        assessmentOutcome: targetStatus,
+        conditions: req.body?.conditions ?? owned.record.conditions,
+      };
+      delete liaPatch.approvedAt;
+      const updated = await storage.updateLegitimateInterestAssessment(req.params.id, liaPatch);
+      await AssessmentWorkflowService.recordTransition({
+        orgProfileId: owned.orgProfileId,
+        assessmentType: "lia",
+        assessmentId: req.params.id,
+        fromStatus: owned.record.status,
+        toStatus: targetStatus,
+        user: actor,
+        reason: req.body?.reason || "Approved",
+        metadata: { integrityHash },
+        req,
+      });
+      res.json(updated);
+    } catch (error: any) {
+      if (error?.statusCode) {
+        return res.status(error.statusCode).json({ error: error.message, code: error.code });
+      }
+      logger.error("Error approving LIA:", error);
+      res.status(500).json({ error: "Failed to approve LIA" });
+    }
+  });
+
+  app.post("/api/enterprise/lia/:id/reject", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_officer"), async (req: Request, res: Response) => {
+    try {
+      const owned = await loadOwnedRecord(req, res,
+        () => storage.getLegitimateInterestAssessmentById(req.params.id),
+        "Legitimate interest assessment");
+      if (!owned) return;
+      const actor = await resolveActor(req);
+      if (!actor) return res.status(401).json({ error: "Unauthenticated" });
+      if ((owned.record as any).createdBy === actor.id || (owned.record as any).assessedBy === actor.id) {
+        return res.status(403).json({ error: "Creator/assessor cannot reject own assessment", code: "SEGREGATION_OF_DUTIES" });
+      }
+      const reason = req.body?.reason;
+      if (!reason || String(reason).trim().length < 5) {
+        return res.status(422).json({ error: "Rejection reason (min 5 chars) is required" });
+      }
+      const updated = await storage.updateLegitimateInterestAssessment(req.params.id, {
+        status: "rejected",
+        assessmentOutcome: "rejected",
+      } as any);
+      await AssessmentWorkflowService.recordTransition({
+        orgProfileId: owned.orgProfileId,
+        assessmentType: "lia",
+        assessmentId: req.params.id,
+        fromStatus: owned.record.status,
+        toStatus: "rejected",
+        user: actor,
+        reason,
+        req,
+      });
+      res.json(updated);
+    } catch (error: any) {
+      logger.error("Error rejecting LIA:", error);
+      res.status(500).json({ error: "Failed to reject LIA" });
     }
   });
 
@@ -811,21 +1034,35 @@ export function registerEnterpriseRoutes(app: Express): void {
     }
   });
 
-  app.post("/api/enterprise/transfer-impact-assessments", isAuthenticated, requireRole("admin", "compliance_officer", "halogate_admin"), validateBody(insertTransferImpactAssessmentSchema), async (req: Request, res: Response) => {
+  app.post("/api/enterprise/transfer-impact-assessments", isAuthenticated, requireRole("admin", "compliance_officer", "halogate_admin", "dpo", "privacy_officer"), validateBody(insertTransferImpactAssessmentSchema), async (req: Request, res: Response) => {
     try {
       const callerOrgId = await getRequestOrgId(req);
-      if (!callerOrgId) return res.status(403).json({ error: "Organization context required" });
-      const { orgProfileId: _ignored, ...safeBody } = req.body || {};
-      const tia = await storage.createTia(callerOrgId, safeBody);
-      await logAuditEvent(req, "CREATE", "transfer_impact_assessment", tia.id, tia.transferName);
+      const actor = await resolveActor(req);
+      if (!callerOrgId || !actor) return res.status(403).json({ error: "Organization context required" });
+      const { orgProfileId: _ignored, status: _s, ...safeBody } = req.body || {};
+      const tia = await storage.createTia(callerOrgId, {
+        ...safeBody,
+        createdBy: actor.id,
+        status: "draft",
+      } as any);
+      await AssessmentWorkflowService.recordTransition({
+        orgProfileId: callerOrgId,
+        assessmentType: "tia",
+        assessmentId: tia.id,
+        fromStatus: null,
+        toStatus: "draft",
+        user: actor,
+        reason: "Created",
+        req,
+      });
       res.status(201).json(tia);
-    } catch (error) {
+    } catch (error: any) {
       logger.error("Error creating transfer impact assessment:", error);
       res.status(500).json({ error: "Failed to create transfer impact assessment" });
     }
   });
 
-  app.patch("/api/enterprise/transfer-impact-assessments/:id", isAuthenticated, requireRole("admin", "compliance_officer", "halogate_admin"), async (req: Request, res: Response) => {
+  app.patch("/api/enterprise/transfer-impact-assessments/:id", isAuthenticated, requireRole("admin", "compliance_officer", "halogate_admin", "dpo", "privacy_officer"), async (req: Request, res: Response) => {
     try {
       const callerOrgId = await getRequestOrgId(req);
       if (!callerOrgId) return res.status(403).json({ error: "Organization context required" });
@@ -833,16 +1070,148 @@ export function registerEnterpriseRoutes(app: Express): void {
         () => storage.getTia(req.params.id, callerOrgId),
         "Transfer impact assessment");
       if (!owned) return;
-      const { orgProfileId: _ignored, ...safeBody } = req.body || {};
+      AssessmentWorkflowService.requireUnlocked(owned.record);
+      const {
+        orgProfileId: _ignored,
+        status: _statusIgnored,
+        approvedBy: _ab,
+        approvedAt: _aa,
+        approverRoleSnapshot: _ars,
+        lockedAt: _la,
+        lockedBy: _lb,
+        integrityHash: _ih,
+        hashAnchorTxId: _ht,
+        hashAnchorAt: _hta,
+        previousVersionId: _pv,
+        ...safeBody
+      } = req.body || {};
       const tia = await storage.updateTia(req.params.id, callerOrgId, safeBody);
       if (!tia) {
         return res.status(404).json({ error: "Transfer impact assessment not found" });
       }
       await logAuditEvent(req, "UPDATE", "transfer_impact_assessment", tia.id, tia.transferName);
       res.json(tia);
-    } catch (error) {
+    } catch (error: any) {
+      if (error?.statusCode) {
+        return res.status(error.statusCode).json({ error: error.message, code: error.code });
+      }
       logger.error("Error updating transfer impact assessment:", error);
       res.status(500).json({ error: "Failed to update transfer impact assessment" });
+    }
+  });
+
+  app.post("/api/enterprise/transfer-impact-assessments/:id/submit", isAuthenticated, async (req: Request, res: Response) => {
+    try {
+      const callerOrgId = await getRequestOrgId(req);
+      if (!callerOrgId) return res.status(403).json({ error: "Organization context required" });
+      const owned = await loadOwnedRecord(req, res,
+        () => storage.getTia(req.params.id, callerOrgId),
+        "Transfer impact assessment");
+      if (!owned) return;
+      const actor = await resolveActor(req);
+      if (!actor) return res.status(401).json({ error: "Unauthenticated" });
+      AssessmentWorkflowService.requireUnlocked(owned.record);
+      const tia = await storage.updateTia(req.params.id, callerOrgId, { status: "pending_approval" } as any);
+      await AssessmentWorkflowService.recordTransition({
+        orgProfileId: callerOrgId,
+        assessmentType: "tia",
+        assessmentId: req.params.id,
+        fromStatus: (owned.record as any).status,
+        toStatus: "pending_approval",
+        user: actor,
+        reason: req.body?.reason,
+        req,
+      });
+      res.json(tia);
+    } catch (error: any) {
+      if (error?.statusCode) {
+        return res.status(error.statusCode).json({ error: error.message, code: error.code });
+      }
+      logger.error("Error submitting TIA:", error);
+      res.status(500).json({ error: "Failed to submit TIA" });
+    }
+  });
+
+  app.post("/api/enterprise/transfer-impact-assessments/:id/approve", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_officer"), async (req: Request, res: Response) => {
+    try {
+      const callerOrgId = await getRequestOrgId(req);
+      if (!callerOrgId) return res.status(403).json({ error: "Organization context required" });
+      const owned = await loadOwnedRecord(req, res,
+        () => storage.getTia(req.params.id, callerOrgId),
+        "Transfer impact assessment");
+      if (!owned) return;
+      const actor = await resolveActor(req);
+      if (!actor) return res.status(401).json({ error: "Unauthenticated" });
+      const targetStatus = req.body?.withConditions ? "approved_with_conditions" : "approved";
+      const { integrityHash } = AssessmentWorkflowService.enforceApprovalGate({
+        assessmentType: "tia",
+        record: owned.record,
+        user: actor,
+        toStatus: targetStatus as any,
+      });
+      const patch = AssessmentWorkflowService.buildApprovalPatch(actor, integrityHash!, targetStatus as any);
+      const tiaPatch: any = {
+        ...patch,
+        transferApproved: true,
+        conditions: req.body?.conditions ?? (owned.record as any).conditions,
+      };
+      const tia = await storage.updateTia(req.params.id, callerOrgId, tiaPatch);
+      await AssessmentWorkflowService.recordTransition({
+        orgProfileId: callerOrgId,
+        assessmentType: "tia",
+        assessmentId: req.params.id,
+        fromStatus: (owned.record as any).status,
+        toStatus: targetStatus,
+        user: actor,
+        reason: req.body?.reason || "Approved",
+        metadata: { integrityHash },
+        req,
+      });
+      res.json(tia);
+    } catch (error: any) {
+      if (error?.statusCode) {
+        return res.status(error.statusCode).json({ error: error.message, code: error.code });
+      }
+      logger.error("Error approving TIA:", error);
+      res.status(500).json({ error: "Failed to approve TIA" });
+    }
+  });
+
+  app.post("/api/enterprise/transfer-impact-assessments/:id/reject", isAuthenticated, requireRole("admin", "compliance_officer", "dpo", "privacy_officer"), async (req: Request, res: Response) => {
+    try {
+      const callerOrgId = await getRequestOrgId(req);
+      if (!callerOrgId) return res.status(403).json({ error: "Organization context required" });
+      const owned = await loadOwnedRecord(req, res,
+        () => storage.getTia(req.params.id, callerOrgId),
+        "Transfer impact assessment");
+      if (!owned) return;
+      const actor = await resolveActor(req);
+      if (!actor) return res.status(401).json({ error: "Unauthenticated" });
+      if ((owned.record as any).createdBy === actor.id) {
+        return res.status(403).json({ error: "Creator cannot reject own assessment", code: "SEGREGATION_OF_DUTIES" });
+      }
+      const reason = req.body?.reason;
+      if (!reason || String(reason).trim().length < 5) {
+        return res.status(422).json({ error: "Rejection reason (min 5 chars) is required" });
+      }
+      const tia = await storage.updateTia(req.params.id, callerOrgId, {
+        status: "rejected",
+        transferApproved: false,
+      } as any);
+      await AssessmentWorkflowService.recordTransition({
+        orgProfileId: callerOrgId,
+        assessmentType: "tia",
+        assessmentId: req.params.id,
+        fromStatus: (owned.record as any).status,
+        toStatus: "rejected",
+        user: actor,
+        reason,
+        req,
+      });
+      res.json(tia);
+    } catch (error: any) {
+      logger.error("Error rejecting TIA:", error);
+      res.status(500).json({ error: "Failed to reject TIA" });
     }
   });
 
@@ -854,10 +1223,19 @@ export function registerEnterpriseRoutes(app: Express): void {
         () => storage.getTia(req.params.id, callerOrgId),
         "Transfer impact assessment");
       if (!owned) return;
-      const tia = owned.record;
+      // Locked (approved) records cannot be deleted – only archived.
+      AssessmentWorkflowService.requireUnlocked(owned.record);
+      const tia = owned.record as any;
+      const deleteFn = (storage as any).deleteTia;
+      if (typeof deleteFn === "function") {
+        await deleteFn.call(storage, req.params.id, callerOrgId);
+      }
       await logAuditEvent(req, "DELETE", "transfer_impact_assessment", req.params.id, tia.transferName);
       res.json({ success: true, message: "Transfer impact assessment deleted" });
-    } catch (error) {
+    } catch (error: any) {
+      if (error?.statusCode) {
+        return res.status(error.statusCode).json({ error: error.message, code: error.code });
+      }
       logger.error("Error deleting transfer impact assessment:", error);
       res.status(500).json({ error: "Failed to delete transfer impact assessment" });
     }
@@ -897,4 +1275,148 @@ export function registerEnterpriseRoutes(app: Express): void {
       assessmentQuestions: tiaAssessmentQuestionsReferenceData,
     });
   });
+
+  /**
+   * Approver Inbox – returns all assessments awaiting approval (status =
+   * 'pending_approval') across PIA, DPIA, LIA, TIA and AIIA, scoped to the
+   * caller's organisation.  Powers the customer-portal "My Approvals" widget
+   * and satisfies SOC 2 CC1.4 / ISO 27001 A.5.4 (segregation of approval
+   * responsibilities) by giving approvers a single queue.
+   */
+  app.get(
+    "/api/assessments/inbox",
+    isAuthenticated,
+    requireRole("admin", "compliance_officer", "dpo", "privacy_officer", "ai_governance_officer"),
+    asyncHandler(async (req: Request, res: Response) => {
+      const user = req.user as any;
+      const dbUser = await storage.getUser(user?.claims?.sub);
+      const orgProfileId = dbUser?.orgProfileId;
+      if (!orgProfileId) {
+        return res.json({ items: [], totalPending: 0 });
+      }
+
+      const PENDING = "pending_approval";
+
+      const [piaRows, dpiaRows, liaRows, tiaRows, aiiaRows] = await Promise.all([
+        db
+          .select()
+          .from(privacyImpactAssessments)
+          .where(
+            and(
+              eq(privacyImpactAssessments.orgProfileId, orgProfileId),
+              eq(privacyImpactAssessments.status, PENDING as any),
+            ),
+          ),
+        db
+          .select()
+          .from(dpias)
+          .where(
+            and(
+              eq(dpias.orgProfileId, orgProfileId),
+              eq(dpias.status, PENDING as any),
+            ),
+          ),
+        db
+          .select()
+          .from(legitimateInterestAssessments)
+          .where(
+            and(
+              eq(legitimateInterestAssessments.orgProfileId, orgProfileId),
+              eq(legitimateInterestAssessments.status, PENDING as any),
+            ),
+          ),
+        db
+          .select()
+          .from(transferImpactAssessments)
+          .where(
+            and(
+              eq(transferImpactAssessments.orgProfileId, orgProfileId),
+              eq(transferImpactAssessments.status, PENDING as any),
+            ),
+          ),
+        db
+          .select()
+          .from(aiImpactAssessments)
+          .where(
+            and(
+              eq(aiImpactAssessments.orgProfileId, orgProfileId),
+              eq(aiImpactAssessments.status, PENDING as any),
+            ),
+          ),
+      ]);
+
+      const items = [
+        ...piaRows.map((r: any) => ({
+          assessmentType: "pia" as const,
+          id: r.id,
+          title: r.activityName || r.assessmentNumber || `PIA ${r.id.slice(0, 8)}`,
+          submittedAt: r.updatedAt || r.createdAt,
+          version: r.version ?? 1,
+          requiredApprover: ["dpo", "compliance_officer", "privacy_officer", "admin"],
+          route: `/privacy/pia/${r.id}`,
+        })),
+        ...dpiaRows.map((r: any) => ({
+          assessmentType: "dpia" as const,
+          id: r.id,
+          title: r.processingActivityName || r.assessmentNumber || `DPIA ${r.id.slice(0, 8)}`,
+          submittedAt: r.updatedAt || r.createdAt,
+          version: r.version ?? 1,
+          requiredApprover: ["dpo", "compliance_officer", "privacy_officer", "admin"],
+          route: `/privacy/dpia/${r.id}`,
+        })),
+        ...liaRows.map((r: any) => ({
+          assessmentType: "lia" as const,
+          id: r.id,
+          title: r.processingActivityName || r.assessmentNumber || `LIA ${r.id.slice(0, 8)}`,
+          submittedAt: r.updatedAt || r.createdAt,
+          version: r.version ?? 1,
+          requiredApprover: ["dpo", "compliance_officer", "privacy_officer", "admin"],
+          route: `/privacy/lia/${r.id}`,
+        })),
+        ...tiaRows.map((r: any) => ({
+          assessmentType: "tia" as const,
+          id: r.id,
+          title: r.transferName || `TIA ${r.id.slice(0, 8)}`,
+          submittedAt: r.updatedAt || r.createdAt,
+          version: r.version ?? 1,
+          requiredApprover: ["dpo", "compliance_officer", "privacy_officer", "admin"],
+          route: `/privacy/tia/${r.id}`,
+        })),
+        ...aiiaRows.map((r: any) => ({
+          assessmentType: "aiia" as const,
+          id: r.id,
+          title: r.systemName || r.assessmentNumber || `AIIA ${r.id.slice(0, 8)}`,
+          submittedAt: r.updatedAt || r.createdAt,
+          version: r.version ?? 1,
+          requiredApprover: [
+            "ai_governance_officer",
+            "dpo",
+            "compliance_officer",
+            "privacy_officer",
+            "admin",
+          ],
+          route: `/ai-governance/assessments/${r.id}`,
+        })),
+      ];
+
+      // Newest first
+      items.sort((a, b) => {
+        const ta = a.submittedAt ? new Date(a.submittedAt).getTime() : 0;
+        const tb = b.submittedAt ? new Date(b.submittedAt).getTime() : 0;
+        return tb - ta;
+      });
+
+      res.json({
+        items,
+        totalPending: items.length,
+        breakdown: {
+          pia: piaRows.length,
+          dpia: dpiaRows.length,
+          lia: liaRows.length,
+          tia: tiaRows.length,
+          aiia: aiiaRows.length,
+        },
+      });
+    }),
+  );
 }

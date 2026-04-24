@@ -460,6 +460,18 @@ export const privacyImpactAssessments = pgTable("privacy_impact_assessments", {
   status: piaStatusEnum("status").default("draft"),
   createdBy: varchar("created_by").references(() => users.id),
   approvedBy: varchar("approved_by").references(() => users.id),
+  approvedAt: timestamp("approved_at"),
+  approverRoleSnapshot: varchar("approver_role_snapshot"),
+
+  // Approval lock & immutability
+  lockedAt: timestamp("locked_at"),
+  lockedBy: varchar("locked_by").references(() => users.id),
+  previousVersionId: varchar("previous_version_id"),
+  materialChangeTriggeredBy: varchar("material_change_triggered_by").references(() => users.id),
+  integrityHash: varchar("integrity_hash"),
+  hashAnchorTxId: varchar("hash_anchor_tx_id"),
+  hashAnchorAt: timestamp("hash_anchor_at"),
+
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => ({
@@ -588,6 +600,21 @@ export const dataProtectionImpactAssessments = pgTable("data_protection_impact_a
   status: dpiaStatusEnum("status").default("draft"),
   createdBy: varchar("created_by").references(() => users.id),
   approvedBy: varchar("approved_by").references(() => users.id),
+  approvedAt: timestamp("approved_at"),
+  approverRoleSnapshot: varchar("approver_role_snapshot"),
+
+  // Approval lock & immutability
+  lockedAt: timestamp("locked_at"),
+  lockedBy: varchar("locked_by").references(() => users.id),
+  previousVersionId: varchar("previous_version_id"),
+  materialChangeTriggeredBy: varchar("material_change_triggered_by").references(() => users.id),
+  integrityHash: varchar("integrity_hash"),
+  hashAnchorTxId: varchar("hash_anchor_tx_id"),
+  hashAnchorAt: timestamp("hash_anchor_at"),
+
+  // Cross-link to TIA when crossBorderTransfer = true
+  linkedTiaId: varchar("linked_tia_id"),
+
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => ({
@@ -612,8 +639,21 @@ export const aiImpactAssessments = pgTable("ai_impact_assessments", {
   status: aiAssessmentStatusEnum("status").default("draft"),
   assessedBy: varchar("assessed_by").references(() => users.id),
   approvedBy: varchar("approved_by").references(() => users.id),
+  approvedAt: timestamp("approved_at"),
+  approverRoleSnapshot: varchar("approver_role_snapshot"),
   lastAssessmentDate: timestamp("last_assessment_date").defaultNow(),
   nextReviewDate: timestamp("next_review_date"),
+
+  // Approval lock & immutability
+  lockedAt: timestamp("locked_at"),
+  lockedBy: varchar("locked_by").references(() => users.id),
+  previousVersionId: varchar("previous_version_id"),
+  materialChangeTriggeredBy: varchar("material_change_triggered_by").references(() => users.id),
+  integrityHash: varchar("integrity_hash"),
+  hashAnchorTxId: varchar("hash_anchor_tx_id"),
+  hashAnchorAt: timestamp("hash_anchor_at"),
+  version: integer("version").default(1),
+
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => ({

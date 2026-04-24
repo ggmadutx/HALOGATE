@@ -95,6 +95,20 @@ Halogate uses a full-stack architecture designed for security, compliance automa
 -   **Blockchain**: Bitcoin-only anchoring architecture for daily batched OP_RETURN transactions.
 -   **Payments**: Stripe (target provider — schema ready, integration pending)
 -   **Monitoring**: Sentry (error tracking), PagerDuty (alerting)
+## Recent Changes (2026-04-24) — Customer-Portal Assessments Suite
+
+### Approval / Lock / Hash-Anchor Workflow (PIA, DPIA, LIA, TIA, AIIA)
+- **`shared/schema/assessmentWorkflow.ts`** (new) — append-only `assessment_status_transitions` ledger (hash-chained per assessment) for SOC 2 CC7.2 / ISO 27001 A.8.15.
+- **`shared/schema/{privacy,compliance,enterprise-modules}.ts`** — added `approvedAt`, `approverRoleSnapshot`, `lockedAt`, `lockedBy`, `previousVersionId`, `materialChangeTriggeredBy`, `integrityHash`, `hashAnchorTxId`, `hashAnchorAt`, `version` to all 5 assessment tables; `linkedTiaId` on DPIA; new `liaStatusEnum`/`tiaStatusEnum`/`assessmentTypeEnum`; extended `piaStatusEnum`/`aiAssessmentStatusEnum` with `pending_approval`/`archived`.
+- **`server/services/assessmentWorkflowService.ts`** (new) — `enforceApprovalGate` (SoD + role + completeness + lock), `buildApprovalPatch`, `recordTransition` (mirrors AuditLogService), `requireUnlocked`. Required-field maps per assessment type. Approver roles: `dpo`/`compliance_officer`/`privacy_officer`/`admin` (+ `ai_governance_officer` for AIIA).
+- **Routes — full enforcement**: `enterprise.ts` (LIA, TIA POST/PATCH/+submit/approve/reject/DELETE), `level2/piaRoutes.ts` (PATCH), `level2/dpiaRoutes.ts` (PATCH with auto-link TIA when crossBorderTransfer), `level2/aiImpactAssessmentRoutes.ts` (POST/PATCH/DELETE). Locked records return 409 RECORD_LOCKED on mutate.
+- **Audit trail**: `logAuditEvent` no-op stub in `enterprise.ts` replaced with real `AuditLogService.log` call (hash-chained, IP/UA captured).
+- **`GET /api/assessments/inbox`** — approver inbox, returns `pending_approval` items across all 5 types with type/title/version/route/required-approver, scoped to caller org. Powers customer-portal "My Approvals" widget.
+- **Frontend wiring**: `LegitimateInterestAssessment.tsx` and `TransferImpactAssessment.tsx` create/update/delete mutations now call real `/api/enterprise/lia` and `/api/enterprise/transfer-impact-assessments` endpoints (replaced `setTimeout` stubs); cache invalidation + error toasts added.
+
+### Pending
+- **`npm run db:push --force`** is currently hanging on "Pulling schema from database" (likely contention with running Start workflow). Schema additions are wired in code; push must be re-attempted (e.g., stop Start workflow, then `npm run db:push -- --force`). Until pushed, the new columns/enum values/`assessment_status_transitions` table do not exist in DB and the new approval/lock paths will fail at runtime with "column does not exist".
+
 ## Recent Changes (2026-04-18)
 
 ### Tenant Isolation Hardening (Mandatory Rule 1)
