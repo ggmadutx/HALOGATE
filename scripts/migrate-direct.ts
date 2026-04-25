@@ -51,8 +51,7 @@ async function run() {
     // PHASE 1 — Baseline tables, org_profile_id patches, approval_date
     // ════════════════════════════════════════════════════════════════════════
 
-<<<<<<< HEAD
-=======
+
     // ── 0. assessment_type ENUM (prerequisite for assessment_status_transitions) ──
     console.log("[Phase 1] assessment_type ENUM...");
     {
@@ -65,7 +64,7 @@ async function run() {
       }
     }
 
->>>>>>> da225953 (Sync local database with production schema for assessment workflows)
+
     // ── 1. assessment_status_transitions ────────────────────────────────────
     console.log("[Phase 1] assessment_status_transitions...");
     await client.query(`
@@ -86,7 +85,7 @@ async function run() {
         created_at     TIMESTAMP DEFAULT NOW()
       )
     `);
-<<<<<<< HEAD
+
     await client.query(
       `CREATE INDEX IF NOT EXISTS assessment_status_transitions_org_idx        ON assessment_status_transitions (org_profile_id)`,
     );
@@ -99,12 +98,12 @@ async function run() {
     await client.query(
       `CREATE INDEX IF NOT EXISTS assessment_status_transitions_created_at_idx ON assessment_status_transitions (created_at)`,
     );
-=======
+
     await client.query(`CREATE INDEX IF NOT EXISTS assessment_status_transitions_org_idx        ON assessment_status_transitions (org_profile_id)`);
     await client.query(`CREATE INDEX IF NOT EXISTS assessment_status_transitions_type_idx       ON assessment_status_transitions (assessment_type, assessment_id)`);
     await client.query(`CREATE INDEX IF NOT EXISTS assessment_status_transitions_org_type_idx   ON assessment_status_transitions (org_profile_id, assessment_type)`);
     await client.query(`CREATE INDEX IF NOT EXISTS assessment_status_transitions_created_at_idx ON assessment_status_transitions (created_at)`);
->>>>>>> da225953 (Sync local database with production schema for assessment workflows)
+
     console.log("  ✓ assessment_status_transitions");
 
     // ── 2. us_state_licenses ─────────────────────────────────────────────────
@@ -123,14 +122,14 @@ async function run() {
         updated_at       TIMESTAMP DEFAULT NOW()
       )
     `);
-<<<<<<< HEAD
+
     await client.query(
       `CREATE INDEX        IF NOT EXISTS usl_org_idx       ON us_state_licenses (org_profile_id) WHERE org_profile_id IS NOT NULL`,
     );
     await client.query(
       `CREATE UNIQUE INDEX IF NOT EXISTS usl_org_state_idx ON us_state_licenses (org_profile_id, state_code) WHERE org_profile_id IS NOT NULL`,
     );
-=======
+
     await client.query(`CREATE INDEX        IF NOT EXISTS usl_org_idx       ON us_state_licenses (org_profile_id) WHERE org_profile_id IS NOT NULL`);
     await client.query(`CREATE UNIQUE INDEX IF NOT EXISTS usl_org_state_idx ON us_state_licenses (org_profile_id, state_code) WHERE org_profile_id IS NOT NULL`);
 >>>>>>> da225953 (Sync local database with production schema for assessment workflows)
@@ -329,7 +328,7 @@ async function run() {
           SELECT 1 FROM information_schema.columns
           WHERE table_schema = 'public' AND table_name = $1 AND column_name = $2
         `, [table, col]);
->>>>>>> da225953 (Sync local database with production schema for assessment workflows)
+
         if (rows.length === 0) {
           await client.query(`ALTER TABLE ${table} ADD COLUMN IF NOT EXISTS ${col} ${colType}`);
           console.log(`  ✓ ${table}.${col}`);
