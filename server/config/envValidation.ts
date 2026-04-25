@@ -46,6 +46,7 @@ const ENV_VARS: EnvVar[] = [
   { name: "FILE_ENCRYPTION_KEY", required: true, description: "HMAC key for governance signoff signatures and file-at-rest encryption (>=32 chars, NOT 'default-signing-key')" },
   { name: "SESSION_SECRET", required: true, description: "Session signing secret (>=32 chars)" },
   { name: "RIP_SECRET", required: true, description: "Regulatory Ingestion Pipeline server-to-server secret (>=32 chars)" },
+  { name: "EVENT_BUS_SECRET", required: true, description: "HMAC key for cross-border compliance signals (>=32 chars)" },
 
   // Blockchain — Bitcoin
   { name: "BTC_WALLET_WIF", required: false, description: "Bitcoin wallet WIF private key for anchoring (high-value secret)" },
@@ -129,6 +130,7 @@ export function validateEnvironment(): { valid: boolean; missing: string[]; warn
   checkSecretStrength("FILE_ENCRYPTION_KEY");
   checkSecretStrength("SESSION_SECRET");
   checkSecretStrength("RIP_SECRET");
+  checkSecretStrength("EVENT_BUS_SECRET");
 
   // Hard guard: DEV_AUTH_BYPASS may only be enabled in development.
   // Setting it in staging/production is a critical misconfiguration —

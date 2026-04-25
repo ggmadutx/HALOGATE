@@ -13,6 +13,7 @@ import {
 import { GriotIcon } from "@/components/icons/GriotIcon";
 import { apiRequest } from "@/lib/queryClient";
 import { cn } from "@/lib/utils";
+import { useBridge } from "@/hooks/useBridge";
 
 interface GriotContextPanelProps {
   source: string;
@@ -27,6 +28,7 @@ interface GriotContextPanelProps {
  * Passive, contextual insights grounded in the Regulatory Vault.
  */
 export function GriotContextPanel({ source, target, className }: GriotContextPanelProps) {
+  const { isMauritiusBridgeCandidate } = useBridge();
   const { data, isLoading } = useQuery({
     queryKey: ["/api/vault/query", source, target, "corridor-insight"],
     queryFn: async () => {
@@ -60,6 +62,15 @@ export function GriotContextPanel({ source, target, className }: GriotContextPan
       </CardHeader>
       
       <CardContent className="space-y-4">
+        {isMauritiusBridgeCandidate && (
+          <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 p-3 flex items-start gap-3">
+            <Zap className="h-4 w-4 text-amber-500 shrink-0 mt-0.5" />
+            <div className="flex-1">
+              <p className="text-xs font-bold text-amber-700 dark:text-amber-400">Bridge Opportunity Detected</p>
+              <p className="text-[10px] text-muted-foreground mt-0.5">Mauritius (VAITOS) offers a strategic shortcut for this corridor with 82% EU overlap.</p>
+            </div>
+          </div>
+        )}
         {isLoading ? (
           <div className="py-8 flex flex-col items-center justify-center gap-3">
             <Loader2 className="h-6 w-6 animate-spin text-indigo-400" />

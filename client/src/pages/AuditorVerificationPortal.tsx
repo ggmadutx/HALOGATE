@@ -13,7 +13,9 @@ import {
   Fingerprint,
   RefreshCcw,
   Zap,
-  Timer
+  Timer,
+  Globe,
+  ArrowRight
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { 
@@ -246,6 +248,15 @@ export default function AuditorVerificationPortal() {
                                 {c.article}
                               </Badge>
                             ))}
+                          </div>
+                        )}
+                        {entry.action.includes("BRIDGE_RECOMMENDATION") && (
+                          <div className="space-y-1">
+                            <p className="text-[10px] text-emerald-400 font-medium flex items-center gap-1">
+                              <Globe className="w-3 h-3" />
+                              {entry.details.sourceRegion} <ArrowRight className="w-2 h-2" /> {entry.details.targetRegion} Corridor
+                            </p>
+                            <p className="text-[11px] text-slate-400 italic">"{entry.details.recommendation}"</p>
                           </div>
                         )}
                       </div>

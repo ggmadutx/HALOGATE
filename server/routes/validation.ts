@@ -201,18 +201,18 @@ router.post(
     try {
       const orgId = enforceOrgScope(req, res);
       if (!orgId) return;
-      const { existingFrameworks, frameworkId } = req.body ?? {};
+      const { existingFrameworks, frameworkId, sourceRegion, targetRegion } = req.body ?? {};
 
       if (!Array.isArray(existingFrameworks)) {
         return res.status(400).json({ error: "existingFrameworks must be an array of framework IDs" });
       }
 
       if (frameworkId && typeof frameworkId === "string") {
-        const score = await getScoreWithCorridorCredit(orgId, frameworkId, existingFrameworks);
+        const score = await getScoreWithCorridorCredit(orgId, frameworkId, existingFrameworks, sourceRegion, targetRegion);
         return res.json(score);
       }
 
-      const scores = await getAllScoresWithCorridorCredit(orgId, existingFrameworks);
+      const scores = await getAllScoresWithCorridorCredit(orgId, existingFrameworks, sourceRegion, targetRegion);
       res.json(scores);
     } catch (error) {
       logger.error("[ValidationRoutes] Cross-border scoring failed:", error);

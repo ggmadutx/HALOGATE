@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+process.env.NODE_ENV = "production";
+import "../server/config/envLoader.ts";
 import { MandatoryRulesChecker } from "../server/services/mandatoryRulesChecker.ts";
 import { logger } from "../server/logger.ts";
 

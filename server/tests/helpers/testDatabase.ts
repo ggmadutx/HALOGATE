@@ -5,8 +5,23 @@
  */
 
 import { db } from '../../db';
-import { users, orgProfiles } from '@shared/schema';
-import { eq, like, or } from 'drizzle-orm';
+import { 
+  users, 
+  orgProfiles, 
+  privilegedSessionLogs, 
+  privilegedAccessRequests,
+  accessReviewCertifications,
+  accessReviewCampaigns,
+  soxControls,
+  sodConflicts,
+  pentestCampaigns,
+  vulnerabilities,
+  bcdrTests,
+  bcdrPlans,
+  auditLogs,
+  notifications
+} from '@shared/schema';
+import { eq, like, or, inArray } from 'drizzle-orm';
 import { mockUser, mockOrg } from './testApp';
 
 /**
@@ -15,7 +30,37 @@ import { mockUser, mockOrg } from './testApp';
  */
 export async function cleanupTestData() {
   try {
-    // Delete test users (by email pattern or specific IDs)
+    // 1. Delete dependent tables first to avoid FK constraint violations
+    
+    // Cleanup privileged session logs and requests
+    await db.delete(privilegedSessionLogs);
+    await db.delete(privilegedAccessRequests);
+    
+    // Cleanup access reviews
+    await db.delete(accessReviewCertifications);
+    await db.delete(accessReviewCampaigns);
+    
+    // Cleanup compliance/audit modules
+    await db.delete(soxControls);
+    await db.delete(sodConflicts);
+    await db.delete(vulnerabilities);
+    await db.delete(pentestCampaigns);
+    await db.delete(bcdrTests);
+    await db.delete(bcdrPlans);
+    
+    // Cleanup activity/audit data
+    await db.delete(auditLogs).where(
+      or(
+        eq(auditLogs.userId, mockUser.id),
+        eq(auditLogs.orgProfileId, parseInt(mockOrg.id, 10))
+      )
+    );
+    
+    await db.delete(notifications).where(
+      eq(notifications.orgProfileId, mockOrg.id)
+    );
+
+    // 2. Delete test users (by email pattern or specific IDs)
     await db.delete(users).where(
       or(
         like(users.email, '%@test.example.com'),
@@ -23,7 +68,7 @@ export async function cleanupTestData() {
       )
     );
 
-    // Delete test organizations
+    // 3. Delete test organizations
     await db.delete(orgProfiles).where(
       or(
         like(orgProfiles.name, 'Test%'),
@@ -75,6 +120,22 @@ export async function seedTestData() {
       role: mockUser.role as any,
       orgProfileId: mockUser.orgProfileId,
       status: mockUser.status as any,
+    }).onConflictDoNothing();
+
+    // Create a sample BCDR plan for MR-007 compliance
+    await db.insert(bcdrPlans).values({
+      id: 'test-bcdr-plan-123',
+      orgProfileId: mockOrg.id,
+      planName: 'Global Resilience & Recovery Plan',
+      planType: 'bcp',
+      description: 'Standard business continuity plan for Halogate platform operations.',
+      scope: 'All cloud infrastructure and customer data vaults',
+      rto: 4, // 4 hours
+      rpo: 1, // 1 hour
+      planOwner: mockUser.id,
+      version: '1.0.0',
+      testFrequency: 'annual',
+      lastUpdated: new Date(),
     }).onConflictDoNothing();
 
     console.log('✓ Test data seeded successfully');

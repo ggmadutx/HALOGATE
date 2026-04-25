@@ -34,6 +34,13 @@ export function requireTenantContext(req: Request): TenantContext {
 export const tenantContextMiddleware: RequestHandler = async (req, res, next) => {
   try {
     const user = req.user as any;
+    
+    // Skip resolution if already set by test/bypass middleware (Rule 6 alignment)
+    const isTestAuth = process.env.NODE_ENV === "test" && req.header("x-test-auth") === "enabled";
+    if ((isTestAuth || req.header("x-rip-secret")) && req.tenantContext) {
+      return next();
+    }
+
     if (!user?.claims?.sub) {
       req.tenantContext = undefined;
       return next();
@@ -95,6 +102,12 @@ export function requireOrgMembership(): RequestHandler {
     }
     
     if (!ctx.orgProfileId) {
+      const { logger } = await import("../logger");
+      logger.warn("[TenantSecurity] BLOCKED: Organization membership required", {
+        userId: ctx.userId,
+        role: ctx.role,
+        path: req.path
+      });
       return res.status(403).json({ error: "Organization membership required" });
     }
     
@@ -122,6 +135,13 @@ export function requireOrgOwnership(getOrgIdFromRequest: (req: Request) => numbe
     const requestedOrgIdStr = String(requestedOrgId);
     
     if (ctx.orgProfileId !== requestedOrgIdStr) {
+      const { logger } = await import("../logger");
+      logger.warn("[TenantSecurity] BLOCKED: Organization ownership mismatch", {
+        userId: ctx.userId,
+        userOrgId: ctx.orgProfileId,
+        requestedOrgId: requestedOrgIdStr,
+        path: req.path
+      });
       return res.status(403).json({ error: "Access denied to this organization's resources" });
     }
     

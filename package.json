@@ -19,7 +19,7 @@
     "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,json,md,yml,yaml}\"",
     "prepare": "husky",
     "check:integrity": "NODE_OPTIONS='--max-old-space-size=4096' tsc",
-    "check:security": "tsx server/scripts/ghost-check.ts",
+    "check:security": "tsx --env-file=.env server/scripts/ghost-check.ts",
     "check:compliance": "tsx --env-file=.env scripts/run_compliance_check.ts"
   },
   "dependencies": {

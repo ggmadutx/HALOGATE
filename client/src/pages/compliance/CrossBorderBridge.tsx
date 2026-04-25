@@ -22,7 +22,8 @@ import {
   Workflow,
   Map,
   Copy,
-  Check
+  Check,
+  Activity
 } from "lucide-react";
 import {
   getCorridorMappings, getCorridorSummary,
@@ -69,7 +70,7 @@ export default function CrossBorderBridge() {
   const [activeTab, handleTabChange] = useTabUrl(
     "/cross-border-bridge", "control-mappings", VALID_TABS
   );
-  const { state: bridgeState, corridorSummary: liveSummary, isLoadingReadiness } = useBridge();
+  const { state: bridgeState, corridorSummary: liveSummary, isLoadingReadiness, isMauritiusBridgeCandidate } = useBridge();
   const [source, setSource] = useState<Region>(() => {
     const urlSource = getUrlParam("source");
     if (isValidRegion(urlSource)) return urlSource;
@@ -166,6 +167,40 @@ export default function CrossBorderBridge() {
           {reportCopied ? "Copied!" : "Copy gap report"}
         </Button>
       </div>
+      
+      {isMauritiusBridgeCandidate && (
+        <Card className="border-primary/50 bg-primary/5 overflow-hidden relative" data-testid="mauritius-bridge-recommendation">
+          <div className="absolute top-0 right-0 p-1">
+            <Badge variant="secondary" className="text-[9px] bg-primary/20 text-primary uppercase font-bold tracking-tighter">Optimal Path</Badge>
+          </div>
+          <CardContent className="p-4 flex items-center gap-4">
+            <div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
+              <Zap className="h-6 w-6 text-primary" />
+            </div>
+            <div className="flex-1">
+              <h3 className="text-sm font-bold flex items-center gap-2">
+                Strategic Shortcut: The Mauritius Bridge
+              </h3>
+              <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">
+                Companies targeting the EU from {source} can bypass complex direct subsidiary requirements via Mauritius (VAITOS). 
+                <strong>82% overlap</strong> with GDPR and MiCA.
+              </p>
+              <div className="flex items-center gap-3 mt-2">
+                <Button variant="default" size="sm" className="h-7 text-[10px] px-3 gap-1" asChild>
+                  <a href="https://halogate.io/insights/mauritius-bridge-whitepaper" target="_blank" rel="noopener noreferrer">
+                    <Workflow className="h-3 w-3" /> View Implementation Guide
+                  </a>
+                </Button>
+                <Button variant="outline" size="sm" className="h-7 text-[10px] px-3 gap-1" asChild>
+                  <a href="https://www.fscmauritius.org/en/regulated-entities/virtual-asset-and-initial-token-offering-services" target="_blank" rel="noopener noreferrer">
+                    <Globe className="h-3 w-3" /> Official VAITOS Registry
+                  </a>
+                </Button>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       <Tabs value={activeTab} onValueChange={handleTabChange}>
         <TabsList className="bg-muted/50 p-1" data-testid="tabs-cross-border">
@@ -459,13 +494,35 @@ export default function CrossBorderBridge() {
             <CardHeader className="pb-2">
               <CardTitle className="text-xs uppercase tracking-widest text-muted-foreground">Corridor Resources</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-2">
-              <p className="text-xs text-muted-foreground/60 italic">
-                Official {target} Regulatory Portal — coming soon
-              </p>
-              <p className="text-xs text-muted-foreground/60 italic">
-                Legal Counsel Template: {source}→{target} — coming soon
-              </p>
+            <CardContent className="space-y-3">
+              <div className="space-y-1">
+                <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-tighter">Regulatory Portals</p>
+                <div className="flex flex-col gap-1.5">
+                  <a href="https://gdpr-info.eu/" target="_blank" rel="noopener noreferrer" className="text-xs text-primary hover:underline flex items-center gap-1.5">
+                    <Globe className="h-3 w-3" /> EU GDPR Legal Portal
+                  </a>
+                  <a href="https://www.esma.europa.eu/sections/crypto-assets" target="_blank" rel="noopener noreferrer" className="text-xs text-primary hover:underline flex items-center gap-1.5">
+                    <Shield className="h-3 w-3" /> ESMA MiCA Framework
+                  </a>
+                  {source === "Africa" && (
+                    <a href="https://nitda.gov.ng/" target="_blank" rel="noopener noreferrer" className="text-xs text-primary hover:underline flex items-center gap-1.5">
+                      <Globe className="h-3 w-3" /> NITDA Regulatory Body
+                    </a>
+                  )}
+                </div>
+              </div>
+
+              <div className="space-y-1 pt-2 border-t border-muted-foreground/10">
+                <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-tighter">Templates & Tools</p>
+                <div className="flex flex-col gap-1.5">
+                  <a href="https://ec.europa.eu/info/law/law-topic/data-protection/international-dimension-data-protection/standard-contractual-clauses-scc_en" target="_blank" rel="noopener noreferrer" className="text-xs text-primary hover:underline flex items-center gap-1.5">
+                    <FileCheck className="h-3 w-3" /> Official SCC Generator
+                  </a>
+                  <a href="#" className="text-xs text-muted-foreground/60 italic flex items-center gap-1.5 cursor-not-allowed">
+                    <Copy className="h-3 w-3" /> NITDA Whitelist Procedure (Coming Soon)
+                  </a>
+                </div>
+              </div>
             </CardContent>
           </Card>
         </div>

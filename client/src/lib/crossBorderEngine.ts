@@ -461,6 +461,37 @@ export function getCorridorSummary(source: Region, target: Region, sourceCode?: 
   };
 }
 
+/**
+ * Returns true when the Mauritius VAITOS bridge (82% EU overlap, GDPR adequacy)
+ * would shorten the compliance path.
+ */
+export function isMauritiusBridgeRecommended(
+  sourceRegion: string,
+  targetRegion: string,
+  existingFrameworks: string[] = [],
+  targetFrameworks: string[] = [],
+): boolean {
+  const africanIds = [
+    "NG-NDPA", "NDPA", "KE-DPA", "Kenya_DPA",
+    "GH-DPA", "GH_DPA", "ZA-FSCA", "POPIA",
+    "NG-SEC-VASP", "KE-VASP", "MU-VAITOS",
+  ];
+  const euTargets = ["GDPR", "MiCA", "DORA"];
+
+  // Recommend Mauritius if:
+  // 1. Source is Africa and Target is EU
+  // 2. Source is US and Target is EU (the "Article 60" path)
+  const isCandidateCorridor =
+    (sourceRegion === "Africa" && targetRegion === "EU") ||
+    (sourceRegion === "US" && targetRegion === "EU");
+
+  return isCandidateCorridor && (
+    existingFrameworks.length === 0 || // Allow recommendation for new setups
+    existingFrameworks.some((f) => africanIds.includes(f)) ||
+    targetFrameworks.some((t) => euTargets.includes(t))
+  );
+}
+
 export function getFrameworkMappings(framework: Jurisdiction): ControlMapping[] {
   return CONTROL_MAPPINGS.filter(m => m.sourceFramework === framework || m.targetFramework === framework);
 }

@@ -4,7 +4,7 @@ _Auto-generated at server boot by `server/lib/inventorySnapshot.ts`._
 _Source of truth for what is **actually seeded in the database** right now._
 _Do not edit by hand — overwritten on every boot._
 
-Generated: 2026-04-24T15:36:15.065Z
+Generated: 2026-04-24T20:35:21.166Z
 
 ## Top-line numbers
 

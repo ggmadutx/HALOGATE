@@ -98,6 +98,18 @@ async function logAuditEvent(
 export function registerPlatformRoutes(app: Express): void {
   logger.info("[Routes] Registering platform routes");
 
+  // Get centralized platform health (platform admin only)
+  app.get("/api/platform/health", isAuthenticated, requirePlatformRole(), async (req: Request, res: Response) => {
+    try {
+      const { platformHealthService } = await import("../services/platformHealthService");
+      const health = await platformHealthService.getFullHealth();
+      res.json(health);
+    } catch (error) {
+      logger.error("Error fetching platform health:", error);
+      res.status(500).json({ error: "Failed to fetch platform health" });
+    }
+  });
+
   // ==================== PLATFORM ADMIN API ====================
   // These endpoints are for Halogate platform administrators only (cross-tenant access)
   // Customer tenant admins cannot access these endpoints

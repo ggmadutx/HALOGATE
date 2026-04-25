@@ -143,29 +143,37 @@ export class MandatoryRulesChecker {
 
     this.fileContentCache.clear();
 
-    const allChecks = await Promise.all([
-      this.checkMultiTenantIsolation(),
-      this.checkImmutableAuditLogging(),
-      this.checkApiSecurityInputValidation(),
-      this.checkDataClassificationHandling(),
-      this.checkCryptographicControls(),
-      this.checkPrivacyByDesign(),
-      this.checkBusinessContinuityDataRecovery(),
-      this.checkIncidentResponseBreachNotification(),
-      this.checkThirdPartyDependencyRisk(),
-      this.checkChangeManagementRollback(),
-      this.checkEnvironmentSeparation(),
-      this.checkPreExistingErrorRemediation(),
-      this.checkSecurityVulnerabilityRemediation(),
-      this.checkCodebaseCleanliness(),
-      this.checkUiCompleteness(),
-      this.checkCaspEsmaCompliance(),
-      this.checkAiRiskManagement(),
-      this.checkGhostLogicDetection(),
-      this.checkPartialIndexVerification(),
-      this.checkServiceBoundaryIsolation(),
-      this.checkForensicIsolation(),
-    ]);
+    const checkFunctions = [
+      () => this.checkMultiTenantIsolation(),
+      () => this.checkImmutableAuditLogging(),
+      () => this.checkApiSecurityInputValidation(),
+      () => this.checkDataClassificationHandling(),
+      () => this.checkCryptographicControls(),
+      () => this.checkPrivacyByDesign(),
+      () => this.checkBusinessContinuityDataRecovery(),
+      () => this.checkIncidentResponseBreachNotification(),
+      () => this.checkThirdPartyDependencyRisk(),
+      () => this.checkChangeManagementRollback(),
+      () => this.checkEnvironmentSeparation(),
+      () => this.checkPreExistingErrorRemediation(),
+      () => this.checkSecurityVulnerabilityRemediation(),
+      () => this.checkCodebaseCleanliness(),
+      () => this.checkUiCompleteness(),
+      () => this.checkCaspEsmaCompliance(),
+      () => this.checkAiRiskManagement(),
+      () => this.checkGhostLogicDetection(),
+      () => this.checkPartialIndexVerification(),
+      () => this.checkServiceBoundaryIsolation(),
+      () => this.checkForensicIsolation(),
+    ];
+
+    const allChecks: MandatoryRuleCheck[] = [];
+    for (const checkFn of checkFunctions) {
+      const result = await checkFn();
+      allChecks.push(result);
+      // Small cooling delay between intensive checks to prevent pool saturation
+      await new Promise(resolve => setTimeout(resolve, 100));
+    }
 
     this.fileContentCache.clear();
 
@@ -248,15 +256,23 @@ export class MandatoryRulesChecker {
     return result;
   }
 
-  private async getTableRecordCount(tableName: string): Promise<number> {
-    try {
-      const result = await db.execute(sql.raw(`SELECT COUNT(*) as count FROM "${tableName}"`));
-      const rows = Array.isArray(result) ? result : (result as any).rows || [];
-      return rows.length > 0 ? parseInt(String(rows[0].count), 10) : 0;
-    } catch (err: any) {
-      logger.warn(`[MandatoryRulesChecker] Error caught: ${err.message || String(err)}`);
-      return -1;
+  private async getTableRecordCount(tableName: string, retries = 3): Promise<number> {
+    for (let attempt = 1; attempt <= retries; attempt++) {
+      try {
+        const result = await db.execute(sql.raw(`SELECT COUNT(*) as count FROM "${tableName}"`));
+        const rows = Array.isArray(result) ? result : (result as any).rows || [];
+        return rows.length > 0 ? parseInt(String(rows[0].count), 10) : 0;
+      } catch (err: any) {
+        if (attempt === retries) {
+          logger.warn(`[MandatoryRulesChecker] Error caught on final attempt for ${tableName}: ${err.message || String(err)}`);
+          return -1;
+        }
+        // Exponential backoff for DB retries
+        const delay = Math.pow(2, attempt) * 100;
+        await new Promise(resolve => setTimeout(resolve, delay));
+      }
     }
+    return -1;
   }
 
   private async checkMultiTenantIsolation(): Promise<MandatoryRuleCheck> {
@@ -561,6 +577,17 @@ export class MandatoryRulesChecker {
       evidence.push("FILE_ENCRYPTION_KEY environment variable: SET");
     } else {
       evidence.push("FILE_ENCRYPTION_KEY environment variable: NOT SET");
+    }
+
+    const eventBusSecret = process.env.EVENT_BUS_SECRET;
+    if (eventBusSecret && eventBusSecret.length >= 32) {
+      evidence.push("EVENT_BUS_SECRET environment variable: SET and COMPLIANT (>= 32 chars)");
+    } else if (eventBusSecret) {
+      evidence.push("EVENT_BUS_SECRET environment variable: SET but NON-COMPLIANT (< 32 chars)");
+      envKeySet = false;
+    } else {
+      evidence.push("EVENT_BUS_SECRET environment variable: NOT SET");
+      envKeySet = false;
     }
 
     const cryptoFiles = [

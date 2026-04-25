@@ -10,16 +10,50 @@ import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Progress } from "@/components/ui/progress";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { useToast } from "@/hooks/use-toast";
 import {
-  Plus, Shield, ShieldAlert, AlertTriangle, CheckCircle2, Clock, Eye,
-  FileText, Users, Lock, Scale, ChevronRight, Search, Building2, Globe,
+  Plus,
+  Shield,
+  ShieldAlert,
+  AlertTriangle,
+  CheckCircle2,
+  Clock,
+  Eye,
+  FileText,
+  Users,
+  Lock,
+  Scale,
+  ChevronRight,
+  Search,
+  Building2,
+  Globe,
+  Download,
 } from "lucide-react";
 import { format } from "date-fns";
 import type { PrivacyImpactAssessment, DataProtectionImpactAssessment } from "@shared/schema";
+import { LegalReviewGate } from "@/components/compliance/LegalReviewGate";
 
 // ── Status helpers ─────────────────────────────────────────────────────────────
 
@@ -161,7 +195,9 @@ function PIACreateSheet({
             </div>
             <div className="space-y-3">
               <div className="space-y-1.5">
-                <Label htmlFor="pia-name">Project / Processing Activity Name <span className="text-destructive">*</span></Label>
+                <Label htmlFor="pia-name">
+                  Project / Processing Activity Name <span className="text-destructive">*</span>
+                </Label>
                 <Input
                   id="pia-name"
                   value={form.projectName}
@@ -189,7 +225,9 @@ function PIACreateSheet({
                   </SelectTrigger>
                   <SelectContent>
                     {Object.entries(PIA_STATUS_LABELS).map(([v, l]) => (
-                      <SelectItem key={v} value={v}>{l}</SelectItem>
+                      <SelectItem key={v} value={v}>
+                        {l}
+                      </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
@@ -216,7 +254,9 @@ function PIACreateSheet({
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="pia-proportionality">Is the processing proportionate to the purpose?</Label>
+                <Label htmlFor="pia-proportionality">
+                  Is the processing proportionate to the purpose?
+                </Label>
                 <Textarea
                   id="pia-proportionality"
                   value={form.proportionalityAnalysis}
@@ -241,11 +281,31 @@ function PIACreateSheet({
             <Progress value={(checksCompleted / 5) * 100} className="h-1.5" />
             <div className="space-y-3 rounded-lg border border-border p-4 bg-muted/30">
               {[
-                { field: "checkMinimization" as const, label: "Data minimisation applied", description: "Only the minimum personal data necessary is collected" },
-                { field: "checkEncryption" as const, label: "Encryption in transit & at rest", description: "All personal data encrypted using current standards" },
-                { field: "checkAccessControl" as const, label: "Access controls in place", description: "Role-based access with least-privilege principle applied" },
-                { field: "checkDeletion" as const, label: "Retention & deletion policy", description: "Clear retention periods and deletion procedures defined" },
-                { field: "checkOnChain" as const, label: "On-chain data review", description: "Immutable blockchain storage implications assessed" },
+                {
+                  field: "checkMinimization" as const,
+                  label: "Data minimisation applied",
+                  description: "Only the minimum personal data necessary is collected",
+                },
+                {
+                  field: "checkEncryption" as const,
+                  label: "Encryption in transit & at rest",
+                  description: "All personal data encrypted using current standards",
+                },
+                {
+                  field: "checkAccessControl" as const,
+                  label: "Access controls in place",
+                  description: "Role-based access with least-privilege principle applied",
+                },
+                {
+                  field: "checkDeletion" as const,
+                  label: "Retention & deletion policy",
+                  description: "Clear retention periods and deletion procedures defined",
+                },
+                {
+                  field: "checkOnChain" as const,
+                  label: "On-chain data review",
+                  description: "Immutable blockchain storage implications assessed",
+                },
               ].map(({ field, label, description }) => (
                 <div key={field} className="flex items-start gap-3">
                   <Checkbox
@@ -255,7 +315,9 @@ function PIACreateSheet({
                     data-testid={`checkbox-pia-${field}`}
                   />
                   <div>
-                    <label htmlFor={`pia-${field}`} className="text-sm font-medium cursor-pointer">{label}</label>
+                    <label htmlFor={`pia-${field}`} className="text-sm font-medium cursor-pointer">
+                      {label}
+                    </label>
                     <p className="text-xs text-muted-foreground">{description}</p>
                   </div>
                 </div>
@@ -277,8 +339,12 @@ function PIACreateSheet({
                 data-testid="checkbox-pia-consultation"
               />
               <div>
-                <label htmlFor="pia-consultation" className="text-sm font-medium cursor-pointer">DPO consultation required</label>
-                <p className="text-xs text-muted-foreground">Check if this processing requires formal DPO sign-off before go-live</p>
+                <label htmlFor="pia-consultation" className="text-sm font-medium cursor-pointer">
+                  DPO consultation required
+                </label>
+                <p className="text-xs text-muted-foreground">
+                  Check if this processing requires formal DPO sign-off before go-live
+                </p>
               </div>
             </div>
           </div>
@@ -292,7 +358,9 @@ function PIACreateSheet({
             >
               {mutation.isPending ? "Saving..." : isEdit ? "Update PIA" : "Create PIA"}
             </Button>
-            <Button variant="outline" onClick={onClose} data-testid="button-pia-cancel">Cancel</Button>
+            <Button variant="outline" onClick={onClose} data-testid="button-pia-cancel">
+              Cancel
+            </Button>
           </div>
         </div>
       </SheetContent>
@@ -330,8 +398,8 @@ function DPIACreateSheet({
     transferSafeguards: existing?.transferSafeguards ?? "",
     dpoConsulted: existing?.dpoConsulted ?? false,
     supervisoryConsultationRequired: existing?.supervisoryConsultationRequired ?? false,
-    residualRiskScore: existing?.residualRiskScore ?? null as number | null,
-    highRiskTriggers: (existing?.highRiskTriggers as string[] | null) ?? [] as string[],
+    residualRiskScore: existing?.residualRiskScore ?? (null as number | null),
+    highRiskTriggers: (existing?.highRiskTriggers as string[] | null) ?? ([] as string[]),
     status: (existing?.status ?? "draft") as string,
   });
 
@@ -375,7 +443,8 @@ function DPIACreateSheet({
         <SheetHeader className="mb-6">
           <SheetTitle>{isEdit ? "Edit DPIA" : "New Data Protection Impact Assessment"}</SheetTitle>
           <SheetDescription>
-            GDPR Article 35 — mandatory for high-risk processing. Covers NDPA (Nigeria), POPIA (South Africa), and EU GDPR requirements.
+            GDPR Article 35 — mandatory for high-risk processing. Covers NDPA (Nigeria), POPIA
+            (South Africa), and EU GDPR requirements.
           </SheetDescription>
         </SheetHeader>
 
@@ -388,7 +457,9 @@ function DPIACreateSheet({
             </div>
             <div className="space-y-3">
               <div className="space-y-1.5">
-                <Label htmlFor="dpia-name">Processing Activity Name <span className="text-destructive">*</span></Label>
+                <Label htmlFor="dpia-name">
+                  Processing Activity Name <span className="text-destructive">*</span>
+                </Label>
                 <Input
                   id="dpia-name"
                   value={form.projectName}
@@ -428,7 +499,9 @@ function DPIACreateSheet({
                     </SelectTrigger>
                     <SelectContent>
                       {LAWFUL_BASIS_OPTIONS.map((o) => (
-                        <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
+                        <SelectItem key={o.value} value={o.value}>
+                          {o.label}
+                        </SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
@@ -441,7 +514,9 @@ function DPIACreateSheet({
                     </SelectTrigger>
                     <SelectContent>
                       {Object.entries(DPIA_STATUS_LABELS).map(([v, l]) => (
-                        <SelectItem key={v} value={v}>{l}</SelectItem>
+                        <SelectItem key={v} value={v}>
+                          {l}
+                        </SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
@@ -458,7 +533,9 @@ function DPIACreateSheet({
                 <span>High-Risk Triggers — Art. 35(1)</span>
               </div>
               {triggersSelected > 0 && (
-                <Badge variant="destructive" className="text-[10px]">{triggersSelected} trigger{triggersSelected > 1 ? "s" : ""} identified</Badge>
+                <Badge variant="destructive" className="text-[10px]">
+                  {triggersSelected} trigger{triggersSelected > 1 ? "s" : ""} identified
+                </Badge>
               )}
             </div>
             <div className="rounded-lg border border-border p-4 bg-muted/30 space-y-3">
@@ -470,7 +547,9 @@ function DPIACreateSheet({
                     onCheckedChange={() => toggleTrigger(id)}
                     data-testid={`checkbox-dpia-trigger-${id}`}
                   />
-                  <label htmlFor={`dpia-trigger-${id}`} className="text-sm cursor-pointer">{label}</label>
+                  <label htmlFor={`dpia-trigger-${id}`} className="text-sm cursor-pointer">
+                    {label}
+                  </label>
                 </div>
               ))}
             </div>
@@ -483,13 +562,19 @@ function DPIACreateSheet({
                   data-testid="checkbox-dpia-special-category"
                 />
                 <div>
-                  <label htmlFor="dpia-special-cat" className="text-sm font-medium cursor-pointer">Special category data involved (Art. 9)</label>
-                  <p className="text-xs text-muted-foreground">Health, biometric, racial/ethnic origin, religion, political opinion, etc.</p>
+                  <label htmlFor="dpia-special-cat" className="text-sm font-medium cursor-pointer">
+                    Special category data involved (Art. 9)
+                  </label>
+                  <p className="text-xs text-muted-foreground">
+                    Health, biometric, racial/ethnic origin, religion, political opinion, etc.
+                  </p>
                 </div>
               </div>
               {form.specialCategoryData && (
                 <div className="space-y-1.5">
-                  <Label htmlFor="dpia-special-just">Justification for processing special category data</Label>
+                  <Label htmlFor="dpia-special-just">
+                    Justification for processing special category data
+                  </Label>
                   <Textarea
                     id="dpia-special-just"
                     value={form.specialCategoryJustification}
@@ -549,13 +634,19 @@ function DPIACreateSheet({
                 data-testid="checkbox-dpia-cross-border"
               />
               <div>
-                <label htmlFor="dpia-cross-border" className="text-sm font-medium cursor-pointer">Cross-border data transfers involved</label>
-                <p className="text-xs text-muted-foreground">Africa → EU, EU → US, or any other jurisdiction transfer</p>
+                <label htmlFor="dpia-cross-border" className="text-sm font-medium cursor-pointer">
+                  Cross-border data transfers involved
+                </label>
+                <p className="text-xs text-muted-foreground">
+                  Africa → EU, EU → US, or any other jurisdiction transfer
+                </p>
               </div>
             </div>
             {form.crossBorderTransfer && (
               <div className="space-y-1.5">
-                <Label htmlFor="dpia-transfer-safeguards">Transfer safeguards (SCCs, adequacy decision, BCRs...)</Label>
+                <Label htmlFor="dpia-transfer-safeguards">
+                  Transfer safeguards (SCCs, adequacy decision, BCRs...)
+                </Label>
                 <Textarea
                   id="dpia-transfer-safeguards"
                   value={form.transferSafeguards}
@@ -576,14 +667,18 @@ function DPIACreateSheet({
             </div>
             <div className="space-y-3">
               <div className="space-y-1.5">
-                <Label htmlFor="dpia-risk-score">Residual risk score (1–25 after mitigations)</Label>
+                <Label htmlFor="dpia-risk-score">
+                  Residual risk score (1–25 after mitigations)
+                </Label>
                 <Input
                   id="dpia-risk-score"
                   type="number"
                   min={1}
                   max={25}
                   value={form.residualRiskScore ?? ""}
-                  onChange={(e) => set("residualRiskScore", e.target.value ? parseInt(e.target.value) : null)}
+                  onChange={(e) =>
+                    set("residualRiskScore", e.target.value ? parseInt(e.target.value) : null)
+                  }
                   placeholder="e.g. 8"
                   data-testid="input-dpia-residual-risk"
                 />
@@ -595,10 +690,21 @@ function DPIACreateSheet({
               </div>
               <div className="space-y-2">
                 {[
-                  { field: "dpoConsulted" as const, label: "DPO consulted", desc: "Data Protection Officer has reviewed this assessment" },
-                  { field: "supervisoryConsultationRequired" as const, label: "Supervisory authority consultation required (Art. 36)", desc: "Required when residual risk remains high after all mitigations" },
+                  {
+                    field: "dpoConsulted" as const,
+                    label: "DPO consulted",
+                    desc: "Data Protection Officer has reviewed this assessment",
+                  },
+                  {
+                    field: "supervisoryConsultationRequired" as const,
+                    label: "Supervisory authority consultation required (Art. 36)",
+                    desc: "Required when residual risk remains high after all mitigations",
+                  },
                 ].map(({ field, label, desc }) => (
-                  <div key={field} className="flex items-start gap-3 rounded-lg border border-border p-3 bg-muted/30">
+                  <div
+                    key={field}
+                    className="flex items-start gap-3 rounded-lg border border-border p-3 bg-muted/30"
+                  >
                     <Checkbox
                       id={`dpia-${field}`}
                       checked={form[field] as boolean}
@@ -606,7 +712,12 @@ function DPIACreateSheet({
                       data-testid={`checkbox-dpia-${field}`}
                     />
                     <div>
-                      <label htmlFor={`dpia-${field}`} className="text-sm font-medium cursor-pointer">{label}</label>
+                      <label
+                        htmlFor={`dpia-${field}`}
+                        className="text-sm font-medium cursor-pointer"
+                      >
+                        {label}
+                      </label>
                       <p className="text-xs text-muted-foreground">{desc}</p>
                     </div>
                   </div>
@@ -624,7 +735,9 @@ function DPIACreateSheet({
             >
               {mutation.isPending ? "Saving..." : isEdit ? "Update DPIA" : "Create DPIA"}
             </Button>
-            <Button variant="outline" onClick={onClose} data-testid="button-dpia-cancel">Cancel</Button>
+            <Button variant="outline" onClick={onClose} data-testid="button-dpia-cancel">
+              Cancel
+            </Button>
           </div>
         </div>
       </SheetContent>
@@ -634,13 +747,20 @@ function DPIACreateSheet({
 
 // ── Main Tab Component ─────────────────────────────────────────────────────────
 
-export function PIADPIATab() {
+export default function PIADPIATab() {
+  const { toast } = useToast();
   const [view, setView] = useState<"pia" | "dpia">("pia");
   const [piaSheetOpen, setPiaSheetOpen] = useState(false);
   const [dpiaSheetOpen, setDpiaSheetOpen] = useState(false);
   const [selectedPia, setSelectedPia] = useState<PrivacyImpactAssessment | null>(null);
   const [selectedDpia, setSelectedDpia] = useState<DataProtectionImpactAssessment | null>(null);
   const [search, setSearch] = useState("");
+
+  // Export Gate State
+  const [gateOpen, setGateOpen] = useState(false);
+  const [assessmentToExport, setAssessmentToExport] = useState<{ id: string; name: string } | null>(
+    null,
+  );
 
   const { data: pias = [], isLoading: piasLoading } = useQuery<PrivacyImpactAssessment[]>({
     queryKey: ["/api/privacy-impact-assessments"],
@@ -650,23 +770,41 @@ export function PIADPIATab() {
     queryKey: ["/api/data-protection-impact-assessments"],
   });
 
-  const filteredPias = pias.filter((p) =>
-    !search || p.projectName.toLowerCase().includes(search.toLowerCase())
+  const handleExportRequest = (dpia: DataProtectionImpactAssessment) => {
+    setAssessmentToExport({ id: dpia.id, name: dpia.projectName });
+    setGateOpen(true);
+  };
+
+  const handleExportConfirm = (attestationId: string) => {
+    setGateOpen(false);
+    if (!assessmentToExport) return;
+
+    window.location.href = `/api/compliance-export/export/gdpr-dpia/${assessmentToExport.id}`;
+
+    toast({
+      title: "Export Started",
+      description: "Your authorized GDPR DPIA document is being generated.",
+    });
+  };
+
+  const filteredPias = pias.filter(
+    (p) => !search || p.projectName.toLowerCase().includes(search.toLowerCase()),
   );
 
-  const filteredDpias = dpias.filter((d) =>
-    !search || d.projectName.toLowerCase().includes(search.toLowerCase())
+  const filteredDpias = dpias.filter(
+    (d) => !search || d.projectName.toLowerCase().includes(search.toLowerCase()),
   );
 
   const isLoading = view === "pia" ? piasLoading : dpiasLoading;
 
   return (
     <div className="space-y-5" data-testid="tab-pia-dpia">
-
       {/* Header + controls */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-base font-semibold">Privacy &amp; Data Protection Impact Assessments</h2>
+          <h2 className="text-base font-semibold">
+            Privacy &amp; Data Protection Impact Assessments
+          </h2>
           <p className="text-sm text-muted-foreground">
             GDPR Art. 35 · NDPA · POPIA — mandatory before high-risk processing goes live
           </p>
@@ -711,7 +849,9 @@ export function PIADPIATab() {
           data-testid="toggle-dpia"
         >
           DPIA
-          <span className="ml-1.5 text-xs text-muted-foreground tabular-nums">({dpias.length})</span>
+          <span className="ml-1.5 text-xs text-muted-foreground tabular-nums">
+            ({dpias.length})
+          </span>
         </button>
       </div>
 
@@ -722,7 +862,9 @@ export function PIADPIATab() {
           <div>
             <p className="text-sm font-medium">Privacy Impact Assessment (PIA)</p>
             <p className="text-xs text-muted-foreground mt-0.5">
-              Broad assessment aligned with ISO 29100 and NIST. Covers data lifecycle, compliance controls, necessity, and DPO sign-off. Required for any significant new processing activity. Use this before a DPIA if you're unsure whether GDPR Art. 35 is triggered.
+              Broad assessment aligned with ISO 29100 and NIST. Covers data lifecycle, compliance
+              controls, necessity, and DPO sign-off. Required for any significant new processing
+              activity. Use this before a DPIA if you're unsure whether GDPR Art. 35 is triggered.
             </p>
           </div>
         </div>
@@ -730,9 +872,14 @@ export function PIADPIATab() {
         <div className="rounded-lg border border-amber-500/20 bg-amber-500/5 p-4 flex gap-3">
           <ShieldAlert className="h-5 w-5 text-amber-500 shrink-0 mt-0.5" />
           <div>
-            <p className="text-sm font-medium text-amber-700 dark:text-amber-400">Data Protection Impact Assessment (DPIA)</p>
+            <p className="text-sm font-medium text-amber-700 dark:text-amber-400">
+              Data Protection Impact Assessment (DPIA)
+            </p>
             <p className="text-xs text-muted-foreground mt-0.5">
-              Mandatory under GDPR Article 35 for high-risk processing — including large-scale profiling, biometric data, systematic monitoring, and novel technology. Also required under NDPA (Nigeria) and POPIA (South Africa) for equivalent activities. Supervisory authority consultation (Art. 36) required if residual risk remains high.
+              Mandatory under GDPR Article 35 for high-risk processing — including large-scale
+              profiling, biometric data, systematic monitoring, and novel technology. Also required
+              under NDPA (Nigeria) and POPIA (South Africa) for equivalent activities. Supervisory
+              authority consultation (Art. 36) required if residual risk remains high.
             </p>
           </div>
         </div>
@@ -755,13 +902,18 @@ export function PIADPIATab() {
         <CardContent className="p-0">
           {isLoading ? (
             <div className="p-6 space-y-3">
-              {[1, 2, 3].map((i) => <Skeleton key={i} className="h-12 w-full" />)}
+              {[1, 2, 3].map((i) => (
+                <Skeleton key={i} className="h-12 w-full" />
+              ))}
             </div>
           ) : view === "pia" ? (
             filteredPias.length === 0 ? (
               <EmptyState
                 type="pia"
-                onNew={() => { setSelectedPia(null); setPiaSheetOpen(true); }}
+                onNew={() => {
+                  setSelectedPia(null);
+                  setPiaSheetOpen(true);
+                }}
               />
             ) : (
               <Table>
@@ -780,17 +932,26 @@ export function PIADPIATab() {
                     <TableRow
                       key={pia.id}
                       className="cursor-pointer hover:bg-accent/50"
-                      onClick={() => { setSelectedPia(pia); setPiaSheetOpen(true); }}
+                      onClick={() => {
+                        setSelectedPia(pia);
+                        setPiaSheetOpen(true);
+                      }}
                       data-testid={`row-pia-${pia.id}`}
                     >
                       <TableCell>
-                        <p className="text-sm font-medium truncate max-w-[240px]">{pia.projectName}</p>
+                        <p className="text-sm font-medium truncate max-w-[240px]">
+                          {pia.projectName}
+                        </p>
                         {pia.projectDescription && (
-                          <p className="text-xs text-muted-foreground truncate max-w-[240px]">{pia.projectDescription}</p>
+                          <p className="text-xs text-muted-foreground truncate max-w-[240px]">
+                            {pia.projectDescription}
+                          </p>
                         )}
                       </TableCell>
                       <TableCell className="hidden sm:table-cell">
-                        <span className="text-xs font-mono text-muted-foreground">{pia.assessmentNumber}</span>
+                        <span className="text-xs font-mono text-muted-foreground">
+                          {pia.assessmentNumber}
+                        </span>
                       </TableCell>
                       <TableCell>
                         <Badge variant={statusVariant(pia.status)} className="text-xs">
@@ -820,7 +981,10 @@ export function PIADPIATab() {
           ) : filteredDpias.length === 0 ? (
             <EmptyState
               type="dpia"
-              onNew={() => { setSelectedDpia(null); setDpiaSheetOpen(true); }}
+              onNew={() => {
+                setSelectedDpia(null);
+                setDpiaSheetOpen(true);
+              }}
             />
           ) : (
             <Table>
@@ -840,17 +1004,26 @@ export function PIADPIATab() {
                   <TableRow
                     key={dpia.id}
                     className="cursor-pointer hover:bg-accent/50"
-                    onClick={() => { setSelectedDpia(dpia); setDpiaSheetOpen(true); }}
+                    onClick={() => {
+                      setSelectedDpia(dpia);
+                      setDpiaSheetOpen(true);
+                    }}
                     data-testid={`row-dpia-${dpia.id}`}
                   >
                     <TableCell>
-                      <p className="text-sm font-medium truncate max-w-[240px]">{dpia.projectName}</p>
+                      <p className="text-sm font-medium truncate max-w-[240px]">
+                        {dpia.projectName}
+                      </p>
                       {dpia.processingDescription && (
-                        <p className="text-xs text-muted-foreground truncate max-w-[240px]">{dpia.processingDescription}</p>
+                        <p className="text-xs text-muted-foreground truncate max-w-[240px]">
+                          {dpia.processingDescription}
+                        </p>
                       )}
                     </TableCell>
                     <TableCell className="hidden sm:table-cell">
-                      <span className="text-xs font-mono text-muted-foreground">{dpia.assessmentNumber}</span>
+                      <span className="text-xs font-mono text-muted-foreground">
+                        {dpia.assessmentNumber}
+                      </span>
                     </TableCell>
                     <TableCell>
                       <Badge variant={statusVariant(dpia.status)} className="text-xs">
@@ -858,7 +1031,9 @@ export function PIADPIATab() {
                       </Badge>
                     </TableCell>
                     <TableCell className="hidden md:table-cell">
-                      <span className={`text-xs font-semibold ${riskColor(dpia.residualRiskScore)}`}>
+                      <span
+                        className={`text-xs font-semibold ${riskColor(dpia.residualRiskScore)}`}
+                      >
                         {dpia.residualRiskScore
                           ? `${dpia.residualRiskScore}/25 — ${riskLabel(dpia.residualRiskScore)}`
                           : "Not assessed"}
@@ -876,8 +1051,29 @@ export function PIADPIATab() {
                     <TableCell className="hidden lg:table-cell text-xs text-muted-foreground">
                       {dpia.createdAt ? format(new Date(dpia.createdAt), "dd MMM yyyy") : "—"}
                     </TableCell>
-                    <TableCell>
-                      <ChevronRight className="h-4 w-4 text-muted-foreground" />
+                    <TableCell className="text-right space-x-2">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSelectedDpia(dpia);
+                          setDpiaSheetOpen(true);
+                        }}
+                      >
+                        <Eye className="h-4 w-4 mr-1" /> View
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="text-primary border-primary/20 hover:bg-primary/5"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleExportRequest(dpia);
+                        }}
+                      >
+                        <Download className="h-4 w-4 mr-1" /> Export
+                      </Button>
                     </TableCell>
                   </TableRow>
                 ))}
@@ -890,13 +1086,28 @@ export function PIADPIATab() {
       {/* Sheets */}
       <PIACreateSheet
         open={piaSheetOpen}
-        onClose={() => { setPiaSheetOpen(false); setSelectedPia(null); }}
+        onClose={() => {
+          setPiaSheetOpen(false);
+          setSelectedPia(null);
+        }}
         existing={selectedPia}
       />
       <DPIACreateSheet
         open={dpiaSheetOpen}
-        onClose={() => { setDpiaSheetOpen(false); setSelectedDpia(null); }}
+        onClose={() => {
+          setDpiaSheetOpen(false);
+          setSelectedDpia(null);
+        }}
         existing={selectedDpia}
+      />
+
+      <LegalReviewGate
+        open={gateOpen}
+        onClose={() => setGateOpen(false)}
+        onConfirm={handleExportConfirm}
+        assessmentType="gdpr-dpia"
+        assessmentId={assessmentToExport?.id || ""}
+        assessmentName={assessmentToExport?.name || "DPIA"}
       />
     </div>
   );
@@ -913,7 +1124,8 @@ function EmptyState({ type, onNew }: { type: "pia" | "dpia"; onNew: () => void }
         )}
       </div>
       <p className="text-sm font-semibold mb-1">
-        No {type === "pia" ? "Privacy Impact Assessments" : "Data Protection Impact Assessments"} yet
+        No {type === "pia" ? "Privacy Impact Assessments" : "Data Protection Impact Assessments"}{" "}
+        yet
       </p>
       <p className="text-xs text-muted-foreground max-w-sm mb-4">
         {type === "pia"

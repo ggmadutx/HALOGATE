@@ -446,17 +446,28 @@ export function getCorridorRules(
  * would shorten the compliance path.
  */
 export function isMauritiusBridgeRecommended(
-  existingFrameworks: string[],
-  targetFrameworks: string[],
+  sourceRegion: string,
+  targetRegion: string,
+  existingFrameworks: string[] = [],
+  targetFrameworks: string[] = [],
 ): boolean {
   const africanIds = [
     "NG-NDPA", "NDPA", "KE-DPA", "Kenya_DPA",
     "GH-DPA", "GH_DPA", "ZA-FSCA", "POPIA",
-    "NG-SEC-VASP", "KE-VASP",
+    "NG-SEC-VASP", "KE-VASP", "MU-VAITOS",
   ];
   const euTargets = ["GDPR", "MiCA", "DORA"];
-  return (
-    existingFrameworks.some((f) => africanIds.includes(f)) &&
+
+  // Recommend Mauritius if:
+  // 1. Source is Africa and Target is EU
+  // 2. Source is US and Target is EU (the "Article 60" path)
+  const isCandidateCorridor =
+    (sourceRegion === "Africa" && targetRegion === "EU") ||
+    (sourceRegion === "US" && targetRegion === "EU");
+
+  return isCandidateCorridor && (
+    existingFrameworks.length === 0 || // Allow recommendation for new setups
+    existingFrameworks.some((f) => africanIds.includes(f)) ||
     targetFrameworks.some((t) => euTargets.includes(t))
   );
 }

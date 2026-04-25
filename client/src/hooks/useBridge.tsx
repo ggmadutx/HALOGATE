@@ -13,6 +13,7 @@ import {
   type CorridorSummary,
   type CapabilityRelevance,
   type RegulatoryCorridor,
+  isMauritiusBridgeRecommended,
 } from "@/lib/crossBorderEngine";
 
 const BRIDGE_STORAGE_KEY = "halogate_active_bridge";
@@ -48,6 +49,7 @@ interface BridgeContextValue {
   primaryFocusAreas: string[];
   readiness: ReadinessItem | null;
   isLoadingReadiness: boolean;
+  isMauritiusBridgeCandidate: boolean;
 }
 
 function loadStoredBridge(): BridgeState {
@@ -161,6 +163,16 @@ export function BridgeProvider({ children }: { children: ReactNode }) {
   const primaryFocusAreas = useMemo(() => {
     return strategy?.primaryFocusAreas ?? [];
   }, [strategy]);
+  
+  const isMauritiusBridgeCandidate = useMemo(() => {
+    if (!state.sourceCountry || !state.targetCountry) return false;
+    return isMauritiusBridgeRecommended(
+      state.sourceCountry.region, 
+      state.targetCountry.region, 
+      state.sourceCountry.frameworks, 
+      state.targetCountry.frameworks
+    );
+  }, [state.sourceCountry, state.targetCountry]);
 
   const value: BridgeContextValue = {
     state,
@@ -178,6 +190,7 @@ export function BridgeProvider({ children }: { children: ReactNode }) {
     primaryFocusAreas,
     readiness,
     isLoadingReadiness,
+    isMauritiusBridgeCandidate,
   };
 
   return <BridgeContext.Provider value={value}>{children}</BridgeContext.Provider>;

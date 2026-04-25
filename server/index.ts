@@ -90,6 +90,7 @@ import { resolutionHistoryService } from "./services/resolutionHistoryService";
 import { anonymizationSentinelService } from "./services/anonymizationSentinelService";
 import { griotAuditEvidenceService } from "./services/griotAuditEvidenceService";
 import { socioEconomicTelemetryAgent } from "./services/socioEconomicTelemetryAgent";
+import { initializeNeuralComplianceNetwork } from "./events/complianceSignals";
 
 // Initialize Sentry first (before creating app)
 if (process.env.LIGHT_MODE !== 'true') {
@@ -323,6 +324,7 @@ app.use((req, res, next) => {
     resolutionHistoryService;
     anonymizationSentinelService;
     griotAuditEvidenceService.initialize();
+    initializeNeuralComplianceNetwork();
 
     await registerRoutes(httpServer, app);
 

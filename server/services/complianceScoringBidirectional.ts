@@ -12,6 +12,8 @@
 
 import { getComplianceScore, getAllComplianceScores, type ComplianceScoreBreakdown, type OrgComplianceScores } from "./complianceScoringService";
 import { getCorridorRules, isMauritiusBridgeRecommended } from "../lib/corridorTransferability";
+import { forensicLedgerService } from "./forensicLedgerService";
+import { burnInTelemetryService } from "./burnInTelemetryService";
 
 // ---------------------------------------------------------------------------
 // Extended types
@@ -76,11 +78,18 @@ export async function getScoreWithCorridorCredit(
   orgId: string,
   frameworkId: string,
   existingFrameworks: string[],
+  sourceRegion?: string,
+  targetRegion?: string,
 ): Promise<CrossBorderScoreBreakdown> {
   const base = await getComplianceScore(orgId, frameworkId);
   const { credit, creditedFrom } = corridorCredit(existingFrameworks, frameworkId);
   const adjustedScore = Math.min(100, base.score + credit);
-  const mauritiusBridgeShortcut = isMauritiusBridgeRecommended(existingFrameworks, [frameworkId]);
+  const mauritiusBridgeShortcut = isMauritiusBridgeRecommended(
+    sourceRegion || "Unknown",
+    targetRegion || "EU",
+    existingFrameworks,
+    [frameworkId]
+  );
 
   return {
     ...base,
@@ -98,9 +107,13 @@ export async function getScoreWithCorridorCredit(
 export async function getAllScoresWithCorridorCredit(
   orgId: string,
   existingFrameworks: string[],
+  sourceRegion?: string,
+  targetRegion?: string,
 ): Promise<CrossBorderOrgScores> {
   const base: OrgComplianceScores = await getAllComplianceScores(orgId);
   const mauritiusBridge = isMauritiusBridgeRecommended(
+    sourceRegion || "Unknown",
+    targetRegion || "EU",
     existingFrameworks,
     base.frameworks.map((f) => f.frameworkId),
   );
@@ -125,7 +138,7 @@ export async function getAllScoresWithCorridorCredit(
     ? Math.round(frameworks.reduce((s, f) => s + f.adjustedScore, 0) / frameworks.length)
     : base.overallScore;
 
-  return {
+  const result: CrossBorderOrgScores = {
     orgId,
     existingFrameworks,
     overallAdjustedScore,
@@ -133,4 +146,38 @@ export async function getAllScoresWithCorridorCredit(
     mauritiusBridgeRecommended: mauritiusBridge,
     generatedAt: new Date().toISOString(),
   };
+
+  // Log recommendation to the forensic ledger for auditor verification
+  if (mauritiusBridge) {
+    try {
+      await forensicLedgerService.logAgentDecision(
+        "CROSS_BORDER_BRIDGE_AGENT",
+        "BRIDGE_RECOMMENDATION_GENERATED",
+        {
+          sourceRegion: sourceRegion || "Unknown",
+          targetRegion: targetRegion || "EU",
+          existingFrameworks,
+          recommendation: "Mauritius Bridge (VAITOS) identified as optimal compliance shortcut.",
+          confidence: 0.95
+        },
+        orgId
+      );
+
+      // Also log to burn-in telemetry for the HUD
+      await burnInTelemetryService.logEvent({
+        orgProfileId: orgId,
+        type: 'logic_trace',
+        event: `Bridge Shortcut Identified: ${sourceRegion} -> ${targetRegion}`,
+        metadata: {
+          recommendation: "Mauritius Bridge (VAITOS)",
+          confidence: 0.95,
+          jurisdiction: "MU"
+        }
+      });
+    } catch (e) {
+      // Non-blocking log failure
+    }
+  }
+
+  return result;
 }
